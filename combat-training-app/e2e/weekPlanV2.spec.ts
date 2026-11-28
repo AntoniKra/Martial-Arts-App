@@ -33,10 +33,11 @@ for (const theme of ['dark', 'light'] as const) test(`opens one bottom sheet, va
   await page.getByRole('button', { name: 'Zamknij', exact: true }).press('Shift+Tab')
   expect(await page.evaluate(() => document.querySelector('dialog[open]')?.contains(document.activeElement))).toBe(true)
   await form(page).getByRole('button', { name: 'Zapisz', exact: true }).click()
-  await expect(form(page).getByRole('alert')).toContainText('Godzina końca')
+  await expect(form(page).getByLabel('Od', { exact: true })).toHaveAccessibleDescription('Podaj godzinę rozpoczęcia.')
+  await expect(form(page).getByLabel('Do', { exact: true })).toHaveAccessibleDescription('Podaj godzinę zakończenia.')
   await hours(page, '19:30', '18:00')
   await form(page).getByRole('button', { name: 'Zapisz', exact: true }).click()
-  await expect(form(page).getByRole('alert')).toBeVisible()
+  await expect(form(page).getByRole('alert')).toHaveText('Koniec musi być po początku.')
   await hours(page)
   expect((await new AxeBuilder({ page }).analyze()).violations.filter(({ impact }) => impact && ['moderate', 'serious', 'critical'].includes(impact))).toEqual([])
   await page.keyboard.press('Escape')
@@ -60,6 +61,63 @@ for (const theme of ['dark', 'light'] as const) test(`opens one bottom sheet, va
   await expect.poll(async () => (await app.readWeekPlans())[0]?.schedule?.length).toBe(1)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+
+for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }]) {
+  test(`club time fields fit and show field errors at ${viewport.width}px`, async ({ app, page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'phone', 'Narrow phone viewports')
+    await page.setViewportSize(viewport)
+    await app.open(`/progress/week/${weekStart}`)
+    const shortcut = page.getByRole('button', { name: /^Stały tydzień/ })
+    const icon = shortcut.locator('svg')
+    await expect(icon).toHaveCSS('flex-shrink', '0')
+    await expect(icon).toHaveCSS('width', '20px')
+    await expect(icon).toHaveCSS('height', '20px')
+    if (process.env.CAPTURE_SCREENSHOTS === '1' && viewport.width === 390) {
+      await shortcut.screenshot({ path: testInfo.outputPath('recurring-icon-390.png') })
+    }
+
+    await page.getByRole('button', { name: 'Dodaj trening: wtorek', exact: true }).click()
+    const activity = form(page)
+    const from = activity.getByLabel('Od', { exact: true })
+    const to = activity.getByLabel('Do', { exact: true })
+    await expect(from).toHaveValue('')
+    await expect(to).toHaveValue('')
+    await expect(activity.getByText('gg:mm', { exact: true })).toHaveCount(2)
+    await to.scrollIntoViewIfNeeded()
+    const fromBounds = await from.boundingBox()
+    const toBounds = await to.boundingBox()
+    expect(fromBounds).not.toBeNull()
+    expect(toBounds).not.toBeNull()
+    expect(fromBounds!.width).toBeCloseTo(toBounds!.width)
+    expect(toBounds!.x).toBeGreaterThanOrEqual(0)
+    expect(toBounds!.x + toBounds!.width).toBeLessThanOrEqual(viewport.width)
+    expect(toBounds!.y).toBeGreaterThanOrEqual(0)
+    expect(toBounds!.y + toBounds!.height).toBeLessThanOrEqual(viewport.height)
+    if (process.env.CAPTURE_SCREENSHOTS === '1') {
+      await page.screenshot({ path: testInfo.outputPath(`empty-times-${viewport.width}.png`) })
+    }
+
+    const submit = activity.getByRole('button', { name: 'Zapisz', exact: true })
+    await submit.click()
+    await expect(from).toBeFocused()
+    await expect(from).toHaveAttribute('aria-invalid', 'true')
+    await expect(from).toHaveAccessibleDescription('Podaj godzinę rozpoczęcia.')
+    await expect(to).toHaveAttribute('aria-invalid', 'true')
+    await expect(to).toHaveAccessibleDescription('Podaj godzinę zakończenia.')
+    await expect(activity.locator('[aria-invalid="true"]')).toHaveCount(2)
+    await expect(activity.getByText('Podaj godzinę rozpoczęcia.', { exact: true })).toBeVisible()
+    await expect(activity.getByText('Podaj godzinę zakończenia.', { exact: true })).toBeVisible()
+    if (process.env.CAPTURE_SCREENSHOTS === '1') {
+      await page.screenshot({ path: testInfo.outputPath(`time-errors-${viewport.width}.png`) })
+    }
+    await from.fill('19:00')
+    await to.fill('18:00')
+    await submit.click()
+    await expect(to).toBeFocused()
+    await expect(activity.locator('[aria-invalid="true"]')).toHaveCount(1)
+    await expect(activity.getByRole('alert')).toHaveText('Koniec musi być po początku.')
+  })
+}
 
 test('repeats Sunday immediately, propagates edits and removals offline, and shows the result on Start', async ({ app, page, context }) => {
   await page.clock.setFixedTime(new Date('2026-11-22T12:00:00Z'))
