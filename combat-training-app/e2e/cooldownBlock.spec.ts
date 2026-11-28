@@ -6,7 +6,7 @@ test('saves a cooldown block and shows it as block 4 in the player', async ({ ap
   await app.open('/workouts/new')
   await page.getByRole('radio', { name: 'Boks', exact: true }).check()
   await page.getByRole('textbox', { name: 'Nazwa planu' }).fill('Plan z rozluźnieniem')
-  await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
 
   await addTimedBlock(page, 1, 'Rozgrzewka', 'Skakanka')
   await addTimedBlock(page, 2, 'Technika', 'Jab')

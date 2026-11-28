@@ -18,7 +18,7 @@ test('renames and deletes a plan while preserving the completed workout', async 
   await page.getByRole('link', { name: 'Edytuj plan', exact: true }).click()
   await page.getByRole('button', { name: /^Dane planu: / }).click()
   await page.getByRole('textbox', { name: 'Nazwa planu' }).fill('Plan po edycji')
-  await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
   await app.savePlan()
   await expect(page.getByRole('heading', { name: 'Plan po edycji', exact: true })).toBeVisible()
   await app.open('/workouts')

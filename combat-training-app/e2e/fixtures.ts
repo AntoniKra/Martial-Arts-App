@@ -107,7 +107,7 @@ class WorkoutApp {
     // A new plan opens on its details subscreen.
     await page.getByRole('radio', { name: 'Boks', exact: true }).check()
     await page.getByRole('textbox', { name: 'Nazwa planu' }).fill(name)
-    await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+    await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
     await page.getByRole('group', { name: 'Pierwszy blok', exact: true }).getByRole('button', { name: 'Technika', exact: true }).click()
 
     await this.addCustomExercise('Praca na nogach')

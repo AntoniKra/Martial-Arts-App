@@ -9,7 +9,7 @@ const skillName = 'Powrót do gardy Żółwia'
 async function beginPlan(page: Page, name: string) {
   await page.getByRole('radio', { name: 'Boks', exact: true }).check()
   await page.getByRole('textbox', { name: 'Nazwa planu' }).fill(name)
-  await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
   await page.getByRole('group', { name: 'Pierwszy blok', exact: true }).getByRole('button', { name: 'Technika', exact: true }).click()
   await page.getByRole('button', { name: 'Dodaj ćwiczenie do bloku 1 — Technika', exact: true }).click()
 }
@@ -132,7 +132,7 @@ test('stars a builtin into Moje as a favourite, keeps the copy when unstarred, a
   // Starring again reuses the existing copy instead of creating a second one.
   await expect.poll(() => app.readExercises()).toMatchObject([{ copiedFromId: 'combo-jab-cross', favorite: true }])
   await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
-  await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
   await page.getByRole('button', { name: 'Odrzuć zmiany', exact: true }).click()
   await app.open('/exercises')
   const readyRow = page.getByRole('list', { name: 'Moje ćwiczenia', exact: true }).getByRole('listitem').filter({ hasText: 'Lewy prosty → prawy prosty' })
@@ -164,7 +164,7 @@ test('combines builtin categories with search and context filters on the phone',
   await expect(section('Kombinacje 4-ciosowe')).toContainText('Lewy prosty → prawy prosty → lewy podbródkowy → prawy prosty')
   await search.fill('')
   await section('Kombinacje 4-ciosowe').getByRole('button', { name: 'Lewy prosty → prawy prosty → lewy sierp → prawy prosty', exact: true }).click()
-  await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
   await expect(categories.getByRole('button', { name: 'Kombinacje 4-ciosowe', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await search.fill('Nieistniejaca pozycja')
   await expect(page.getByText('Brak wyników. Zmień frazę lub filtry.', { exact: true })).toBeVisible()

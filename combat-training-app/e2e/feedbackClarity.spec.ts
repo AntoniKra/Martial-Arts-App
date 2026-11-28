@@ -34,10 +34,11 @@ test('lays out the simplified plan summary in both themes', async ({ app, page }
     if (info.project.name === 'phone') await page.setViewportSize({ width, height: 800 })
     await app.open(`/workout-sessions/${session.id}/feedback`)
     await app.setTheme(theme)
-    const heading = page.getByRole('heading', { name: session.workoutPlanNameSnapshot, exact: true, level: 1 })
-    const status = page.getByText(statusText, { exact: true })
-    const back = page.getByRole('button', { name: 'Wstecz', exact: true })
-    const saved = page.getByText('Zapisano', { exact: true }).first()
+    const header = page.locator('header.screen-header')
+    const heading = header.getByRole('heading', { name: session.workoutPlanNameSnapshot, exact: true, level: 1 })
+    const status = header.getByText(statusText, { exact: true })
+    const back = header.getByRole('button', { name: 'Wstecz', exact: true })
+    const saved = header.getByText('Zapisano', { exact: true })
     const metrics = page.getByRole('region', { name: 'Podsumowanie czasu sesji', exact: true })
     const rpe = page.getByRole('region', { name: 'RPE · zmęczenie całym treningiem', exact: true })
     const focusSection = page.getByRole('region', { name: 'Elementy do poprawy', exact: true })
@@ -56,6 +57,7 @@ test('lays out the simplified plan summary in both themes', async ({ app, page }
     await page.evaluate(async () => { await document.fonts.ready })
     expect(await heading.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(await heading.evaluate((element) => element.clientWidth))
     const headingBox = (await heading.boundingBox())!
+    const headerBox = (await header.boundingBox())!
     const backBox = (await back.boundingBox())!
     const savedBox = (await saved.boundingBox())!
     const statusBox = (await status.boundingBox())!
@@ -64,9 +66,10 @@ test('lays out the simplified plan summary in both themes', async ({ app, page }
     const focusBox = (await focusSection.boundingBox())!
     expect(savedBox.y).toBeGreaterThanOrEqual(backBox.y)
     expect(savedBox.y + savedBox.height).toBeLessThanOrEqual(backBox.y + backBox.height)
-    expect(statusBox.y - backBox.y - backBox.height).toBe(10)
-    expect(headingBox.y - statusBox.y - statusBox.height).toBe(6)
-    expect(metricsBox.y - headingBox.y - headingBox.height).toBe(16)
+    expect(backBox.x + backBox.width).toBeLessThan(headingBox.x)
+    expect(headingBox.x + headingBox.width).toBeLessThan(savedBox.x)
+    expect(statusBox.y + statusBox.height).toBeLessThan(headingBox.y)
+    expect(metricsBox.y - headerBox.y - headerBox.height).toBe(16)
     expect(rpeBox.y - metricsBox.y - metricsBox.height).toBe(20)
     expect(focusBox.y - rpeBox.y - rpeBox.height).toBe(20)
     await expect(page.getByText('Zapisane w dzienniku. Oceny dopiszą się do wpisu.', { exact: true })).toHaveCount(0)
@@ -81,6 +84,37 @@ test('lays out the simplified plan summary in both themes', async ({ app, page }
     }
     await expect(others.getByText('Pozostałe ćwiczenia', { exact: true })).toBeVisible()
     await expect(others.getByText(/opcjonalnie|oceniono/)).toHaveCount(0)
+  }
+})
+
+test('wraps the long workout summary title before the saved badge at 200% text size', async ({ app, page }, info) => {
+  test.skip(info.project.name !== 'phone', 'Checks reflow at 360px.')
+  const session = { ...current, workoutPlanNameSnapshot: 'Garda i wyjście po kombinacji z powrotem do pozycji wyjściowej' }
+  await app.open('/workouts')
+  await app.seedSession(session)
+  await app.open(`/workout-sessions/${session.id}/feedback`)
+  const header = page.locator('header.screen-header')
+  const heading = header.getByRole('heading', { name: session.workoutPlanNameSnapshot, exact: true, level: 1 })
+  const saved = header.getByText('Zapisano', { exact: true })
+  await expect(heading).toBeVisible()
+
+  for (const size of ['100%', '200%']) {
+    await page.evaluate((value) => { document.documentElement.style.fontSize = value }, size)
+    await expect(heading).toHaveCSS('font-size', size === '200%' ? '40px' : '20px')
+    await expect(saved).toHaveCSS('font-size', size === '200%' ? '20px' : '10px')
+    await page.evaluate(() => document.fonts.ready)
+    expect(await heading.evaluate((element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      return range.getClientRects().length
+    })).toBeGreaterThan(1)
+    const [headerBox, titleBox, savedBox] = await Promise.all([header.boundingBox(), heading.boundingBox(), saved.boundingBox()])
+    if (size === '200%') expect(savedBox!.y + savedBox!.height).toBeLessThan(titleBox!.y)
+    else expect(titleBox!.x + titleBox!.width).toBeLessThan(savedBox!.x)
+    expect(savedBox!.x + savedBox!.width).toBeLessThanOrEqual(headerBox!.x + headerBox!.width)
+    if (process.env.HEADERS_H1C_SCREENSHOTS === '1') {
+      await page.screenshot({ path: info.outputPath(`plan-summary-${size.replace('%', '')}.png`) })
+    }
   }
 })
 

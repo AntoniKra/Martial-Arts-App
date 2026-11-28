@@ -12,7 +12,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label={label}
-      className="inline-flex min-h-touch min-w-touch items-center justify-center border border-bd bg-surface px-3 text-muted transition-colors hover:border-muted/60 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--app-focus-ring)]"
+      className="inline-flex size-11 items-center justify-center border border-bd bg-surface text-muted transition-colors hover:border-muted/60 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--app-focus-ring)]"
     >
       {isDark ? <SunIcon /> : <MoonIcon />}
       <span className="sr-only">{label}</span>

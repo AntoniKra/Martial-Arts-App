@@ -5,7 +5,7 @@ import { expect, test } from './fixtures'
 async function addTechniqueBlock(page: Page) {
   await expect(page.getByRole('heading', { name: 'Dane planu', exact: true })).toBeVisible()
   await page.getByRole('radio', { name: 'Boks', exact: true }).check()
-  await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
   await page.getByRole('group', { name: 'Pierwszy blok', exact: true }).getByRole('button', { name: 'Technika', exact: true }).click()
 }
 

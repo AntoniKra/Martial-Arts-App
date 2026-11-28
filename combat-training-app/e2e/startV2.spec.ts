@@ -259,7 +259,7 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(form(page).getByRole('radio', { name: 'Muay Thai', exact: true })).toBeChecked()
     await expect(form(page).getByRole('radio', { name: '90 min', exact: true })).toBeChecked()
     await expect(form(page).getByRole('checkbox', { checked: true })).toHaveCount(3)
-    await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+    await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
     await expect(page).toHaveURL('/')
     await todo.getByRole('button', { name: 'Nie byłem', exact: true }).click()
     await expect.poll(async () => (await app.readWeekPlans()).find((plan) => plan.weekStart === '2026-11-09')?.schedule?.[0].omitted).toBe(true)

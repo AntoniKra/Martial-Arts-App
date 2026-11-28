@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type FormEvent } from 'react'
 import { useWorkoutData } from '@/application/workoutDataContext'
 import { workoutDataLabels } from '@/application/workoutDataLabels'
-import { screenHeaderLabels } from '@/components/screenHeaderLabels'
+import { ScreenHeader } from '@/components/ScreenHeader'
 import { Button } from '@/components/ui/Button'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Switch } from '@/components/ui/Switch'
@@ -27,14 +27,6 @@ interface ExerciseLibraryViewProps {
   libraryUiState: ExerciseLibraryUiState
   onLibraryUiStateChange: (nextState: ExerciseLibraryUiState) => void
   onBack: () => void; onConfigure: (selection: ExerciseSelection) => void
-}
-
-const disciplineTextColors: Record<DisciplineKey, string> = {
-  boxing: 'text-discipline-boxing',
-  kickboxing: 'text-discipline-kickboxing',
-  muay_thai: 'text-discipline-muay-thai',
-  k1: 'text-discipline-k1',
-  mma_striking: 'text-discipline-mma-striking',
 }
 
 function SearchIcon({ size, minus = false }: { size: number; minus?: boolean }) {
@@ -233,18 +225,8 @@ export function ExerciseLibraryView({ blockType, disciplineKey, libraryUiState, 
   return <div className="exercise-library flex flex-1 flex-col overflow-hidden">
     <div className="flex-1 overflow-y-auto">
       <div className="mx-auto flex w-full max-w-lg flex-col gap-[14px] px-4 pb-6 pt-3 md:max-w-2xl">
-        <header className="exercise-library-topbar">
-          <button type="button" className="exercise-library-back" aria-label={screenHeaderLabels.back} onClick={onBack}>
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square">
-              <line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" />
-            </svg>
-          </button>
-          <div className="exercise-library-title-wrap">
-            <h1 className="exercise-library-title">{labels.addExercise}</h1>
-            <p className={`exercise-library-subtitle ${disciplineTextColors[disciplineKey]}`}>{getDisciplineLabelPl(disciplineKey)} · {getWorkoutBlockLabelPl(blockType)}</p>
-          </div>
-          <span className="exercise-library-topbar-spacer" aria-hidden="true" />
-        </header>
+        <ScreenHeader layout="expanded" title={labels.addExercise} onBack={onBack}
+          eyebrow={`${getDisciplineLabelPl(disciplineKey)} · ${getWorkoutBlockLabelPl(blockType)}`} />
         <SegmentedControl ariaLabel={labels.source} options={[{ label: labels.library, value: 'library' }, { label: labels.custom, value: 'custom' }]}
           value={libraryUiState.tab} onChange={(tab) => { onLibraryUiStateChange({ ...libraryUiState, tab }); setError(null) }} />
         {exercises.status === 'loading' && <p role="status" className="text-sm text-muted">{labels.loading}</p>}

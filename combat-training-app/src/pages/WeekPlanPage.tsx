@@ -30,7 +30,7 @@ export function Component() {
   if (recurringEditing && segment === 'week') return <div className="px-4 pb-6 pt-4 md:px-0"><RecurringWeekEditor onClose={() => setRecurringEditing(false)} /></div>
 
   return <div className="flex flex-col gap-3 px-4 pt-3 pb-5 md:px-0 md:pt-0">
-    <ScreenHeader variant="main" title={labels.heading} />
+    <ScreenHeader layout="expanded" titleSize="large" title={labels.heading} />
     <SegmentedControl ariaLabel={labels.title} options={segments} value={segment} className="plan-segments"
       onChange={(next) => {
         if (next !== segment) void navigate(next === planListTab ? routes.workouts : routes.plan, { flushSync: true })

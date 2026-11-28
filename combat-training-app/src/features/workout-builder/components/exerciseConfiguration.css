@@ -5,16 +5,6 @@
   background: var(--app-bg);
 }
 
-.exercise-config-topbar { display: flex; min-height: var(--app-touch-min); align-items: center; justify-content: space-between; gap: 8px; }
-.exercise-config-close { display: inline-flex; width: 44px; height: 44px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: var(--app-radius-sm); color: var(--app-ink); }
-.exercise-config-title { min-width: 0; flex: 1; overflow: hidden; padding: 0 4px; text-align: center; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-size: 15px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: var(--app-ink); }
-@media (max-width: 374px) { .exercise-config-title { font-size: 13.5px; letter-spacing: 0.01em; } }
-/* 44 px touch target around a 36 px outlined face (N1 A). */
-.exercise-config-header-action { display: inline-flex; min-height: var(--app-touch-min); flex-shrink: 0; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--app-ember-ink); font-family: var(--font-display); font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
-.exercise-config-header-face { display: inline-flex; height: 36px; align-items: center; padding: 0 12px; border: 2px solid var(--app-ember); }
-.exercise-config-header-action:hover:not(:disabled) .exercise-config-header-face { background: color-mix(in srgb, var(--app-ember) 15%, transparent); }
-.exercise-config-header-action:disabled { opacity: 0.4; cursor: not-allowed; }
-
 .exercise-config-card { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: var(--app-surface); }
 .exercise-config-tag { font-family: var(--font-display); font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .exercise-config-name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-family: var(--font-display); font-size: 18px; font-weight: 800; line-height: 1.25; color: var(--app-ink); overflow-wrap: anywhere; }
@@ -78,12 +68,12 @@
 .exercise-config-submit { display: flex; width: 100%; min-height: 50px; align-items: center; justify-content: center; gap: 8px; border: 0; background: var(--app-grad-primary); color: var(--app-on-accent); font-family: var(--font-display); font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; box-shadow: 0 4px 14px color-mix(in srgb, var(--app-crimson) 40%, transparent); cursor: pointer; }
 .exercise-config-submit:disabled { opacity: 0.6; cursor: not-allowed; }
 
-:is(.exercise-config-close, .exercise-config-header-action, .exercise-config-stepper-value, .exercise-config-step):focus-visible { outline: 2px solid var(--app-focus-ring); outline-offset: 2px; }
+:is(.exercise-config-stepper-value, .exercise-config-step):focus-visible { outline: 2px solid var(--app-focus-ring); outline-offset: 2px; }
 /* The chamfer clips anything drawn outside the box, so the focus ring sits inside. */
 .exercise-config-submit:focus-visible { outline: 2px solid var(--app-on-accent); outline-offset: -6px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.exercise-config-format, .exercise-config-step, .exercise-config-header-action, .exercise-config-stepper-value) { transition: background-color 0.15s ease, color 0.15s ease; }
+  :is(.exercise-config-format, .exercise-config-step, .exercise-config-stepper-value) { transition: background-color 0.15s ease, color 0.15s ease; }
   .exercise-config-submit { transition: transform 0.1s ease; }
   .exercise-config-submit:active:not(:disabled) { transform: scale(0.98); }
 }

@@ -5,7 +5,7 @@ import { block, roundsExercise, workoutBreak, workoutPlan } from '../src/test/wo
 import { expect, test } from './fixtures'
 
 const planCard = (page: Page) => page.getByRole('button', { name: /^Dane planu: / })
-const close = (page: Page) => page.getByRole('button', { name: 'Zamknij', exact: true })
+const close = (page: Page) => page.getByRole('button', { name: 'Wstecz', exact: true })
 const preview = (page: Page) => page.getByRole('button', { name: 'Podgląd', exact: true })
 const blockTypes = ['Rozgrzewka', 'Technika', 'Tarcze', 'Worek', 'Sparing', 'Kondycja', 'Siła i motoryka', 'Rozluźnienie']
 
@@ -41,7 +41,9 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(tiles).toHaveText(blockTypes)
     // A 44 px touch box around the 36 px outlined frame.
     await expect(preview(page)).toHaveCSS('height', '44px')
-    expect(await preview(page).evaluate((element) => getComputedStyle(element, '::before').top)).toBe('4px')
+    const previewFace = preview(page).getByText('Podgląd', { exact: true })
+    await expect(previewFace).toHaveCSS('height', '36px')
+    await expect(previewFace).toHaveCSS('border-top-width', '2px')
     await accessible(page)
 
     await tiles.filter({ hasText: 'Rozgrzewka' }).click()

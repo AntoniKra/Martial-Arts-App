@@ -55,7 +55,7 @@ export function FocusSkillForm({ initialValues, busy, onSave, onCancel }: {
   }
 
   return <form onSubmit={(event) => void submit(event)} noValidate aria-label={initialValues ? labels.editHeading : labels.new} className="mt-3 space-y-4 border border-bd bg-surface p-3">
-    <ScreenHeader variant="form" headingLevel={4} title={initialValues ? labels.editHeading : labels.new} onBack={close} disabled={busy} />
+    <ScreenHeader headingLevel={4} title={initialValues ? labels.editHeading : labels.new} onBack={close} disabled={busy} />
     <fieldset disabled={busy} className="min-w-0 space-y-4">
       <div>
         <label htmlFor={`${id}-name`} className={labelClass}>{labels.name}</label>

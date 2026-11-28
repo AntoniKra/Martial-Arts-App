@@ -33,7 +33,7 @@ async function addExercise(page: Page, name: string) {
 async function prepareBuilder(page: Page, name: string, exercises: string[]) {
   await page.getByRole('radio', { name: 'Boks', exact: true }).check()
   await page.getByRole('textbox', { name: 'Nazwa planu' }).fill(name)
-  await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
   await page.getByRole('group', { name: 'Pierwszy blok', exact: true }).getByRole('button', { name: 'Technika', exact: true }).click()
   for (const exercise of exercises) await addExercise(page, exercise)
 }
@@ -128,7 +128,7 @@ test('creates, reloads and shares focus skills between plans, permits repeats an
   await changeSkill(first).click()
   await expect(skillOption(first)).toHaveAttribute('aria-checked', 'true')
   await expect(first.getByText(criterion, { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
 
   await app.open('/workouts/new')
   await prepareBuilder(page, 'Drugi plan', ['Powtórka'])

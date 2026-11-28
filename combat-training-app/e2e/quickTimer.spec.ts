@@ -126,8 +126,11 @@ test('summarizes sparring in both themes and saves changed category and discipli
   const sessionId = new URL(page.url()).pathname.split('/')[2]
   const readCurrentSession = async () => (await app.readSessions()).find((session) => session.id === sessionId)
   const summaryMetrics = page.getByRole('region', { name: 'Podsumowanie czasu sesji', exact: true })
-  await expect(page.getByRole('heading', { name: 'Szybki stoper', exact: true, level: 1 })).toBeVisible()
-  await expect(page.getByText('Trening ukończony', { exact: true })).toBeVisible()
+  const header = page.locator('header.screen-header')
+  await expect(header.getByRole('heading', { name: 'Szybki stoper', exact: true, level: 1 })).toBeVisible()
+  await expect(header.getByText('Trening ukończony', { exact: true })).toBeVisible()
+  await expect(header.getByText('Zapisano', { exact: true })).toBeVisible()
+  await expect(header.getByRole('button', { name: 'Wstecz', exact: true })).toBeVisible()
   await expect(page.getByText('Zapisane w dzienniku. Oceny dopiszą się do wpisu.', { exact: true })).toHaveCount(0)
   await expect(summaryMetrics.locator('dt')).toHaveText(['Trening', 'Praca', 'Rundy'])
   await expect(summaryMetrics.locator('dd').last()).toHaveText('3/3')

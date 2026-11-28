@@ -1,7 +1,7 @@
 import { useEffect, useId, useReducer, useRef, useState } from 'react'
 
 import { FormCloseConfirmation } from '@/components/FormCloseConfirmation'
-import { screenHeaderLabels } from '@/components/screenHeaderLabels'
+import { ScreenHeader } from '@/components/ScreenHeader'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { getDisciplineLabelPl } from '@/domain/discipline/disciplineLabels'
 import type { DisciplineKey } from '@/domain/discipline/discipline.types'
@@ -179,17 +179,10 @@ export function ExerciseConfigurationView({
   return (
     <div className="exercise-config flex flex-1 flex-col overflow-hidden">
       <div className="mx-auto w-full max-w-lg px-4 pt-3 md:max-w-2xl">
-        <header className="exercise-config-topbar">
-          <button type="button" className="exercise-config-close" aria-label={screenHeaderLabels.close} onClick={close} disabled={submitPending}>
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
-          <h1 ref={headingRef} id={headingId} tabIndex={-1} className="exercise-config-title">{labels.title}</h1>
-          <button type="button" className="exercise-config-header-action" disabled={submitPending} onClick={submit}>
-            <span className="exercise-config-header-face">{labels.done}</span>
-          </button>
-        </header>
+        <ScreenHeader title={labels.title} headingRef={headingRef} headingId={headingId} onBack={close} disabled={submitPending}
+          action={<button type="button" className="screen-header-outline" disabled={submitPending} onClick={submit}>
+            <span>{labels.done}</span>
+          </button>} />
       </div>
 
       <div className="flex flex-1 flex-col overflow-hidden">
