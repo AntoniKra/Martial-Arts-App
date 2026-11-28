@@ -6,6 +6,8 @@ import { expect, setExerciseValue, test } from './fixtures'
 
 const exerciseName = 'Żółw → lewy sierp'
 const skillName = 'Powrót do gardy Żółwia'
+const exerciseMenu = (page: Page, name: string) => page.getByRole('button', { name: `Akcje ćwiczenia: ${name}`, exact: true })
+const menuAction = (page: Page, name: string) => page.getByRole('menuitem', { name, exact: true })
 async function beginPlan(page: Page, name: string) {
   await page.getByRole('radio', { name: 'Boks', exact: true }).check()
   await page.getByRole('textbox', { name: 'Nazwa planu' }).fill(name)
@@ -28,7 +30,8 @@ async function capture(page: Page, info: TestInfo, name: string) {
   if (!folder || info.project.name !== 'phone') return
   await mkdir(folder, { recursive: true })
   await page.evaluate(() => document.fonts.ready)
-  const file = path.join(folder, `${name}-360x800.png`)
+  const viewport = page.viewportSize()
+  const file = path.join(folder, `${name}-${viewport?.width}x${viewport?.height}.png`)
   await page.screenshot({ path: file, fullPage: true })
   await info.attach(name, { path: file, contentType: 'image/png' })
 }
@@ -97,19 +100,26 @@ test('reuses a personal exercise across two rated plans, keeps one focus trend a
 
   await app.open('/exercises')
   const row = page.getByRole('list', { name: 'Moje ćwiczenia', exact: true }).getByRole('listitem')
-  await row.getByRole('button', { name: 'Edytuj', exact: true }).click()
+  await exerciseMenu(page, exerciseName).click()
+  await menuAction(page, 'Edytuj').click()
   await expect(page.getByRole('combobox', { name: 'Typ ćwiczenia', exact: true })).toBeDisabled()
   await page.getByRole('textbox', { name: 'Nazwa ćwiczenia', exact: true }).fill('Nowa nazwa Żółwia')
   await page.getByRole('button', { name: 'Zapisz ćwiczenie', exact: true }).click()
+  await expect(row.getByRole('heading', { name: 'Nowa nazwa Żółwia', exact: true })).toBeVisible()
   expect((await app.readSessions()).filter((session) => session.source === 'plan').map((session) => session.stepResults[0].nameSnapshot)).toEqual([exerciseName, exerciseName])
   for (const theme of ['dark', 'light'] as const) {
     await app.setTheme(theme); await accessible(page); await capture(page, info, `my-exercises-${theme}`)
   }
-  await row.getByRole('button', { name: 'Archiwizuj', exact: true }).click()
+  await exerciseMenu(page, 'Nowa nazwa Żółwia').click()
+  await menuAction(page, 'Archiwizuj').click()
   await expect(row).toHaveCount(0)
   await page.getByText('Zarchiwizowane', { exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Usuń trwale', exact: true })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Przywróć', exact: true }).click()
+  await expect(page.getByText(/^Ćwiczenie jest używane w planie/)).toBeVisible()
+  await exerciseMenu(page, 'Nowa nazwa Żółwia').click()
+  await expect(menuAction(page, 'Edytuj')).toHaveCount(0)
+  await expect(menuAction(page, 'Usuń trwale')).toHaveCount(0)
+  await expect(menuAction(page, 'Utwórz na podstawie')).toBeEnabled()
+  await menuAction(page, 'Przywróć').click()
   await expect(row.getByRole('heading', { name: 'Nowa nazwa Żółwia', exact: true })).toBeVisible()
 })
 
@@ -135,17 +145,110 @@ test('stars a builtin into Moje as a favourite, keeps the copy when unstarred, a
   await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
   await page.getByRole('button', { name: 'Odrzuć zmiany', exact: true }).click()
   await app.open('/exercises')
-  const readyRow = page.getByRole('list', { name: 'Moje ćwiczenia', exact: true }).getByRole('listitem').filter({ hasText: 'Lewy prosty → prawy prosty' })
-  await expect(readyRow.getByRole('button', { name: 'Archiwizuj', exact: true })).toBeEnabled()
+  const trigger = exerciseMenu(page, name)
+  await trigger.click()
+  await expect(menuAction(page, 'Archiwizuj')).toBeEnabled()
   await context.setOffline(true)
-  await readyRow.getByRole('button', { name: 'Archiwizuj', exact: true }).click()
+  await menuAction(page, 'Archiwizuj').click()
   await expect(page.getByRole('status').filter({ hasText: 'Czeka na wysłanie' })).toBeVisible()
   await context.setOffline(false)
   await expect(page.getByText('Czeka na wysłanie', { exact: true })).toHaveCount(0)
   await page.getByText('Zarchiwizowane', { exact: true }).click()
-  await page.getByRole('button', { name: 'Usuń trwale', exact: true }).click()
-  await page.getByRole('button', { name: 'Potwierdź trwałe usunięcie', exact: true }).click()
+  await trigger.click()
+  await menuAction(page, 'Usuń trwale').click()
+  const confirmation = page.getByRole('dialog', { name: 'Potwierdź trwałe usunięcie', exact: true })
+  await expect(confirmation).toContainText(name)
+  await expect(confirmation.getByRole('button', { name: 'Anuluj', exact: true })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(confirmation).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await expect.poll(() => app.readExercises()).toMatchObject([{ namePl: name, archivedAt: expect.any(String) }])
+  await trigger.click()
+  await menuAction(page, 'Usuń trwale').click()
+  await confirmation.getByRole('button', { name: 'Potwierdź trwałe usunięcie', exact: true }).click()
+  await expect(confirmation).toHaveCount(0)
   await expect.poll(() => app.readExercises()).toEqual([])
+})
+
+test('filters My Exercises by name and discipline and returns menu focus on Escape', async ({ app, page }, info) => {
+  await app.open('/exercises')
+  const examples = [
+    { name: exerciseName, discipline: 'Boks', secondDiscipline: 'K-1' },
+    { name: 'Lewy sierp → prawy low kick', discipline: 'Kickboxing' },
+    { name: 'Praca nóg w gardzie', discipline: 'MMA stójka', continuous: true },
+  ]
+  for (const { name, discipline, secondDiscipline, continuous } of examples) {
+    await page.getByRole('button', { name: 'Nowe ćwiczenie', exact: true }).click()
+    await page.getByRole('textbox', { name: 'Nazwa ćwiczenia', exact: true }).fill(name)
+    if (discipline !== 'Boks') {
+      await page.getByRole('checkbox', { name: 'Boks', exact: true }).uncheck()
+      await page.getByRole('checkbox', { name: discipline, exact: true }).check()
+    }
+    if (secondDiscipline) await page.getByRole('checkbox', { name: secondDiscipline, exact: true }).check()
+    if (continuous) {
+      await page.getByRole('combobox', { name: 'Typ ćwiczenia', exact: true }).selectOption('continuous')
+      await page.getByRole('combobox', { name: 'Tryb', exact: true }).selectOption('continuous')
+    }
+    await page.getByRole('button', { name: 'Zapisz ćwiczenie', exact: true }).click()
+    await expect(exerciseMenu(page, name)).toBeVisible()
+  }
+  await expect.poll(async () => (await app.readExercises()).length).toBe(examples.length)
+
+  const rows = page.getByRole('list', { name: 'Moje ćwiczenia', exact: true }).getByRole('listitem')
+  const search = page.getByRole('searchbox', { name: 'Szukaj ćwiczenia', exact: true })
+  const filters = page.getByRole('group', { name: 'Filtr dyscypliny', exact: true })
+  const discipline = (name: string) => filters.getByRole('radio', { name, exact: true })
+  await expect(discipline('Wszystkie')).toBeChecked()
+  await expect(rows).toHaveCount(3)
+  await expect(rows.filter({ hasText: examples[2].name })).toContainText('5:00')
+  await expect(rows.filter({ hasText: exerciseName })).toContainText('3 × 3:00 / 1:00')
+  await accessible(page)
+
+  if (process.env.MY_EXERCISES_SCREENSHOTS && info.project.name === 'phone') {
+    const phone = page.viewportSize()!
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(viewport)
+      await capture(page, info, 'my-exercises-list')
+    }
+    await page.setViewportSize(phone)
+  }
+
+  await search.fill('LEWY SIERP')
+  await expect(rows).toHaveCount(2)
+  await discipline('MMA stójka').check()
+  await expect(page.getByText('Brak wyników. Zmień frazę lub filtry.', { exact: true })).toBeVisible()
+  await expect(rows).toHaveCount(0)
+  await discipline('Kickboxing').check()
+  await expect(discipline('MMA stójka')).not.toBeChecked()
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText(examples[1].name)
+  await discipline('Boks').check()
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText(exerciseName)
+
+  const trigger = exerciseMenu(page, exerciseName)
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  await expect(menuAction(page, 'Edytuj')).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(menuAction(page, 'Utwórz na podstawie')).toBeFocused()
+  await accessible(page)
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await trigger.click()
+  await menuAction(page, 'Utwórz na podstawie').click()
+  await expect(page.getByRole('textbox', { name: 'Nazwa ćwiczenia', exact: true })).toHaveValue(exerciseName)
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
+
+  await search.fill('nieznane')
+  await page.getByRole('button', { name: 'Wyczyść filtry', exact: true }).click()
+  await expect(search).toBeFocused()
+  await expect(search).toHaveValue('')
+  await expect(discipline('Wszystkie')).toBeChecked()
+  await expect(rows).toHaveCount(3)
 })
 
 test('combines builtin categories with search and context filters on the phone', async ({ app, page }) => {
@@ -224,7 +327,7 @@ for (const operation of ['use', 'favorite'] as const) {
     await page.getByRole('button', { name: 'Nowe ćwiczenie', exact: true }).click()
     await page.getByRole('textbox', { name: 'Nazwa ćwiczenia', exact: true }).fill('Offline exercise')
     await page.getByRole('button', { name: 'Zapisz ćwiczenie', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'Archiwizuj', exact: true })).toBeEnabled()
+    await expect(exerciseMenu(page, 'Offline exercise')).toBeEnabled()
     await expect.poll(() => app.readExercises()).toMatchObject([{ namePl: 'Offline exercise' }])
     const authState = await context.storageState({ indexedDB: true })
     // Share only sign-in state: cloning Firestore would duplicate device B's primary lease.
@@ -236,16 +339,18 @@ for (const operation of ['use', 'favorite'] as const) {
     try {
       const pageA = await deviceA.newPage()
       await pageA.goto(new URL('/exercises', page.url()).href)
-      await expect(pageA.getByRole('button', { name: 'Edytuj', exact: true })).toBeEnabled()
+      await expect(exerciseMenu(pageA, 'Offline exercise')).toBeEnabled()
       await app.open('/workouts/new'); await beginPlan(page, 'Offline plan')
       await toggleLibraryFilter(page, 'Moje')
       if (operation === 'use') await page.getByRole('button', { name: 'Offline exercise', exact: true }).click()
       await context.setOffline(true)
-      await pageA.getByRole('button', { name: 'Edytuj', exact: true }).click()
+      await exerciseMenu(pageA, 'Offline exercise').click()
+      await menuAction(pageA, 'Edytuj').click()
       await pageA.getByRole('textbox', { name: 'Nazwa ćwiczenia', exact: true }).fill('Changed by device A')
       await pageA.getByRole('textbox', { name: 'Czas pracy (s)', exact: true }).fill('420')
       await pageA.getByRole('button', { name: 'Zapisz ćwiczenie', exact: true }).click()
-      await pageA.getByRole('button', { name: 'Archiwizuj', exact: true }).click()
+      await exerciseMenu(pageA, 'Changed by device A').click()
+      await menuAction(pageA, 'Archiwizuj').click()
       await expect.poll(() => app.readExercises()).toMatchObject([{ namePl: 'Changed by device A', archivedAt: expect.any(String) }])
       if (operation === 'use') {
         await page.getByRole('button', { name: 'Zatwierdź ćwiczenie', exact: true }).click()
