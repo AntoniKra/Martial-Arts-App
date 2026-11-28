@@ -15,14 +15,14 @@ export function WorkoutFeedbackSummary({ session, pending }: {
   const statusColor = session.status === 'partial' ? 'text-ember-ink' : 'text-crimson-ink'
   const saveBadge = pending
     ? <span role="status" className="feedback-badge is-countdown">{workoutDataLabels.pending}</span>
-    : isPlan ? <span className="feedback-badge is-saved"><FeedbackIcon kind="check" size={12} />{labels.savedBadge}</span> : null
+    : <span className="feedback-badge is-saved"><FeedbackIcon kind="check" size={12} />{labels.savedBadge}</span>
   const duration = formatSecondsAsClock(Math.floor(session.durationSeconds))
   const work = formatSecondsAsClock(session.workSeconds)
   const completion = `${session.completion.completed}/${session.completion.planned}`
 
   return <div className="space-y-4">
-    <RouteScreenHeader title={workoutSessionName(session)} variant="summary" fallback={routes.progressHistory}
-      eyebrow={<p className={`font-display text-[11px] font-extrabold tracking-[0.12em] uppercase ${statusColor}`}>{labels.status[session.status]}</p>}
+    <RouteScreenHeader title={workoutSessionName(session)} layout="expanded" fallback={routes.progressHistory}
+      eyebrow={<span className={statusColor}>{labels.status[session.status]}</span>}
       action={saveBadge} />
     <section aria-label={labels.metricsHeading} className="feedback-surface feedback-summary-metrics">
       <dl className="grid grid-cols-2">

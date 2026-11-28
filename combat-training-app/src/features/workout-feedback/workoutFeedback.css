@@ -55,6 +55,15 @@
   color: var(--app-crimson-ink);
 }
 
+.screen-header-action .feedback-badge {
+  font-family: var(--font-sans);
+  font-size: 0.625rem;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.screen-header-action .feedback-badge svg { flex-shrink: 0; }
+
 .feedback-summary-metrics {
   position: relative;
   overflow: hidden;

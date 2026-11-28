@@ -15,24 +15,20 @@ interface ScreenHeaderProps {
   headingRef?: Ref<HTMLHeadingElement>
   headingId?: string
   headingLevel?: 1 | 2 | 4
-  // Keep existing callers working while moving them to the two layouts.
-  variant?: 'main' | 'home' | 'subscreen' | 'form' | 'summary' | 'centered'
 }
 
-export function ScreenHeader({ title, layout, titleSize, subtitle, eyebrow, action, onBack, disabled = false,
-  headingRef, headingId, headingLevel = 1, variant }: ScreenHeaderProps) {
+export function ScreenHeader({ title, layout = 'compact', titleSize, subtitle, eyebrow, action, onBack, disabled = false,
+  headingRef, headingId, headingLevel = 1 }: ScreenHeaderProps) {
   const Heading = `h${headingLevel}` as const
-  const expanded = layout ? layout === 'expanded' : variant === 'main' || variant === 'home' || variant === 'summary'
-  const large = titleSize === 'large' || variant === 'main' || variant === 'home'
 
-  return <header className={`screen-header ${expanded ? 'screen-header-expanded' : 'screen-header-compact'}${onBack ? ' has-back' : ''}${large ? ' has-large-title' : ''}`}>
+  return <header className={`screen-header screen-header-${layout}${onBack ? ' has-back' : ''}${titleSize === 'large' ? ' has-large-title' : ''}`}>
     {onBack && <BackButton onClick={onBack} disabled={disabled} className="screen-header-back" />}
     <div className="screen-header-copy">
       {eyebrow && <div className="screen-header-eyebrow">{eyebrow}</div>}
       <Heading ref={headingRef} id={headingId} tabIndex={headingRef ? -1 : undefined} className="screen-header-title">{title}</Heading>
       {subtitle && <div className="screen-header-subtitle">{subtitle}</div>}
     </div>
-    {action && <div className="screen-header-action">{action}</div>}
+    <div className="screen-header-action" aria-hidden={action ? undefined : true}>{action}</div>
   </header>
 }
 
