@@ -20,9 +20,10 @@ function renderHome(recentSessionsLoadState: RecentWorkoutSessionsLoadState): st
 }
 
 describe('home recent sessions', () => {
-  it('keeps one hidden heading and the date in the storm card', () => {
+  it('renders one visible Start heading and keeps the date in the storm card', () => {
     const html = renderHome({ status: 'success', sessions: [] })
-    expect(html).toContain('<h1 class="sr-only">Start</h1>')
+    expect(html.match(/<h1\b/g)).toHaveLength(1)
+    expect(html).toContain('<h1 class="screen-header-title">Start</h1>')
     expect(html).toContain('storm-decoration')
     expect(html).toContain('Dziś · wtorek, 17 listopada')
     expect(html).not.toContain('Gotowy do treningu?')
