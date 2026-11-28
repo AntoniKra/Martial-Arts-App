@@ -17,7 +17,7 @@ for (const theme of ['dark', 'light'] as const) {
         await app.open(path)
         await app.setTheme(theme)
         // A new plan opens on "Dane planu"; the audit covers the empty timeline behind it.
-        if (screen === 'builder') await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+        if (screen === 'builder') await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
         const heading = screen === 'workouts' ? 'Plan' : screen === 'builder' ? 'Nowy plan' : screen === 'quickTimer' ? 'Szybki stoper' : undefined
         if (heading) await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
       }

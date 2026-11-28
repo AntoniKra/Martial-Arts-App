@@ -17,7 +17,7 @@ async function expectSelectedRadio(radio: Locator, text: string) {
 
 async function openExerciseConfiguration(page: Page) {
   await page.getByRole('radio', { name: 'Boks', exact: true }).check()
-  await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
   await page.getByRole('group', { name: 'Pierwszy blok', exact: true }).getByRole('button', { name: 'Technika', exact: true }).click()
   await page.getByRole('button', { name: 'Dodaj ćwiczenie do bloku 1 — Technika', exact: true }).click()
   await page.getByRole('button', { name: 'Lewy prosty → prawy prosty', exact: true }).click()

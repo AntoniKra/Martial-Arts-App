@@ -5,15 +5,6 @@
   background: var(--app-bg);
 }
 
-.exercise-library-topbar { position: relative; display: flex; width: 100%; min-height: var(--app-touch-min); align-items: center; justify-content: space-between; gap: 8px; }
-.exercise-library-back { display: inline-flex; width: 44px; height: 44px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: var(--app-radius-sm); color: var(--app-ink); }
-.exercise-library-back:hover { color: var(--app-crimson-ink); }
-.exercise-library-topbar-spacer { width: 44px; flex-shrink: 0; }
-.exercise-library-title-wrap { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: center; }
-.exercise-library-title { max-width: 100%; overflow: hidden; padding: 0 4px; text-align: center; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-size: 15px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: var(--app-ink); }
-.exercise-library-subtitle { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
-@media (max-width: 374px) { .exercise-library-title { font-size: 13.5px; letter-spacing: 0.01em; } }
-
 /* L2 B: search with a filter-drawer button, then a horizontally scrolling category row. */
 .exercise-library-search-block { display: flex; flex-direction: column; gap: 10px; }
 .exercise-library-search-row { display: flex; align-items: center; gap: 8px; }
@@ -105,7 +96,7 @@ fieldset.exercise-library-field > .exercise-library-label { margin-bottom: 6px; 
 .exercise-library-switch .switch-target input:checked + .switch-track { border-color: var(--app-crimson-hi); background: var(--app-crimson); }
 .exercise-library-switch .switch-target input:checked + .switch-track::after { transform: translateX(20px); background: var(--app-on-accent); }
 
-:is(.exercise-library-back, .exercise-library-search-clear, .exercise-library-filter-button, .exercise-library-category, .exercise-library-drawer-close,
+:is(.exercise-library-search-clear, .exercise-library-filter-button, .exercise-library-category, .exercise-library-drawer-close,
   .exercise-library-filter, .exercise-library-accordion-header, .exercise-library-pick, .exercise-library-star, .exercise-library-create,
   .exercise-library-clear):focus-visible { outline: 2px solid var(--app-focus-ring); outline-offset: -2px; }
 

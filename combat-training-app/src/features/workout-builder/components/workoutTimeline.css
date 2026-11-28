@@ -8,11 +8,6 @@
 /* Focus rings come from the global :focus-visible rule (2 px ring, 2 px offset). */
 
 /* A 44 px touch box that draws the 36 px N1 A frame inside it. */
-.wb-header-action { position: relative; display: inline-flex; height: var(--app-touch-min); flex-shrink: 0; align-items: center; justify-content: center; padding: 0 14px; border: 0; border-radius: 0; background: transparent; color: var(--app-ember-ink); font-family: var(--font-display); font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; transition: color 0.15s ease; }
-.wb-header-action::before { content: ''; position: absolute; inset: 4px 0; border: 2px solid var(--app-ember); transition: background-color 0.15s ease, border-color 0.15s ease; }
-.wb-header-action:hover:not(:disabled)::before { background: color-mix(in srgb, var(--app-ember) 15%, transparent); }
-.wb-header-action:disabled { color: var(--app-faint); cursor: not-allowed; }
-.wb-header-action:disabled::before { border-color: var(--app-border); }
 
 /* Plan card. */
 .wb-plan-card { --wb-discipline: var(--app-muted); position: relative; display: flex; width: 100%; flex-direction: column; gap: 6px; padding: 12px 14px; overflow: hidden; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: var(--app-surface); color: var(--app-ink); text-align: left; transition: border-color 0.15s ease; }
@@ -133,5 +128,5 @@
 .wb-tile.is-featured .wb-tile-add { color: var(--app-ember-ink); }
 
 @media (prefers-reduced-motion: reduce) {
-  .wb-header-action, .wb-plan-card, .wb-row, .wb-node, .wb-action, .wb-footer-action, .wb-add-block, .wb-tile { transition: none; }
+  .wb-plan-card, .wb-row, .wb-node, .wb-action, .wb-footer-action, .wb-add-block, .wb-tile { transition: none; }
 }

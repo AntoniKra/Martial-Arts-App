@@ -12,7 +12,7 @@ async function setCustomRoundCount(page: Page, count: number) {
 test('shows the step limit and prevents saving a new oversized plan', async ({ app, page }) => {
   await app.open('/workouts/new')
   await page.getByRole('radio', { name: 'Boks', exact: true }).check()
-  await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
   await page.getByRole('group', { name: 'Pierwszy blok', exact: true }).getByRole('button', { name: 'Technika', exact: true }).click()
 
   for (let exercise = 0; exercise < 3; exercise += 1) {
@@ -48,7 +48,7 @@ test('blocks playback and saving changes to a legacy plan until the plan fits', 
   await page.getByRole('link', { name: 'Edytuj plan', exact: true }).click()
   await page.getByRole('button', { name: /^Dane planu: / }).click()
   await page.getByRole('textbox', { name: 'Nazwa planu' }).fill('Limit sesji po edycji')
-  await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
   await page.getByRole('button', { name: 'Zapisz zmiany', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Plan wymaga uzupełnienia' })).toContainText(builderMessage)
   await expect.poll(() => app.readPlans()).toMatchObject([plan])

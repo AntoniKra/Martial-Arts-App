@@ -46,7 +46,7 @@ export function ExerciseForm({ initial, existing = false, onSave, onCancel, full
     finally { busy.current = false; setSaving(false) }
   }
   return <form aria-label={existing ? labels.edit : labels.create} onSubmit={(event) => void submit(event)} noValidate className="space-y-4 border border-bd bg-surface p-4">
-    <ScreenHeader variant="form" headingLevel={fullScreen ? 1 : 2} title={existing ? labels.edit : labels.create} onBack={close} disabled={saving} />
+    <ScreenHeader headingLevel={fullScreen ? 1 : 2} title={existing ? labels.edit : labels.create} onBack={close} disabled={saving} />
     <fieldset disabled={saving} className="min-w-0 space-y-4">
       <label htmlFor={`${id}-name`} className="block text-sm font-semibold">{labels.name}</label>
       <input ref={name} id={`${id}-name`} value={value.namePl} maxLength={100} required className={inputClass}

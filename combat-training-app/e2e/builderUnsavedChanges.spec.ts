@@ -12,7 +12,7 @@ const singleRoundRest =
 const discardDialog = (page: Page) => page.getByRole('dialog', { name: 'Odrzucić zmiany?', exact: true })
 const planName = (page: Page) => page.getByRole('textbox', { name: 'Nazwa planu' })
 const planCard = (page: Page) => page.getByRole('button', { name: /^Dane planu: / })
-const closeButton = (page: Page) => page.getByRole('button', { name: 'Zamknij', exact: true })
+const closeButton = (page: Page) => page.getByRole('button', { name: 'Wstecz', exact: true })
 const saveChanges = (page: Page) => page.getByRole('button', { name: 'Zapisz zmiany', exact: true })
 const startLink = (page: Page) =>
   page.getByRole('navigation', { name: 'Główna nawigacja' }).getByRole('link', { name: 'Start', exact: true })
@@ -63,7 +63,7 @@ test('keeps a changed plan when the discard dialog is cancelled', async ({ app, 
   await expect(dialog).toHaveCount(0)
   await expect(planCard(page)).toContainText('Plan zmieniony')
 
-  await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
   await expect(stay).toBeFocused()
   await stay.click()
   await expect(dialog).toHaveCount(0)
@@ -71,7 +71,7 @@ test('keeps a changed plan when the discard dialog is cancelled', async ({ app, 
   await expect(page).toHaveURL(/\/edit$/)
 
   await app.setTheme('light')
-  await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
   await expect(stay).toBeFocused()
   await captureReview(page, testInfo, 'discard-light')
   await discard.click()
@@ -102,7 +102,7 @@ test('leaves a clean builder and still warns the browser before unload', async (
   page.off('dialog', onCleanReloadDialog)
   expect(reloadInterrupted).toBe(false)
   await expect(page.getByRole('heading', { name: 'Edycja planu', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
   await expect(discardDialog(page)).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Plan bez zmian', exact: true })).toBeVisible()
 
@@ -188,7 +188,7 @@ test('hides rest for one round and restores the previous value at three rounds',
 
   await page.getByRole('button', { name: 'Dodaj ćwiczenie do bloku 1 — Technika', exact: true }).click()
   await page.getByRole('button', { name: 'Lewy prosty → prawy prosty', exact: true }).click()
-  await page.getByRole('button', { name: 'Zamknij', exact: true }).click()
+  await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
   await expect(discardDialog(page)).toHaveCount(0)
   await page.getByRole('button', { name: 'Lewy prosty → prawy prosty', exact: true }).click()
 

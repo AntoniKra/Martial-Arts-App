@@ -15,7 +15,7 @@ import { ExerciseConfigurationView } from '@/features/workout-builder/components
 import { ExerciseLibraryView } from '@/features/workout-builder/components/ExerciseLibraryView'
 import { UnsavedPlanChangesGuard } from '@/features/workout-builder/components/UnsavedPlanChangesGuard'
 import { WorkoutMetadataForm } from '@/features/workout-builder/components/WorkoutMetadataForm'
-import { WorkoutBuilderHeader } from '@/features/workout-builder/components/WorkoutBuilderHeader'
+import { ScreenHeader } from '@/components/ScreenHeader'
 import { WorkoutPlanCard } from '@/features/workout-builder/components/WorkoutPlanCard'
 import { WorkoutPlanPreview } from '@/features/workout-builder/components/WorkoutPlanPreview'
 import { WorkoutTimeline } from '@/features/workout-builder/components/WorkoutTimeline'
@@ -389,7 +389,7 @@ export function WorkoutBuilderView({
       <div className="wb-builder flex flex-1 flex-col overflow-hidden">
         <div className="flex-1 overflow-y-auto">
           <div className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pb-7 pt-3 md:max-w-2xl md:pt-6">
-            <WorkoutBuilderHeader title={workoutBuilderLabels.planDetailsTitle} onClose={closePlanDetails} />
+            <ScreenHeader title={workoutBuilderLabels.planDetailsTitle} onBack={closePlanDetails} />
             <WorkoutMetadataForm state={state} dispatch={dispatch} />
           </div>
         </div>
@@ -507,19 +507,19 @@ export function WorkoutBuilderView({
     <div className="wb-builder flex flex-1 flex-col overflow-hidden">
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pb-7 pt-3 md:max-w-2xl md:pt-6">
-          <WorkoutBuilderHeader
+          <ScreenHeader
             title={editingPlanId ? workoutPlanLabels.editHeading : workoutBuilderLabels.newWorkoutTitle}
-            onClose={closeBuilder}
-            closeDisabled={isSaving}
+            onBack={closeBuilder}
+            disabled={isSaving}
             action={(
               <button
                 ref={previewButtonRef}
                 type="button"
                 disabled={isSaving || !canPreview}
                 onClick={handlePreviewPlan}
-                className="wb-header-action"
+                className="screen-header-outline"
               >
-                {workoutBuilderLabels.preview}
+                <span>{workoutBuilderLabels.preview}</span>
               </button>
             )}
           />

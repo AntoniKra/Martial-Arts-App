@@ -5,7 +5,7 @@ import { block, roundsExercise, workoutBreak, workoutPlan } from '../src/test/wo
 import { expect, test } from './fixtures'
 
 const planCard = (page: Page) => page.getByRole('button', { name: /^Dane planu: / })
-const close = (page: Page) => page.getByRole('button', { name: 'Zamknij', exact: true })
+const close = (page: Page) => page.getByRole('button', { name: 'Wstecz', exact: true })
 const preview = (page: Page) => page.getByRole('button', { name: 'Podgląd', exact: true })
 const blockTypes = ['Rozgrzewka', 'Technika', 'Tarcze', 'Worek', 'Sparing', 'Kondycja', 'Siła i motoryka', 'Rozluźnienie']
 

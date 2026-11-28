@@ -55,7 +55,7 @@ function QuickTimerSettings({ uid }: { uid: string }) {
     void navigate(routes.quickTimerActive, { state: { quickTimerPlan: { schemaVersion: 1, ...plan } } })
   }
   return <div className="quick-timer-screen mx-auto w-full max-w-lg">
-    <RouteScreenHeader title={labels.title} variant="centered" fallback={routes.home} />
+    <RouteScreenHeader title={labels.title} fallback={routes.home} />
     <form ref={form} noValidate onSubmit={submit} className="quick-timer-stack">
       <fieldset className="min-w-0">
         <legend className="quick-timer-legend">{labels.format}</legend>
