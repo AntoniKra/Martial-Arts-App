@@ -30,10 +30,11 @@ async function accessible(page: Page) {
 test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date(instant)) })
 
 for (const theme of ['dark', 'light'] as const) {
-  test(`A/B/C: main tabs, hidden Start and contextual or direct back in ${theme}`, async ({ app, page }) => {
+  test(`H1 C: visible main tab titles and contextual or direct back in ${theme}`, async ({ app, page }) => {
     await app.open('/workouts'); await app.seedPlan(plan); await app.setTheme(theme); await app.open('/')
-    await expect(page.locator('h1')).toHaveText('Start')
-    await expect(page.locator('h1')).toHaveClass('sr-only')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Start')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-size', '28px')
+    await expect(back(page)).toHaveCount(0)
     const nav = page.getByRole('navigation', { name: 'Główna nawigacja', exact: true })
     for (const name of ['Plan', 'Postęp', 'Profil']) {
       await nav.getByRole('link', { name, exact: true }).click()
@@ -162,4 +163,28 @@ test('Start omits both sections when this week has no outstanding next or flexib
   await expect(week.locator('.home-next-workout')).toHaveCount(0)
   await expect(week.getByRole('region', { name: 'W dowolny dzień tego tygodnia', exact: true })).toHaveCount(0)
   await accessible(page)
+})
+
+test('keeps Quick Start in the first 360 by 640 view below the visible Start heading', async ({ app, page }, info) => {
+  test.skip(info.project.name !== 'phone', 'Checks the short phone viewport.')
+  await page.setViewportSize({ width: 360, height: 640 })
+  await app.open('/workouts')
+  await app.seedPlan(plan)
+  await app.open('/')
+
+  const heading = page.getByRole('heading', { level: 1 })
+  const quick = page.getByRole('region', { name: 'Szybki start', exact: true })
+  await expect(heading).toHaveText('Start')
+  await expect(heading).toHaveCSS('font-size', '28px')
+  await expect(heading).toBeInViewport({ ratio: 1 })
+  await expect(quick.getByRole('heading', { name: plan.nameSnapshot, exact: true })).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await expect(quick).toBeInViewport({ ratio: 1 })
+  const nav = page.getByRole('navigation', { name: 'Główna nawigacja', exact: true }).filter({ visible: true })
+  const cardBounds = await quick.boundingBox()
+  const navBounds = await nav.boundingBox()
+  expect(cardBounds!.y + cardBounds!.height).toBeLessThanOrEqual(navBounds!.y)
+  if (process.env.HEADERS_H1C_RUN) {
+    await page.screenshot({ path: info.outputPath('start-360x640.png') })
+  }
 })

@@ -31,7 +31,7 @@ export function HomeView({ today, featuredPlanLoadState, recentSessionsLoadState
   const introRef = useHomeIntro(introReady)
   return <div ref={introRef} className="home-view flex-1">
     <div className="home-content mx-auto flex w-full max-w-lg flex-col gap-3.5 px-4 pb-4 pt-14 md:max-w-2xl md:pb-6 md:pt-2">
-      <ScreenHeader variant="home" title={labels.heading} />
+      <ScreenHeader layout="expanded" titleSize="large" title={labels.heading} />
       {empty ?
         <section aria-labelledby="home-empty-heading" className="storm-card home-main-card home-empty-card">
           <StormDecoration dimmed />
