@@ -1,0 +1,1954 @@
+<!doctype html>
+<html lang="pl" data-theme="dark" data-viewport="390" data-l1="a" data-l2="a" data-l3="a" data-state="login" data-show-proposals="true">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ekrany wejścia · Design Lab · Combat Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   Design tokens — zsynchronizowane 1:1 z combat-training-app/src/styles/index.css
+   oraz docs/design-system.md (kierunek „Karmazyn z żarem”, ADR 0019)
+   ========================================================================== */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --font-sans: 'Inter', 'Inter Variable', system-ui, -apple-system, sans-serif;
+  --font-display: 'Archivo', 'Archivo Variable', system-ui, -apple-system, sans-serif;
+
+  --motion-fast: 100ms;
+  --motion-med: 250ms;
+  --motion-slow: 300ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0, 0, 0, 1);
+  --ease-in: cubic-bezier(0.3, 0, 1, 1);
+
+  --app-bg: #0b0b0d;
+  --app-surface: #171719;
+  --app-home-surface: #161618;
+  --app-elevated: #1d1d20;
+  --app-border: #2a2a2e;
+  --app-border-faint: color-mix(in srgb, var(--app-ink) 8%, transparent);
+  --app-ink: #f4f4f1;
+  --app-muted: #a7a7aa;
+  --app-faint: #85858a;
+  --app-crimson: #c1122f;
+  --app-crimson-hi: #d91535;
+  --app-crimson-ink: #ef5d6e;
+  --app-on-accent: #f4f4f1;
+  --app-input: #1d1d20;
+  --app-focus-ring: #ef5d6e;
+  --app-ember: #f0753a;
+  --app-ember-ink: #f0753a;
+  --app-success: #3fb56b;
+  --app-success-ink: #8fd8a8;
+  --app-missed: #4a4a4f;
+  --app-nav: #111113;
+
+  --app-radius-sm: 4px;
+  --app-touch-min: 44px;
+
+  --app-storm-line: #ffffff;
+  --app-storm-opacity: 1;
+  --app-storm-border: #34262a;
+  --app-home-storm-crimson: #c1122f;
+  --app-home-storm-spark: #ef5d6e;
+  --app-home-primary-ink: #ffffff;
+  --app-home-card-border: rgba(193, 18, 47, 0.45);
+  --app-home-card-light: rgba(193, 18, 47, 0.14);
+  --app-home-card-inset: rgba(193, 18, 47, 0.05);
+  --app-home-storm-rest-opacity: 0.65;
+
+  --app-grad-primary: linear-gradient(120deg, #b8102a 0%, #d4152f 55%, #c8341a 100%);
+  --app-grad-accent: linear-gradient(90deg, #c1122f 0%, #f0753a 100%);
+
+  --app-alert-bg: color-mix(in srgb, var(--app-crimson) 12%, var(--app-surface));
+  --app-alert-border: color-mix(in srgb, var(--app-crimson-ink) 45%, var(--app-border));
+  --app-status-bg: color-mix(in srgb, var(--app-success) 12%, var(--app-surface));
+  --app-status-border: color-mix(in srgb, var(--app-success) 45%, var(--app-border));
+  --app-proposal-bg: color-mix(in srgb, var(--app-ember) 14%, var(--app-surface));
+  --app-proposal-border: color-mix(in srgb, var(--app-ember) 45%, var(--app-border));
+
+  --preview-width: 390px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --app-bg: #f1f1ef;
+  --app-surface: #ffffff;
+  --app-home-surface: #ffffff;
+  --app-elevated: #e8e8e5;
+  --app-border: #c9c9c5;
+  --app-border-faint: color-mix(in srgb, var(--app-ink) 8%, transparent);
+  --app-ink: #111113;
+  --app-muted: #5f5f63;
+  --app-faint: #66666a;
+  --app-crimson: #b5122b;
+  --app-crimson-hi: #c1122f;
+  --app-crimson-ink: #a01027;
+  --app-on-accent: #f4f4f1;
+  --app-input: #ffffff;
+  --app-focus-ring: #b5122b;
+  --app-ember: #f0753a;
+  --app-ember-ink: #9a370e;
+  --app-success: #3fb56b;
+  --app-success-ink: #24613a;
+  --app-missed: #4a4a4f;
+  --app-nav: #ffffff;
+
+  --app-storm-line: #111113;
+  --app-storm-opacity: 0.6;
+  --app-storm-border: #c9c9c5;
+  --app-home-storm-rest-opacity: 0.45;
+}
+
+:root[data-viewport="360"] { --preview-width: 360px; }
+:root[data-viewport="390"] { --preview-width: 390px; }
+:root[data-viewport="desktop"] { --preview-width: 640px; }
+
+/* Instant theme swap — bez przejściowego spadku kontrastu (docs/design-system.md) */
+:root[data-theme-changing] *,
+:root[data-theme-changing] *::before,
+:root[data-theme-changing] *::after {
+  transition: none !important;
+}
+
+/* ==========================================================================
+   Base & Accessibility
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  min-width: 320px;
+  background: var(--app-bg);
+  color: var(--app-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--app-bg);
+  color: var(--app-ink);
+  font: 14px/1.5 var(--font-sans);
+}
+
+h1, h2, h3, h4, p, figure, fieldset { margin: 0; }
+h1, h2, h3, h4 { font-family: var(--font-display); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+a { color: inherit; text-underline-offset: 3px; }
+
+:focus-visible {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  z-index: 20;
+  transform: translateY(-200%);
+  padding: 10px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus { transform: none; }
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* ==========================================================================
+   Lab Shell Layout
+   ========================================================================== */
+.wrap {
+  width: min(100% - 32px, 1280px);
+  margin-inline: auto;
+}
+
+.masthead {
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-surface);
+}
+.masthead-inner {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.lab-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 800 13px/1.15 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lab-wordmark::before {
+  content: "";
+  display: block;
+  width: 3px;
+  height: 20px;
+  background: var(--app-grad-accent);
+}
+.lab-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+.lab-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--app-touch-min);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--app-muted);
+  text-decoration: none;
+}
+.lab-nav a:hover { color: var(--app-ink); text-decoration: underline; }
+
+.intro {
+  padding-block: clamp(20px, 3.5vw, 38px) 18px;
+}
+.intro-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--app-crimson-ink);
+  margin-bottom: 6px;
+}
+.intro h1 {
+  font-size: clamp(26px, 4.2vw, 42px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+.intro p {
+  max-width: 72ch;
+  margin-top: 10px;
+  color: var(--app-muted);
+}
+
+/* Sticky Controls Panel */
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+}
+.control-group {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.control-group.span-2 { grid-column: span 2; }
+.control-group.span-full { grid-column: 1 / -1; }
+.control-label {
+  display: block;
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--app-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.choices {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-bg);
+}
+.choices.is-wrap {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.choice {
+  position: relative;
+  min-width: 0;
+}
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice span {
+  display: flex;
+  min-height: var(--app-touch-min);
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border-radius: 2px;
+  color: var(--app-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+.choice b {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+}
+.choice input:checked + span {
+  background: var(--app-crimson);
+  color: var(--app-on-accent);
+}
+.choice input:focus-visible + span {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: -2px;
+}
+.choice input:checked:focus-visible + span {
+  outline-color: var(--app-on-accent);
+}
+.choice:hover input:not(:checked) + span {
+  color: var(--app-ink);
+  background: var(--app-elevated);
+}
+
+.controls-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding-top: 10px;
+  border-top: 1px solid var(--app-border);
+}
+.combo-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+.combo-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 0;
+  background: var(--app-grad-primary);
+  color: var(--app-on-accent);
+  font: 800 11px/1.2 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.combo-summary strong { color: var(--app-ink); }
+
+.proposal-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--app-touch-min);
+  padding-inline: 10px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-bg);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--app-ink);
+  cursor: pointer;
+}
+.proposal-toggle input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--app-crimson);
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Comparison Stage & Preview Frames
+   ========================================================================== */
+.lab-section {
+  margin-top: 28px;
+  scroll-margin-top: 16px;
+}
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding-block: 14px 12px;
+  border-top: 1px solid var(--app-border);
+}
+.section-head h2 {
+  font-size: clamp(20px, 2.5vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.section-head p {
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.all-states-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--preview-width)), 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.device-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.column-heading {
+  width: 100%;
+  max-width: var(--preview-width);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.column-heading small {
+  font: 500 12px/1.3 var(--font-sans);
+  color: var(--app-muted);
+}
+
+.device-frame {
+  width: 100%;
+  max-width: var(--preview-width);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-bg);
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.device-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-surface);
+}
+.device-bar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 800 12px/1.2 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.device-tag {
+  padding: 2px 6px;
+  border-radius: 0;
+  font: 800 10px/1.2 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.device-tag.is-now {
+  border: 1px solid var(--app-border);
+  background: var(--app-elevated);
+  color: var(--app-muted);
+}
+.device-tag.is-prop {
+  background: var(--app-grad-primary);
+  color: var(--app-on-accent);
+}
+.device-meta {
+  font-size: 11px;
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Auth Screen Styles — „Teraz” (1:1 z AuthFrame.tsx / AuthFormPage.tsx)
+   oraz „Propozycja” (L1 × L2 × L3)
+   ========================================================================== */
+.auth-viewport {
+  min-height: 600px;
+  background: var(--app-bg);
+  color: var(--app-ink);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Default / Teraz & L2 A: karta na środku */
+.auth-viewport.layout-now {
+  padding: 12px 16px 24px;
+}
+.auth-viewport.layout-card {
+  padding: 20px 16px 28px;
+  justify-content: center;
+}
+/* L2 B: bez karty, pełna szerokość na telefonie */
+.auth-viewport.layout-full {
+  padding: 0 0 28px;
+}
+
+.auth-shell {
+  width: 100%;
+  max-width: 448px;
+  margin-inline: auto;
+}
+
+/* Karta „Teraz” — bez zaokrąglenia (border border-bd bg-surface p-6) */
+.auth-viewport.layout-now .auth-shell {
+  border: 1px solid var(--app-border);
+  border-radius: 0;
+  background: var(--app-surface);
+  padding: 24px;
+}
+
+/* Karta Propozycja L2 A — radius 4px (design-system.md: 0–4px) */
+.auth-viewport.layout-card .auth-shell {
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  overflow: hidden;
+}
+.auth-viewport.layout-card .auth-body {
+  padding: 20px;
+}
+@container (min-width: 380px) {
+  .auth-viewport.layout-card .auth-body {
+    padding: 24px;
+  }
+}
+
+/* Pełna szerokość Propozycja L2 B — bez karty na telefonie */
+.auth-viewport.layout-full .auth-shell {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.auth-viewport.layout-full .auth-body {
+  padding: 20px 16px 0;
+}
+/* Na desktopie L2 B ogranicza kolumnę do 448 px, ale zachowuje bezkartowy charakter z górnym akcentem */
+@container (min-width: 520px) {
+  .auth-viewport.layout-now {
+    padding-top: 24px;
+  }
+  .auth-viewport.layout-full {
+    padding: 28px 24px 36px;
+    justify-content: center;
+  }
+  .auth-viewport.layout-full .auth-body {
+    padding: 20px 0 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Headers: Teraz / L1 C, L1 A (Archivo gradient), L1 B (Start band + M5)
+   -------------------------------------------------------------------------- */
+.screen-header-expanded {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.layout-now .screen-header-expanded {
+  margin-bottom: 12px;
+}
+.screen-header-copy {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  padding-block: 3px;
+}
+.screen-header-eyebrow {
+  color: var(--app-crimson-ink);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.screen-header-title {
+  color: var(--app-ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 374px) {
+  .screen-header-title { font-size: 20px; }
+}
+
+.theme-toggle-btn {
+  display: inline-flex;
+  width: var(--app-touch-min);
+  height: var(--app-touch-min);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--app-border);
+  border-radius: 0;
+  background: var(--app-surface);
+  color: var(--app-muted);
+}
+.layout-card .theme-toggle-btn,
+.layout-full .theme-toggle-btn {
+  border-radius: var(--app-radius-sm);
+}
+.theme-toggle-btn:hover {
+  border-color: var(--app-muted);
+  color: var(--app-ink);
+}
+
+/* L1 A: Znak słowny Archivo z akcentem crimson→ember */
+.brand-l1a-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--app-border-faint);
+}
+.brand-l1a-mark-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.brand-l1a-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-ink);
+}
+.brand-l1a-wordmark::before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 22px;
+  flex: none;
+  background: var(--app-grad-accent);
+}
+.brand-l1a-wordmark .accent-word {
+  color: var(--app-crimson-ink);
+}
+.brand-l1a-rule {
+  height: 3px;
+  width: 72px;
+  background: var(--app-grad-accent);
+}
+.brand-tagline {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--app-muted);
+  line-height: 1.35;
+}
+.auth-screen-title-row {
+  margin-bottom: 16px;
+}
+.auth-screen-title-row .screen-header-title {
+  font-size: 24px;
+}
+@container (max-width: 374px) {
+  .auth-screen-title-row .screen-header-title { font-size: 21px; }
+}
+
+/* L1 B: Pas u góry z dekoracją jak karta Start + pomarańczowe obicia M5 w rogach */
+.brand-l1b-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px 20px 18px;
+  border-bottom: 1px solid var(--app-home-card-border);
+  background: var(--app-home-surface);
+  --m5-corner-color: var(--app-ember);
+  --m5-corner-length: 10px;
+  --m5-corner-thickness: 2px;
+  --m5-corner-inset: 7px;
+}
+.layout-full .brand-l1b-band {
+  padding: 20px 18px 18px;
+  border-bottom: 1px solid var(--app-home-card-border);
+}
+@container (min-width: 520px) {
+  .layout-full .brand-l1b-band {
+    border: 1px solid var(--app-home-card-border);
+    border-radius: var(--app-radius-sm);
+    margin-bottom: 6px;
+  }
+}
+/* Górny gradientowy pasek 2 px (jak .storm-card::after) */
+.brand-l1b-band::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  pointer-events: none;
+  background: var(--app-grad-accent);
+  z-index: 3;
+}
+/* Cztery pomarańczowe obicia M5 w rogach pasa (jak .m5-corners::before) */
+.brand-l1b-band::before {
+  content: "";
+  position: absolute;
+  inset: var(--m5-corner-inset);
+  z-index: 4;
+  pointer-events: none;
+  --m5-fill: linear-gradient(var(--m5-corner-color), var(--m5-corner-color));
+  background:
+    var(--m5-fill) left top / var(--m5-corner-length) var(--m5-corner-thickness) no-repeat,
+    var(--m5-fill) left top / var(--m5-corner-thickness) var(--m5-corner-length) no-repeat,
+    var(--m5-fill) right top / var(--m5-corner-length) var(--m5-corner-thickness) no-repeat,
+    var(--m5-fill) right top / var(--m5-corner-thickness) var(--m5-corner-length) no-repeat,
+    var(--m5-fill) left bottom / var(--m5-corner-length) var(--m5-corner-thickness) no-repeat,
+    var(--m5-fill) left bottom / var(--m5-corner-thickness) var(--m5-corner-length) no-repeat,
+    var(--m5-fill) right bottom / var(--m5-corner-length) var(--m5-corner-thickness) no-repeat,
+    var(--m5-fill) right bottom / var(--m5-corner-thickness) var(--m5-corner-length) no-repeat;
+}
+.brand-l1b-stripes {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: var(--app-storm-opacity);
+  background: repeating-linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--app-storm-line) 3%, transparent) 0 1px,
+    transparent 1px 11px
+  );
+}
+.brand-l1b-storm {
+  position: absolute;
+  top: -18px;
+  right: -14px;
+  z-index: -1;
+  width: 210px;
+  height: 185px;
+  pointer-events: none;
+  opacity: var(--app-home-storm-rest-opacity);
+}
+.brand-l1b-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+}
+.brand-l1b-copy {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  max-width: 255px;
+}
+.brand-l1b-eyebrow {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--app-ember-ink);
+}
+.brand-l1b-copy .screen-header-title {
+  font-size: 24px;
+}
+@container (max-width: 374px) {
+  .brand-l1b-copy .screen-header-title { font-size: 21px; }
+}
+
+/* --------------------------------------------------------------------------
+   Form Controls, Buttons, Alerts, Statuses, Links
+   -------------------------------------------------------------------------- */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--app-ink);
+}
+.layout-now .field-label { font-weight: 400; margin-bottom: 2px; }
+
+.field-input {
+  width: 100%;
+  min-height: var(--app-touch-min);
+  padding: 0 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 0;
+  background: var(--app-input);
+  color: var(--app-ink);
+  font-size: 16px;
+}
+.layout-card .field-input,
+.layout-full .field-input {
+  border-radius: var(--app-radius-sm);
+}
+.field-input:focus-visible {
+  border-color: var(--app-focus-ring);
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: 1px;
+}
+.field-input[aria-invalid="true"] {
+  border: 2px solid var(--app-crimson-ink);
+  padding-inline: 11px;
+}
+
+.field-hint {
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+/* Buttons — zgodne z src/components/ui/buttonStyles.ts */
+.btn {
+  display: inline-flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--app-radius-sm);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  user-select: none;
+  text-align: center;
+}
+.btn-primary {
+  background: var(--app-grad-primary);
+  color: var(--app-on-accent);
+  text-transform: uppercase;
+}
+.btn-primary:disabled {
+  background: var(--app-missed);
+  opacity: 0.45;
+}
+.btn-secondary {
+  border: 1px solid var(--app-border);
+  background: var(--app-elevated);
+  color: var(--app-ink);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--app-border);
+}
+.btn-secondary:disabled {
+  opacity: 0.45;
+}
+.btn-ghost {
+  min-height: var(--app-touch-min);
+  padding: 8px 12px;
+  background: transparent;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+.btn-ghost:hover:not(:disabled) {
+  color: var(--app-ink);
+}
+
+.google-btn-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.google-mark-svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: block;
+}
+
+/* Separator „lub” */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 16px;
+  color: var(--app-muted);
+  font-size: 14px;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--app-border);
+}
+
+/* Komunikaty statusu i błędów — „Teraz” (plain text) vs „Propozycja” (ikona + plakietka, nigdy samym kolorem) */
+.now-alert {
+  font-size: 14px;
+  color: var(--app-crimson-ink);
+}
+.now-status {
+  font-size: 14px;
+  color: var(--app-ink);
+}
+
+.feedback-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: var(--app-radius-sm);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.feedback-banner.is-error {
+  border: 1px solid var(--app-alert-border);
+  border-left: 3px solid var(--app-crimson);
+  background: var(--app-alert-bg);
+  color: var(--app-ink);
+}
+.feedback-banner.is-status {
+  border: 1px solid var(--app-status-border);
+  border-left: 3px solid var(--app-success);
+  background: var(--app-status-bg);
+  color: var(--app-ink);
+}
+.feedback-icon {
+  flex: none;
+  margin-top: 1px;
+}
+.feedback-banner.is-error .feedback-icon { color: var(--app-crimson-ink); }
+.feedback-banner.is-status .feedback-icon { color: var(--app-success-ink); }
+.feedback-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.feedback-tag-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 0;
+  font: 800 10px/1.3 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.feedback-banner.is-error .status-chip {
+  background: var(--app-crimson);
+  color: var(--app-on-accent);
+}
+.feedback-banner.is-status .status-chip {
+  border: 1px solid var(--app-success);
+  color: var(--app-success-ink);
+  background: var(--app-surface);
+}
+
+/* Verify email card specifics */
+.verify-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.verify-info {
+  font-size: 14px;
+  color: var(--app-muted);
+  line-height: 1.5;
+}
+.verify-email-plain {
+  font-size: 14px;
+  color: var(--app-ink);
+  word-break: break-all;
+}
+.verify-email-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-elevated);
+}
+.verify-email-box svg {
+  flex: none;
+  color: var(--app-crimson-ink);
+}
+.verify-email-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.verify-email-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+.verify-email-address {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--app-ink);
+  word-break: break-all;
+}
+.verify-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+/* Auth bottom links */
+.auth-links {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.auth-link-btn {
+  display: inline-flex;
+  min-height: var(--app-touch-min);
+  align-items: center;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--app-ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.auth-link-btn:hover {
+  color: var(--app-crimson-ink);
+  text-decoration: underline;
+}
+.layout-card .auth-links,
+.layout-full .auth-links {
+  padding-top: 8px;
+  border-top: 1px solid var(--app-border-faint);
+}
+
+/* Znacznik PROPOZYCJA dla nowych tekstów */
+.prop-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 4px;
+  border: 1px solid var(--app-proposal-border);
+  border-radius: 0;
+  background: var(--app-proposal-bg);
+  color: var(--app-ember-ink);
+  font: 800 9px/1.3 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+:root[data-show-proposals="false"] .prop-badge {
+  display: none;
+}
+
+.demo-toast {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--app-border);
+  font-size: 12px;
+  color: var(--app-muted);
+}
+
+/* ==========================================================================
+   Audit / Report Section
+   ========================================================================== */
+.report {
+  margin-block: 36px 48px;
+}
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.report-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+}
+.report-card h3 {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.report-card p,
+.report-card ul {
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.report-card ul { padding-inline-start: 18px; }
+.report-card li + li { margin-top: 6px; }
+.report-card strong { color: var(--app-ink); }
+.report-card code,
+td code {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: var(--app-elevated);
+  color: var(--app-ink);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.table-wrap {
+  margin-top: 14px;
+  overflow-x: auto;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+}
+table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+th, td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--app-border);
+  vertical-align: top;
+}
+thead th {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+  background: var(--app-elevated);
+}
+tbody tr:last-child > * { border-bottom: 0; }
+tbody td { color: var(--app-muted); }
+tbody th { color: var(--app-ink); font-weight: 600; }
+
+.footer {
+  border-top: 1px solid var(--app-border);
+  padding-block: 14px 28px;
+  font-size: 12px;
+  color: var(--app-muted);
+}
+
+/* ==========================================================================
+   Motion & Reduced Motion
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .btn,
+  .theme-toggle-btn,
+  .choice span,
+  .auth-link-btn {
+    transition:
+      transform var(--motion-fast) var(--ease-standard),
+      color var(--motion-fast) var(--ease-standard),
+      background-color var(--motion-fast) var(--ease-standard),
+      border-color var(--motion-fast) var(--ease-standard);
+  }
+  .btn:not(:disabled):active {
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Responsive Lab Controls
+   ========================================================================== */
+@media (min-width: 1080px) {
+  .controls {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .lab-section { scroll-margin-top: 185px; }
+}
+
+@media (max-width: 900px) {
+  .comparison-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .control-group.span-2 { grid-column: 1 / -1; }
+  .choices.is-wrap {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .report-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .wrap { width: calc(100% - 20px); }
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+  .choices.is-wrap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Przejdź do treści</a>
+
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <span class="lab-wordmark">Combat Training · Design Lab</span>
+    <nav class="lab-nav" aria-label="Sekcje makiety">
+      <a href="#teraz">Teraz</a>
+      <a href="#propozycja">Propozycja</a>
+      <a href="#wszystkie-stany">Wszystkie 5 stanów</a>
+      <a href="#raport">Źródła tekstów i decyzje</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <header class="intro">
+    <p class="intro-eyebrow">features/auth · AuthFrame + AuthFormPage + VerifyEmailPage</p>
+    <h1>Ekrany wejścia — pierwsze wrażenie</h1>
+    <p>Porównanie obecnego widoku („Teraz”) z wariantami marki (L1), układu na telefonie (L2) oraz pozycji przycisku Google (L3). Przełączaj stany, motyw jasny/ciemny oraz szerokości telefonu 360 px i 390 px. Linki i przełącznik motywu w podglądach są interaktywne.</p>
+  </header>
+
+  <form class="controls" id="lab-controls" aria-label="Przełączniki makiety">
+    <fieldset class="control-group span-2">
+      <legend class="control-label">L1 · Marka i pierwsze wrażenie</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="l1" value="a" checked><span><b>A</b> Archivo + gradient</span></label>
+        <label class="choice"><input type="radio" name="l1" value="b"><span><b>B</b> Pas Start + M5</span></label>
+        <label class="choice"><input type="radio" name="l1" value="c"><span><b>C</b> Jak dziś</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="control-group">
+      <legend class="control-label">L2 · Układ na telefonie</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="l2" value="a" checked><span><b>A</b> Karta</span></label>
+        <label class="choice"><input type="radio" name="l2" value="b"><span><b>B</b> Pełna szer.</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="control-group">
+      <legend class="control-label">L3 · Logowanie Google</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="l3" value="a" checked><span><b>A</b> Nad formularzem</span></label>
+        <label class="choice"><input type="radio" name="l3" value="b"><span><b>B</b> Pod formularzem</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="control-group">
+      <legend class="control-label">Motyw</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="theme" value="dark" checked><span>Ciemny</span></label>
+        <label class="choice"><input type="radio" name="theme" value="light"><span>Jasny</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="control-group">
+      <legend class="control-label">Szerokość podglądu</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="viewport" value="390" checked><span>390 px</span></label>
+        <label class="choice"><input type="radio" name="viewport" value="360"><span>360 px</span></label>
+        <label class="choice"><input type="radio" name="viewport" value="desktop"><span>Desktop</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="control-group span-full">
+      <legend class="control-label">Stan ekranu (w porównaniu poniżej)</legend>
+      <div class="choices is-wrap">
+        <label class="choice"><input type="radio" name="state" value="login" checked><span>Logowanie</span></label>
+        <label class="choice"><input type="radio" name="state" value="register"><span>Rejestracja</span></label>
+        <label class="choice"><input type="radio" name="state" value="error"><span>Błąd hasła</span></label>
+        <label class="choice"><input type="radio" name="state" value="reset"><span>Reset wysłany</span></label>
+        <label class="choice"><input type="radio" name="state" value="verify"><span>Weryfikacja e-maila</span></label>
+      </div>
+    </fieldset>
+
+    <div class="controls-footer">
+      <div class="combo-summary" id="combo-summary" role="status" aria-live="polite"></div>
+      <label class="proposal-toggle">
+        <input type="checkbox" id="toggle-proposals" checked>
+        <span>Pokaż znaczniki PROPOZYCJA</span>
+      </label>
+    </div>
+  </form>
+
+  <!-- Główna sekcja: Teraz vs Propozycja -->
+  <section class="lab-section" id="porownanie" aria-labelledby="compare-heading">
+    <div class="section-head">
+      <h2 id="compare-heading">Teraz vs Propozycja</h2>
+      <p id="compare-sub">Zestawienie bieżącego ekranu z kodu i wybranej kombinacji L1 · L2 · L3</p>
+    </div>
+    <div class="comparison-grid">
+      <section class="device-column" id="teraz" aria-labelledby="heading-teraz">
+        <h3 class="column-heading" id="heading-teraz"><span>Teraz</span><small>Obecny wygląd w kodzie</small></h3>
+        <div class="device-frame" id="frame-now"></div>
+      </section>
+      <section class="device-column" id="propozycja" aria-labelledby="heading-propozycja">
+        <h3 class="column-heading" id="heading-propozycja"><span>Propozycja</span><small id="prop-col-sub">Aktywna kombinacja</small></h3>
+        <div class="device-frame" id="frame-proposal"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- Przegląd wszystkich 5 stanów w aktualnej konfiguracji -->
+  <section class="lab-section" id="wszystkie-stany" aria-labelledby="all-states-heading">
+    <div class="section-head">
+      <h2 id="all-states-heading">Wszystkie 5 stanów · <span id="all-states-combo">L1 A · L2 A · L3 A</span></h2>
+      <p>Pełna ścieżka wejścia w wybranym wariancie, motywie i szerokości ekranu</p>
+    </div>
+    <div class="all-states-grid" id="all-states-grid"></div>
+  </section>
+
+  <!-- Źródła tekstów, nowe teksty i decyzje projektowe -->
+  <section class="lab-section report" id="raport" aria-labelledby="report-heading">
+    <div class="section-head">
+      <h2 id="report-heading">Źródła tekstów i decyzje</h2>
+      <p>Odniesienie do <code>combat-training-app</code> (gałąź <code>main</code>, commit <code>62d5357</code>) i <code>docs/design-system.md</code></p>
+    </div>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Źródła tekstów w makiecie">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Tekst w makiecie</th>
+            <th scope="col">Źródło w kodzie</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Combat Training</th>
+            <td><code>src/features/auth/authLabels.ts</code> · <code>authLabels.brand</code></td>
+            <td>Z kodu</td>
+          </tr>
+          <tr>
+            <th scope="row">Zaloguj się / Utwórz konto / Nie pamiętasz hasła?</th>
+            <td><code>authLabels.login</code>, <code>register</code>, <code>forgotPassword</code></td>
+            <td>Z kodu</td>
+          </tr>
+          <tr>
+            <th scope="row">Adres e-mail / Hasło / Co najmniej 8 znaków.</th>
+            <td><code>authLabels.email</code>, <code>password</code>, <code>passwordHint</code></td>
+            <td>Z kodu</td>
+          </tr>
+          <tr>
+            <th scope="row">Kontynuuj z Google / lub</th>
+            <td><code>authLabels.continueWithGoogle</code>, <code>alternativeSignIn</code> + <code>GoogleMark.tsx</code> (<code>public/icons/google-g.svg</code>)</td>
+            <td>Z kodu</td>
+          </tr>
+          <tr>
+            <th scope="row">Nieprawidłowy adres e-mail lub hasło.</th>
+            <td><code>authLabels.errors.invalidCredential</code> (mapowane w <code>mapAuthError.ts</code>)</td>
+            <td>Z kodu</td>
+          </tr>
+          <tr>
+            <th scope="row">Reset hasła / Wyślij link do resetu hasła / Jeśli konto istnieje, wysłaliśmy link</th>
+            <td><code>authLabels.resetTitle</code>, <code>reset</code>, <code>resetSent</code></td>
+            <td>Z kodu</td>
+          </tr>
+          <tr>
+            <th scope="row">Potwierdź adres e-mail / Otwórz link z wiadomości weryfikacyjnej, a następnie potwierdź poniżej. / Wysłaliśmy wiadomość weryfikacyjną. / Potwierdziłem adres / Wyślij ponownie / Wyślij ponownie za N s / Wyloguj</th>
+            <td><code>authLabels.verifyTitle</code>, <code>verifyInfo</code>, <code>verificationSent</code>, <code>checkVerification</code>, <code>resend</code>, <code>resendWait</code>, <code>logout</code></td>
+            <td>Z kodu</td>
+          </tr>
+          <tr>
+            <th scope="row">Włącz jasny motyw / Włącz ciemny motyw (aria-label)</th>
+            <td><code>src/components/layout/ThemeToggle.tsx</code></td>
+            <td>Z kodu</td>
+          </tr>
+          <tr>
+            <th scope="row">Dziennik treningów sportów walki</th>
+            <td>Podpis pod znakiem słownym w L1 A (pierwsze wrażenie)</td>
+            <td><span class="prop-badge">PROPOZYCJA</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Błąd / Wysłano</th>
+            <td>Krótkie etykiety tekstowe w prostokątnych plakietkach przy ikonie błędu i statusu (status nigdy samym kolorem)</td>
+            <td><span class="prop-badge">PROPOZYCJA</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Adres konta</th>
+            <td>Etykieta nad ramką adresu e-mail na ekranie weryfikacji (<code>VerifyEmailPage</code>)</td>
+            <td><span class="prop-badge">PROPOZYCJA</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="report-grid">
+      <article class="report-card">
+        <h3>L1 · Marka (pierwsze wrażenie)</h3>
+        <ul>
+          <li><strong>L1 A (Archivo + crimson→ember):</strong> Znak słowny w Archivo 900 z gradientowym słupkiem i linią <code>--app-grad-accent</code>. Sam tekst używa <code>--app-ink</code> i <code>--app-crimson-ink</code> zamiast <code>background-clip: text</code> na gradiencie, bo pomarańczowy żar <code>#f0753a</code> nie spełnia kontrastu 4,5:1 w jasnym motywie.</li>
+          <li><strong>L1 B (Pas Start + M5):</strong> Przenosi charakterystyczną burzę SVG (<code>StormDecoration.tsx</code>), ukośny deseń i 2 px linię gradientu na górę ekranu wejścia oraz dodaje 4 narożniki M5 w kolorze <code>--app-ember</code>. <em>Uwaga systemowa:</em> <code>docs/design-system.md</code> obecnie ogranicza obicia M5 wyłącznie do stepperów i odtwarzacza — wybór L1 B wymagałby dopisania wyjątku przez właściciela.</li>
+          <li><strong>L1 C (Jak dziś):</strong> Zachowuje obecny <code>ScreenHeader</code> (H1 C) z nadlinią Inter 11 px i przełącznikiem motywu po prawej.</li>
+        </ul>
+      </article>
+
+      <article class="report-card">
+        <h3>L2 · Układ i L3 · Google</h3>
+        <ul>
+          <li><strong>L2 A (Karta na środku):</strong> Spójna ramka 1 px z promieniem 4 px (dziś 0 px). Na 360 px zostawia 288 px szerokości na pola (po 16 px marginesu i 20 px paddingu).</li>
+          <li><strong>L2 B (Pełna szerokość na telefonie):</strong> Usuwa podwójne ramki na 360/390 px, dając 328 px szerokości pól na 360 px i naturalne, pełnoekranowe odczucie PWA (na desktopie kolumna nadal ma maks. 448 px).</li>
+          <li><strong>L3 A (Google nad formularzem):</strong> Przyspiesza wejście jednym stuknięciem bez wpisywania hasła; w resecie hasła i weryfikacji e-maila przycisk Google nadal nie występuje (zgodnie z <code>AuthFormPage.tsx</code>).</li>
+          <li><strong>Przycisk Google:</strong> Dokładna kopia <code>GoogleMark.tsx</code> (<code>public/icons/google-g.svg</code>, 20×20) w wariancie <code>secondary</code> — bez innych logotypów firm.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">Combat Training · design-lab/login · tokeny CSS z docs/design-system.md · 28.11.2026</div>
+</footer>
+
+<script>
+'use strict';
+
+/* Dokładne teksty z combat-training-app/src/features/auth/authLabels.ts */
+const AUTH_LABELS = {
+  brand: 'Combat Training',
+  login: 'Zaloguj się',
+  register: 'Utwórz konto',
+  forgotPassword: 'Nie pamiętasz hasła?',
+  resetTitle: 'Reset hasła',
+  reset: 'Wyślij link do resetu hasła',
+  resetSent: 'Jeśli konto istnieje, wysłaliśmy link',
+  verifyTitle: 'Potwierdź adres e-mail',
+  verifyInfo: 'Otwórz link z wiadomości weryfikacyjnej, a następnie potwierdź poniżej.',
+  resend: 'Wyślij ponownie',
+  resendWait: (seconds) => `Wyślij ponownie za ${seconds} s`,
+  verificationSent: 'Wysłaliśmy wiadomość weryfikacyjną.',
+  checkVerification: 'Potwierdziłem adres',
+  logout: 'Wyloguj',
+  email: 'Adres e-mail',
+  password: 'Hasło',
+  continueWithGoogle: 'Kontynuuj z Google',
+  alternativeSignIn: 'lub',
+  passwordHint: 'Co najmniej 8 znaków.',
+  invalidCredential: 'Nieprawidłowy adres e-mail lub hasło.',
+};
+
+/* Nowe proponowane mikro-teksty — zawsze jawnie oznaczone badge'em PROPOZYCJA */
+const PROPOSED_LABELS = {
+  tagline: 'Dziennik treningów sportów walki',
+  errorTag: 'Błąd',
+  statusTag: 'Wysłano',
+  accountEmailLabel: 'Adres konta',
+};
+
+const DEMO_EMAIL = 'zawodnik@example.invalid';
+
+const STATES = [
+  { id: 'login', label: 'Logowanie', title: AUTH_LABELS.login, hasGoogle: true },
+  { id: 'register', label: 'Rejestracja', title: AUTH_LABELS.register, hasGoogle: true },
+  { id: 'error', label: 'Błąd złego hasła', title: AUTH_LABELS.login, hasGoogle: true },
+  { id: 'reset', label: 'Reset hasła wysłany', title: AUTH_LABELS.resetTitle, hasGoogle: false },
+  { id: 'verify', label: 'Prośba o weryfikację e-maila', title: AUTH_LABELS.verifyTitle, hasGoogle: false },
+];
+
+const L1_DESC = {
+  a: 'Znak słowny Archivo z akcentem crimson→ember',
+  b: 'Pas u góry z dekoracją Start i obiciami M5 w rogach',
+  c: 'Nagłówek jak dziś (nadlinia Combat Training)',
+};
+const L2_DESC = {
+  a: 'Karta na środku (radius 4 px)',
+  b: 'Bez karty, pełna szerokość na telefonie',
+};
+const L3_DESC = {
+  a: 'Google nad formularzem + separator „lub”',
+  b: 'Google pod formularzem',
+};
+
+/* Inline SVG — bez emoji, dokładnie z kodu aplikacji */
+const ICONS = {
+  sun: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
+  moon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/></svg>`,
+  /* Dokładny plik public/icons/google-g.svg z GoogleMark.tsx */
+  google: `<svg class="google-mark-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`,
+  alert: `<svg class="feedback-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v5"/><path d="M12 17h.01"/></svg>`,
+  check: `<svg class="feedback-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m8 12 3 3 5-6"/></svg>`,
+  mail: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m4 7 8 6 8-6"/></svg>`,
+};
+
+let svgUid = 0;
+function stormSvg() {
+  svgUid += 1;
+  const gId = `storm-grad-${svgUid}`;
+  const fId = `storm-glow-${svgUid}`;
+  return `<svg aria-hidden="true" focusable="false" class="brand-l1b-storm" viewBox="0 0 320 310" fill="none">
+    <defs>
+      <linearGradient id="${gId}" x1="50" y1="20" x2="280" y2="280" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="var(--app-ember)" stop-opacity="0.9"/>
+        <stop offset="45%" stop-color="var(--app-home-storm-crimson)" stop-opacity="0.6"/>
+        <stop offset="100%" stop-color="var(--app-home-surface)" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="${fId}" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="6" result="blur"/>
+        <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+      </filter>
+    </defs>
+    <path d="M190 10 L130 115 L175 115 L105 235 L215 130 L165 130 L220 10 Z" fill="url(#${gId})" filter="url(#${fId})"/>
+    <path d="M225 35 L178 120 L212 120 L155 210 L240 130 L205 130 L248 35 Z" fill="var(--app-ember)" opacity="0.3"/>
+    <circle cx="215" cy="50" r="1.5" fill="var(--app-ember)" opacity="0.8"/>
+    <circle cx="120" cy="180" r="1" fill="var(--app-home-storm-spark)" opacity="0.7"/>
+    <circle cx="160" cy="90" r="2" fill="var(--app-home-primary-ink)" opacity="0.4"/>
+  </svg>`;
+}
+
+const root = document.documentElement;
+let resendDeadline = 0;
+let resendTimerId = null;
+
+function propBadge() {
+  return `<span class="prop-badge">PROPOZYCJA</span>`;
+}
+
+function renderThemeToggle() {
+  const isDark = root.dataset.theme === 'dark';
+  const label = isDark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw';
+  return `<button type="button" class="theme-toggle-btn" data-action="toggle-theme" aria-label="${label}">
+    ${isDark ? ICONS.sun : ICONS.moon}
+    <span class="sr-only">${label}</span>
+  </button>`;
+}
+
+function renderGoogleBlock() {
+  return `<button type="button" class="btn btn-secondary" data-demo-msg="Przekierowanie do logowania Google (demo)">
+    <span class="google-btn-content">${ICONS.google}<span>${AUTH_LABELS.continueWithGoogle}</span></span>
+  </button>`;
+}
+
+function renderDivider() {
+  return `<div class="auth-divider" aria-hidden="true">${AUTH_LABELS.alternativeSignIn}</div>`;
+}
+
+function renderHeader(title, l1Variant, isNow) {
+  if (isNow || l1Variant === 'c') {
+    return {
+      topBand: '',
+      innerHeader: `<header class="screen-header-expanded">
+        <div class="screen-header-copy">
+          <div class="screen-header-eyebrow">${AUTH_LABELS.brand}</div>
+          <h4 class="screen-header-title">${title}</h4>
+        </div>
+        ${renderThemeToggle()}
+      </header>`,
+    };
+  }
+
+  if (l1Variant === 'a') {
+    return {
+      topBand: '',
+      innerHeader: `<header class="brand-l1a-head">
+        <div class="brand-l1a-mark-wrap">
+          <div class="brand-l1a-wordmark"><span>Combat</span> <span class="accent-word">Training</span></div>
+          <span class="brand-l1a-rule" aria-hidden="true"></span>
+          <p class="brand-tagline">${PROPOSED_LABELS.tagline} ${propBadge()}</p>
+        </div>
+        ${renderThemeToggle()}
+      </header>
+      <div class="auth-screen-title-row">
+        <h4 class="screen-header-title">${title}</h4>
+      </div>`,
+    };
+  }
+
+  /* L1 B: Pas u góry z dekoracją jak karta Start + pomarańczowe obicia M5 w rogach */
+  return {
+    topBand: `<header class="brand-l1b-band">
+      <div class="brand-l1b-stripes" aria-hidden="true"></div>
+      ${stormSvg()}
+      <div class="brand-l1b-grid">
+        <div class="brand-l1b-copy">
+          <div class="brand-l1b-eyebrow">${AUTH_LABELS.brand}</div>
+          <h4 class="screen-header-title">${title}</h4>
+        </div>
+        ${renderThemeToggle()}
+      </div>
+    </header>`,
+    innerHeader: '',
+  };
+}
+
+function renderFeedback(kind, text, isNow) {
+  if (isNow) {
+    return kind === 'error'
+      ? `<p role="alert" class="now-alert">${text}</p>`
+      : `<p role="status" class="now-status">${text}</p>`;
+  }
+  const icon = kind === 'error' ? ICONS.alert : ICONS.check;
+  const tag = kind === 'error' ? PROPOSED_LABELS.errorTag : PROPOSED_LABELS.statusTag;
+  const role = kind === 'error' ? 'alert' : 'status';
+  return `<div role="${role}" class="feedback-banner is-${kind}">
+    ${icon}
+    <div class="feedback-copy">
+      <div class="feedback-tag-row">
+        <span class="status-chip">${tag}</span>
+        ${propBadge()}
+      </div>
+      <span>${text}</span>
+    </div>
+  </div>`;
+}
+
+function getResendRemaining() {
+  if (!resendDeadline) return 0;
+  return Math.max(0, Math.ceil((resendDeadline - Date.now()) / 1000));
+}
+
+function renderVerifyBody(isNow) {
+  const remaining = getResendRemaining();
+  const resendText = remaining > 0 ? AUTH_LABELS.resendWait(remaining) : AUTH_LABELS.resend;
+
+  const emailBlock = isNow
+    ? `<p class="verify-email-plain">${DEMO_EMAIL}</p>`
+    : `<div class="verify-email-box">
+        ${ICONS.mail}
+        <div class="verify-email-meta">
+          <span class="verify-email-label">${PROPOSED_LABELS.accountEmailLabel} ${propBadge()}</span>
+          <span class="verify-email-address">${DEMO_EMAIL}</span>
+        </div>
+      </div>`;
+
+  return `<div class="verify-stack">
+    <p class="verify-info">${AUTH_LABELS.verifyInfo}</p>
+    ${emailBlock}
+    ${renderFeedback('status', AUTH_LABELS.verificationSent, isNow)}
+    <div class="verify-actions">
+      <button type="button" class="btn btn-primary" data-demo-msg="Sprawdzono status weryfikacji (demo)">${AUTH_LABELS.checkVerification}</button>
+      <button type="button" class="btn btn-secondary tabular-nums" data-action="resend-verify" ${remaining > 0 ? 'disabled' : ''}>${resendText}</button>
+      <button type="button" class="btn btn-ghost" data-switch-state="login">${AUTH_LABELS.logout}</button>
+    </div>
+  </div>`;
+}
+
+function renderAuthFormBody(stateId, l3Variant, isNow, scopeId) {
+  const isRegister = stateId === 'register';
+  const isError = stateId === 'error';
+  const isReset = stateId === 'reset';
+  const showGoogle = !isReset;
+  const googleOnTop = !isNow && l3Variant === 'a';
+
+  const emailVal = (isError || isReset) ? DEMO_EMAIL : '';
+  const passVal = isError ? 'haslo123' : '';
+  const submitLabel = isReset ? AUTH_LABELS.reset : isRegister ? AUTH_LABELS.register : AUTH_LABELS.login;
+
+  const emailId = `${scopeId}-email`;
+  const passId = `${scopeId}-pass`;
+  const hintId = `${scopeId}-hint`;
+
+  const googleSectionTop = showGoogle && googleOnTop ? `${renderGoogleBlock()}${renderDivider()}` : '';
+  const googleSectionBottom = showGoogle && !googleOnTop ? `${renderDivider()}${renderGoogleBlock()}` : '';
+
+  const formHtml = `<form class="auth-form" data-demo-form="${stateId}" novalidate>
+    <div class="field-group">
+      <label class="field-label" for="${emailId}">${AUTH_LABELS.email}</label>
+      <input id="${emailId}" class="field-input" type="email" autocomplete="email" value="${emailVal}" ${isError ? 'aria-invalid="true"' : ''}>
+    </div>
+    ${!isReset ? `<div class="field-group">
+      <label class="field-label" for="${passId}">${AUTH_LABELS.password}</label>
+      <input id="${passId}" class="field-input" type="password" autocomplete="${isRegister ? 'new-password' : 'current-password'}" value="${passVal}" ${isError ? 'aria-invalid="true"' : ''} ${isRegister ? `aria-describedby="${hintId}"` : ''}>
+      ${isRegister ? `<p id="${hintId}" class="field-hint">${AUTH_LABELS.passwordHint}</p>` : ''}
+    </div>` : ''}
+    ${isError ? renderFeedback('error', AUTH_LABELS.invalidCredential, isNow) : ''}
+    ${isReset ? renderFeedback('status', AUTH_LABELS.resetSent, isNow) : ''}
+    <button type="submit" class="btn btn-primary">${submitLabel}</button>
+  </form>`;
+
+  const navHtml = `<nav class="auth-links" aria-label="${AUTH_LABELS.login}">
+    ${(isRegister || isReset) ? `<button type="button" class="auth-link-btn" data-switch-state="login">${AUTH_LABELS.login}</button>` : ''}
+    ${(!isRegister && !isReset) ? `
+      <button type="button" class="auth-link-btn" data-switch-state="register">${AUTH_LABELS.register}</button>
+      <button type="button" class="auth-link-btn" data-switch-state="reset">${AUTH_LABELS.forgotPassword}</button>
+    ` : ''}
+  </nav>`;
+
+  return `${googleSectionTop}${formHtml}${googleSectionBottom}${navHtml}`;
+}
+
+function renderScreenFrame({ stateId, isNow, l1, l2, l3, scopeId, captionTitle }) {
+  const stateObj = STATES.find((s) => s.id === stateId);
+  const vp = root.dataset.viewport === 'desktop' ? 'Desktop (640 px)' : `${root.dataset.viewport} px`;
+  const tagHtml = isNow
+    ? `<span class="device-tag is-now">Teraz</span>`
+    : `<span class="device-tag is-prop">Propozycja</span>`;
+  const layoutClass = isNow ? 'layout-now' : (l2 === 'a' ? 'layout-card' : 'layout-full');
+  const header = renderHeader(stateObj.title, l1, isNow);
+  const bodyContent = stateId === 'verify'
+    ? renderVerifyBody(isNow)
+    : renderAuthFormBody(stateId, l3, isNow, scopeId);
+
+  const metaText = isNow
+    ? `AuthFrame · ${vp}`
+    : `L1 ${l1.toUpperCase()} · L2 ${l2.toUpperCase()} · L3 ${l3.toUpperCase()} · ${vp}`;
+
+  return `<div class="device-bar">
+    <span class="device-bar-title">${tagHtml}<span>${captionTitle || stateObj.label}</span></span>
+    <span class="device-meta">${metaText}</span>
+  </div>
+  <div class="auth-viewport ${layoutClass}">
+    <div class="auth-shell">
+      ${header.topBand}
+      <div class="auth-body">
+        ${header.innerHeader}
+        ${bodyContent}
+        <p class="demo-toast" data-toast hidden role="status"></p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderAll() {
+  const l1 = root.dataset.l1;
+  const l2 = root.dataset.l2;
+  const l3 = root.dataset.l3;
+  const stateId = root.dataset.state;
+  const vp = root.dataset.viewport === 'desktop' ? 'Desktop' : `${root.dataset.viewport} px`;
+  const themeLabel = root.dataset.theme === 'dark' ? 'Ciemny' : 'Jasny';
+
+  const comboCode = `L1 ${l1.toUpperCase()} · L2 ${l2.toUpperCase()} · L3 ${l3.toUpperCase()}`;
+  document.getElementById('combo-summary').innerHTML = `
+    <span class="combo-pill">${comboCode}</span>
+    <span><strong>${vp} · ${themeLabel}:</strong> ${L1_DESC[l1]} · ${L2_DESC[l2]} · ${L3_DESC[l3]}.</span>
+  `;
+  document.getElementById('all-states-combo').textContent = `${comboCode} · ${vp}`;
+  document.getElementById('prop-col-sub').textContent = `${comboCode} · ${vp}`;
+
+  document.getElementById('frame-now').innerHTML = renderScreenFrame({
+    stateId,
+    isNow: true,
+    l1: 'c',
+    l2: 'a',
+    l3: 'b',
+    scopeId: 'now',
+  });
+
+  document.getElementById('frame-proposal').innerHTML = renderScreenFrame({
+    stateId,
+    isNow: false,
+    l1,
+    l2,
+    l3,
+    scopeId: 'prop',
+  });
+
+  document.getElementById('all-states-grid').innerHTML = STATES.map((st) => `
+    <div class="device-column">
+      <div class="device-frame">
+        ${renderScreenFrame({
+          stateId: st.id,
+          isNow: false,
+          l1,
+          l2,
+          l3,
+          scopeId: `grid-${st.id}`,
+          captionTitle: st.label,
+        })}
+      </div>
+    </div>
+  `).join('');
+}
+
+function swapTheme(nextTheme) {
+  root.setAttribute('data-theme-changing', '');
+  root.dataset.theme = nextTheme;
+  const radio = document.querySelector(`input[name="theme"][value="${nextTheme}"]`);
+  if (radio) radio.checked = true;
+  renderAll();
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
+      root.removeAttribute('data-theme-changing');
+    });
+  });
+}
+
+function setState(nextState) {
+  root.dataset.state = nextState;
+  const radio = document.querySelector(`input[name="state"][value="${nextState}"]`);
+  if (radio) radio.checked = true;
+  renderAll();
+}
+
+function startResendCooldown() {
+  resendDeadline = Date.now() + 60_000;
+  renderAll();
+  if (resendTimerId) window.clearInterval(resendTimerId);
+  resendTimerId = window.setInterval(() => {
+    if (getResendRemaining() <= 0) {
+      resendDeadline = 0;
+      window.clearInterval(resendTimerId);
+      resendTimerId = null;
+    }
+    renderAll();
+  }, 1000);
+}
+
+/* Obsługa formularza przełączników */
+document.getElementById('lab-controls').addEventListener('change', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) return;
+  if (target.id === 'toggle-proposals') {
+    root.dataset.showProposals = String(target.checked);
+    return;
+  }
+  if (target.name === 'theme') {
+    swapTheme(target.value);
+    return;
+  }
+  if (['l1', 'l2', 'l3', 'viewport', 'state'].includes(target.name)) {
+    root.dataset[target.name] = target.value;
+    renderAll();
+  }
+});
+
+/* Interaktywność wewnątrz podglądów (przełącznik motywu, linki, demo akcji) */
+document.addEventListener('click', (event) => {
+  const btn = event.target.closest('button');
+  if (!btn) return;
+
+  if (btn.dataset.action === 'toggle-theme') {
+    swapTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+    return;
+  }
+  if (btn.dataset.action === 'resend-verify') {
+    startResendCooldown();
+    return;
+  }
+  if (btn.dataset.switchState) {
+    setState(btn.dataset.switchState);
+    return;
+  }
+  if (btn.dataset.demoMsg) {
+    const shell = btn.closest('.auth-shell');
+    const toast = shell?.querySelector('[data-toast]');
+    if (toast) {
+      toast.textContent = btn.dataset.demoMsg;
+      toast.hidden = false;
+    }
+  }
+});
+
+document.addEventListener('submit', (event) => {
+  const form = event.target.closest('form[data-demo-form]');
+  if (!form) return;
+  event.preventDefault();
+  const mode = form.dataset.demoForm;
+  if (mode === 'login') {
+    setState('error');
+  } else if (mode === 'register') {
+    setState('verify');
+  } else if (mode === 'reset') {
+    const shell = form.closest('.auth-shell');
+    const toast = shell?.querySelector('[data-toast]');
+    if (toast) {
+      toast.textContent = AUTH_LABELS.resetSent;
+      toast.hidden = false;
+    }
+  } else if (mode === 'error') {
+    const shell = form.closest('.auth-shell');
+    const toast = shell?.querySelector('[data-toast]');
+    if (toast) {
+      toast.textContent = AUTH_LABELS.invalidCredential;
+      toast.hidden = false;
+    }
+  }
+});
+
+renderAll();
+</script>
+</body>
+</html>
