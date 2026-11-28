@@ -109,7 +109,8 @@ test('wraps the long workout summary title before the saved badge at 200% text s
       return range.getClientRects().length
     })).toBeGreaterThan(1)
     const [headerBox, titleBox, savedBox] = await Promise.all([header.boundingBox(), heading.boundingBox(), saved.boundingBox()])
-    expect(titleBox!.x + titleBox!.width).toBeLessThan(savedBox!.x)
+    if (size === '200%') expect(savedBox!.y + savedBox!.height).toBeLessThan(titleBox!.y)
+    else expect(titleBox!.x + titleBox!.width).toBeLessThan(savedBox!.x)
     expect(savedBox!.x + savedBox!.width).toBeLessThanOrEqual(headerBox!.x + headerBox!.width)
     if (process.env.HEADERS_H1C_SCREENSHOTS === '1') {
       await page.screenshot({ path: info.outputPath(`plan-summary-${size.replace('%', '')}.png`) })

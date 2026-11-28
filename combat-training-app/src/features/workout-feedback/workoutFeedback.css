@@ -58,7 +58,6 @@
 .screen-header-action .feedback-badge {
   font-family: var(--font-sans);
   font-size: 0.625rem;
-  overflow-wrap: anywhere;
   white-space: normal;
 }
 
