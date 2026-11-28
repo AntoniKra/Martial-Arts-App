@@ -1,0 +1,2913 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Laboratorium Designu – Trening spoza aplikacji (Wpis ręczny)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================================
+       TOKENS & THEMING (1:1 z kreator-final.html & design-system.md)
+       ========================================================================= */
+    :root,
+    :root[data-theme='dark'] {
+      color-scheme: dark;
+      --app-bg: #0b0b0d;
+      --app-surface: #161618;
+      --app-elevated: #1d1d20;
+      --app-border: #2a2a2e;
+      --app-border-faint: rgba(255, 255, 255, 0.08);
+      --app-ink: #f4f4f1;
+      --app-muted: #a7a7aa;
+      --app-faint: #85858a;
+      --app-crimson: #c1122f;
+      --app-crimson-hi: #d91535;
+      --app-crimson-ink: #ef5d6e;
+      --app-on-accent: #f4f4f1;
+      --app-ember: #f0753a;
+      --app-ember-ink: #f0753a;
+      --app-success: #3fb56b;
+      --app-success-ink: #8fd8a8;
+      --app-missed: #4a4a4f;
+      --app-nav: #111113;
+      --app-radius-sm: 4px;
+      --app-touch-min: 44px;
+      --app-focus-ring: #ef5d6e;
+
+      /* Dyscypliny (ciemny motyw) */
+      --app-discipline-boxing: #e8a030;
+      --app-discipline-kickboxing: #6baf8a;
+      --app-discipline-muay-thai: #f06b82;
+      --app-discipline-k1: #7b9fd4;
+      --app-discipline-mma-striking: #a7a7aa;
+
+      --app-grad-primary: linear-gradient(120deg, #b8102a 0%, #d4152f 55%, #c8341a 100%);
+      --app-grad-accent: linear-gradient(90deg, #c1122f 0%, #f0753a 100%);
+      --app-grad-bar-current: linear-gradient(180deg, #f0753a 0%, #d4152f 25%, #9e0d24 100%);
+      --app-grad-plus: linear-gradient(150deg, #e0263f 0%, #b8102a 55%, #8e0b20 100%);
+    }
+
+    :root[data-theme='light'] {
+      color-scheme: light;
+      --app-bg: #f1f1ef;
+      --app-surface: #ffffff;
+      --app-elevated: #e8e8e5;
+      --app-border: #c9c9c5;
+      --app-border-faint: rgba(0, 0, 0, 0.08);
+      --app-ink: #111113;
+      --app-muted: #5f5f63;
+      --app-faint: #66666a;
+      --app-crimson: #b5122b;
+      --app-crimson-hi: #c1122f;
+      --app-crimson-ink: #a01027;
+      --app-on-accent: #f4f4f1;
+      --app-ember: #f0753a;
+      --app-ember-ink: #9a370e;
+      --app-success: #286243;
+      --app-success-ink: #286243;
+      --app-missed: #c9c9c5;
+      --app-nav: #ffffff;
+      --app-radius-sm: 4px;
+      --app-touch-min: 44px;
+      --app-focus-ring: #b5122b;
+
+      /* Dyscypliny (jasny motyw) */
+      --app-discipline-boxing: #87520c;
+      --app-discipline-kickboxing: #286243;
+      --app-discipline-muay-thai: #b5122b;
+      --app-discipline-k1: #365d91;
+      --app-discipline-mma-striking: #5f5f63;
+
+      --app-grad-primary: linear-gradient(120deg, #a01027 0%, #b5122b 55%, #c24b10 100%);
+      --app-grad-accent: linear-gradient(90deg, #a01027 0%, #c24b10 100%);
+      --app-grad-bar-current: linear-gradient(180deg, #c24b10 0%, #b5122b 25%, #7a0c1d 100%);
+      --app-grad-plus: linear-gradient(150deg, #c1122f 0%, #a01027 55%, #7a0c1d 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: #060608;
+      color: #e2e2e6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================================================================
+       LAB HEADER & KONTROLKI WARIANTÓW (M1–M4)
+       ========================================================================= */
+    .lab-header {
+      background: #0f0f13;
+      border-bottom: 1px solid #23232a;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+    .lab-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .lab-title-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lab-title {
+      font-family: 'Archivo', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+    .lab-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      background: rgba(193, 18, 47, 0.2);
+      border: 1px solid rgba(193, 18, 47, 0.45);
+      color: #ff6b81;
+      border-radius: var(--app-radius-sm);
+    }
+    .contrast-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      border-radius: var(--app-radius-sm);
+    }
+
+    .lab-theme-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ctrl-pill-group {
+      display: inline-flex;
+      background: #17171d;
+      border: 1px solid #282832;
+      border-radius: var(--app-radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+    .ctrl-pill {
+      background: transparent;
+      border: none;
+      color: #92929c;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .ctrl-pill:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .ctrl-pill.is-active {
+      background: #2b2b36;
+      color: #ffffff;
+    }
+    .ctrl-pill.is-active-crimson {
+      background: #b8102a;
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Pasek wariantów M1..M4 */
+    .lab-variants-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #202028;
+    }
+    .var-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+    .var-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #a7a7aa;
+      white-space: nowrap;
+    }
+    .var-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 5px;
+      border-radius: 2px;
+      background: #252530;
+      color: var(--app-ember);
+      font-family: 'Archivo', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    /* Belka informacyjna podsumowania */
+    .lab-chosen {
+      margin: 10px 20px 0;
+      padding: 10px 14px;
+      border: 1px solid var(--app-border, #2a2a2e);
+      border-left: 3px solid #f0753a;
+      font: 600 12px/1.5 Inter, sans-serif;
+      color: #c9c9cc;
+      background: #121214;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .lab-chosen b { color: #f4f4f1; }
+
+    /* =========================================================================
+       GŁÓWNY WIDOK: TELEFONY OBOK SIEBIE
+       ========================================================================= */
+    .stage-container {
+      flex: 1;
+      padding: 24px 20px 60px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: auto;
+    }
+    .phones-grid {
+      display: flex;
+      gap: 32px;
+      align-items: flex-start;
+      max-width: 100%;
+    }
+    .phone-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .phone-meta {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .phone-meta-badge {
+      font-family: 'Archivo', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 10px;
+      border-radius: 2px;
+    }
+    .phone-meta-badge.badge-empty {
+      background: rgba(167, 167, 170, 0.15);
+      color: #d4d4d8;
+      border: 1px solid rgba(167, 167, 170, 0.35);
+    }
+    .phone-meta-badge.badge-populated {
+      background: rgba(193, 18, 47, 0.2);
+      color: #ef5d6e;
+      border: 1px solid rgba(193, 18, 47, 0.4);
+    }
+    .phone-meta-badge.badge-error {
+      background: rgba(220, 38, 38, 0.25);
+      color: #fca5a5;
+      border: 1px solid rgba(220, 38, 38, 0.55);
+    }
+    .phone-meta-desc {
+      font-size: 11px;
+      color: #8c8c94;
+    }
+
+    /* Obudowa telefonu — brak wewnętrznego scrolla, pełna wysokość */
+    .phone-device {
+      width: 390px;
+      min-height: 844px;
+      height: auto;
+      border-radius: 36px;
+      border: 4px solid #1c1c20;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px #282830;
+      background: var(--app-bg);
+      color: var(--app-ink);
+      position: relative;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      transition: width 0.2s ease;
+    }
+    .phone-device.viewport-360 {
+      width: 360px;
+    }
+
+    /* Notch & status bar */
+    .phone-notch {
+      width: 120px;
+      height: 28px;
+      background: #000000;
+      border-radius: 0 0 14px 14px;
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
+    .phone-status-bar {
+      height: 28px;
+      padding: 4px 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--app-ink);
+      flex-shrink: 0;
+    }
+    .phone-status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Wnętrze ekranu */
+    .screen-content {
+      padding: 12px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    /* Pasek górny (Top App Bar) */
+    .top-app-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: var(--app-touch-min);
+      gap: 8px;
+      position: relative;
+      width: 100%;
+    }
+    .top-bar-action {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: var(--app-ink);
+      cursor: pointer;
+      flex-shrink: 0;
+      border-radius: var(--app-radius-sm);
+      padding: 0;
+      transition: color 0.15s ease;
+    }
+    .top-bar-action:hover {
+      color: var(--app-crimson-ink);
+    }
+    .top-bar-title {
+      flex: 1;
+      font-family: 'Archivo', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--app-ink);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 4px;
+    }
+    .viewport-360 .top-bar-title {
+      font-size: 13px;
+      letter-spacing: 0.01em;
+    }
+    .top-bar-right-slot {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    /* Alert poprzedniego treningu (Jak ostatnio...) */
+    .previous-workout-banner {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-left: 3px solid var(--app-ember);
+      border-radius: var(--app-radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .prev-text {
+      font-size: 12px;
+      color: var(--app-ink);
+      line-height: 1.35;
+    }
+    .prev-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--app-ember);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .btn-use-prev {
+      min-height: 36px;
+      padding: 0 10px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      color: var(--app-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-radius: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn-use-prev:hover {
+      background: var(--app-surface);
+      border-color: var(--app-ember);
+      color: var(--app-ember);
+    }
+
+    /* Sekcje formularza */
+    .form-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .section-label {
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--app-ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-hint {
+      font-size: 11.5px;
+      color: var(--app-muted);
+      line-height: 1.35;
+      font-weight: 400;
+    }
+    .field-error-msg {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--app-crimson-ink);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    /* Płytki dyscyplin (BEZ PTASZKÓW!) */
+    .discipline-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .discipline-tile {
+      min-height: var(--app-touch-min);
+      padding: 8px 10px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+    .discipline-tile:hover {
+      background: var(--app-elevated);
+    }
+    .discipline-tile.is-selected {
+      border: 2px solid var(--app-crimson);
+      background: color-mix(in srgb, var(--app-crimson) 12%, var(--app-surface));
+      color: var(--app-ink);
+    }
+    .has-error .discipline-grid {
+      border: 1px solid var(--app-crimson-ink);
+      padding: 4px;
+      border-radius: var(--app-radius-sm);
+    }
+    .disc-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--app-border);
+      flex-shrink: 0;
+    }
+    .discipline-tile.is-selected .disc-indicator {
+      background: var(--app-crimson);
+      box-shadow: 0 0 6px rgba(193, 18, 47, 0.6);
+    }
+
+    /* =========================================================================
+       WARIANT M2: DATA
+       ========================================================================= */
+    /* M2-A: Siatka 8 dni (Dziś + 7 wstecz, 4 kolumny po 2 rzędy na 360/390 px) */
+    .days-grid-m2a {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .day-card-m2a {
+      min-height: 48px;
+      padding: 6px 4px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .day-card-m2a:hover {
+      background: var(--app-elevated);
+      border-color: var(--app-ember);
+    }
+    .day-card-m2a.is-selected {
+      border: 2px solid var(--app-ember);
+      background: color-mix(in srgb, var(--app-ember) 15%, var(--app-surface));
+    }
+    .day-name {
+      font-family: 'Archivo', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--app-faint);
+    }
+    .day-card-m2a.is-selected .day-name {
+      color: var(--app-ember);
+    }
+    .day-date {
+      font-family: 'Archivo', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--app-ink);
+    }
+
+    /* M2-B: Standardowe pole daty z przyciskami [Dziś] [Wczoraj] */
+    .date-input-row-m2b {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .input-date-native {
+      flex: 1;
+      height: 44px;
+      min-height: 44px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 10px;
+      outline: none;
+    }
+    .input-date-native:focus {
+      border-color: var(--app-focus-ring);
+    }
+    .has-error .input-date-native {
+      border-color: var(--app-crimson-ink);
+    }
+    .btn-quick-day {
+      min-height: 44px;
+      padding: 0 12px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      color: var(--app-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-radius: var(--app-radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn-quick-day:hover {
+      border-color: var(--app-ember);
+      color: var(--app-ember);
+    }
+    .btn-quick-day.is-active {
+      background: color-mix(in srgb, var(--app-ember) 15%, var(--app-surface));
+      border: 2px solid var(--app-ember);
+      color: var(--app-ink);
+    }
+
+    /* M2-C: 3 kafelki: Dziś / Wczoraj / Inny dzień */
+    .days-trio-m2c {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .day-pill-m2c {
+      min-height: 44px;
+      padding: 8px 4px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--app-ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .day-pill-m2c:hover {
+      background: var(--app-elevated);
+      border-color: var(--app-ember);
+    }
+    .day-pill-m2c.is-selected {
+      border: 2px solid var(--app-ember);
+      background: color-mix(in srgb, var(--app-ember) 15%, var(--app-surface));
+    }
+    .custom-date-container-m2c {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Ostrzeżenie: trening sprzed >= 3 dni (RPE z pamięci) */
+    .recall-warning-box {
+      background: rgba(240, 117, 58, 0.08);
+      border: 1px dashed var(--app-ember);
+      border-radius: var(--app-radius-sm);
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--app-ink);
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .recall-warning-box svg {
+      color: var(--app-ember);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* =========================================================================
+       WARIANT M3: CZAS I CZĘŚCI ZAJĘĆ
+       ========================================================================= */
+    /* Części zajęć (technique, pads, bag, sparring, conditioning, other - BEZ PTASZKÓW!) */
+    .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .part-tile {
+      min-height: 52px;
+      padding: 8px 10px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+    .part-tile:hover {
+      background: var(--app-elevated);
+    }
+    .part-tile.is-selected {
+      border: 2px solid var(--app-crimson);
+      background: color-mix(in srgb, var(--app-crimson) 12%, var(--app-surface));
+    }
+    .part-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .part-title {
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--app-ink);
+    }
+    .part-desc {
+      font-size: 10.5px;
+      color: var(--app-muted);
+      line-height: 1.25;
+    }
+    .part-checkbox-indicator {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid var(--app-border);
+      border-radius: 2px;
+      background: var(--app-elevated);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .part-tile.is-selected .part-checkbox-indicator {
+      border-color: var(--app-crimson);
+      background: var(--app-crimson);
+    }
+    .part-tile.is-selected .part-checkbox-indicator::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: #ffffff;
+      border-radius: 1px;
+    }
+
+    /* M3-A: Stepper N4C z obiciami narożnymi M5 */
+    .stepper-card-n4c {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 10px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .stepper-card-n4c .stepper-lbl {
+      font-family: 'Archivo', sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--app-faint);
+    }
+    .stepper-val-underlined {
+      display: inline-flex;
+      justify-content: center;
+      padding: 2px 8px 3px;
+      border-bottom: 2px solid var(--app-ember);
+      margin: 4px 0 8px;
+      cursor: pointer;
+    }
+    .stepper-val-underlined span {
+      font-family: 'Archivo', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--app-ink);
+      line-height: 1.1;
+    }
+    .stepper-btn-pair-flat {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      width: 100%;
+      max-width: 200px;
+    }
+    .btn-flat-surf {
+      min-height: 44px;
+      height: 44px;
+      background: var(--app-elevated);
+      border: none;
+      border-radius: 2px;
+      color: var(--app-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      --cc: var(--app-ember);
+      transition: background 0.15s ease;
+    }
+    .btn-flat-surf::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      pointer-events: none;
+      background:
+        linear-gradient(var(--cc),var(--cc)) left top/6px 1.5px no-repeat,
+        linear-gradient(var(--cc),var(--cc)) left top/1.5px 6px no-repeat,
+        linear-gradient(var(--cc),var(--cc)) right top/6px 1.5px no-repeat,
+        linear-gradient(var(--cc),var(--cc)) right top/1.5px 6px no-repeat,
+        linear-gradient(var(--cc),var(--cc)) left bottom/6px 1.5px no-repeat,
+        linear-gradient(var(--cc),var(--cc)) left bottom/1.5px 6px no-repeat,
+        linear-gradient(var(--cc),var(--cc)) right bottom/6px 1.5px no-repeat,
+        linear-gradient(var(--cc),var(--cc)) right bottom/1.5px 6px no-repeat;
+    }
+    .btn-flat-surf:hover {
+      background: var(--app-border);
+    }
+    .duration-presets-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .btn-duration-preset {
+      min-height: 38px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-duration-preset:hover {
+      border-color: var(--app-ember);
+      color: var(--app-ember);
+    }
+    .btn-duration-preset.is-selected {
+      border: 2px solid var(--app-crimson);
+      background: color-mix(in srgb, var(--app-crimson) 15%, var(--app-surface));
+      color: var(--app-ink);
+    }
+
+    /* M3-B: Suwak + pole minut */
+    .slider-box-m3b {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .slider-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .slider-display-val {
+      font-family: 'Archivo', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--app-ink);
+    }
+    .range-input-m3b {
+      width: 100%;
+      height: 32px;
+      accent-color: var(--app-crimson);
+      cursor: pointer;
+    }
+    .slider-ticks-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--app-muted);
+      font-family: 'Archivo', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* M3-C: Części jako lista z czasem przy każdej pozycji */
+    .parts-list-timed-m3c {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .part-row-timed {
+      min-height: 50px;
+      padding: 8px 10px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .part-row-timed.is-active {
+      border-color: var(--app-crimson);
+      background: color-mix(in srgb, var(--app-crimson) 8%, var(--app-surface));
+    }
+    .part-timed-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .part-timed-title {
+      font-family: 'Archivo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--app-ink);
+      white-space: nowrap;
+    }
+    .part-timed-mini-stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      padding: 2px;
+    }
+    .mini-step-btn {
+      width: 32px;
+      height: 32px;
+      background: transparent;
+      border: none;
+      color: var(--app-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mini-step-btn:hover {
+      color: var(--app-ember);
+    }
+    .mini-step-val {
+      font-family: 'Archivo', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+      text-align: center;
+      color: var(--app-ink);
+    }
+    .total-time-summary-banner-m3c {
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .total-time-val {
+      font-size: 16px;
+      color: var(--app-ember);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Szczegóły sparingu (intensywność i liczba rund) */
+    .sparring-box {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-left: 3px solid var(--app-crimson);
+      border-radius: var(--app-radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sparring-title {
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--app-crimson-ink);
+    }
+    .intensity-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .intensity-option {
+      min-height: 44px;
+      padding: 8px 10px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+    .intensity-option:hover {
+      border-color: var(--app-ember);
+    }
+    .intensity-option.is-selected {
+      border: 2px solid var(--app-crimson);
+      background: color-mix(in srgb, var(--app-crimson) 15%, var(--app-surface));
+    }
+    .intensity-name {
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--app-ink);
+    }
+    .intensity-desc {
+      font-size: 11px;
+      color: var(--app-muted);
+      line-height: 1.3;
+    }
+
+    /* =========================================================================
+       WARIANT M4: RPE (WYSIŁEK 0–10 - BEZ PTASZKÓW!)
+       ========================================================================= */
+    /* M4-A: Siatka 0–10 kafli w dwóch rzędach z opisami */
+    .rpe-grid-m4a {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+    .rpe-card-m4a {
+      min-height: 52px;
+      padding: 6px 2px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .rpe-card-m4a:hover {
+      background: var(--app-elevated);
+      border-color: var(--app-crimson);
+    }
+    .rpe-card-m4a.is-selected {
+      border: 2px solid var(--app-ink);
+      background: var(--app-crimson);
+      color: var(--app-on-accent);
+    }
+    .rpe-num-m4a {
+      font-family: 'Archivo', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .rpe-lbl-m4a {
+      font-size: 9.5px;
+      line-height: 1.1;
+      color: var(--app-muted);
+      max-width: 50px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rpe-card-m4a.is-selected .rpe-lbl-m4a {
+      color: var(--app-on-accent);
+      font-weight: 600;
+    }
+
+    /* M4-B: Poziomy pasek 11 segmentów z opisem wybranej wartości */
+    .rpe-bar-m4b-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rpe-selected-display-m4b {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 10px 14px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .rpe-big-val-m4b {
+      font-family: 'Archivo', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--app-ink);
+    }
+    .rpe-desc-text-m4b {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--app-ember);
+    }
+    .rpe-strip-m4b {
+      display: flex;
+      gap: 3px;
+      height: 44px;
+      touch-action: none;
+    }
+    .rpe-strip-seg {
+      flex: 1;
+      border: 1px solid var(--app-border);
+      background: var(--app-surface);
+      border-radius: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Archivo', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--app-muted);
+      transition: all 0.15s ease;
+    }
+    .rpe-strip-seg:hover {
+      border-color: var(--app-ink);
+    }
+    .rpe-strip-seg.is-active-seg {
+      border: 2px solid var(--app-ink);
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    /* M4-C: SegmentedScale dopracowane z aplikacji (BEZ PTASZKÓW!) */
+    .rpe-app-c-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rpe-center-stage {
+      text-align: center;
+      padding: 6px 0 2px;
+    }
+    .rpe-giant-number {
+      font-family: 'Archivo', sans-serif;
+      font-size: 54px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: var(--app-ink);
+    }
+    .rpe-center-desc {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--app-ink);
+      margin-top: 4px;
+      min-height: 20px;
+    }
+    .segmented-scale-track {
+      display: flex;
+      gap: 3px;
+      height: 38px;
+    }
+    .scale-brick {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      background: var(--app-surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.12s ease;
+    }
+    .scale-brick.is-selected {
+      border: 2px solid var(--app-ink);
+      box-shadow: 0 0 0 1px var(--app-crimson);
+    }
+    .scale-brick.is-selected::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--app-ink);
+      border-radius: 1px;
+    }
+    .scale-anchors-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--app-muted);
+    }
+    .rpe-stepper-pair-c {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .btn-rpe-step-c {
+      width: 58px;
+      height: 44px;
+      min-height: 44px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .btn-rpe-step-c:hover {
+      border-color: var(--app-ember);
+      color: var(--app-ember);
+    }
+
+    /* Pole notatki (do 1000 znaków) */
+    .note-textarea {
+      width: 100%;
+      min-height: 84px;
+      padding: 10px 12px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+    }
+    .note-textarea:focus {
+      border-color: var(--app-focus-ring);
+    }
+    .prev-notes-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .btn-prev-note-chip {
+      background: var(--app-surface);
+      border: 1px dashed var(--app-border);
+      border-radius: 2px;
+      padding: 6px 10px;
+      text-align: left;
+      font-size: 11.5px;
+      color: var(--app-muted);
+      cursor: pointer;
+      line-height: 1.35;
+      transition: all 0.15s ease;
+    }
+    .btn-prev-note-chip:hover {
+      border-color: var(--app-ember);
+      color: var(--app-ink);
+      background: var(--app-elevated);
+    }
+
+    /* =========================================================================
+       WARIANT M1: UKŁADY (A / B / C)
+       ========================================================================= */
+    /* M1-B: Kroki 1-2-3 z paskiem postępu */
+    .steps-progress-bar-m1b {
+      display: flex;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .step-tab-m1b {
+      flex: 1;
+      min-height: 40px;
+      padding: 6px 4px;
+      background: transparent;
+      border: none;
+      color: var(--app-muted);
+      font-family: 'Archivo', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    .step-tab-m1b:not(:last-child) {
+      border-right: 1px solid var(--app-border);
+    }
+    .step-tab-m1b.is-active {
+      background: var(--app-elevated);
+      color: var(--app-ink);
+    }
+    .step-tab-m1b.is-active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--app-crimson);
+    }
+    .step-nav-buttons-m1b {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-step-prev {
+      min-height: 48px;
+      padding: 0 16px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+    .btn-step-next {
+      flex: 1;
+      min-height: 48px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-crimson);
+      color: var(--app-crimson-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-radius: var(--app-radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* M1-C: Karta podsumowania u góry + rozwijane sekcje akordeonowe */
+    .summary-card-top-m1c {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-top: 3px solid var(--app-crimson);
+      border-radius: var(--app-radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .summary-card-title {
+      font-family: 'Archivo', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--app-faint);
+    }
+    .summary-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .summary-tag {
+      font-family: 'Archivo', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 2px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      color: var(--app-ink);
+    }
+    .summary-tag.tag-accent {
+      border-color: var(--app-crimson);
+      color: var(--app-crimson-ink);
+    }
+    .accordion-header-m1c {
+      min-height: 48px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      user-select: none;
+      margin-bottom: 6px;
+    }
+    .acc-header-title {
+      font-family: 'Archivo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--app-ink);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .acc-header-sub {
+      font-size: 11px;
+      color: var(--app-muted);
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      text-transform: none;
+    }
+    .acc-chevron {
+      color: var(--app-muted);
+      font-size: 12px;
+      transition: transform 0.15s ease;
+    }
+    .is-acc-collapsed .acc-chevron {
+      transform: rotate(-90deg);
+    }
+
+    /* Przycisk ze ściętym rogiem (N6-D z kreatora: 12 px chamfer) */
+    .btn-submit-chamfer {
+      width: 100%;
+      min-height: 50px;
+      background: var(--app-grad-primary);
+      border: none;
+      color: var(--app-on-accent);
+      font-family: 'Archivo', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+      box-shadow: 0 4px 14px rgba(184, 16, 42, 0.4);
+      transition: transform 0.1s ease;
+      margin-top: 8px;
+    }
+    .btn-submit-chamfer:active {
+      transform: scale(0.98);
+    }
+    .btn-cancel-ghost {
+      width: 100%;
+      min-height: 44px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--app-muted);
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s ease;
+    }
+    .btn-cancel-ghost:hover {
+      color: var(--app-ink);
+    }
+
+    /* Dolny pasek nawigacji (1:1 z postep-final / kreator) */
+    .bottom-nav-bar {
+      margin-top: auto;
+      background: var(--app-nav);
+      border-top: 1px solid var(--app-border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: 60px;
+      flex-shrink: 0;
+      position: relative;
+      border-radius: 0 0 32px 32px;
+      align-items: center;
+    }
+    .nav-tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 100%;
+      background: transparent;
+      border: none;
+      color: var(--app-muted);
+      cursor: pointer;
+      padding: 6px 0;
+      text-decoration: none;
+      font-size: 10px;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+    .nav-tab-item:hover { color: var(--app-ink); }
+    .nav-tab-item.is-active { color: var(--app-crimson-ink); }
+    .nav-diamond-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      top: -12px;
+      cursor: pointer;
+    }
+    .nav-diamond-btn {
+      width: 44px;
+      height: 44px;
+      transform: rotate(45deg);
+      background: var(--app-grad-primary);
+      border: 1px solid var(--app-crimson-hi);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(184, 16, 42, 0.5);
+      cursor: pointer;
+      color: var(--app-on-accent);
+    }
+    .nav-diamond-btn svg {
+      transform: rotate(-45deg);
+    }
+    .nav-diamond-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--app-crimson-ink);
+      margin-top: 5px;
+    }
+
+    /* Toast powiadomień */
+    .lab-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1d1d24;
+      border: 1px solid var(--app-ember);
+      color: #f4f4f1;
+      padding: 10px 18px;
+      border-radius: var(--app-radius-sm);
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 1000;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      white-space: nowrap;
+    }
+    .lab-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       PASEK KONTROLNY LABORATORIUM DESIGNU (GÓRNY STICKY PANEL)
+       ========================================================================= -->
+  <header class="lab-header" role="banner">
+    <div class="lab-header-top">
+      <div class="lab-title-area">
+        <h1 class="lab-title">Trening spoza aplikacji</h1>
+        <span class="lab-badge">Laboratorium Designu</span>
+        <span class="contrast-badge">WCAG AA/AAA · Sporty walki</span>
+      </div>
+
+      <div class="lab-theme-controls">
+        <!-- Motyw Ciemny / Jasny -->
+        <div class="ctrl-pill-group" role="radiogroup" aria-label="Motyw">
+          <button type="button" class="ctrl-pill is-active" id="btnThemeDark" onclick="setTheme('dark')">Ciemny</button>
+          <button type="button" class="ctrl-pill" id="btnThemeLight" onclick="setTheme('light')">Jasny</button>
+        </div>
+
+        <!-- Szerokość 390 / 360 px -->
+        <div class="ctrl-pill-group" role="radiogroup" aria-label="Szerokość telefonu">
+          <button type="button" class="ctrl-pill is-active" id="btnVp390" onclick="setViewport(390)">390 px</button>
+          <button type="button" class="ctrl-pill" id="btnVp360" onclick="setViewport(360)">360 px</button>
+        </div>
+
+        <!-- Stan formularza: Pusty / Wypełniony / Błąd walidacji / Wszystkie 3 -->
+        <div class="ctrl-pill-group" role="radiogroup" aria-label="Stan widoku">
+          <button type="button" class="ctrl-pill is-active-crimson" id="btnStatePopulated" onclick="setLabState('populated')">Wypełniony</button>
+          <button type="button" class="ctrl-pill" id="btnStateEmpty" onclick="setLabState('empty')">Pusty</button>
+          <button type="button" class="ctrl-pill" id="btnStateError" onclick="setLabState('error')">Błąd walidacji</button>
+          <button type="button" class="ctrl-pill" id="btnStateAllThree" onclick="setLabState('allThree')">Wszystkie 3</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pasek wariantów M1–M4 -->
+    <nav class="lab-variants-nav" aria-label="Warianty makiet M1–M4">
+      <!-- M1: Układ -->
+      <div class="var-group">
+        <span class="var-num">M1</span>
+        <span class="var-title">Układ:</span>
+        <div class="ctrl-pill-group">
+          <button type="button" class="ctrl-pill is-active-crimson" id="btn-m1a" onclick="setMVariant(1, 'a')">A · Długa strona</button>
+          <button type="button" class="ctrl-pill" id="btn-m1b" onclick="setMVariant(1, 'b')">B · Kroki 1-2-3</button>
+          <button type="button" class="ctrl-pill" id="btn-m1c" onclick="setMVariant(1, 'c')">C · Karta + sekcje</button>
+        </div>
+      </div>
+
+      <!-- M2: Data -->
+      <div class="var-group">
+        <span class="var-num">M2</span>
+        <span class="var-title">Data:</span>
+        <div class="ctrl-pill-group">
+          <button type="button" class="ctrl-pill is-active-crimson" id="btn-m2a" onclick="setMVariant(2, 'a')">A · 8 dni kafle</button>
+          <button type="button" class="ctrl-pill" id="btn-m2b" onclick="setMVariant(2, 'b')">B · Pole daty</button>
+          <button type="button" class="ctrl-pill" id="btn-m2c" onclick="setMVariant(2, 'c')">C · Trio Dziś/Wcz/Inny</button>
+        </div>
+      </div>
+
+      <!-- M3: Czas i części -->
+      <div class="var-group">
+        <span class="var-num">M3</span>
+        <span class="var-title">Czas i części:</span>
+        <div class="ctrl-pill-group">
+          <button type="button" class="ctrl-pill is-active-crimson" id="btn-m3a" onclick="setMVariant(3, 'a')">A · Steppery N4C (M5)</button>
+          <button type="button" class="ctrl-pill" id="btn-m3b" onclick="setMVariant(3, 'b')">B · Suwak + pole</button>
+          <button type="button" class="ctrl-pill" id="btn-m3c" onclick="setMVariant(3, 'c')">C · Części z czasem</button>
+        </div>
+      </div>
+
+      <!-- M4: RPE -->
+      <div class="var-group">
+        <span class="var-num">M4</span>
+        <span class="var-title">RPE:</span>
+        <div class="ctrl-pill-group">
+          <button type="button" class="ctrl-pill is-active-crimson" id="btn-m4a" onclick="setMVariant(4, 'a')">A · 2 rzędy kafli</button>
+          <button type="button" class="ctrl-pill" id="btn-m4b" onclick="setMVariant(4, 'b')">B · Poziomy pasek</button>
+          <button type="button" class="ctrl-pill" id="btn-m4c" onclick="setMVariant(4, 'c')">C · Dopracowane Segmented</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Belka informacyjna -->
+  <div class="lab-chosen" id="labChosenSummary">
+    <div><b>Aktywna konfiguracja:</b> <span id="labConfigDesc">M1-A (Długa strona) · M2-A (8 dni kafle) · M3-A (Steppery N4C z obiciami M5) · M4-A (2 rzędy kafli 0–10) · Przycisk ze ściętym rogiem 45° · Bez ptaszków</span></div>
+    <div style="font-size: 11px; color: var(--app-muted);">Reguły 1:1 z <code>src/features/manual-workout</code></div>
+  </div>
+
+  <!-- =========================================================================
+       GŁÓWNA PRZESTRZEŃ: TELEFONY
+       ========================================================================= -->
+  <main class="stage-container">
+    <div class="phones-grid">
+
+      <!-- =====================================================================
+           TELEFON 1: FORMULARZ WYPEŁNIONY (DOMYŚLNY GŁÓWNY)
+           ===================================================================== -->
+      <section class="phone-column" id="colPopulated">
+        <div class="phone-meta">
+          <span class="phone-meta-badge badge-populated" id="badgePopulated">Formularz wypełniony</span>
+          <p class="phone-meta-desc">Kickboxing · Wczoraj · 90 min · Technika, Tarcze, Sparing · RPE 7</p>
+        </div>
+
+        <article class="phone-device" id="phonePopulated">
+          <div class="phone-notch"></div>
+          <header class="phone-status-bar" aria-hidden="true">
+            <span>20:45</span>
+            <div class="phone-status-icons">
+              <svg width="15" height="11" viewBox="0 0 17 11" fill="currentColor"><path d="M1 9h2V2H1v7zm4 0h2V0H5v9zm4 0h2V4H9v5zm4 0h2V6h-2v3z"/></svg>
+              <svg width="15" height="11" viewBox="0 0 16 12" fill="currentColor"><path d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-10C4.5 2 1.5 3.5 0 5.5l1.5 1.5C2.7 5.3 5.2 4 8 4s5.3 1.3 6.5 3L16 5.5C14.5 3.5 11.5 2 8 2z"/></svg>
+              <svg width="22" height="11" viewBox="0 0 25 12" fill="currentColor"><rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="3" width="13" height="6" rx="1.5"/><path d="M23 4.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+          </header>
+
+          <div class="screen-content" id="screenPopulated">
+            <!-- Pasek górny ekranu -->
+            <div class="top-app-bar">
+              <button class="top-bar-action" type="button" aria-label="Zamknij" onclick="showToast('Odrzucono formularz')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+              <h2 class="top-bar-title">Trening spoza aplikacji</h2>
+              <div class="top-bar-right-slot"></div>
+            </div>
+
+            <!-- Poprzedni trening alert -->
+            <div class="previous-workout-banner">
+              <div class="prev-text">
+                <span class="prev-kicker">Jak ostatnio</span>
+                Boks · 90 min · Technika, Tarcze
+              </div>
+              <button type="button" class="btn-use-prev" onclick="showToast('Skopiowano wartości z poprzedniego treningu')">Użyj</button>
+            </div>
+
+            <!-- KONTENER FORMULARZA DLA WARIANTU M1 -->
+            <form id="formPopulated" onsubmit="event.preventDefault(); showToast('Zapisano trening spoza aplikacji!');">
+
+              <!-- M1-B: Pasek postępu kroków (widoczny tylko w M1-B) -->
+              <div class="steps-progress-bar-m1b var-slot-m1b" style="display: none;" id="stepsBarPopulated">
+                <button type="button" class="step-tab-m1b is-active" id="popStepTab1" onclick="setStep('pop', 1)">1. Kiedy i co</button>
+                <button type="button" class="step-tab-m1b" id="popStepTab2" onclick="setStep('pop', 2)">2. Czas i zajęcia</button>
+                <button type="button" class="step-tab-m1b" id="popStepTab3" onclick="setStep('pop', 3)">3. Ocena i notatka</button>
+              </div>
+
+              <!-- M1-C: Górna karta podsumowania (widoczna tylko w M1-C) -->
+              <div class="summary-card-top-m1c var-slot-m1c" style="display: none;">
+                <div class="summary-card-title">Podsumowanie wpisu</div>
+                <div class="summary-chips-row">
+                  <span class="summary-tag tag-accent" id="popSummaryDisc">Kickboxing</span>
+                  <span class="summary-tag" id="popSummaryDate">Wczoraj (25.11)</span>
+                  <span class="summary-tag" id="popSummaryTime">90 min</span>
+                  <span class="summary-tag" id="popSummaryParts">Tech, Tarcze, Spar</span>
+                  <span class="summary-tag tag-accent" id="popSummaryRpe">RPE 7 · B. ciężko</span>
+                </div>
+              </div>
+
+              <!-- ==============================================
+                   SEKCJA 1: DATA & DYSCYPLINA
+                   ============================================== -->
+              <div class="accordion-header-m1c var-slot-m1c" style="display: none;" onclick="toggleAccSection('popGroup1Inner', this)">
+                <div class="acc-header-title">
+                  <span>1. Kiedy i dyscyplina</span>
+                  <span class="acc-header-sub">· Wczoraj, Kickboxing</span>
+                </div>
+                <span class="acc-chevron">▼</span>
+              </div>
+
+              <div class="step-group-wrap" id="popGroup1">
+                <div id="popGroup1Inner">
+                  <!-- Sekcja: Data -->
+                  <div class="form-section">
+                    <div class="section-label">
+                      <span>Data treningu</span>
+                      <span class="section-hint">Do 7 dni wstecz</span>
+                    </div>
+
+                    <!-- M2-A: Rząd 8 dni (Dziś + 7 wstecz, siatka 4x2) -->
+                    <div class="days-grid-m2a var-slot-m2a">
+                      <div class="day-card-m2a" onclick="selectDay(this, 'pop', 'Dziś (26.11)')"><span class="day-name">Dziś</span><span class="day-date">26.11</span></div>
+                      <div class="day-card-m2a is-selected" onclick="selectDay(this, 'pop', 'Wczoraj (25.11)')"><span class="day-name">Wczoraj</span><span class="day-date">25.11</span></div>
+                      <div class="day-card-m2a" onclick="selectDay(this, 'pop', 'Pon (24.11)')"><span class="day-name">Pon</span><span class="day-date">24.11</span></div>
+                      <div class="day-card-m2a" onclick="selectDay(this, 'pop', 'Nd (23.11)')"><span class="day-name">Nd</span><span class="day-date">23.11</span></div>
+                      <div class="day-card-m2a" onclick="selectDay(this, 'pop', 'Sob (22.11)')"><span class="day-name">Sob</span><span class="day-date">22.11</span></div>
+                      <div class="day-card-m2a" onclick="selectDay(this, 'pop', 'Pt (21.11)')"><span class="day-name">Pt</span><span class="day-date">21.11</span></div>
+                      <div class="day-card-m2a" onclick="selectDay(this, 'pop', 'Czw (20.11)')"><span class="day-name">Czw</span><span class="day-date">20.11</span></div>
+                      <div class="day-card-m2a" onclick="selectDay(this, 'pop', 'Śr (19.11)')"><span class="day-name">Śr</span><span class="day-date">19.11</span></div>
+                    </div>
+
+                    <!-- M2-B: Pole daty natywne + Dziś / Wczoraj -->
+                    <div class="date-input-row-m2b var-slot-m2b" style="display: none;">
+                      <input type="date" class="input-date-native" value="2026-11-25" min="2026-11-19" max="2026-11-26">
+                      <button type="button" class="btn-quick-day">Dziś</button>
+                      <button type="button" class="btn-quick-day is-active">Wczoraj</button>
+                    </div>
+
+                    <!-- M2-C: Trio Dziś / Wczoraj / Inny dzień -->
+                    <div class="var-slot-m2c" style="display: none;">
+                      <div class="days-trio-m2c">
+                        <div class="day-pill-m2c" onclick="selectTrio(this, 'pop', false)">Dziś</div>
+                        <div class="day-pill-m2c is-selected" onclick="selectTrio(this, 'pop', false)">Wczoraj</div>
+                        <div class="day-pill-m2c" onclick="selectTrio(this, 'pop', true)">Inny dzień</div>
+                      </div>
+                      <div class="custom-date-container-m2c" id="popCustomDateWrap" style="display: none;">
+                        <input type="date" class="input-date-native" value="2026-11-24" min="2026-11-19" max="2026-11-26">
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Sekcja: Dyscyplina (5 z kodu) -->
+                  <div class="form-section" style="margin-top: 14px;">
+                    <div class="section-label">
+                      <span>Dyscyplina</span>
+                    </div>
+                    <div class="discipline-grid">
+                      <div class="discipline-tile" onclick="selectDiscipline(this, 'pop', 'Boks')">
+                        <div class="disc-indicator"></div>
+                        <span>Boks</span>
+                      </div>
+                      <div class="discipline-tile is-selected" onclick="selectDiscipline(this, 'pop', 'Kickboxing')">
+                        <div class="disc-indicator"></div>
+                        <span>Kickboxing</span>
+                      </div>
+                      <div class="discipline-tile" onclick="selectDiscipline(this, 'pop', 'Muay Thai')">
+                        <div class="disc-indicator"></div>
+                        <span>Muay Thai</span>
+                      </div>
+                      <div class="discipline-tile" onclick="selectDiscipline(this, 'pop', 'K-1')">
+                        <div class="disc-indicator"></div>
+                        <span>K-1</span>
+                      </div>
+                      <div class="discipline-tile" style="grid-column: span 2;" onclick="selectDiscipline(this, 'pop', 'MMA stójka')">
+                        <div class="disc-indicator"></div>
+                        <span>MMA stójka</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Przycisk Dalej w M1-B -->
+                  <div class="step-nav-buttons-m1b var-slot-m1b" style="display: none;">
+                    <button type="button" class="btn-step-next" onclick="setStep('pop', 2)">Dalej: Czas i zajęcia →</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ==============================================
+                   SEKCJA 2: CZAS TRWANIA, CZĘŚCI ZAJĘĆ, SPARING
+                   ============================================== -->
+              <div class="accordion-header-m1c var-slot-m1c" style="display: none; margin-top: 8px;" onclick="toggleAccSection('popGroup2Inner', this)">
+                <div class="acc-header-title">
+                  <span>2. Czas i zajęcia</span>
+                  <span class="acc-header-sub">· 90 min (Tech, Tarcze, Spar)</span>
+                </div>
+                <span class="acc-chevron">▼</span>
+              </div>
+
+              <div class="step-group-wrap" id="popGroup2" style="margin-top: 16px;">
+                <div id="popGroup2Inner">
+                  <!-- Sekcja: Części zajęć (MANUAL_WORKOUT_PARTS) -->
+                  <div class="form-section">
+                    <div class="section-label">
+                      <span>Części zajęć</span>
+                      <span class="section-hint">Min. jedna</span>
+                    </div>
+
+                    <!-- Wariant standardowy dla M3-A i M3-B: kafelki części -->
+                    <div class="parts-grid var-slot-m3-tiles">
+                      <div class="part-tile is-selected" onclick="togglePart(this, 'pop', 'tech')">
+                        <div class="part-header-row">
+                          <span class="part-title">Technika</span>
+                          <div class="part-checkbox-indicator"></div>
+                        </div>
+                        <span class="part-desc">np. walka z cieniem, technika w parach</span>
+                      </div>
+                      <div class="part-tile is-selected" onclick="togglePart(this, 'pop', 'pads')">
+                        <div class="part-header-row">
+                          <span class="part-title">Tarcze</span>
+                          <div class="part-checkbox-indicator"></div>
+                        </div>
+                        <span class="part-desc">np. rundy na tarczach z trenerem</span>
+                      </div>
+                      <div class="part-tile" onclick="togglePart(this, 'pop', 'bag')">
+                        <div class="part-header-row">
+                          <span class="part-title">Worek</span>
+                          <div class="part-checkbox-indicator"></div>
+                        </div>
+                        <span class="part-desc">np. rundy na worku</span>
+                      </div>
+                      <div class="part-tile is-selected" onclick="togglePart(this, 'pop', 'sparring')">
+                        <div class="part-header-row">
+                          <span class="part-title">Sparing</span>
+                          <div class="part-checkbox-indicator"></div>
+                        </div>
+                        <span class="part-desc">np. sparing w klubie</span>
+                      </div>
+                      <div class="part-tile" onclick="togglePart(this, 'pop', 'cond')">
+                        <div class="part-header-row">
+                          <span class="part-title">Kondycja</span>
+                          <div class="part-checkbox-indicator"></div>
+                        </div>
+                        <span class="part-desc">np. bieganie, skakanka, interwały</span>
+                      </div>
+                      <div class="part-tile" onclick="togglePart(this, 'pop', 'other')">
+                        <div class="part-header-row">
+                          <span class="part-title">Inne</span>
+                          <div class="part-checkbox-indicator"></div>
+                        </div>
+                        <span class="part-desc">np. siłownia, ciężary</span>
+                      </div>
+                    </div>
+
+                    <!-- M3-C: Części jako lista z czasem przy każdej -->
+                    <div class="parts-list-timed-m3c var-slot-m3c" style="display: none;">
+                      <div class="part-row-timed is-active">
+                        <div class="part-timed-left" onclick="toggleTimedRow(this, 'pop')">
+                          <div class="part-checkbox-indicator"></div>
+                          <span class="part-timed-title">Technika</span>
+                        </div>
+                        <div class="part-timed-mini-stepper">
+                          <button type="button" class="mini-step-btn" onclick="stepMiniTime(this, -5, 'pop')">−</button>
+                          <span class="mini-step-val" data-val="30">30 min</span>
+                          <button type="button" class="mini-step-btn" onclick="stepMiniTime(this, 5, 'pop')">+</button>
+                        </div>
+                      </div>
+                      <div class="part-row-timed is-active">
+                        <div class="part-timed-left" onclick="toggleTimedRow(this, 'pop')">
+                          <div class="part-checkbox-indicator"></div>
+                          <span class="part-timed-title">Tarcze</span>
+                        </div>
+                        <div class="part-timed-mini-stepper">
+                          <button type="button" class="mini-step-btn" onclick="stepMiniTime(this, -5, 'pop')">−</button>
+                          <span class="mini-step-val" data-val="25">25 min</span>
+                          <button type="button" class="mini-step-btn" onclick="stepMiniTime(this, 5, 'pop')">+</button>
+                        </div>
+                      </div>
+                      <div class="part-row-timed">
+                        <div class="part-timed-left" onclick="toggleTimedRow(this, 'pop')">
+                          <div class="part-checkbox-indicator"></div>
+                          <span class="part-timed-title">Worek</span>
+                        </div>
+                        <div class="part-timed-mini-stepper" style="opacity: 0.4; pointer-events: none;">
+                          <button type="button" class="mini-step-btn">−</button>
+                          <span class="mini-step-val" data-val="0">0 min</span>
+                          <button type="button" class="mini-step-btn">+</button>
+                        </div>
+                      </div>
+                      <div class="part-row-timed is-active">
+                        <div class="part-timed-left" onclick="toggleTimedRow(this, 'pop')">
+                          <div class="part-checkbox-indicator"></div>
+                          <span class="part-timed-title">Sparing</span>
+                        </div>
+                        <div class="part-timed-mini-stepper">
+                          <button type="button" class="mini-step-btn" onclick="stepMiniTime(this, -5, 'pop')">−</button>
+                          <span class="mini-step-val" data-val="35">35 min</span>
+                          <button type="button" class="mini-step-btn" onclick="stepMiniTime(this, 5, 'pop')">+</button>
+                        </div>
+                      </div>
+                      <div class="part-row-timed">
+                        <div class="part-timed-left" onclick="toggleTimedRow(this, 'pop')">
+                          <div class="part-checkbox-indicator"></div>
+                          <span class="part-timed-title">Kondycja</span>
+                        </div>
+                        <div class="part-timed-mini-stepper" style="opacity: 0.4; pointer-events: none;">
+                          <button type="button" class="mini-step-btn">−</button>
+                          <span class="mini-step-val" data-val="0">0 min</span>
+                          <button type="button" class="mini-step-btn">+</button>
+                        </div>
+                      </div>
+                      <div class="part-row-timed">
+                        <div class="part-timed-left" onclick="toggleTimedRow(this, 'pop')">
+                          <div class="part-checkbox-indicator"></div>
+                          <span class="part-timed-title">Inne</span>
+                        </div>
+                        <div class="part-timed-mini-stepper" style="opacity: 0.4; pointer-events: none;">
+                          <button type="button" class="mini-step-btn">−</button>
+                          <span class="mini-step-val" data-val="0">0 min</span>
+                          <button type="button" class="mini-step-btn">+</button>
+                        </div>
+                      </div>
+                      <div class="total-time-summary-banner-m3c">
+                        <span>Łączny czas treningu</span>
+                        <span class="total-time-val" id="popM3cTotal">90 min</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Sekcja: Czas trwania (M3-A i M3-B) -->
+                  <div class="form-section var-slot-m3-duration" style="margin-top: 14px;">
+                    <div class="section-label">
+                      <span>Czas trwania</span>
+                    </div>
+
+                    <!-- M3-A: Stepper N4C z obiciami narożnymi M5 -->
+                    <div class="var-slot-m3a">
+                      <div class="stepper-card-n4c">
+                        <span class="stepper-lbl">Czas całkowity</span>
+                        <div class="stepper-val-underlined">
+                          <span id="popDurationVal">90 min</span>
+                        </div>
+                        <div class="stepper-btn-pair-flat">
+                          <button type="button" class="btn-flat-surf" aria-label="Mniej minut" onclick="stepDuration('pop', -15)">−</button>
+                          <button type="button" class="btn-flat-surf" aria-label="Więcej minut" onclick="stepDuration('pop', 15)">+</button>
+                        </div>
+                      </div>
+                      <div class="duration-presets-row">
+                        <button type="button" class="btn-duration-preset" onclick="setDuration('pop', 60)">60 min</button>
+                        <button type="button" class="btn-duration-preset is-selected" onclick="setDuration('pop', 90)">90 min</button>
+                        <button type="button" class="btn-duration-preset" onclick="setDuration('pop', 120)">120 min</button>
+                        <button type="button" class="btn-duration-preset" onclick="showToast('Możesz wpisać dowolny czas od 1 do 480 min')">Inny</button>
+                      </div>
+                    </div>
+
+                    <!-- M3-B: Suwak + pole minut -->
+                    <div class="slider-box-m3b var-slot-m3b" style="display: none;">
+                      <div class="slider-top-row">
+                        <span class="section-hint">Czas w minutach</span>
+                        <span class="slider-display-val" id="popSliderVal">90 min</span>
+                      </div>
+                      <input type="range" class="range-input-m3b" min="15" max="240" step="15" value="90" oninput="updateSlider('pop', this.value)">
+                      <div class="slider-ticks-row">
+                        <span>15 min</span>
+                        <span>60 min</span>
+                        <span>120 min</span>
+                        <span>240 min</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Szczegóły sparingu (warunkowe, gdy zaznaczono sparing) -->
+                  <div class="sparring-box" id="popSparringBox" style="margin-top: 14px;">
+                    <div class="sparring-title">Szczegóły sparingu</div>
+                    <div class="form-section">
+                      <span class="section-label" style="font-size: 11px;">Intensywność sparingu</span>
+                      <div class="intensity-options-list">
+                        <div class="intensity-option" onclick="selectIntensity(this)">
+                          <span class="intensity-name">Lekki</span>
+                          <span class="intensity-desc">Luźna wymiana, ciosy bez siły</span>
+                        </div>
+                        <div class="intensity-option is-selected" onclick="selectIntensity(this)">
+                          <span class="intensity-name">Techniczny</span>
+                          <span class="intensity-desc">Kontrolowana siła, praca nad konkretnymi elementami</span>
+                        </div>
+                        <div class="intensity-option" onclick="selectIntensity(this)">
+                          <span class="intensity-name">Twardy</span>
+                          <span class="intensity-desc">Pełne tempo i siła, jak w walce</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="form-section" style="margin-top: 6px;">
+                      <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <span class="section-label" style="font-size: 11px;">Liczba rund (opcjonalnie)</span>
+                        <div class="part-timed-mini-stepper">
+                          <button type="button" class="mini-step-btn" onclick="stepRounds('pop', -1)">−</button>
+                          <span class="mini-step-val" id="popRoundsVal">4</span>
+                          <button type="button" class="mini-step-btn" onclick="stepRounds('pop', 1)">+</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Przyciski kroków w M1-B -->
+                  <div class="step-nav-buttons-m1b var-slot-m1b" style="display: none;">
+                    <button type="button" class="btn-step-prev" onclick="setStep('pop', 1)">← Wstecz</button>
+                    <button type="button" class="btn-step-next" onclick="setStep('pop', 3)">Dalej: Ocena i notatka →</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ==============================================
+                   SEKCJA 3: RPE (WYSIŁEK) & NOTATKA
+                   ============================================== -->
+              <div class="accordion-header-m1c var-slot-m1c" style="display: none; margin-top: 8px;" onclick="toggleAccSection('popGroup3Inner', this)">
+                <div class="acc-header-title">
+                  <span>3. Ocena i notatka</span>
+                  <span class="acc-header-sub">· RPE 7 (B. ciężko)</span>
+                </div>
+                <span class="acc-chevron">▼</span>
+              </div>
+
+              <div class="step-group-wrap" id="popGroup3" style="margin-top: 16px;">
+                <div id="popGroup3Inner">
+                  <!-- Sekcja RPE -->
+                  <div class="form-section">
+                    <div class="section-label">
+                      <span>Wysiłek (RPE)</span>
+                      <span class="section-hint">Oceń cały trening, nie ostatnią rundę</span>
+                    </div>
+
+                    <!-- M4-A: Skala 0–10 kafli w dwóch rzędach z opisami (BEZ PTASZKÓW!) -->
+                    <div class="rpe-grid-m4a var-slot-m4a">
+                      <div class="rpe-card-m4a" onclick="selectRpeGrid(this, 0, 'pop')"><span class="rpe-num-m4a">0</span><span class="rpe-lbl-m4a">Odpoczynek</span></div>
+                      <div class="rpe-card-m4a" onclick="selectRpeGrid(this, 1, 'pop')"><span class="rpe-num-m4a">1</span><span class="rpe-lbl-m4a">B. lekko</span></div>
+                      <div class="rpe-card-m4a" onclick="selectRpeGrid(this, 2, 'pop')"><span class="rpe-num-m4a">2</span><span class="rpe-lbl-m4a">Lekko</span></div>
+                      <div class="rpe-card-m4a" onclick="selectRpeGrid(this, 3, 'pop')"><span class="rpe-num-m4a">3</span><span class="rpe-lbl-m4a">Umiark.</span></div>
+                      <div class="rpe-card-m4a" onclick="selectRpeGrid(this, 4, 'pop')"><span class="rpe-num-m4a">4</span><span class="rpe-lbl-m4a">Dość ciężko</span></div>
+                      <div class="rpe-card-m4a" onclick="selectRpeGrid(this, 5, 'pop')"><span class="rpe-num-m4a">5</span><span class="rpe-lbl-m4a">Ciężko</span></div>
+                      <div class="rpe-card-m4a" onclick="selectRpeGrid(this, 6, 'pop')"><span class="rpe-num-m4a">6</span><span class="rpe-lbl-m4a">Śr/ciężko</span></div>
+                      <div class="rpe-card-m4a is-selected" onclick="selectRpeGrid(this, 7, 'pop')"><span class="rpe-num-m4a">7</span><span class="rpe-lbl-m4a">B. ciężko</span></div>
+                      <div class="rpe-card-m4a" onclick="selectRpeGrid(this, 8, 'pop')"><span class="rpe-num-m4a">8</span><span class="rpe-lbl-m4a">Bardzo+</span></div>
+                      <div class="rpe-card-m4a" onclick="selectRpeGrid(this, 9, 'pop')"><span class="rpe-num-m4a">9</span><span class="rpe-lbl-m4a">Prawie max</span></div>
+                      <div class="rpe-card-m4a" style="grid-column: span 2;" onclick="selectRpeGrid(this, 10, 'pop')"><span class="rpe-num-m4a">10</span><span class="rpe-lbl-m4a">Maksymalnie</span></div>
+                    </div>
+
+                    <!-- M4-B: Poziomy pasek z opisem wybranej wartości -->
+                    <div class="rpe-bar-m4b-wrap var-slot-m4b" style="display: none;">
+                      <div class="rpe-selected-display-m4b">
+                        <span class="rpe-big-val-m4b" id="popRpeBarVal">RPE 7</span>
+                        <span class="rpe-desc-text-m4b" id="popRpeBarDesc">Bardzo ciężko</span>
+                      </div>
+                      <div class="rpe-strip-m4b">
+                        <div class="rpe-strip-seg" style="background: rgba(193, 18, 47, 0.1);" onclick="setRpeBar('pop', 0)">0</div>
+                        <div class="rpe-strip-seg" style="background: rgba(193, 18, 47, 0.18);" onclick="setRpeBar('pop', 1)">1</div>
+                        <div class="rpe-strip-seg" style="background: rgba(193, 18, 47, 0.26);" onclick="setRpeBar('pop', 2)">2</div>
+                        <div class="rpe-strip-seg" style="background: rgba(193, 18, 47, 0.34);" onclick="setRpeBar('pop', 3)">3</div>
+                        <div class="rpe-strip-seg" style="background: rgba(193, 18, 47, 0.42);" onclick="setRpeBar('pop', 4)">4</div>
+                        <div class="rpe-strip-seg" style="background: rgba(193, 18, 47, 0.50);" onclick="setRpeBar('pop', 5)">5</div>
+                        <div class="rpe-strip-seg" style="background: rgba(193, 18, 47, 0.58);" onclick="setRpeBar('pop', 6)">6</div>
+                        <div class="rpe-strip-seg is-active-seg" style="background: rgba(193, 18, 47, 0.70);" onclick="setRpeBar('pop', 7)">7</div>
+                        <div class="rpe-strip-seg" style="background: rgba(193, 18, 47, 0.80);" onclick="setRpeBar('pop', 8)">8</div>
+                        <div class="rpe-strip-seg" style="background: rgba(193, 18, 47, 0.90);" onclick="setRpeBar('pop', 9)">9</div>
+                        <div class="rpe-strip-seg" style="background: #c1122f;" onclick="setRpeBar('pop', 10)">10</div>
+                      </div>
+                    </div>
+
+                    <!-- M4-C: SegmentedScale dopracowane z aplikacji (BEZ PTASZKÓW!) -->
+                    <div class="rpe-app-c-wrap var-slot-m4c" style="display: none;">
+                      <div class="rpe-center-stage">
+                        <div class="rpe-giant-number" id="popRpeGiant">7</div>
+                        <div class="rpe-center-desc" id="popRpeGiantDesc">Bardzo ciężko</div>
+                      </div>
+                      <div class="segmented-scale-track">
+                        <div class="scale-brick" style="background: color-mix(in srgb, var(--app-crimson) 20%, var(--app-surface));" onclick="setRpeScaleC('pop', 0)"></div>
+                        <div class="scale-brick" style="background: color-mix(in srgb, var(--app-crimson) 28%, var(--app-surface));" onclick="setRpeScaleC('pop', 1)"></div>
+                        <div class="scale-brick" style="background: color-mix(in srgb, var(--app-crimson) 36%, var(--app-surface));" onclick="setRpeScaleC('pop', 2)"></div>
+                        <div class="scale-brick" style="background: color-mix(in srgb, var(--app-crimson) 44%, var(--app-surface));" onclick="setRpeScaleC('pop', 3)"></div>
+                        <div class="scale-brick" style="background: color-mix(in srgb, var(--app-crimson) 52%, var(--app-surface));" onclick="setRpeScaleC('pop', 4)"></div>
+                        <div class="scale-brick" style="background: color-mix(in srgb, var(--app-crimson) 60%, var(--app-surface));" onclick="setRpeScaleC('pop', 5)"></div>
+                        <div class="scale-brick" style="background: color-mix(in srgb, var(--app-crimson) 68%, var(--app-surface));" onclick="setRpeScaleC('pop', 6)"></div>
+                        <div class="scale-brick is-selected" style="background: color-mix(in srgb, var(--app-crimson) 76%, var(--app-surface));" onclick="setRpeScaleC('pop', 7)"></div>
+                        <div class="scale-brick" style="background: color-mix(in srgb, var(--app-crimson) 84%, var(--app-surface));" onclick="setRpeScaleC('pop', 8)"></div>
+                        <div class="scale-brick" style="background: color-mix(in srgb, var(--app-crimson) 92%, var(--app-surface));" onclick="setRpeScaleC('pop', 9)"></div>
+                        <div class="scale-brick" style="background: color-mix(in srgb, var(--app-crimson) 100%, var(--app-surface));" onclick="setRpeScaleC('pop', 10)"></div>
+                      </div>
+                      <div class="scale-anchors-row">
+                        <span>0 · odpoczynek</span>
+                        <span>5 · ciężko</span>
+                        <span>10 · maks.</span>
+                      </div>
+                      <div class="rpe-stepper-pair-c">
+                        <button type="button" class="btn-rpe-step-c" aria-label="Mniej RPE" onclick="stepRpeC('pop', -1)">−</button>
+                        <button type="button" class="btn-rpe-step-c" aria-label="Więcej RPE" onclick="stepRpeC('pop', 1)">+</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Notatka z treningu (do 1000 znaków) -->
+                  <div class="form-section" style="margin-top: 14px;">
+                    <div class="section-label">
+                      <span>Notatka z treningu</span>
+                      <span class="section-hint">Maks. 1000 znaków</span>
+                    </div>
+                    <textarea class="note-textarea" rows="3" placeholder="Czego się uczyłeś? Co poprawiał trener?">Praca nad low-kickiem po lewym prostym. Trener zwracał uwagę na rotację biodra i unikanie kontry prawym sierpowym.</textarea>
+                    <div class="prev-notes-chips">
+                      <span style="font-size: 11px; color: var(--app-muted); font-weight: 600;">Wcześniejsze notatki:</span>
+                      <button type="button" class="btn-prev-note-chip" onclick="applyNote('pop', this.textContent)">Pilnować prawej ręki przy lewym sierpowym</button>
+                      <button type="button" class="btn-prev-note-chip" onclick="applyNote('pop', this.textContent)">Dłuższy dystans, częściej lewy prosty przed zejściem</button>
+                    </div>
+                  </div>
+
+                  <!-- Przyciski akcji: Przycisk ze ściętym rogiem 45° -->
+                  <div style="margin-top: 16px;">
+                    <button type="submit" class="btn-submit-chamfer">
+                      <span>Zapisz trening</span>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </button>
+                    <button type="button" class="btn-cancel-ghost" onclick="showToast('Anulowano edycję')">Anuluj</button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Dolny pasek nawigacji -->
+          <footer class="bottom-nav-bar" aria-hidden="true">
+            <div class="nav-tab-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Start</div>
+            <div class="nav-tab-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Plan</div>
+            <div class="nav-diamond-slot">
+              <div class="nav-diamond-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+              <span class="nav-diamond-label">Trening</span>
+            </div>
+            <div class="nav-tab-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Postęp</div>
+            <div class="nav-tab-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</div>
+          </footer>
+        </article>
+      </section>
+
+      <!-- =====================================================================
+           TELEFON 2: FORMULARZ PUSTY (STAN NOWY WPIS)
+           ===================================================================== -->
+      <section class="phone-column" id="colEmpty" style="display: none;">
+        <div class="phone-meta">
+          <span class="phone-meta-badge badge-empty">Pusty formularz</span>
+          <p class="phone-meta-desc">Nowy wpis · Wymaga wyboru dyscypliny, części, czasu i RPE</p>
+        </div>
+
+        <article class="phone-device" id="phoneEmpty">
+          <div class="phone-notch"></div>
+          <header class="phone-status-bar" aria-hidden="true">
+            <span>20:45</span>
+            <div class="phone-status-icons">
+              <svg width="15" height="11" viewBox="0 0 17 11" fill="currentColor"><path d="M1 9h2V2H1v7zm4 0h2V0H5v9zm4 0h2V4H9v5zm4 0h2V6h-2v3z"/></svg>
+              <svg width="15" height="11" viewBox="0 0 16 12" fill="currentColor"><path d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-10C4.5 2 1.5 3.5 0 5.5l1.5 1.5C2.7 5.3 5.2 4 8 4s5.3 1.3 6.5 3L16 5.5C14.5 3.5 11.5 2 8 2z"/></svg>
+              <svg width="22" height="11" viewBox="0 0 25 12" fill="currentColor"><rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="3" width="13" height="6" rx="1.5"/><path d="M23 4.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+          </header>
+
+          <div class="screen-content">
+            <div class="top-app-bar">
+              <button class="top-bar-action" type="button" aria-label="Zamknij" onclick="showToast('Zamknięto')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+              <h2 class="top-bar-title">Trening spoza aplikacji</h2>
+              <div class="top-bar-right-slot"></div>
+            </div>
+
+            <!-- Poprzedni trening alert -->
+            <div class="previous-workout-banner">
+              <div class="prev-text">
+                <span class="prev-kicker">Jak ostatnio</span>
+                Boks · 90 min · Technika, Tarcze
+              </div>
+              <button type="button" class="btn-use-prev" onclick="showToast('Użyto parametrów poprzedniego treningu')">Użyj</button>
+            </div>
+
+            <!-- Formularz pusty -->
+            <form onsubmit="event.preventDefault(); showToast('Uzupełnij wymagane pola!');">
+              <!-- Data (domyślnie Dziś) -->
+              <div class="form-section">
+                <div class="section-label">
+                  <span>Data treningu</span>
+                  <span class="section-hint">Do 7 dni wstecz</span>
+                </div>
+                <div class="days-grid-m2a var-slot-m2a">
+                  <div class="day-card-m2a is-selected"><span class="day-name">Dziś</span><span class="day-date">26.11</span></div>
+                  <div class="day-card-m2a"><span class="day-name">Wczoraj</span><span class="day-date">25.11</span></div>
+                  <div class="day-card-m2a"><span class="day-name">Pon</span><span class="day-date">24.11</span></div>
+                  <div class="day-card-m2a"><span class="day-name">Nd</span><span class="day-date">23.11</span></div>
+                  <div class="day-card-m2a"><span class="day-name">Sob</span><span class="day-date">22.11</span></div>
+                  <div class="day-card-m2a"><span class="day-name">Pt</span><span class="day-date">21.11</span></div>
+                  <div class="day-card-m2a"><span class="day-name">Czw</span><span class="day-date">20.11</span></div>
+                  <div class="day-card-m2a"><span class="day-name">Śr</span><span class="day-date">19.11</span></div>
+                </div>
+                <div class="date-input-row-m2b var-slot-m2b" style="display: none;">
+                  <input type="date" class="input-date-native" value="2026-11-26" min="2026-11-19" max="2026-11-26">
+                  <button type="button" class="btn-quick-day is-active">Dziś</button>
+                  <button type="button" class="btn-quick-day">Wczoraj</button>
+                </div>
+                <div class="var-slot-m2c" style="display: none;">
+                  <div class="days-trio-m2c">
+                    <div class="day-pill-m2c is-selected">Dziś</div>
+                    <div class="day-pill-m2c">Wczoraj</div>
+                    <div class="day-pill-m2c">Inny dzień</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Dyscyplina (brak zaznaczenia) -->
+              <div class="form-section" style="margin-top: 14px;">
+                <div class="section-label">
+                  <span>Dyscyplina</span>
+                </div>
+                <div class="discipline-grid">
+                  <div class="discipline-tile"><div class="disc-indicator"></div><span>Boks</span></div>
+                  <div class="discipline-tile"><div class="disc-indicator"></div><span>Kickboxing</span></div>
+                  <div class="discipline-tile"><div class="disc-indicator"></div><span>Muay Thai</span></div>
+                  <div class="discipline-tile"><div class="disc-indicator"></div><span>K-1</span></div>
+                  <div class="discipline-tile" style="grid-column: span 2;"><div class="disc-indicator"></div><span>MMA stójka</span></div>
+                </div>
+              </div>
+
+              <!-- Części zajęć (brak zaznaczenia) -->
+              <div class="form-section" style="margin-top: 14px;">
+                <div class="section-label">
+                  <span>Części zajęć</span>
+                  <span class="section-hint">Zaznacz co najmniej jedną</span>
+                </div>
+                <div class="parts-grid">
+                  <div class="part-tile"><div class="part-header-row"><span class="part-title">Technika</span><div class="part-checkbox-indicator"></div></div><span class="part-desc">np. walka z cieniem, technika w parach</span></div>
+                  <div class="part-tile"><div class="part-header-row"><span class="part-title">Tarcze</span><div class="part-checkbox-indicator"></div></div><span class="part-desc">np. rundy na tarczach z trenerem</span></div>
+                  <div class="part-tile"><div class="part-header-row"><span class="part-title">Worek</span><div class="part-checkbox-indicator"></div></div><span class="part-desc">np. rundy na worku</span></div>
+                  <div class="part-tile"><div class="part-header-row"><span class="part-title">Sparing</span><div class="part-checkbox-indicator"></div></div><span class="part-desc">np. sparing w klubie</span></div>
+                  <div class="part-tile"><div class="part-header-row"><span class="part-title">Kondycja</span><div class="part-checkbox-indicator"></div></div><span class="part-desc">np. bieganie, skakanka, interwały</span></div>
+                  <div class="part-tile"><div class="part-header-row"><span class="part-title">Inne</span><div class="part-checkbox-indicator"></div></div><span class="part-desc">np. siłownia, ciężary</span></div>
+                </div>
+              </div>
+
+              <!-- Czas trwania (brak wyboru) -->
+              <div class="form-section" style="margin-top: 14px;">
+                <div class="section-label">
+                  <span>Czas trwania treningu</span>
+                </div>
+                <div class="stepper-card-n4c">
+                  <span class="stepper-lbl">Czas całkowity</span>
+                  <div class="stepper-val-underlined">
+                    <span style="color: var(--app-muted);">— min</span>
+                  </div>
+                  <div class="stepper-btn-pair-flat">
+                    <button type="button" class="btn-flat-surf">−</button>
+                    <button type="button" class="btn-flat-surf">+</button>
+                  </div>
+                </div>
+                <div class="duration-presets-row">
+                  <button type="button" class="btn-duration-preset">60 min</button>
+                  <button type="button" class="btn-duration-preset">90 min</button>
+                  <button type="button" class="btn-duration-preset">120 min</button>
+                  <button type="button" class="btn-duration-preset">Inny</button>
+                </div>
+              </div>
+
+              <!-- RPE (brak oceny) -->
+              <div class="form-section" style="margin-top: 14px;">
+                <div class="section-label">
+                  <span>Wysiłek (RPE)</span>
+                  <span class="section-hint">Oceń cały trening</span>
+                </div>
+                <div class="rpe-grid-m4a">
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">0</span><span class="rpe-lbl-m4a">Odpoczynek</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">1</span><span class="rpe-lbl-m4a">B. lekko</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">2</span><span class="rpe-lbl-m4a">Lekko</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">3</span><span class="rpe-lbl-m4a">Umiark.</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">4</span><span class="rpe-lbl-m4a">Dość ciężko</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">5</span><span class="rpe-lbl-m4a">Ciężko</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">6</span><span class="rpe-lbl-m4a">Śr/ciężko</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">7</span><span class="rpe-lbl-m4a">B. ciężko</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">8</span><span class="rpe-lbl-m4a">Bardzo+</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">9</span><span class="rpe-lbl-m4a">Prawie max</span></div>
+                  <div class="rpe-card-m4a" style="grid-column: span 2;"><span class="rpe-num-m4a">10</span><span class="rpe-lbl-m4a">Maksymalnie</span></div>
+                </div>
+              </div>
+
+              <!-- Notatka pusta -->
+              <div class="form-section" style="margin-top: 14px;">
+                <div class="section-label">
+                  <span>Notatka z treningu</span>
+                </div>
+                <textarea class="note-textarea" rows="3" placeholder="Czego się uczyłeś? Co poprawiał trener?"></textarea>
+              </div>
+
+              <button type="submit" class="btn-submit-chamfer" style="margin-top: 16px;">
+                <span>Zapisz trening</span>
+              </button>
+            </form>
+          </div>
+
+          <footer class="bottom-nav-bar" aria-hidden="true">
+            <div class="nav-tab-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Start</div>
+            <div class="nav-tab-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Plan</div>
+            <div class="nav-diamond-slot">
+              <div class="nav-diamond-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+              <span class="nav-diamond-label">Trening</span>
+            </div>
+            <div class="nav-tab-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Postęp</div>
+            <div class="nav-tab-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</div>
+          </footer>
+        </article>
+      </section>
+
+      <!-- =====================================================================
+           TELEFON 3: BŁĄD WALIDACJI (DOKŁADNE KOMUNIKATY Z KODU)
+           ===================================================================== -->
+      <section class="phone-column" id="colError" style="display: none;">
+        <div class="phone-meta">
+          <span class="phone-meta-badge badge-error">Błąd walidacji</span>
+          <p class="phone-meta-desc">Komunikaty błędów 1:1 z validateManualWorkout()</p>
+        </div>
+
+        <article class="phone-device" id="phoneError">
+          <div class="phone-notch"></div>
+          <header class="phone-status-bar" aria-hidden="true">
+            <span>20:45</span>
+            <div class="phone-status-icons">
+              <svg width="15" height="11" viewBox="0 0 17 11" fill="currentColor"><path d="M1 9h2V2H1v7zm4 0h2V0H5v9zm4 0h2V4H9v5zm4 0h2V6h-2v3z"/></svg>
+              <svg width="15" height="11" viewBox="0 0 16 12" fill="currentColor"><path d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-10C4.5 2 1.5 3.5 0 5.5l1.5 1.5C2.7 5.3 5.2 4 8 4s5.3 1.3 6.5 3L16 5.5C14.5 3.5 11.5 2 8 2z"/></svg>
+              <svg width="22" height="11" viewBox="0 0 25 12" fill="currentColor"><rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="3" width="13" height="6" rx="1.5"/><path d="M23 4.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+          </header>
+
+          <div class="screen-content">
+            <div class="top-app-bar">
+              <button class="top-bar-action" type="button" aria-label="Zamknij" onclick="showToast('Zamknięto')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+              <h2 class="top-bar-title">Trening spoza aplikacji</h2>
+              <div class="top-bar-right-slot"></div>
+            </div>
+
+            <!-- Baner błędu ogólnego -->
+            <div style="background: rgba(193, 18, 47, 0.15); border: 1px solid var(--app-crimson-ink); border-radius: var(--app-radius-sm); padding: 10px 12px; font-size: 12px; color: var(--app-ink);">
+              <b style="color: var(--app-crimson-ink);">Nie udało się zapisać wpisu.</b> Popraw zaznaczone pola poniżej.
+            </div>
+
+            <form onsubmit="event.preventDefault(); showToast('Formularz zawiera błędy walidacji!');">
+              <!-- Błąd 1: Data > 7 dni wstecz -->
+              <div class="form-section has-error">
+                <div class="section-label">
+                  <span style="color: var(--app-crimson-ink);">Data treningu</span>
+                </div>
+                <div class="date-input-row-m2b">
+                  <input type="date" class="input-date-native" value="2026-11-10" style="border-color: var(--app-crimson-ink);">
+                  <button type="button" class="btn-quick-day">Dziś</button>
+                  <button type="button" class="btn-quick-day">Wczoraj</button>
+                </div>
+                <p class="field-error-msg" role="alert">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  Data może być najwyżej 7 dni wstecz.
+                </p>
+              </div>
+
+              <!-- Błąd 2: Brak wybranej dyscypliny -->
+              <div class="form-section has-error" style="margin-top: 14px;">
+                <div class="section-label">
+                  <span style="color: var(--app-crimson-ink);">Dyscyplina</span>
+                </div>
+                <div class="discipline-grid" style="border: 1px dashed var(--app-crimson-ink); padding: 4px;">
+                  <div class="discipline-tile"><div class="disc-indicator"></div><span>Boks</span></div>
+                  <div class="discipline-tile"><div class="disc-indicator"></div><span>Kickboxing</span></div>
+                  <div class="discipline-tile"><div class="disc-indicator"></div><span>Muay Thai</span></div>
+                  <div class="discipline-tile"><div class="disc-indicator"></div><span>K-1</span></div>
+                  <div class="discipline-tile" style="grid-column: span 2;"><div class="disc-indicator"></div><span>MMA stójka</span></div>
+                </div>
+                <p class="field-error-msg" role="alert">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  Wybierz dyscyplinę.
+                </p>
+              </div>
+
+              <!-- Błąd 3: Brak części zajęć -->
+              <div class="form-section has-error" style="margin-top: 14px;">
+                <div class="section-label">
+                  <span style="color: var(--app-crimson-ink);">Części zajęć</span>
+                </div>
+                <div class="parts-grid" style="border: 1px dashed var(--app-crimson-ink); padding: 4px;">
+                  <div class="part-tile"><div class="part-header-row"><span class="part-title">Technika</span><div class="part-checkbox-indicator"></div></div><span class="part-desc">np. walka z cieniem, technika w parach</span></div>
+                  <div class="part-tile"><div class="part-header-row"><span class="part-title">Tarcze</span><div class="part-checkbox-indicator"></div></div><span class="part-desc">np. rundy na tarczach z trenerem</span></div>
+                  <div class="part-tile"><div class="part-header-row"><span class="part-title">Worek</span><div class="part-checkbox-indicator"></div></div><span class="part-desc">np. rundy na worku</span></div>
+                  <div class="part-tile"><div class="part-header-row"><span class="part-title">Sparing</span><div class="part-checkbox-indicator"></div></div><span class="part-desc">np. sparing w klubie</span></div>
+                  <div class="part-tile"><div class="part-header-row"><span class="part-title">Kondycja</span><div class="part-checkbox-indicator"></div></div><span class="part-desc">np. bieganie, skakanka, interwały</span></div>
+                  <div class="part-tile"><div class="part-header-row"><span class="part-title">Inne</span><div class="part-checkbox-indicator"></div></div><span class="part-desc">np. siłownia, ciężary</span></div>
+                </div>
+                <p class="field-error-msg" role="alert">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  Wybierz co najmniej jedną część zajęć (bez powtórzeń).
+                </p>
+              </div>
+
+              <!-- Błąd 4: Niepoprawny czas trwania -->
+              <div class="form-section has-error" style="margin-top: 14px;">
+                <div class="section-label">
+                  <span style="color: var(--app-crimson-ink);">Czas trwania treningu</span>
+                </div>
+                <div class="stepper-card-n4c" style="border-color: var(--app-crimson-ink);">
+                  <span class="stepper-lbl">Czas całkowity</span>
+                  <div class="stepper-val-underlined" style="border-bottom-color: var(--app-crimson-ink);">
+                    <span style="color: var(--app-crimson-ink);">0 min</span>
+                  </div>
+                  <div class="stepper-btn-pair-flat">
+                    <button type="button" class="btn-flat-surf">−</button>
+                    <button type="button" class="btn-flat-surf">+</button>
+                  </div>
+                </div>
+                <p class="field-error-msg" role="alert">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  Podaj czas trwania od 1 do 480 minut.
+                </p>
+              </div>
+
+              <!-- Błąd 5: Brak oceny RPE -->
+              <div class="form-section has-error" style="margin-top: 14px;">
+                <div class="section-label">
+                  <span style="color: var(--app-crimson-ink);">Wysiłek (RPE)</span>
+                </div>
+                <div class="rpe-grid-m4a" style="border: 1px dashed var(--app-crimson-ink); padding: 4px;">
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">0</span><span class="rpe-lbl-m4a">Odpoczynek</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">1</span><span class="rpe-lbl-m4a">B. lekko</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">2</span><span class="rpe-lbl-m4a">Lekko</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">3</span><span class="rpe-lbl-m4a">Umiark.</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">4</span><span class="rpe-lbl-m4a">Dość ciężko</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">5</span><span class="rpe-lbl-m4a">Ciężko</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">6</span><span class="rpe-lbl-m4a">Śr/ciężko</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">7</span><span class="rpe-lbl-m4a">B. ciężko</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">8</span><span class="rpe-lbl-m4a">Bardzo+</span></div>
+                  <div class="rpe-card-m4a"><span class="rpe-num-m4a">9</span><span class="rpe-lbl-m4a">Prawie max</span></div>
+                  <div class="rpe-card-m4a" style="grid-column: span 2;"><span class="rpe-num-m4a">10</span><span class="rpe-lbl-m4a">Maksymalnie</span></div>
+                </div>
+                <p class="field-error-msg" role="alert">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  Oceń wysiłek (RPE 0–10).
+                </p>
+              </div>
+
+              <button type="submit" class="btn-submit-chamfer" style="margin-top: 16px;">
+                <span>Zapisz trening</span>
+              </button>
+            </form>
+          </div>
+
+          <footer class="bottom-nav-bar" aria-hidden="true">
+            <div class="nav-tab-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Start</div>
+            <div class="nav-tab-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Plan</div>
+            <div class="nav-diamond-slot">
+              <div class="nav-diamond-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+              <span class="nav-diamond-label">Trening</span>
+            </div>
+            <div class="nav-tab-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Postęp</div>
+            <div class="nav-tab-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</div>
+          </footer>
+        </article>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast powiadomień -->
+  <div class="lab-toast" id="labToast" role="status" aria-live="polite">Powiadomienie</div>
+
+  <script>
+    // Stan wariantów M1..M4
+    const mVariants = {
+      1: 'a', // M1 układ: 'a' długa strona, 'b' kroki 1-2-3, 'c' karta + sekcje
+      2: 'a', // M2 data: 'a' 8 dni kafle, 'b' pole daty, 'c' trio
+      3: 'a', // M3 czas i części: 'a' steppery N4C M5, 'b' suwak, 'c' lista z czasem
+      4: 'a'  // M4 RPE: 'a' 2 rzędy kafli, 'b' poziomy pasek, 'c' dopracowane Segmented
+    };
+
+    let currentLabState = 'populated'; // 'populated', 'empty', 'error', 'allThree'
+    let currentStepPop = 1;
+
+    // Przełączanie wariantów M1..M4
+    function setMVariant(mIndex, variant) {
+      mVariants[mIndex] = variant;
+
+      // Aktualizacja aktywnych pigułek w nagłówku
+      ['a', 'b', 'c'].forEach(v => {
+        const btn = document.getElementById(`btn-m${mIndex}${v}`);
+        if (btn) {
+          btn.classList.toggle('is-active-crimson', v === variant);
+          btn.classList.toggle('is-active', false);
+        }
+      });
+
+      applyVariantsToDom();
+      updateLabSummaryText();
+      showToast(`Przełączono M${mIndex}: Wariant ${variant.toUpperCase()}`);
+    }
+
+    function applyVariantsToDom() {
+      // M1: Układ
+      const v1 = mVariants[1];
+      const isSteps = v1 === 'b';
+      const isAccordion = v1 === 'c';
+
+      document.querySelectorAll('.var-slot-m1b').forEach(el => el.style.display = isSteps ? 'flex' : 'none');
+      document.querySelectorAll('.var-slot-m1c').forEach(el => el.style.display = isAccordion ? 'flex' : 'none');
+
+      if (isSteps) {
+        setStep('pop', currentStepPop);
+      } else {
+        document.getElementById('popGroup1').style.display = 'block';
+        document.getElementById('popGroup2').style.display = 'block';
+        document.getElementById('popGroup3').style.display = 'block';
+        document.getElementById('popGroup1Inner').style.display = 'block';
+        document.getElementById('popGroup2Inner').style.display = 'block';
+        document.getElementById('popGroup3Inner').style.display = 'block';
+      }
+
+      // M2: Data
+      const v2 = mVariants[2];
+      document.querySelectorAll('.var-slot-m2a').forEach(el => el.style.display = v2 === 'a' ? 'grid' : 'none');
+      document.querySelectorAll('.var-slot-m2b').forEach(el => el.style.display = v2 === 'b' ? 'flex' : 'none');
+      document.querySelectorAll('.var-slot-m2c').forEach(el => el.style.display = v2 === 'c' ? 'block' : 'none');
+
+      // M3: Czas i części
+      const v3 = mVariants[3];
+      document.querySelectorAll('.var-slot-m3a').forEach(el => el.style.display = v3 === 'a' ? 'block' : 'none');
+      document.querySelectorAll('.var-slot-m3b').forEach(el => el.style.display = v3 === 'b' ? 'flex' : 'none');
+      document.querySelectorAll('.var-slot-m3c').forEach(el => el.style.display = v3 === 'c' ? 'flex' : 'none');
+      document.querySelectorAll('.var-slot-m3-tiles').forEach(el => el.style.display = v3 === 'c' ? 'none' : 'grid');
+      document.querySelectorAll('.var-slot-m3-duration').forEach(el => el.style.display = v3 === 'c' ? 'none' : 'block');
+
+      // M4: RPE
+      const v4 = mVariants[4];
+      document.querySelectorAll('.var-slot-m4a').forEach(el => el.style.display = v4 === 'a' ? 'grid' : 'none');
+      document.querySelectorAll('.var-slot-m4b').forEach(el => el.style.display = v4 === 'b' ? 'flex' : 'none');
+      document.querySelectorAll('.var-slot-m4c').forEach(el => el.style.display = v4 === 'c' ? 'flex' : 'none');
+    }
+
+    function toggleAccSection(innerId, headerEl) {
+      const inner = document.getElementById(innerId);
+      if (!inner) return;
+      const isHidden = inner.style.display === 'none';
+      inner.style.display = isHidden ? 'block' : 'none';
+      headerEl.classList.toggle('is-acc-collapsed', !isHidden);
+    }
+
+    function updateLabSummaryText() {
+      const names = {
+        1: { a: 'M1-A (Długa strona)', b: 'M1-B (Kroki 1-2-3)', c: 'M1-C (Karta + sekcje)' },
+        2: { a: 'M2-A (8 dni kafle)', b: 'M2-B (Pole daty)', c: 'M2-C (Trio Dziś/Wcz/Inny)' },
+        3: { a: 'M3-A (Steppery N4C M5)', b: 'M3-B (Suwak + pole)', c: 'M3-C (Części z czasem)' },
+        4: { a: 'M4-A (2 rzędy kafli 0–10)', b: 'M4-B (Poziomy pasek)', c: 'M4-C (Dopracowane Segmented)' }
+      };
+      const text = `${names[1][mVariants[1]]} · ${names[2][mVariants[2]]} · ${names[3][mVariants[3]]} · ${names[4][mVariants[4]]} · Przycisk ze ściętym rogiem 45° · Bez ptaszków`;
+      document.getElementById('labConfigDesc').textContent = text;
+    }
+
+    // Przełączanie kroków w M1-B
+    function setStep(prefix, stepNum) {
+      currentStepPop = stepNum;
+      const g1 = document.getElementById(prefix + 'Group1');
+      const g2 = document.getElementById(prefix + 'Group2');
+      const g3 = document.getElementById(prefix + 'Group3');
+      if (g1) g1.style.display = stepNum === 1 ? 'block' : 'none';
+      if (g2) g2.style.display = stepNum === 2 ? 'block' : 'none';
+      if (g3) g3.style.display = stepNum === 3 ? 'block' : 'none';
+
+      for (let s = 1; s <= 3; s++) {
+        const tab = document.getElementById(`${prefix}StepTab${s}`);
+        if (tab) tab.classList.toggle('is-active', s === stepNum);
+      }
+    }
+
+    // Obsługa wyboru dnia
+    function selectDay(card, prefix, dayText) {
+      const container = card.parentElement;
+      container.querySelectorAll('.day-card-m2a').forEach(c => c.classList.remove('is-selected'));
+      card.classList.add('is-selected');
+      const sumEl = document.getElementById(prefix + 'SummaryDate');
+      if (sumEl) sumEl.textContent = dayText;
+      showToast(`Wybrano datę: ${card.querySelector('.day-name').textContent} (${card.querySelector('.day-date').textContent})`);
+    }
+
+    function selectTrio(pill, prefix, isCustom) {
+      const container = pill.parentElement;
+      container.querySelectorAll('.day-pill-m2c').forEach(p => p.classList.remove('is-selected'));
+      pill.classList.add('is-selected');
+      const wrap = document.getElementById(prefix + 'CustomDateWrap');
+      if (wrap) wrap.style.display = isCustom ? 'block' : 'none';
+      const sumEl = document.getElementById(prefix + 'SummaryDate');
+      if (sumEl) sumEl.textContent = pill.textContent;
+      showToast(`Wybrano: ${pill.textContent}`);
+    }
+
+    // Wybór dyscypliny
+    function selectDiscipline(tile, prefix, discName) {
+      const container = tile.parentElement;
+      container.querySelectorAll('.discipline-tile').forEach(t => t.classList.remove('is-selected'));
+      tile.classList.add('is-selected');
+      const sumEl = document.getElementById(prefix + 'SummaryDisc');
+      if (sumEl) sumEl.textContent = discName;
+      showToast(`Dyscyplina: ${discName}`);
+    }
+
+    // Zaznaczanie części zajęć
+    function togglePart(tile, prefix, partType) {
+      tile.classList.toggle('is-selected');
+      if (partType === 'sparring') {
+        const sparBox = document.getElementById(prefix + 'SparringBox');
+        if (sparBox) {
+          sparBox.style.display = tile.classList.contains('is-selected') ? 'flex' : 'none';
+        }
+      }
+      showToast(`Część: ${tile.querySelector('.part-title').textContent} ${tile.classList.contains('is-selected') ? 'dodana' : 'usunięta'}`);
+    }
+
+    function toggleTimedRow(wrap, prefix) {
+      const row = wrap.closest('.part-row-timed');
+      row.classList.toggle('is-active');
+      const stepper = row.querySelector('.part-timed-mini-stepper');
+      if (stepper) {
+        const active = row.classList.contains('is-active');
+        stepper.style.opacity = active ? '1' : '0.4';
+        stepper.style.pointerEvents = active ? 'auto' : 'none';
+      }
+      recalcM3cTotal(prefix);
+    }
+
+    function stepMiniTime(btn, delta, prefix) {
+      const span = btn.parentElement.querySelector('.mini-step-val');
+      let current = parseInt(span.getAttribute('data-val') || '0', 10);
+      current = Math.max(0, Math.min(240, current + delta));
+      span.setAttribute('data-val', current);
+      span.textContent = current + ' min';
+      recalcM3cTotal(prefix);
+    }
+
+    function recalcM3cTotal(prefix) {
+      let total = 0;
+      document.querySelectorAll(`#screen${capitalize(prefix)} .part-row-timed.is-active .mini-step-val`).forEach(span => {
+        total += parseInt(span.getAttribute('data-val') || '0', 10);
+      });
+      const totalEl = document.getElementById(prefix + 'M3cTotal');
+      if (totalEl) totalEl.textContent = total + ' min';
+      const sumEl = document.getElementById(prefix + 'SummaryTime');
+      if (sumEl) sumEl.textContent = total + ' min';
+    }
+
+    function capitalize(s) {
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    // Stepper czasu trwania M3-A
+    function stepDuration(prefix, delta) {
+      const span = document.getElementById(prefix + 'DurationVal');
+      let current = parseInt(span.textContent || '90', 10);
+      current = Math.max(15, Math.min(480, current + delta));
+      span.textContent = current + ' min';
+      const sumEl = document.getElementById(prefix + 'SummaryTime');
+      if (sumEl) sumEl.textContent = current + ' min';
+      showToast(`Czas trwania: ${current} min`);
+    }
+
+    function setDuration(prefix, mins) {
+      const span = document.getElementById(prefix + 'DurationVal');
+      span.textContent = mins + ' min';
+      document.querySelectorAll('.btn-duration-preset').forEach(b => {
+        b.classList.toggle('is-selected', b.textContent === mins + ' min');
+      });
+      const sumEl = document.getElementById(prefix + 'SummaryTime');
+      if (sumEl) sumEl.textContent = mins + ' min';
+      showToast(`Czas trwania: ${mins} min`);
+    }
+
+    function updateSlider(prefix, val) {
+      const disp = document.getElementById(prefix + 'SliderVal');
+      if (disp) disp.textContent = val + ' min';
+      const sumEl = document.getElementById(prefix + 'SummaryTime');
+      if (sumEl) sumEl.textContent = val + ' min';
+    }
+
+    // Sparing intensywność & rundy
+    function selectIntensity(opt) {
+      const container = opt.parentElement;
+      container.querySelectorAll('.intensity-option').forEach(o => o.classList.remove('is-selected'));
+      opt.classList.add('is-selected');
+      showToast(`Intensywność sparingu: ${opt.querySelector('.intensity-name').textContent}`);
+    }
+
+    function stepRounds(prefix, delta) {
+      const span = document.getElementById(prefix + 'RoundsVal');
+      let current = parseInt(span.textContent || '4', 10);
+      current = Math.max(1, Math.min(50, current + delta));
+      span.textContent = current;
+    }
+
+    // RPE M4-A / B / C
+    const rpeBorgLabels = [
+      'Odpoczynek', 'Bardzo, bardzo lekko', 'Lekko', 'Umiarkowanie',
+      'Dość ciężko', 'Ciężko', 'Średnio / ciężko', 'Bardzo ciężko',
+      'Bardzo ciężko+', 'Prawie maksymalnie', 'Maksymalnie'
+    ];
+
+    function selectRpeGrid(card, val, prefix) {
+      const container = card.parentElement;
+      container.querySelectorAll('.rpe-card-m4a').forEach(c => c.classList.remove('is-selected'));
+      card.classList.add('is-selected');
+      const sumEl = document.getElementById(prefix + 'SummaryRpe');
+      if (sumEl) sumEl.textContent = `RPE ${val} · ${rpeBorgLabels[val]}`;
+      showToast(`RPE ${val} · ${rpeBorgLabels[val]}`);
+    }
+
+    function setRpeBar(prefix, val) {
+      document.getElementById(prefix + 'RpeBarVal').textContent = `RPE ${val}`;
+      document.getElementById(prefix + 'RpeBarDesc').textContent = rpeBorgLabels[val];
+      const segs = document.querySelectorAll(`#screen${capitalize(prefix)} .rpe-strip-seg`);
+      segs.forEach((s, i) => s.classList.toggle('is-active-seg', i === val));
+      const sumEl = document.getElementById(prefix + 'SummaryRpe');
+      if (sumEl) sumEl.textContent = `RPE ${val} · ${rpeBorgLabels[val]}`;
+      showToast(`RPE ${val} · ${rpeBorgLabels[val]}`);
+    }
+
+    let rpeScaleCVal = 7;
+    function setRpeScaleC(prefix, val) {
+      rpeScaleCVal = val;
+      document.getElementById(prefix + 'RpeGiant').textContent = val;
+      document.getElementById(prefix + 'RpeGiantDesc').textContent = rpeBorgLabels[val];
+      const bricks = document.querySelectorAll(`#screen${capitalize(prefix)} .scale-brick`);
+      bricks.forEach((b, i) => b.classList.toggle('is-selected', i === val));
+      const sumEl = document.getElementById(prefix + 'SummaryRpe');
+      if (sumEl) sumEl.textContent = `RPE ${val} · ${rpeBorgLabels[val]}`;
+      showToast(`RPE ${val} · ${rpeBorgLabels[val]}`);
+    }
+
+    function stepRpeC(prefix, delta) {
+      let next = Math.max(0, Math.min(10, rpeScaleCVal + delta));
+      setRpeScaleC(prefix, next);
+    }
+
+    function applyNote(prefix, text) {
+      const area = document.querySelector(`#screen${capitalize(prefix)} .note-textarea`);
+      if (area) {
+        area.value = text;
+        showToast('Wstawiono treść wcześniejszej notatki');
+      }
+    }
+
+    // Przełączanie stanów laboratorium (Pusty / Wypełniony / Błąd walidacji / Wszystkie 3)
+    function setLabState(state) {
+      currentLabState = state;
+
+      const colPop = document.getElementById('colPopulated');
+      const colEmp = document.getElementById('colEmpty');
+      const colErr = document.getElementById('colError');
+
+      const btnPop = document.getElementById('btnStatePopulated');
+      const btnEmp = document.getElementById('btnStateEmpty');
+      const btnErr = document.getElementById('btnStateError');
+      const btnAll = document.getElementById('btnStateAllThree');
+
+      [btnPop, btnEmp, btnErr, btnAll].forEach(b => {
+        b.classList.remove('is-active-crimson');
+        b.classList.remove('is-active');
+      });
+
+      if (state === 'allThree') {
+        colPop.style.display = 'flex';
+        colEmp.style.display = 'flex';
+        colErr.style.display = 'flex';
+        btnAll.classList.add('is-active-crimson');
+        showToast('Widok: Wszystkie 3 stany obok siebie');
+      } else if (state === 'empty') {
+        colPop.style.display = 'none';
+        colEmp.style.display = 'flex';
+        colErr.style.display = 'none';
+        btnEmp.classList.add('is-active-crimson');
+        showToast('Widok: Pusty formularz');
+      } else if (state === 'error') {
+        colPop.style.display = 'none';
+        colEmp.style.display = 'none';
+        colErr.style.display = 'flex';
+        btnErr.classList.add('is-active-crimson');
+        showToast('Widok: Błąd walidacji');
+      } else {
+        colPop.style.display = 'flex';
+        colEmp.style.display = 'none';
+        colErr.style.display = 'none';
+        btnPop.classList.add('is-active-crimson');
+        showToast('Widok: Formularz wypełniony');
+      }
+    }
+
+    // Motyw (Ciemny / Jasny)
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btnThemeDark').classList.toggle('is-active', theme === 'dark');
+      document.getElementById('btnThemeLight').classList.toggle('is-active', theme === 'light');
+      showToast(`Motyw: ${theme === 'dark' ? 'Ciemny (grafit + karmazyn)' : 'Jasny'}`);
+    }
+
+    // Szerokość telefonu (390 / 360 px)
+    function setViewport(w) {
+      document.querySelectorAll('.phone-device').forEach(dev => {
+        dev.classList.toggle('viewport-360', w === 360);
+      });
+      document.getElementById('btnVp390').classList.toggle('is-active', w === 390);
+      document.getElementById('btnVp360').classList.toggle('is-active', w === 360);
+      showToast(`Szerokość telefonu: ${w} px`);
+    }
+
+    // Toast
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('labToast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2200);
+    }
+
+    // Inicjalizacja
+    window.addEventListener('load', () => {
+      applyVariantsToDom();
+      updateLabSummaryText();
+    });
+  </script>
+</body>
+</html>

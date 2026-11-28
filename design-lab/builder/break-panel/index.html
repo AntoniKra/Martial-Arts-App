@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorium Designu – Panel „Dodaj przerwę”</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================================
+   TOKENY (te same co w kreator-final.html i src/styles/index.css)
+   ========================================================================= */
+:root, :root[data-theme='dark'] {
+  color-scheme: dark;
+  --app-bg:#0b0b0d; --app-surface:#161618; --app-elevated:#1d1d20; --app-input:#1d1d20;
+  --app-border:#2a2a2e; --app-border-faint:rgba(255,255,255,.08);
+  --app-ink:#f4f4f1; --app-muted:#a7a7aa; --app-faint:#85858a;
+  --app-crimson:#c1122f; --app-crimson-hi:#d91535; --app-crimson-ink:#ef5d6e;
+  --app-on-accent:#f4f4f1; --app-ember:#f0753a; --app-ember-ink:#f0753a;
+  --app-radius-sm:4px; --app-radius-xs:2px; --app-touch-min:44px; --app-focus-ring:#ef5d6e;
+  --app-discipline-boxing:#e8a030;
+  --app-grad-primary:linear-gradient(120deg,#b8102a 0%,#d4152f 55%,#c8341a 100%);
+  --app-grad-accent:linear-gradient(90deg,#c1122f 0%,#f0753a 100%);
+  --scrim:rgba(0,0,0,.62);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --app-bg:#f1f1ef; --app-surface:#ffffff; --app-elevated:#e8e8e5; --app-input:#ffffff;
+  --app-border:#c9c9c5; --app-border-faint:rgba(0,0,0,.08);
+  --app-ink:#111113; --app-muted:#5f5f63; --app-faint:#66666a;
+  --app-crimson:#b5122b; --app-crimson-hi:#c1122f; --app-crimson-ink:#a01027;
+  --app-on-accent:#f4f4f1; --app-ember:#f0753a; --app-ember-ink:#9a370e;
+  --app-focus-ring:#b5122b;
+  --app-discipline-boxing:#87520c;
+  --app-grad-primary:linear-gradient(120deg,#a01027 0%,#b5122b 55%,#c24b10 100%);
+  --app-grad-accent:linear-gradient(90deg,#a01027 0%,#c24b10 100%);
+  --scrim:rgba(0,0,0,.45);
+}
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body { background:#060608; color:#e2e2e6; font-family:'Inter',system-ui,-apple-system,sans-serif; min-height:100vh; display:flex; flex-direction:column; }
+button, input, textarea { font:inherit; color:inherit; }
+button { cursor:pointer; }
+:focus-visible { outline:2px solid var(--app-focus-ring); outline-offset:2px; }
+
+/* =========================================================================
+   LAB: nagłówek, pasek wariantów (chrome laboratorium, nie część aplikacji)
+   ========================================================================= */
+.lab-header { background:#0f0f13; border-bottom:1px solid #23232a; padding:12px 20px; position:sticky; top:0; z-index:100; box-shadow:0 4px 20px rgba(0,0,0,.45); }
+.lab-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.lab-row + .lab-row { margin-top:10px; padding-top:10px; border-top:1px solid #202028; }
+.lab-title { font-family:'Archivo',sans-serif; font-size:17px; font-weight:800; color:#fff; }
+.lab-badge { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; padding:3px 8px; background:rgba(193,18,47,.2); border:1px solid rgba(193,18,47,.45); color:#ff6b81; border-radius:2px; }
+.grp { display:flex; align-items:center; gap:6px; }
+.grp-t { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#a7a7aa; white-space:nowrap; }
+.grp-t b { display:inline-flex; padding:1px 5px; border-radius:2px; background:#252530; color:#f0753a; font-family:'Archivo',sans-serif; font-size:10px; font-weight:800; margin-right:4px; }
+.pills { display:inline-flex; background:#17171d; border:1px solid #282832; border-radius:2px; padding:2px; gap:2px; }
+.pill { background:transparent; border:none; color:#92929c; font-size:12px; font-weight:600; padding:6px 10px; border-radius:2px; white-space:nowrap; }
+.pill:hover { color:#fff; background:rgba(255,255,255,.05); }
+.pill.on { background:#b8102a; color:#fff; }
+.lab-guide { margin:10px 20px 0; padding:10px 14px; border:1px solid #23232c; border-left:3px solid #f0753a; background:#141418; color:#b5b5ba; font-size:12px; line-height:1.5; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:6px 18px; }
+.lab-guide b { color:#f4f4f1; }
+.lab-guide span.k { color:#f0753a; font-family:'Archivo',sans-serif; font-weight:800; margin-right:4px; }
+.stage { flex:1; padding:24px 20px 60px; display:flex; justify-content:flex-start; align-items:flex-start; overflow-x:auto; }
+.phones { display:flex; gap:32px; align-items:flex-start; margin:0 auto; }
+.phone-column { display:flex; flex-direction:column; align-items:center; gap:12px; }
+.phone-meta { text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.phone-meta-badge { font-family:'Archivo',sans-serif; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; padding:3px 10px; border-radius:2px; background:rgba(240,117,58,.2); color:#f0753a; border:1px solid rgba(240,117,58,.4); }
+.phone-meta-desc { font-size:11px; color:#8c8c94; }
+.phone-device { width:390px; min-height:844px; border-radius:36px; border:4px solid #1c1c20; box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 1px #282830; background:var(--app-bg); color:var(--app-ink); position:relative; display:flex; flex-direction:column; user-select:none; overflow:hidden; }
+.phone-device.viewport-360 { width:360px; }
+.phone-notch { width:120px; height:28px; background:#000; border-radius:0 0 14px 14px; margin:0 auto; flex-shrink:0; }
+.phone-status-bar { height:28px; padding:4px 20px 0; display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; flex-shrink:0; }
+.phone-status-icons { display:flex; align-items:center; gap:5px; }
+.screen { padding:12px 16px 24px; display:flex; flex-direction:column; gap:14px; flex:1; min-width:0; }
+
+/* =========================================================================
+   APLIKACJA: nagłówek formularza (wb-topbar) i oś planu (workoutTimeline.css)
+   ========================================================================= */
+.wb-topbar { display:flex; width:100%; min-height:44px; align-items:center; justify-content:space-between; gap:8px; }
+.wb-topbar-close { display:inline-flex; width:44px; height:44px; flex-shrink:0; align-items:center; justify-content:center; padding:0; border:0; border-radius:var(--app-radius-sm); background:transparent; color:var(--app-ink); }
+.wb-topbar-close:hover { color:var(--app-crimson-ink); }
+.wb-topbar-title { min-width:0; flex:1; padding:0 4px; overflow:hidden; font-family:'Archivo',sans-serif; font-size:15px; font-weight:800; letter-spacing:.03em; text-align:center; text-overflow:ellipsis; text-transform:uppercase; white-space:nowrap; }
+.viewport-360 .wb-topbar-title { font-size:13.5px; letter-spacing:.01em; }
+.wb-topbar-slot { display:inline-flex; min-width:44px; flex-shrink:0; align-items:center; justify-content:flex-end; }
+.wb-header-action { position:relative; display:inline-flex; height:44px; flex-shrink:0; align-items:center; justify-content:center; padding:0 14px; border:0; border-radius:0; background:transparent; color:var(--app-ember-ink); font-family:'Archivo',sans-serif; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.wb-header-action::before { content:''; position:absolute; inset:4px 0; border:2px solid var(--app-ember); }
+
+.wb-plan-card { --wb-d:var(--app-discipline-boxing); position:relative; display:flex; flex-direction:column; gap:6px; padding:12px 14px; overflow:hidden; border:1px solid var(--app-border); border-radius:var(--app-radius-sm); background:var(--app-surface); }
+.wb-plan-card::before { content:''; position:absolute; top:0; right:0; left:0; height:2px; background:var(--wb-d); }
+.wb-plan-card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.wb-discipline-chip { display:inline-flex; align-items:center; gap:5px; padding:2px 7px; border:1px solid var(--wb-d); border-radius:2px; background:color-mix(in srgb,var(--wb-d) 12%,var(--app-surface)); color:var(--wb-d); font-family:'Archivo',sans-serif; font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.wb-discipline-chip::before { content:''; width:6px; height:6px; border-radius:1px; background:currentColor; }
+.wb-plan-time { font-family:'Archivo',sans-serif; font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.wb-plan-name { font-family:'Archivo',sans-serif; font-size:18px; font-weight:800; line-height:1.2; overflow-wrap:anywhere; }
+.wb-block { display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--app-border); border-radius:var(--app-radius-sm); background:var(--app-surface); }
+.wb-block-header { display:flex; flex-direction:column; gap:6px; padding:10px 12px; border-bottom:1px solid var(--app-border); background:var(--app-elevated); }
+.wb-block-header-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.wb-block-name { min-width:0; font-family:'Archivo',sans-serif; font-size:15px; font-weight:800; overflow-wrap:anywhere; }
+.wb-block-total { font-family:'Archivo',sans-serif; font-size:14px; font-weight:800; font-variant-numeric:tabular-nums; }
+.wb-ratio-bar { display:flex; height:4px; overflow:hidden; border-radius:2px; background:var(--app-border); }
+.wb-ratio-work { background:var(--app-crimson); } .wb-ratio-rest { background:var(--app-ember); }
+.wb-ratio-labels { display:flex; justify-content:space-between; gap:8px; color:var(--app-muted); font-size:10.5px; font-variant-numeric:tabular-nums; }
+.wb-items { display:flex; flex-direction:column; list-style:none; }
+.wb-row-main { position:relative; display:flex; min-height:44px; align-items:flex-start; gap:10px; padding:9px 12px 9px 8px; }
+.wb-node { width:10px; height:10px; flex-shrink:0; margin-top:5px; border:2px solid var(--app-border); border-radius:2px; background:var(--app-surface); }
+.wb-row-text { display:flex; min-width:0; flex:1; flex-direction:column; gap:2px; }
+.wb-row-name { font-size:13.5px; font-weight:600; line-height:1.25; overflow-wrap:anywhere; }
+.wb-row-params { color:var(--app-muted); font-family:'Archivo',sans-serif; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; }
+.wb-row-toggle { display:inline-flex; width:44px; height:44px; flex-shrink:0; align-items:center; justify-content:center; align-self:center; margin:-9px -12px -9px -6px; padding:0; border:0; background:transparent; color:var(--app-muted); font-size:14px; }
+.wb-break-item { border-top:1px solid var(--app-border-faint); }
+.wb-break-item.is-active { background:var(--app-elevated); }
+.wb-break { display:flex; min-height:32px; align-items:center; gap:10px; padding:4px 12px 4px 9px; }
+.wb-break .wb-row-toggle { margin:-10px -12px -10px -6px; }
+.wb-diamond { width:8px; height:8px; flex-shrink:0; border:1.5px solid var(--app-ember); background:var(--app-bg); transform:rotate(45deg); margin:0 1px; }
+.wb-break-body { display:flex; min-width:0; flex:1; }
+.wb-break-text { display:flex; min-width:0; align-items:baseline; gap:6px; }
+.wb-break-title { color:var(--app-faint); font-family:'Archivo',sans-serif; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.wb-break-time { color:var(--app-ember-ink); font-family:'Archivo',sans-serif; font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; }
+.wb-block-footer { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--app-border); background:var(--app-surface); }
+.wb-footer-action { display:flex; min-width:0; min-height:44px; align-items:center; justify-content:center; gap:6px; padding:10px; border:0; background:transparent; color:var(--app-muted); font-family:'Archivo',sans-serif; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+.wb-footer-action:first-child { border-right:1px solid var(--app-border); }
+.wb-footer-action[aria-expanded='true'] { background:var(--app-elevated); color:var(--app-ink); }
+.viewport-360 .wb-footer-action { font-size:10.5px; letter-spacing:.03em; padding:10px 4px; }
+.wb-block-form { padding:12px; border-top:1px solid var(--app-border); }
+.wb-add-block { display:flex; width:100%; min-height:48px; align-items:center; justify-content:center; gap:8px; padding:0 16px; border:1px dashed var(--app-border); border-radius:var(--app-radius-sm); background:var(--app-surface); color:var(--app-ink); font-family:'Archivo',sans-serif; font-size:12.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+
+/* „Teraz”: dzisiejszy formularz na osi (WorkoutBreakForm.tsx) */
+.now-form { display:flex; flex-direction:column; gap:16px; border:1px solid var(--app-border); background:var(--app-surface); padding:16px; }
+.now-form > p.t { font-family:'Archivo',sans-serif; font-size:12px; font-weight:600; letter-spacing:.04em; }
+.now-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.now-lbl { display:block; margin-bottom:6px; font-family:'Archivo',sans-serif; font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--app-faint); }
+.now-lbl em { font-style:normal; font-weight:400; text-transform:none; letter-spacing:0; }
+.now-input { display:block; width:100%; min-height:44px; padding:8px 12px; border:1px solid var(--app-border); border-radius:0; background:var(--app-input); font-family:'Archivo',sans-serif; font-size:16px; color:var(--app-ink); }
+.now-input::placeholder { color:var(--app-faint); }
+.now-err { font-size:13px; line-height:1.6; color:var(--app-crimson-ink); }
+.now-btns { display:flex; flex-wrap:wrap; gap:8px; }
+.btn-sec, .btn-ghost { display:inline-flex; min-height:44px; align-items:center; justify-content:center; padding:8px 12px; font-family:'Archivo',sans-serif; font-size:12px; font-weight:600; letter-spacing:.06em; }
+.btn-sec { background:var(--app-elevated); border:1px solid var(--app-border); }
+.btn-ghost { background:transparent; border:0; color:var(--app-muted); }
+
+/* =========================================================================
+   NOWY PANEL „PRZERWA”
+   ========================================================================= */
+.sec-title { font-family:'Archivo',sans-serif; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--app-faint); }
+.sec { display:flex; flex-direction:column; gap:10px; min-width:0; border:0; }
+.sec legend { padding:0; margin-bottom:10px; }
+
+/* P1: kafle czasów (jak „Gotowe formaty”) */
+.fmt-row, .fmt-grid, .fmt-badges { display:grid; gap:8px; }
+.fmt-row { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.fmt-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.fmt-badges { display:flex; flex-wrap:wrap; }
+.fmt { position:relative; display:flex; min-height:44px; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:10px 6px; border:1px solid var(--app-border); border-radius:var(--app-radius-sm); background:var(--app-surface); color:var(--app-ink); text-align:center; }
+.fmt b { font-family:'Archivo',sans-serif; font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; }
+.fmt:hover { background:var(--app-elevated); }
+.fmt[aria-pressed='true'] { padding:9px 5px; border:2px solid var(--app-crimson-ink); background:color-mix(in srgb,var(--app-crimson) 15%,var(--app-surface)); box-shadow:inset 0 0 0 1px var(--app-crimson); }
+.fmt-row .fmt b { font-size:15px; }
+.fmt-grid .fmt { min-height:56px; }
+.fmt-grid .fmt b { font-size:20px; }
+.fmt-badges .fmt { min-width:72px; padding:0 14px; min-height:44px; }
+.fmt-badges .fmt[aria-pressed='true'] { padding:0 13px; }
+.fmt-badges .fmt b { font-size:14px; }
+.fmt-own { display:flex; width:100%; min-height:44px; align-items:center; justify-content:space-between; gap:8px; padding:0 14px; border:1px solid var(--app-border); border-radius:var(--app-radius-sm); background:var(--app-surface); color:var(--app-ink); font-family:'Archivo',sans-serif; font-size:13px; font-weight:800; text-align:left; }
+.fmt-own svg { flex-shrink:0; color:var(--app-muted); }
+.fmt-own[aria-expanded='true'] svg { transform:rotate(180deg); }
+.fmt-own[aria-pressed='true'] { border:2px solid var(--app-crimson-ink); background:color-mix(in srgb,var(--app-crimson) 15%,var(--app-surface)); box-shadow:inset 0 0 0 1px var(--app-crimson); padding:0 13px; }
+
+/* P2: stepper (exerciseConfiguration.css) */
+.stepper { display:flex; min-width:0; flex-direction:column; align-items:center; padding:8px 4px 6px; border:1px solid var(--app-border); border-radius:var(--app-radius-sm); background:var(--app-surface); text-align:center; }
+.stepper-label { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:'Archivo',sans-serif; font-size:10px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--app-faint); }
+.sv { display:inline-flex; min-width:44px; max-width:100%; min-height:44px; align-items:center; justify-content:center; margin:-2.5px 0 1.5px; padding:0; border:0; background:transparent; color:var(--app-ink); font-family:'Archivo',sans-serif; font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.1; }
+.sv-face { display:inline-block; max-width:100%; padding:2px 4px 3px; border-bottom:2px solid var(--app-ember); }
+.sv:hover { color:var(--app-ember-ink); }
+.sv-input-wrap { display:flex; width:100%; max-width:112px; min-height:44px; align-items:center; justify-content:center; margin:-2.5px 0 1.5px; cursor:text; }
+.big .sv-input-wrap { max-width:100%; margin:0; min-height:56px; }
+.sv-input { width:100%; max-width:112px; height:31px; margin:0; padding:2px 4px 3px; border:0; border-bottom:2px solid var(--app-ember); border-radius:0; background:transparent; text-align:center; font-family:'Archivo',sans-serif; font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.1; color:var(--app-ink); outline:none; }
+.sv-input:focus-visible { background:var(--app-input); }
+.sv-input[aria-invalid='true'] { border-bottom-color:var(--app-crimson-ink); }
+.sv-preview { min-height:1.25em; margin:-4px 0 4px; color:var(--app-muted); font-size:12px; font-variant-numeric:tabular-nums; }
+.step-buttons { display:grid; width:100%; grid-template-columns:1fr 1fr; gap:4px; max-width:200px; }
+.step { position:relative; --cc:var(--app-ember); display:flex; height:44px; min-height:44px; align-items:center; justify-content:center; border:0; border-radius:2px; background:var(--app-elevated); color:var(--app-ink); font-family:'Archivo',sans-serif; font-size:18px; font-weight:700; }
+.step::before { content:''; position:absolute; inset:4px; pointer-events:none; background:
+  linear-gradient(var(--cc),var(--cc)) left top/6px 1.5px no-repeat, linear-gradient(var(--cc),var(--cc)) left top/1.5px 6px no-repeat,
+  linear-gradient(var(--cc),var(--cc)) right top/6px 1.5px no-repeat, linear-gradient(var(--cc),var(--cc)) right top/1.5px 6px no-repeat,
+  linear-gradient(var(--cc),var(--cc)) left bottom/6px 1.5px no-repeat, linear-gradient(var(--cc),var(--cc)) left bottom/1.5px 6px no-repeat,
+  linear-gradient(var(--cc),var(--cc)) right bottom/6px 1.5px no-repeat, linear-gradient(var(--cc),var(--cc)) right bottom/1.5px 6px no-repeat; }
+.step:hover:not([aria-disabled='true']) { background:var(--app-border); color:var(--app-ember-ink); }
+.step[aria-disabled='true'] { opacity:.4; cursor:not-allowed; }
+.entry-hint { margin-top:2px; font-size:11.5px; line-height:1.4; color:var(--app-muted); }
+.entry-error { font-size:13px; line-height:1.5; color:var(--app-crimson-ink); }
+/* P2-B: duża wartość z −15 s / +15 s po bokach */
+.big { display:grid; grid-template-columns:76px minmax(0,1fr) 76px; align-items:center; gap:6px; padding:10px 6px; border:1px solid var(--app-border); border-radius:var(--app-radius-sm); background:var(--app-surface); }
+.big .step { height:56px; min-height:56px; font-size:14px; letter-spacing:.02em; }
+.big .mid { display:flex; min-width:0; flex-direction:column; align-items:center; text-align:center; }
+.big .sv { font-size:40px; min-height:56px; margin:0; }
+.big .sv.long { font-size:30px; }
+.big .sv-input { max-width:100%; width:100%; height:44px; margin:0; font-size:36px; }
+.big .sv-input.long { font-size:28px; }
+.big-wrap { display:flex; flex-direction:column; gap:8px; }
+.big-wrap .stepper-label { text-align:center; display:block; width:100%; }
+.big .sv-preview { margin:0; }
+
+/* P3: instrukcja */
+.add-instr { display:flex; width:100%; min-height:44px; align-items:center; gap:8px; padding:0 12px; border:1px dashed var(--app-border); border-radius:var(--app-radius-sm); background:transparent; color:var(--app-ink); font-size:13.5px; font-weight:600; text-align:left; }
+.add-instr:hover { border-color:var(--app-ember); color:var(--app-ember-ink); }
+.fld-lbl { display:block; margin-bottom:6px; font-family:'Archivo',sans-serif; font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--app-faint); }
+.fld-lbl em { font-style:normal; font-weight:400; text-transform:none; letter-spacing:0; }
+.fld-input { display:block; width:100%; min-height:44px; padding:8px 12px; border:1px solid var(--app-border); border-radius:0; background:var(--app-input); font-family:'Archivo',sans-serif; font-size:16px; color:var(--app-ink); }
+.fld-input::placeholder { color:var(--app-faint); }
+
+/* przycisk główny ze ściętym rogiem */
+.cta { width:100%; min-height:50px; display:flex; align-items:center; justify-content:center; gap:8px; border:0; color:var(--app-on-accent); background:var(--app-grad-primary); font-family:'Archivo',sans-serif; font-size:13px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; box-shadow:0 4px 14px color-mix(in srgb,var(--app-crimson) 40%,transparent); clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%); }
+.cta:active { transform:scale(.98); }
+.cta:focus-visible { outline:2px solid var(--app-on-accent); outline-offset:-6px; }
+.submit-bar { margin-top:auto; padding:12px 16px 6px; border-top:1px solid var(--app-border-faint); background:var(--app-bg); }
+
+/* P4-B: pełny ekran */
+.fullscreen { padding:0; gap:0; }
+.fullscreen .head { padding:12px 16px 0; }
+.fullscreen .body { flex:1; display:flex; flex-direction:column; gap:20px; padding:14px 16px 20px; min-width:0; }
+.fullscreen .submit-bar { margin-top:0; }
+/* P4-A: arkusz od dołu nad przyciemnioną osią */
+.dim { position:absolute; inset:0; background:var(--scrim); z-index:5; }
+.sheet { position:absolute; left:0; right:0; bottom:0; z-index:6; max-height:calc(100% - 64px); overflow-y:auto; display:flex; flex-direction:column; gap:18px; padding:8px 16px 8px; background:var(--app-bg); border-top:2px solid var(--app-ember); border-radius:var(--app-radius-sm) var(--app-radius-sm) 0 0; }
+.sheet .body { display:flex; flex-direction:column; gap:18px; }
+.sheet .submit-bar { margin:0 -16px; padding:12px 16px 14px; }
+.sheet .wb-topbar { min-height:44px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="lab-header" role="banner" id="labHeader"></header>
+<div class="lab-guide" id="labGuide"></div>
+<main class="stage"><div class="phones" id="phones"></div></main>
+
+<script>
+/* =========================================================================
+   TEKSTY — wyłącznie z kodu aplikacji:
+   • workoutBuilderLabels.ts: breakLabel „Przerwa”, addBreak „Dodaj przerwę”, newWorkoutTitle „Nowy plan”, preview „Podgląd”,
+     addExercise „Dodaj ćwiczenie”, addNextBlock „Dodaj kolejny blok”, blockHeading/blockWork/blockRest, planDuration
+   • WorkoutBreakForm.tsx: „Nowa przerwa”, „Edycja przerwy”, „Minuty”, „Sekundy”, „Instrukcja”, „(opcjonalnie)”,
+     „np. Woda i reset oddechu”, „Dodaj przerwę” / „Zapisz przerwę”, „Anuluj”, błędy z computeDurationSeconds (durationInput.ts)
+   • exerciseConfigurationLabels.ts: „Gotowe formaty”, „Przerwa”, „Zmniejsz/Zwiększ przerwę o 15 s”, editValue, entryHint, entryErrors.rest
+   • screenHeaderLabels.ts: „Zamknij”
+   Poza kodem (z polecenia właściciela): „Inny czas”, „+ Dodaj instrukcję”, „−15 s” / „+15 s”.
+   ========================================================================= */
+const T = {
+  planTitle:'Nowy plan', preview:'Podgląd', close:'Zamknij', breakLabel:'Przerwa',
+  newForm:'Nowa przerwa', editForm:'Edycja przerwy', add:'Dodaj przerwę', save:'Zapisz przerwę', cancel:'Anuluj',
+  minutes:'Minuty', seconds:'Sekundy', instruction:'Instrukcja', optional:'(opcjonalnie)', placeholder:'np. Woda i reset oddechu',
+  formats:'Gotowe formaty', rest:'Przerwa', dec:'Zmniejsz przerwę o 15 s', inc:'Zwiększ przerwę o 15 s',
+  editValue:(l,v)=>`${l}: ${v}. Dotknij, aby wpisać`, entryHint:'Enter zapisuje, Esc anuluje.',
+  errRest:'Wpisz przerwę jako m:ss albo liczbę sekund, od 0:00 do 1440:00.',
+  errZero:'Łączny czas przerwy musi być większy od 0.',
+  errSec:'Sekundy muszą być w zakresie od 0 do 59.',
+  addExercise:'Dodaj ćwiczenie', addNextBlock:'Dodaj kolejny blok',
+  block:(n,l)=>`Blok ${n} · ${l}`, work:c=>`Praca: ${c}`, restL:c=>`Przerwy: ${c}`, planTime:c=>`Czas: ${c}`,
+  own:'Inny czas', addInstr:'+ Dodaj instrukcję', minus15:'−15 s', plus15:'+15 s',
+};
+const BREAK_INSTRUCTION_MAX_LENGTH = 120;       // workoutBuilder.types.ts
+const DEFAULT_BREAK = 60;                        // workoutBuilder.factories.ts: createWorkoutBreak(durationSeconds = 60)
+const LIM = { min:0, max:86400, step:15 };       // STEPPER_LIMITS.rest (exerciseStepper.ts)
+const PRESETS = [30, 60, 120, 180];              // 0:30 / 1:00 / 2:00 / 3:00 (z polecenia)
+const SAMPLE_INSTR = 'Woda i reset oddechu';     // tekst z placeholdera, użyty jako przykładowa wartość w edycji
+
+/* logika 1:1 z exerciseStepper.ts */
+const clock = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;   // formatBreakDuration
+function stepValue(v, dir) { const g = dir===1 ? Math.floor(v/LIM.step)*LIM.step : Math.ceil(v/LIM.step)*LIM.step; return Math.min(LIM.max, Math.max(LIM.min, g + dir*LIM.step)); }
+const canStep = (v, dir) => dir===1 ? v < LIM.max : v > LIM.min;
+function parseEntry(input) {
+  const t = input.trim(); let val = null; const m = /^(\d+):([0-5]\d)$/.exec(t);
+  if (m) val = +m[1]*60 + +m[2]; else if (/^\d+$/.test(t)) val = +t;
+  return (val !== null && val >= LIM.min && val <= LIM.max) ? { ok:true, value:val } : { ok:false };
+}
+
+const IC = { x:'<path d="M18 6 6 18M6 6l12 12"/>', chev:'<path d="m6 9 6 6 6-6"/>', plus:'<path d="M12 5v14M5 12h14"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' };
+const ico = (n,s=24,sw=2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+
+/* =========================================================================
+   STAN
+   ========================================================================= */
+const Q = new URLSearchParams(location.search);
+const S = {
+  theme:Q.get('theme')||'dark', vp:+(Q.get('vp')||360), view:Q.get('view')||'add',
+  p1:Q.get('p1')||'a', p2:Q.get('p2')||'a', p3:Q.get('p3')||'a', p4:Q.get('p4')||'a',
+  dur:DEFAULT_BREAK, instr:'', instrOpen:false, ownOpen:false, entry:null, focusEntry:false,
+  rowTouched:false,
+};
+const VARS = {
+  p1:{ t:'Gotowe czasy', d:{ a:'Cztery kafle w jednym rzędzie, najmniej miejsca.', b:'Siatka 2×2 z większymi kaflami, łatwiejsza do trafienia kciukiem.', c:'Zawijany rząd prostokątnych plakietek, najlżejszy wygląd.' } },
+  p2:{ t:'Własny czas', d:{ a:'Stepper z edytowalną wartością jak na ekranie Ćwiczenie (#263): dotknięcie wartości otwiera wpis m:ss.', b:'Duża wartość pośrodku z przyciskami −15 s i +15 s po bokach; dotknięcie wartości otwiera wpis.', c:'Same kafle plus pasek „Inny czas”, który dopiero po dotknięciu rozwija stepper.' } },
+  p3:{ t:'Instrukcja', d:{ a:'Zwinięta: przycisk „+ Dodaj instrukcję” rozwija pole (przy istniejącej instrukcji pole jest od razu otwarte).', b:'Pole „Instrukcja (opcjonalnie)” jest zawsze widoczne.' } },
+  p4:{ t:'Forma', d:{ a:'Arkusz od dołu nad przyciemnioną osią planu; oś zostaje w kontekście.', b:'Pełny ekran jak podekran kreatora (nagłówek ✕ · tytuł, przycisk przyklejony do dołu).' } },
+};
+const VIEWS = [['add','Dodawanie'],['edit','Edycja'],['max','Wartość maksymalna'],['error','Błędny wpis „1:75”'],['all','Wszystkie 5']];
+
+function preset(kind) {   // ustawia stan wg przycisku „Stan” w pasku laboratorium
+  S.entry = null; S.ownOpen = false; S.instrOpen = false; S.focusEntry = false;
+  if (kind==='add' || kind==='all') { S.dur = DEFAULT_BREAK; S.instr = ''; }
+  else if (kind==='edit') { S.dur = 90; S.instr = SAMPLE_INSTR; }
+  else if (kind==='max') { S.dur = LIM.max; S.instr = ''; }
+  else if (kind==='error') { S.dur = DEFAULT_BREAK; S.instr = ''; S.entry = { text:'1:75', invalid:true }; }
+}
+/* stan wyświetlany w telefonie – przy widoku „Wszystkie” każdy telefon ma własny zestaw */
+const CASES = {
+  add:{ dur:DEFAULT_BREAK, instr:'', edit:false, entry:null },
+  edit:{ dur:90, instr:SAMPLE_INSTR, edit:true, entry:null },
+  max:{ dur:LIM.max, instr:'', edit:false, entry:null },
+  error:{ dur:DEFAULT_BREAK, instr:'', edit:false, entry:{ text:'1:75', invalid:true } },
+};
+
+/* =========================================================================
+   OŚ PLANU (kontekst) i „Teraz”
+   ========================================================================= */
+const statusBar = () => `<header class="phone-status-bar" aria-hidden="true"><span>21:19</span><div class="phone-status-icons"><svg width="15" height="11" viewBox="0 0 17 11" fill="currentColor"><path d="M1 9h2V2H1v7zm4 0h2V0H5v9zm4 0h2V4H9v5zm4 0h2V6h-2v3z"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="currentColor"><rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="3" width="13" height="6" rx="1.5"/><path d="M23 4.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div></header>`;
+const topbar = (title, slot='') => `<header class="wb-topbar"><button type="button" class="wb-topbar-close" aria-label="${T.close}">${ico('x',22)}</button><h2 class="wb-topbar-title">${title}</h2><div class="wb-topbar-slot">${slot}</div></header>`;
+
+function axis(c, opts = {}) {      // opts.form: HTML formularza „Teraz” (add) | opts.editForm: zamiast wiersza przerwy
+  const brk = c.edit ? 90 : 90;    // istniejąca przerwa 1:30 (w edycji to ona jest edytowana)
+  const rowHtml = `<li class="wb-break-item ${c.edit?'is-active':''}"><div class="wb-break"><span class="wb-diamond" aria-hidden="true"></span><div class="wb-break-body"><p class="wb-break-text"><span class="wb-break-title">${T.breakLabel}</span><span class="wb-break-time">${clock(brk)}</span></p></div><button type="button" class="wb-row-toggle" aria-label="Akcje przerwy"><span aria-hidden="true">⋯</span></button></div></li>`;
+  const items = `<li><div class="wb-row-main"><span class="wb-node" aria-hidden="true"></span><div class="wb-row-text"><h4 class="wb-row-name">Lewy prosty → prawy prosty</h4><p class="wb-row-params">3 × 3:00 / 1:00</p></div><button type="button" class="wb-row-toggle" aria-label="Akcje ćwiczenia"><span aria-hidden="true">⋯</span></button></div></li>${opts.editForm ? `<li class="wb-break-item"><div class="wb-block-form">${opts.editForm}</div></li>` : rowHtml}`;
+  return `<section class="wb-plan-card" aria-label="Plan"><div class="wb-plan-card-top"><span class="wb-discipline-chip">Boks</span><span class="wb-plan-time">${T.planTime('12:30')}</span></div><h3 class="wb-plan-name">Boks — 26.11.2026</h3></section>
+  <section class="wb-block" aria-label="${T.block(1,'Technika')}">
+    <header class="wb-block-header"><div class="wb-block-header-top"><h3 class="wb-block-name">${T.block(1,'Technika')}</h3><span class="wb-block-total">12:30</span></div>
+      <div class="wb-ratio-bar" role="img" aria-label="Praca 9:00, przerwy 3:30"><div class="wb-ratio-work" style="width:72%"></div><div class="wb-ratio-rest" style="width:28%"></div></div>
+      <div class="wb-ratio-labels" aria-hidden="true"><span>${T.work('9:00')}</span><span>${T.restL('3:30')}</span></div></header>
+    <ul class="wb-items">${items}</ul>
+    <div class="wb-block-footer"><button type="button" class="wb-footer-action">${ico('plus',14,2.6)}<span>${T.addExercise}</span></button><button type="button" class="wb-footer-action" aria-expanded="${!!opts.form}">${ico('clock',16,2)}<span>${T.add}</span></button></div>
+    ${opts.form ? `<div class="wb-block-form">${opts.form}</div>` : ''}
+  </section>
+  <button type="button" class="wb-add-block">${ico('plus',14,2.6)}<span>${T.addNextBlock}</span></button>`;
+}
+function builderScreen(c, o = {}) {
+  return `<div class="screen">${topbar(T.planTitle, `<span class="wb-header-action">${T.preview}</span>`)}${axis(c,o)}</div>`;
+}
+function nowForm(c) {
+  const m = Math.floor(c.dur/60), s = c.dur%60;
+  const err = c.entry ? T.errSec : '';
+  const mv = c.entry ? '1' : String(m), sv = c.entry ? '75' : String(s);
+  return `<form class="now-form" onsubmit="return false"><p class="t">${c.edit ? T.editForm : T.newForm}</p>
+    <div class="now-grid"><div><label class="now-lbl">${T.minutes}</label><input class="now-input" inputmode="numeric" value="${mv}" aria-invalid="${!!err}" tabindex="-1"></div><div><label class="now-lbl">${T.seconds}</label><input class="now-input" inputmode="numeric" value="${sv}" aria-invalid="${!!err}" tabindex="-1"></div></div>
+    ${err ? `<p class="now-err">${err}</p>` : ''}
+    <div><label class="now-lbl">${T.instruction} <em>${T.optional}</em></label><input class="now-input" type="text" value="${c.instr}" maxlength="${BREAK_INSTRUCTION_MAX_LENGTH}" placeholder="${T.placeholder}" tabindex="-1"></div>
+    <div class="now-btns"><button type="button" class="btn-sec">${c.edit ? T.save : T.add}</button><button type="button" class="btn-ghost">${T.cancel}</button></div></form>`;
+}
+function nowPhone(c) { return c.edit ? builderScreen(c,{editForm:nowForm(c)}) : builderScreen(c,{form:nowForm(c)}); }
+
+/* =========================================================================
+   NOWY PANEL
+   ========================================================================= */
+const own = (c, interactive) => interactive;
+function tiles(c, v, withOwn) {
+  const sel = PRESETS.includes(c.dur) && !(withOwn && S.ownOpen && !PRESETS.includes(c.dur));
+  const tile = p => `<button type="button" class="fmt" data-act="preset" data-val="${p}" aria-pressed="${c.dur===p}"><b>${clock(p)}</b></button>`;
+  const cls = v==='a' ? 'fmt-row' : v==='b' ? 'fmt-grid' : 'fmt-badges';
+  return `<fieldset class="sec"><legend class="sec-title">${T.formats}</legend><div class="${cls}">${PRESETS.map(tile).join('')}</div></fieldset>`;
+}
+function entryBlock(c, key, long) {   // pole wpisu m:ss albo wartość – wspólne dla A, B i „Inny czas”
+  const editing = c.entry;
+  if (editing) {
+    const prev = !c.entry.invalid && parseEntry(c.entry.text).ok ? clock(parseEntry(c.entry.text).value) : '';
+    return { value:`<label class="sv-input-wrap"><input class="sv-input ${long?'long':''}" data-entry autofocus aria-label="${T.rest}" inputmode="text" enterkeyhint="done" autocomplete="off" value="${c.entry.text}" ${c.entry.invalid?'aria-invalid="true" aria-describedby="err-'+key+'"':''}></label>`,
+      extra:`<output class="sv-preview"><span data-preview>${prev}</span></output><p class="entry-hint">${T.entryHint}</p>`,
+      err:c.entry.invalid ? `<p class="entry-error" id="err-${key}" role="alert">${c.entry.zero ? T.errZero : T.errRest}</p>` : '' };
+  }
+  return { value:`<button type="button" class="sv ${long?'long':''}" data-act="entry" aria-label="${T.editValue(T.rest, clock(c.dur))}"><span class="sv-face">${clock(c.dur)}</span></button>`, extra:'', err:'' };
+}
+const stepBtn = (c, dir, lab, txt) => `<button type="button" class="step" data-act="step" data-val="${dir}" aria-label="${lab}" aria-disabled="${!canStep(c.dur,dir)}"><span aria-hidden="true">${txt}</span></button>`;
+function stepperA(c, key) {
+  const e = entryBlock(c, key, false);
+  return `<div><div class="stepper" role="group" aria-label="${T.rest}"><span class="stepper-label">${T.rest}</span>${e.value}${e.extra}<div class="step-buttons">${stepBtn(c,-1,T.dec,'−')}${stepBtn(c,1,T.inc,'+')}</div></div>${e.err ? `<div style="margin-top:8px">${e.err}</div>` : ''}</div>`;
+}
+function stepperB(c, key) {
+  const long = clock(c.dur).length >= 6;
+  const e = entryBlock(c, key, long);
+  return `<div class="big-wrap" role="group" aria-label="${T.rest}"><span class="stepper-label">${T.rest}</span><div class="big">${stepBtn(c,-1,T.dec,T.minus15)}<div class="mid">${e.value}${e.extra}</div>${stepBtn(c,1,T.inc,T.plus15)}</div>${e.err}</div>`;
+}
+function durationField(c, p1, p2, key) {
+  if (p2==='a') return `${tiles(c,p1)}${stepperA(c,key)}`;
+  if (p2==='b') return `${tiles(c,p1)}${stepperB(c,key)}`;
+  const isOwn = !PRESETS.includes(c.dur) || c.ownOpen || !!c.entry;
+  return `${tiles(c,p1)}<div class="sec"><button type="button" class="fmt-own" data-act="own" aria-pressed="${!PRESETS.includes(c.dur)}" aria-expanded="${isOwn}"><span>${T.own}</span>${ico('chev',20)}</button>${isOwn ? stepperA(c,key) : ''}</div>`;
+}
+function instrField(c, p3, key) {
+  const open = p3==='b' || c.instrOpen || c.instr.length > 0;
+  if (!open) return `<button type="button" class="add-instr" data-act="instr">${T.addInstr}</button>`;
+  return `<div><label class="fld-lbl" for="in-${key}">${T.instruction} <em>${T.optional}</em></label><input class="fld-input" id="in-${key}" data-instr type="text" value="${c.instr.replace(/"/g,'&quot;')}" maxlength="${BREAK_INSTRUCTION_MAX_LENGTH}" placeholder="${T.placeholder}"></div>`;
+}
+function panelBody(c, key) { return `${durationField(c,S.p1,S.p2,key)}${instrField(c,S.p3,key)}`; }
+const submit = c => `<div class="submit-bar"><button type="button" class="cta" data-act="submit">${c.edit ? T.save : T.add}</button></div>`;
+function panelPhone(c, key) {
+  const title = c.edit ? T.editForm : T.breakLabel;
+  if (S.p4 === 'b') return `<div class="screen fullscreen"><div class="head">${topbar(title)}</div><div class="body">${panelBody(c,key)}</div>${submit(c)}</div>`;
+  return `${builderScreen(c)}<div class="dim"></div><section class="sheet" role="dialog" aria-label="${title}">${topbar(title)}<div class="body">${panelBody(c,key)}</div>${submit(c)}</section>`;
+}
+
+/* =========================================================================
+   SKŁADANIE
+   ========================================================================= */
+function phone(kind, c, badge, desc, key) {
+  const inner = kind==='now' ? nowPhone(c) : panelPhone(c, key);
+  return `<section class="phone-column"><div class="phone-meta"><span class="phone-meta-badge">${badge}</span><p class="phone-meta-desc">${desc}</p></div>
+    <article class="phone-device viewport-${S.vp}" data-kind="${kind}" data-case="${key}" aria-label="${badge}"><div class="phone-notch"></div>${statusBar()}${inner}</article></section>`;
+}
+function caseOf(name) {   // stan zgodny z nazwą widoku, ale z uwzględnieniem tego, co użytkownik zmienia w żywym telefonie
+  const base = CASES[name];
+  if (S.view === name || (S.view==='all' && name==='add')) return { ...base, dur:S.dur, instr:S.instr, entry:S.entry, ownOpen:S.ownOpen, instrOpen:S.instrOpen };
+  return { ...base, ownOpen:false, instrOpen:false };
+}
+function labHeader() {
+  const pills = (key, items, label, titleHtml) => `<div class="grp">${titleHtml ? `<span class="grp-t">${titleHtml}</span>` : ''}<div class="pills" role="radiogroup" aria-label="${label}">${items.map(([v,t])=>`<button class="pill ${String(S[key])===String(v)?'on':''}" type="button" role="radio" aria-checked="${String(S[key])===String(v)}" data-lab="${key}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
+  const vg = (k, num, opts) => pills(k, opts, VARS[k].t, `<b>${num}</b>${VARS[k].t}`);
+  return `<div class="lab-row"><h1 class="lab-title">Panel „Dodaj przerwę”</h1><span class="lab-badge">Laboratorium designu</span>
+      ${pills('theme',[['dark','Ciemny'],['light','Jasny']],'Motyw','Motyw')}${pills('vp',[[360,'360 px'],[390,'390 px']],'Szerokość','Szerokość')}
+      ${pills('view',VIEWS,'Stan','Stan')}</div>
+    <div class="lab-row">${vg('p1','P1',[['a','A'],['b','B'],['c','C']])}${vg('p2','P2',[['a','A'],['b','B'],['c','C']])}${vg('p3','P3',[['a','A'],['b','B']])}${vg('p4','P4',[['a','A'],['b','B']])}</div>`;
+}
+function render() {
+  const ae = document.activeElement, lab = ae && ae.dataset && ae.dataset.lab ? ae.dataset.lab + '|' + ae.dataset.v : null;
+  document.documentElement.dataset.theme = S.theme;
+  document.getElementById('labHeader').innerHTML = labHeader();
+  document.getElementById('labGuide').innerHTML = ['p1','p2','p3','p4'].map(k=>`<div><span class="k">${VARS[k].t} · ${S[k].toUpperCase()}</span>${VARS[k].d[S[k]]}</div>`).join('');
+  const names = S.view==='all' ? ['add','edit','max','error'] : [S.view];
+  const L = { add:'Dodawanie', edit:'Edycja', max:'Wartość maksymalna', error:'Błędny wpis „1:75”' };
+  const dsc = `P1·${S.p1.toUpperCase()} P2·${S.p2.toUpperCase()} P3·${S.p3.toUpperCase()} P4·${S.p4.toUpperCase()}`;
+  const out = [];
+  if (S.view==='all' || S.view==='add' || S.view==='edit' || S.view==='max' || S.view==='error') out.push(phone('now', CASES[S.view==='all'?'add':S.view], 'Teraz', S.view==='all' ? 'Dodawanie' : L[S.view], 'now'));
+  names.forEach(n => out.push(phone('new', caseOf(n), L[n], dsc, n)));
+  document.getElementById('phones').innerHTML = out.join('');
+  if (lab) { const t = [...document.querySelectorAll('[data-lab]')].find(e=>e.dataset.lab+'|'+e.dataset.v===lab); t && t.focus({preventScroll:true}); }
+  if (S.focusInstr) { const i = document.querySelector('[data-instr]'); i && i.focus({preventScroll:true}); S.focusInstr = false; }
+  if (S.focusEntry) { const i = document.querySelector('[data-entry]'); if (i) { i.focus({preventScroll:true}); i.select(); } S.focusEntry = false; }
+}
+
+/* =========================================================================
+   ZDARZENIA
+   ========================================================================= */
+function commitEntry() {
+  if (!S.entry) return;
+  const r = parseEntry(S.entry.text);
+  if (r.ok) { S.dur = r.value; S.entry = null; S.ownOpen = true; }
+  else { S.entry = { text:S.entry.text, invalid:true }; }   // zachowuje poprzednią wartość, pokazuje komunikat
+}
+document.addEventListener('click', e => {
+  const lab = e.target.closest('[data-lab]');
+  if (lab) {
+    const k = lab.dataset.lab, v = lab.dataset.v;
+    if (k==='vp') S.vp = +v;
+    else if (k==='view') { S.view = v; preset(v); }
+    else S[k] = v;
+    return render();
+  }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act, v = a.dataset.val;
+  if (act==='preset') { S.dur = +v; S.entry = null; S.ownOpen = false; }
+  else if (act==='step') { if (a.getAttribute('aria-disabled')==='true') return; if (S.entry) commitEntry(); S.dur = stepValue(S.dur, +v); S.entry = null; }
+  else if (act==='entry') { S.entry = { text:clock(S.dur), invalid:false }; S.focusEntry = true; }
+  else if (act==='own') { S.ownOpen = !(S.ownOpen || !PRESETS.includes(S.dur)); if (!S.ownOpen && !PRESETS.includes(S.dur)) S.dur = DEFAULT_BREAK; S.entry = null; }
+  else if (act==='instr') { S.instrOpen = true; S.focusInstr = true; }
+  else if (act==='submit') { if (S.entry) commitEntry(); else if (S.dur <= 0) S.entry = { text:'0:00', invalid:true, zero:true }; else return; }
+  else return;
+  render();
+});
+document.addEventListener('input', e => {
+  if (e.target.matches('[data-entry]')) {
+    S.entry = { text:e.target.value, invalid:false };
+    const r = parseEntry(e.target.value), p = document.querySelector('[data-preview]');
+    if (p) p.textContent = r.ok ? clock(r.value) : '';
+    e.target.removeAttribute('aria-invalid');
+  } else if (e.target.matches('[data-instr]')) S.instr = e.target.value;
+});
+document.addEventListener('keydown', e => {
+  if (!e.target.matches || !e.target.matches('[data-entry]')) return;
+  if (e.key==='Enter') { e.preventDefault(); commitEntry(); S.focusEntry = false; render(); }
+  else if (e.key==='Escape') { e.preventDefault(); S.entry = null; render(); }
+});
+document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('[data-entry]') && S.entry && !S.entry.invalid) { const rt = e.relatedTarget; if (!rt || !rt.closest || !rt.closest('[data-act="step"]')) { commitEntry(); render(); } } });
+
+preset(S.view);
+render();
+window.__lab = { S, render, preset, VIEWS, set(p){ Object.assign(S,p); if (p.view) preset(p.view); render(); } };
+</script>
+</body>
+</html>

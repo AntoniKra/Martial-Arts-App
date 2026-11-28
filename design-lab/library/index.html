@@ -1,0 +1,2637 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Laboratorium Designu – Wybór ćwiczenia z biblioteki (Dodaj ćwiczenie)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================================
+       TOKENS & THEMING (1:1 ze wzorca builder/index.html)
+       ========================================================================= */
+    :root,
+    :root[data-theme='dark'] {
+      color-scheme: dark;
+      --app-bg: #0b0b0d;
+      --app-surface: #161618;
+      --app-elevated: #1d1d20;
+      --app-border: #2a2a2e;
+      --app-border-faint: rgba(255, 255, 255, 0.08);
+      --app-ink: #f4f4f1;
+      --app-muted: #a7a7aa;
+      --app-faint: #85858a;
+      --app-crimson: #c1122f;
+      --app-crimson-hi: #d91535;
+      --app-crimson-ink: #ef5d6e;
+      --app-on-accent: #f4f4f1;
+      --app-ember: #f0753a;
+      --app-ember-ink: #f0753a;
+      --app-success: #3fb56b;
+      --app-success-ink: #8fd8a8;
+      --app-missed: #4a4a4f;
+      --app-nav: #111113;
+      --app-radius-sm: 4px;
+      --app-touch-min: 44px;
+      --app-focus-ring: #ef5d6e;
+
+      /* Kolory dyscyplin */
+      --app-discipline-boxing: #e8a030;
+      --app-discipline-kickboxing: #6baf8a;
+      --app-discipline-muay-thai: #f06b82;
+      --app-discipline-k1: #7b9fd4;
+      --app-discipline-mma-striking: #a7a7aa;
+
+      --app-grad-primary: linear-gradient(120deg, #b8102a 0%, #d4152f 55%, #c8341a 100%);
+      --app-grad-accent: linear-gradient(90deg, #c1122f 0%, #f0753a 100%);
+      --app-grad-bar-current: linear-gradient(180deg, #f0753a 0%, #d4152f 25%, #9e0d24 100%);
+      --app-grad-plus: linear-gradient(150deg, #e0263f 0%, #b8102a 55%, #8e0b20 100%);
+    }
+
+    :root[data-theme='light'] {
+      color-scheme: light;
+      --app-bg: #f1f1ef;
+      --app-surface: #ffffff;
+      --app-elevated: #e8e8e5;
+      --app-border: #c9c9c5;
+      --app-border-faint: rgba(0, 0, 0, 0.08);
+      --app-ink: #111113;
+      --app-muted: #5f5f63;
+      --app-faint: #66666a;
+      --app-crimson: #b5122b;
+      --app-crimson-hi: #c1122f;
+      --app-crimson-ink: #a01027;
+      --app-on-accent: #f4f4f1;
+      --app-ember: #f0753a;
+      --app-ember-ink: #9a370e;
+      --app-success: #286243;
+      --app-success-ink: #286243;
+      --app-missed: #c9c9c5;
+      --app-nav: #ffffff;
+      --app-radius-sm: 4px;
+      --app-touch-min: 44px;
+      --app-focus-ring: #b5122b;
+
+      /* Kolory dyscyplin */
+      --app-discipline-boxing: #87520c;
+      --app-discipline-kickboxing: #286243;
+      --app-discipline-muay-thai: #b5122b;
+      --app-discipline-k1: #365d91;
+      --app-discipline-mma-striking: #5f5f63;
+
+      --app-grad-primary: linear-gradient(120deg, #a01027 0%, #b5122b 55%, #c24b10 100%);
+      --app-grad-accent: linear-gradient(90deg, #a01027 0%, #c24b10 100%);
+      --app-grad-bar-current: linear-gradient(180deg, #c24b10 0%, #b5122b 25%, #7a0c1d 100%);
+      --app-grad-plus: linear-gradient(150deg, #c1122f 0%, #a01027 55%, #7a0c1d 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: #060608;
+      color: #e2e2e6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================================================================
+       LAB HEADER & KONTROLKI WARIANTÓW (L1–L6)
+       ========================================================================= */
+    .lab-header {
+      background: #0f0f13;
+      border-bottom: 1px solid #23232a;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+    .lab-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .lab-title-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lab-title {
+      font-family: 'Archivo', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+    .lab-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      background: rgba(193, 18, 47, 0.2);
+      border: 1px solid rgba(193, 18, 47, 0.45);
+      color: #ff6b81;
+      border-radius: var(--app-radius-sm);
+    }
+    .contrast-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      border-radius: var(--app-radius-sm);
+    }
+    .context-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      background: rgba(240, 117, 58, 0.18);
+      border: 1px solid rgba(240, 117, 58, 0.5);
+      color: var(--app-ember);
+      border-radius: var(--app-radius-sm);
+      letter-spacing: 0.04em;
+    }
+
+    .lab-theme-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ctrl-pill-group {
+      display: inline-flex;
+      background: #17171d;
+      border: 1px solid #282832;
+      border-radius: var(--app-radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+    .ctrl-pill {
+      background: transparent;
+      border: none;
+      color: #92929c;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .ctrl-pill:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .ctrl-pill.is-active {
+      background: #2b2b36;
+      color: #ffffff;
+    }
+    .ctrl-pill.is-active-crimson {
+      background: #b8102a;
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Pasek wariantów L1–L6 */
+    .lab-variants-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #202028;
+    }
+    .var-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+    .var-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #a7a7aa;
+      white-space: nowrap;
+    }
+    .var-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 5px;
+      border-radius: 2px;
+      background: #252530;
+      color: var(--app-ember);
+      font-family: 'Archivo', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    /* Panel podsumowania wariantów (1 zdanie o każdym aktywnym wariancie) */
+    .lab-diff-guide {
+      background: #141418;
+      border: 1px solid #23232c;
+      border-radius: var(--app-radius-sm);
+      margin: 10px 20px 0;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #b5b5ba;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lab-diff-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+    .lab-diff-title {
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--app-ember);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .lab-diff-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #23232c;
+    }
+    .diff-item {
+      background: #1a1a20;
+      border: 1px solid #282832;
+      border-radius: 2px;
+      padding: 6px 10px;
+    }
+    .diff-item-title {
+      font-weight: 700;
+      font-size: 11.5px;
+      color: #f4f4f1;
+      margin-bottom: 2px;
+    }
+    .diff-item-desc {
+      font-size: 11px;
+      color: #92929c;
+      line-height: 1.4;
+    }
+
+    /* =========================================================================
+       GŁÓWNY WIDOK: TELEFONY OBOK SIEBIE
+       ========================================================================= */
+    .stage-container {
+      flex: 1;
+      padding: 24px 20px 60px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: auto;
+    }
+    .phones-grid {
+      display: flex;
+      gap: 32px;
+      align-items: flex-start;
+      max-width: 100%;
+    }
+    .phone-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .phone-meta {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .phone-meta-badge {
+      font-family: 'Archivo', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 10px;
+      border-radius: 2px;
+    }
+    .phone-meta-badge.badge-primary {
+      background: rgba(193, 18, 47, 0.2);
+      color: #ef5d6e;
+      border: 1px solid rgba(193, 18, 47, 0.4);
+    }
+    .phone-meta-badge.badge-search {
+      background: rgba(240, 117, 58, 0.2);
+      color: #f0753a;
+      border: 1px solid rgba(240, 117, 58, 0.4);
+    }
+    .phone-meta-badge.badge-empty {
+      background: rgba(167, 167, 170, 0.15);
+      color: #d4d4d8;
+      border: 1px solid rgba(167, 167, 170, 0.35);
+    }
+    .phone-meta-badge.badge-custom {
+      background: rgba(107, 175, 138, 0.2);
+      color: #6baf8a;
+      border: 1px solid rgba(107, 175, 138, 0.4);
+    }
+    .phone-meta-desc {
+      font-size: 11px;
+      color: #8c8c94;
+    }
+
+    /* Obudowa telefonu (1:1 z builder/index.html) */
+    .phone-device {
+      width: 390px;
+      min-height: 844px;
+      height: auto;
+      border-radius: 36px;
+      border: 4px solid #1c1c20;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px #282830;
+      background: var(--app-bg);
+      color: var(--app-ink);
+      position: relative;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      transition: width 0.2s ease;
+    }
+    .phone-device.viewport-360 {
+      width: 360px;
+    }
+
+    /* Notch & status bar */
+    .phone-notch {
+      width: 120px;
+      height: 28px;
+      background: #000000;
+      border-radius: 0 0 14px 14px;
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
+    .phone-status-bar {
+      height: 28px;
+      padding: 4px 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--app-ink);
+      flex-shrink: 0;
+    }
+    .phone-status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Wnętrze ekranu */
+    .screen-content {
+      padding: 12px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    /* =========================================================================
+       NAGŁÓWEK EKRANU „DODAJ ĆWICZENIE”
+       ========================================================================= */
+    .top-app-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: var(--app-touch-min);
+      gap: 8px;
+      position: relative;
+      width: 100%;
+    }
+    .top-bar-action {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: var(--app-ink);
+      cursor: pointer;
+      flex-shrink: 0;
+      border-radius: var(--app-radius-sm);
+      padding: 0;
+      transition: color 0.15s ease;
+    }
+    .top-bar-action:hover {
+      color: var(--app-crimson-ink);
+    }
+    .top-bar-title-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+    }
+    .top-bar-title {
+      font-family: 'Archivo', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--app-ink);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 4px;
+    }
+    .top-bar-subtitle {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--app-discipline-boxing);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .viewport-360 .top-bar-title {
+      font-size: 13.5px;
+      letter-spacing: 0.01em;
+    }
+    .top-bar-spacer {
+      width: 44px;
+      min-width: 44px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       L1: ŹRÓDŁO ĆWICZENIA
+       ========================================================================= */
+    /* L1-A: Przełącznik segmentowy pod nagłówkiem */
+    .source-segmented-l1a {
+      display: flex;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      overflow: hidden;
+      min-height: var(--app-touch-min);
+    }
+    .source-seg-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border: none;
+      background: transparent;
+      color: var(--app-muted);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+      min-height: 44px;
+    }
+    .source-seg-btn.is-active {
+      background: var(--app-crimson);
+      color: var(--app-on-accent);
+      box-shadow: inset 0 0 0 2px var(--app-on-accent);
+    }
+
+    /* L1-B: Zakładki z podkreśleniem 2 px w kolorze żaru */
+    .source-tabs-l1b {
+      display: flex;
+      border-bottom: 1px solid var(--app-border);
+      gap: 16px;
+    }
+    .source-tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 4px 8px;
+      font-family: 'Archivo', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--app-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      margin-bottom: -1px;
+    }
+    .source-tab-btn:hover {
+      color: var(--app-ink);
+    }
+    .source-tab-btn.is-active {
+      color: var(--app-ink);
+      border-bottom: 2px solid var(--app-ember);
+    }
+
+    /* L1-C: Wiersz „+ Własne ćwiczenie” na końcu listy */
+    .btn-row-add-custom-l1c {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--app-surface);
+      border: 1px dashed var(--app-border);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      padding: 10px 14px;
+      width: 100%;
+    }
+    .btn-row-add-custom-l1c:hover {
+      background: var(--app-elevated);
+      border-color: var(--app-ember);
+      color: var(--app-ember);
+    }
+
+    /* =========================================================================
+       L2: SZUKANIE I FILTRY
+       ========================================================================= */
+    .search-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .search-icon-slot {
+      position: absolute;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+      color: var(--app-muted);
+    }
+    .search-input-field {
+      width: 100%;
+      height: 44px;
+      min-height: 44px;
+      padding: 0 38px 0 38px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px; /* Wymóg: tekst w polu 16 px */
+      line-height: 1.2;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .search-input-field::placeholder {
+      font-size: 13.5px; /* Placeholder może być mniejszy */
+      color: var(--app-muted);
+    }
+    .search-input-field:focus {
+      border-color: var(--app-focus-ring);
+    }
+    .search-clear-btn {
+      position: absolute;
+      right: 4px;
+      width: 36px;
+      height: 36px;
+      background: transparent;
+      border: none;
+      color: var(--app-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 2px;
+    }
+    .search-clear-btn:hover {
+      color: var(--app-ink);
+    }
+
+    /* Rząd filtrów (Boks, Technika, Moje) */
+    .filters-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-chip {
+      min-height: var(--app-touch-min);
+      padding: 0 14px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 2px; /* Promienie 0-4px */
+      color: var(--app-muted);
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .filter-chip:hover {
+      color: var(--app-ink);
+      background: var(--app-elevated);
+    }
+    /* Zaznaczenie i aktywny filtr: obwódka 2 px + tło + aria-pressed, bez ptaszków */
+    .filter-chip[aria-pressed='true'] {
+      border: 2px solid var(--app-crimson-ink);
+      background: color-mix(in srgb, var(--app-crimson) 18%, var(--app-surface));
+      color: var(--app-ink);
+    }
+
+    /* L2-A: Lista rozwijana kategorii */
+    .category-select-wrap {
+      width: 100%;
+    }
+    .category-select-field {
+      width: 100%;
+      height: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+    }
+    .category-select-field:focus {
+      border-color: var(--app-focus-ring);
+    }
+
+    /* L2-B: Przycisk filtra z szufladą + przewijany rząd kategorii */
+    .search-row-l2b {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-filter-drawer-open {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .btn-filter-drawer-open:hover {
+      background: var(--app-elevated);
+      border-color: var(--app-ember);
+    }
+    .filter-count-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 2px;
+      background: var(--app-crimson);
+      color: #ffffff;
+      font-family: 'Archivo', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--app-bg);
+    }
+    .categories-scroll-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      margin: 0 -4px;
+      padding: 0 4px 4px;
+    }
+    .categories-scroll-row::-webkit-scrollbar { display: none; }
+    .cat-pill-chip {
+      min-height: var(--app-touch-min);
+      padding: 0 12px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-muted);
+      font-family: 'Archivo', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .cat-pill-chip:hover {
+      color: var(--app-ink);
+      background: var(--app-elevated);
+    }
+    .cat-pill-chip[aria-pressed='true'] {
+      border: 2px solid var(--app-ember);
+      background: color-mix(in srgb, var(--app-ember) 15%, var(--app-surface));
+      color: var(--app-ink);
+    }
+
+    /* Szuflada od dołu L2-B (Bottom Drawer) */
+    .drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      border-radius: 32px;
+    }
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .bottom-drawer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--app-elevated);
+      border-top: 1px solid var(--app-border);
+      border-radius: 16px 16px 32px 32px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 51;
+      transform: translateY(100%);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-backdrop.is-open .bottom-drawer {
+      transform: translateY(0);
+    }
+    .drawer-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--app-border);
+      margin: 0 auto;
+    }
+    .drawer-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-title {
+      font-family: 'Archivo', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--app-ink);
+    }
+    .btn-close-drawer {
+      width: 44px;
+      height: 44px;
+      background: transparent;
+      border: none;
+      color: var(--app-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* L2-C: Sticky pole + usuwalne plakietki */
+    .search-sticky-l2c {
+      position: sticky;
+      top: 0;
+      background: var(--app-bg);
+      z-index: 10;
+      padding: 4px 0 8px;
+      border-bottom: 1px solid var(--app-border-faint);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .active-removable-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .removable-chip {
+      min-height: 32px;
+      padding: 0 8px 0 10px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-crimson-ink);
+      border-radius: 2px;
+      color: var(--app-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-chip-remove {
+      background: transparent;
+      border: none;
+      color: var(--app-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      min-width: 20px;
+      min-height: 20px;
+    }
+    .btn-chip-remove:hover {
+      color: var(--app-crimson-ink);
+    }
+
+    /* =========================================================================
+       L4: UKŁAD SEKCJI
+       ========================================================================= */
+    .sections-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .section-header-title {
+      font-family: 'Archivo', sans-serif;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--app-faint);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+    .section-count-badge {
+      font-size: 10px;
+      color: var(--app-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* L4-B: „Ostatnio używane” jako poziomy rząd kart + sticky nagłówki */
+    .recent-cards-scroll-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin: 0 -4px;
+      padding: 0 4px 6px;
+      scrollbar-width: none;
+    }
+    .recent-cards-scroll-row::-webkit-scrollbar { display: none; }
+    .recent-compact-card {
+      min-width: 170px;
+      max-width: 200px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    .recent-compact-card:hover {
+      background: var(--app-elevated);
+      border-color: var(--app-ember);
+    }
+    .recent-card-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--app-ink);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .recent-card-sub {
+      font-size: 10.5px;
+      color: var(--app-muted);
+      font-family: 'Archivo', sans-serif;
+    }
+    .sticky-cat-header {
+      position: sticky;
+      top: 0;
+      background: var(--app-bg);
+      padding: 6px 0;
+      z-index: 5;
+      border-bottom: 1px solid var(--app-border-faint);
+    }
+
+    /* L4-C: Zwijane akordeony kategorii z liczbą ćwiczeń */
+    .category-accordion-item {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      overflow: hidden;
+    }
+    .accordion-header-btn {
+      width: 100%;
+      min-height: var(--app-touch-min);
+      padding: 10px 12px;
+      background: var(--app-elevated);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--app-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      text-align: left;
+    }
+    .accordion-header-btn:hover {
+      background: color-mix(in srgb, var(--app-border) 40%, var(--app-elevated));
+    }
+    .accordion-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .accordion-count {
+      font-size: 11px;
+      color: var(--app-muted);
+      font-weight: 700;
+    }
+    .accordion-chevron {
+      color: var(--app-muted);
+      transition: transform 0.2s ease;
+    }
+    .category-accordion-item.is-expanded .accordion-chevron {
+      transform: rotate(180deg);
+    }
+    .accordion-content {
+      display: none;
+      flex-direction: column;
+      border-top: 1px solid var(--app-border);
+    }
+    .category-accordion-item.is-expanded .accordion-content {
+      display: flex;
+    }
+
+    /* =========================================================================
+       L3: WIERSZE ĆWICZENIA
+       ========================================================================= */
+    .exercise-list {
+      display: flex;
+      flex-direction: column;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      overflow: hidden;
+    }
+    .exercise-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--app-border-faint);
+      cursor: pointer;
+      transition: background 0.15s ease;
+      gap: 8px;
+      min-height: 48px;
+      position: relative;
+    }
+    .exercise-row:last-child {
+      border-bottom: none;
+    }
+    .exercise-row:hover {
+      background: var(--app-elevated);
+    }
+    .exercise-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .exercise-name-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--app-ink);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .exercise-muted-sub {
+      font-size: 11px;
+      color: var(--app-muted);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .exercise-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .btn-star-fav {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      background: transparent;
+      border: none;
+      color: var(--app-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      border-radius: 2px;
+      transition: color 0.15s ease;
+    }
+    .btn-star-fav:hover {
+      color: var(--app-ember);
+    }
+    .btn-star-fav.is-fav {
+      color: var(--app-ember);
+    }
+    .btn-copy-mine {
+      min-height: 32px;
+      padding: 0 8px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-muted);
+      font-family: 'Archivo', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .btn-copy-mine:hover {
+      border-color: var(--app-crimson-ink);
+      color: var(--app-ink);
+    }
+    .btn-quick-add-plus {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .btn-quick-add-plus:hover {
+      background: var(--app-crimson);
+      border-color: var(--app-crimson);
+      color: #ffffff;
+    }
+    .badge-custom-mine {
+      display: inline-flex;
+      padding: 2px 6px;
+      background: rgba(107, 175, 138, 0.15);
+      border: 1px solid rgba(107, 175, 138, 0.4);
+      color: #6baf8a;
+      font-family: 'Archivo', sans-serif;
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-radius: 2px;
+      margin-left: 6px;
+    }
+
+    /* L3-C: Kombinacja jako ciąg małych prostokątnych segmentów ciosów ze strzałkami */
+    .strikes-flow-container {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 6px;
+      margin-bottom: 2px;
+    }
+    .strike-segment {
+      display: inline-flex;
+      align-items: center;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      padding: 2px 6px;
+      border-radius: 2px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--app-ink);
+      line-height: 1.2;
+    }
+    .strike-arrow-separator {
+      color: var(--app-ember);
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    /* =========================================================================
+       L5: BRAK WYNIKÓW
+       ========================================================================= */
+    /* L5-A: Tekst + przycisk */
+    .empty-results-l5a {
+      padding: 32px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--app-surface);
+      border: 1px dashed var(--app-border);
+      border-radius: var(--app-radius-sm);
+      gap: 14px;
+    }
+    .empty-results-text {
+      font-size: 13.5px;
+      color: var(--app-muted);
+      line-height: 1.4;
+      max-width: 280px;
+    }
+    .btn-create-in-mine {
+      min-height: 44px;
+      padding: 0 16px;
+      background: var(--app-grad-primary);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-on-accent);
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(184, 16, 42, 0.35);
+      transition: transform 0.1s ease;
+    }
+    .btn-create-in-mine:active { transform: scale(0.98); }
+
+    /* L5-B: Karta pustego stanu z ikoną + link „Wyczyść filtry” */
+    .empty-results-l5b {
+      padding: 32px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      gap: 12px;
+    }
+    .empty-state-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 2px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--app-ember);
+    }
+    .btn-clear-filters-link {
+      background: transparent;
+      border: none;
+      color: var(--app-ember);
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      padding: 6px 12px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: underline;
+    }
+    .btn-clear-filters-link:hover {
+      color: var(--app-crimson-ink);
+    }
+
+    /* =========================================================================
+       L6: FORMULARZ „WŁASNE ĆWICZENIE”
+       ========================================================================= */
+    .custom-ex-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-label {
+      font-family: 'Archivo', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--app-faint);
+    }
+    .form-text-input {
+      width: 100%;
+      height: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .form-text-input:focus {
+      border-color: var(--app-focus-ring);
+    }
+
+    /* L6-A: Dwa kafle wyboru + lista typu */
+    .tiles-pair-l6a {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .tile-choice-btn {
+      min-height: 52px;
+      padding: 10px 8px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-muted);
+      font-family: 'Archivo', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.3;
+      transition: all 0.15s ease;
+    }
+    .tile-choice-btn:hover {
+      background: var(--app-elevated);
+      color: var(--app-ink);
+    }
+    .tile-choice-btn[aria-checked='true'] {
+      border: 2px solid var(--app-crimson-ink);
+      background: color-mix(in srgb, var(--app-crimson) 18%, var(--app-surface));
+      color: var(--app-ink);
+    }
+
+    /* L6-B: Trzy kafle typu obok siebie + switch + przycisk sticky */
+    .type-triplet-l6b {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .type-tile-btn {
+      min-height: 46px;
+      padding: 8px 4px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-muted);
+      font-family: 'Archivo', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.25;
+      transition: all 0.15s ease;
+    }
+    .type-tile-btn:hover {
+      background: var(--app-elevated);
+      color: var(--app-ink);
+    }
+    .type-tile-btn[aria-checked='true'] {
+      border: 2px solid var(--app-ember);
+      background: color-mix(in srgb, var(--app-ember) 18%, var(--app-surface));
+      color: var(--app-ink);
+    }
+
+    /* Switch: Zapisz w Moich ćwiczeniach */
+    .switch-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      min-height: var(--app-touch-min);
+      cursor: pointer;
+    }
+    .switch-label-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--app-ink);
+    }
+    .switch-ui-track {
+      width: 44px;
+      height: 24px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 12px;
+      position: relative;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .switch-ui-thumb {
+      width: 18px;
+      height: 18px;
+      background: var(--app-muted);
+      border-radius: 50%;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease;
+    }
+    .switch-toggle-row[aria-checked='true'] .switch-ui-track {
+      background: var(--app-crimson);
+      border-color: var(--app-crimson-hi);
+    }
+    .switch-toggle-row[aria-checked='true'] .switch-ui-thumb {
+      transform: translateX(20px);
+      background: #ffffff;
+    }
+
+    .form-submit-sticky-bar {
+      margin-top: auto;
+      padding: 12px 0 4px;
+      position: sticky;
+      bottom: 0;
+      background: var(--app-bg);
+      z-index: 20;
+      border-top: 1px solid var(--app-border-faint);
+    }
+    .btn-form-submit {
+      width: 100%;
+      min-height: 50px;
+      background: var(--app-grad-primary);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-on-accent);
+      font-family: 'Archivo', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(184, 16, 42, 0.4);
+      transition: transform 0.1s ease;
+    }
+    .btn-form-submit:active { transform: scale(0.98); }
+
+    /* =========================================================================
+       DOLNY PASEK NAWIGACJI (Kopiowany 1:1 ze wzorca builder/index.html)
+       ========================================================================= */
+    .bottom-nav-bar {
+      margin-top: auto;
+      background: var(--app-nav);
+      border-top: 1px solid var(--app-border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: 60px;
+      flex-shrink: 0;
+      position: relative;
+      border-radius: 0 0 32px 32px;
+      align-items: center;
+    }
+    .nav-tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 100%;
+      background: transparent;
+      border: none;
+      color: var(--app-muted);
+      cursor: pointer;
+      padding: 6px 0;
+      text-decoration: none;
+      font-size: 10px;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+    .nav-tab-item:hover {
+      color: var(--app-ink);
+    }
+    .nav-tab-item.is-active {
+      color: var(--app-crimson-ink);
+    }
+    .nav-diamond-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      top: -12px;
+      cursor: pointer;
+    }
+    .nav-diamond-btn {
+      width: 44px;
+      height: 44px;
+      transform: rotate(45deg);
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--app-ink);
+    }
+    .nav-diamond-btn svg {
+      transform: rotate(-45deg);
+    }
+    .nav-diamond-btn.is-active {
+      background: var(--app-grad-primary);
+      border-color: var(--app-crimson-hi);
+      color: var(--app-on-accent);
+      box-shadow: 0 4px 14px rgba(184, 16, 42, 0.5);
+    }
+    .nav-diamond-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--app-muted);
+      margin-top: 5px;
+    }
+    .nav-diamond-label.is-active {
+      color: var(--app-crimson-ink);
+    }
+
+    /* Toast powiadomień */
+    .lab-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1d1d24;
+      border: 1px solid var(--app-ember);
+      color: #f4f4f1;
+      padding: 10px 18px;
+      border-radius: var(--app-radius-sm);
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 1000;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      white-space: nowrap;
+    }
+    .lab-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       PASEK KONTROLNY LABORATORIUM DESIGNU (GÓRNY STICKY PANEL)
+       ========================================================================= -->
+  <header class="lab-header" role="banner">
+    <div class="lab-header-top">
+      <div class="lab-title-area">
+        <h1 class="lab-title">Ekran „Dodaj ćwiczenie”</h1>
+        <span class="lab-badge">Laboratorium Designu</span>
+        <span class="context-badge">Kreator planu · Boks · Technika</span>
+        <span class="contrast-badge">WCAG AA/AAA · PWA</span>
+      </div>
+
+      <div class="lab-theme-controls">
+        <!-- Motyw Ciemny / Jasny -->
+        <div class="ctrl-pill-group" role="radiogroup" aria-label="Motyw">
+          <button type="button" class="ctrl-pill is-active" id="btnThemeDark" onclick="setTheme('dark')">Ciemny</button>
+          <button type="button" class="ctrl-pill" id="btnThemeLight" onclick="setTheme('light')">Jasny</button>
+        </div>
+
+        <!-- Szerokość 390 / 360 px -->
+        <div class="ctrl-pill-group" role="radiogroup" aria-label="Szerokość ekranu">
+          <button type="button" class="ctrl-pill is-active" id="btnVp390" onclick="setViewport(390)">390 px</button>
+          <button type="button" class="ctrl-pill" id="btnVp360" onclick="setViewport(360)">360 px</button>
+        </div>
+
+        <!-- Przełącznik stanów ekranu -->
+        <div class="ctrl-pill-group" role="radiogroup" aria-label="Stan ekranu">
+          <button type="button" class="ctrl-pill is-active-crimson" id="btnStateList" onclick="setScreenState('list')">Lista (domyślny)</button>
+          <button type="button" class="ctrl-pill" id="btnStateSearch" onclick="setScreenState('search')">Wyszukiwanie „sierp”</button>
+          <button type="button" class="ctrl-pill" id="btnStateEmpty" onclick="setScreenState('empty')">Brak wyników („hak z obrotu”)</button>
+          <button type="button" class="ctrl-pill" id="btnStateCustom" onclick="setScreenState('custom')">Własne ćwiczenie</button>
+          <button type="button" class="ctrl-pill" id="btnStateAllFour" onclick="setScreenState('allFour')">Wszystkie 4 obok siebie</button>
+        </div>
+
+        <!-- Zestawy wariantów Wszystkie A/B/C -->
+        <div class="ctrl-pill-group" role="group" aria-label="Zestawy wariantów">
+          <button type="button" class="ctrl-pill" id="btnPresetA" onclick="applyPreset('A')">Wszystkie A</button>
+          <button type="button" class="ctrl-pill" id="btnPresetB" onclick="applyPreset('B')">Wszystkie B</button>
+          <button type="button" class="ctrl-pill" id="btnPresetC" onclick="applyPreset('C')">Wszystkie C</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pasek wariantów L1–L6 -->
+    <nav class="lab-variants-nav" aria-label="Warianty sekcji L1–L6">
+      <!-- L1: Źródło ćwiczenia -->
+      <div class="var-group">
+        <span class="var-num">L1</span>
+        <span class="var-title">Źródło:</span>
+        <div class="ctrl-pill-group">
+          <button type="button" class="ctrl-pill is-active-crimson" id="btn-l1a" onclick="setLVariant(1, 'a')">A · Segmentowy</button>
+          <button type="button" class="ctrl-pill" id="btn-l1b" onclick="setLVariant(1, 'b')">B · Zakładki żar</button>
+          <button type="button" class="ctrl-pill" id="btn-l1c" onclick="setLVariant(1, 'c')">C · Wiersz na końcu</button>
+        </div>
+      </div>
+
+      <!-- L2: Szukanie i filtry -->
+      <div class="var-group">
+        <span class="var-num">L2</span>
+        <span class="var-title">Filtry:</span>
+        <div class="ctrl-pill-group">
+          <button type="button" class="ctrl-pill is-active-crimson" id="btn-l2a" onclick="setLVariant(2, 'a')">A · Rząd + dropdown</button>
+          <button type="button" class="ctrl-pill" id="btn-l2b" onclick="setLVariant(2, 'b')">B · Plakietki + szuflada</button>
+          <button type="button" class="ctrl-pill" id="btn-l2c" onclick="setLVariant(2, 'c')">C · Sticky + usuwalne</button>
+        </div>
+      </div>
+
+      <!-- L3: Wiersz ćwiczenia -->
+      <div class="var-group">
+        <span class="var-num">L3</span>
+        <span class="var-title">Wiersz:</span>
+        <div class="ctrl-pill-group">
+          <button type="button" class="ctrl-pill is-active-crimson" id="btn-l3a" onclick="setLVariant(3, 'a')">A · 48 px sama nazwa</button>
+          <button type="button" class="ctrl-pill" id="btn-l3b" onclick="setLVariant(3, 'b')">B · Druga linia</button>
+          <button type="button" class="ctrl-pill" id="btn-l3c" onclick="setLVariant(3, 'c')">C · Segmenty ciosów</button>
+          <button type="button" class="ctrl-pill" id="btn-l3d" onclick="setLVariant(3, 'd')">D · Jak B + przycisk [+]</button>
+        </div>
+      </div>
+
+      <!-- L4: Układ sekcji -->
+      <div class="var-group">
+        <span class="var-num">L4</span>
+        <span class="var-title">Układ sekcji:</span>
+        <div class="ctrl-pill-group">
+          <button type="button" class="ctrl-pill is-active-crimson" id="btn-l4a" onclick="setLVariant(4, 'a')">A · Jedna pod drugą</button>
+          <button type="button" class="ctrl-pill" id="btn-l4b" onclick="setLVariant(4, 'b')">B · Poziome karty</button>
+          <button type="button" class="ctrl-pill" id="btn-l4c" onclick="setLVariant(4, 'c')">C · Zwijane kategorie</button>
+        </div>
+      </div>
+
+      <!-- L5: Brak wyników -->
+      <div class="var-group">
+        <span class="var-num">L5</span>
+        <span class="var-title">Brak wyników:</span>
+        <div class="ctrl-pill-group">
+          <button type="button" class="ctrl-pill is-active-crimson" id="btn-l5a" onclick="setLVariant(5, 'a')">A · Tekst + przycisk</button>
+          <button type="button" class="ctrl-pill" id="btn-l5b" onclick="setLVariant(5, 'b')">B · Karta + wyczyść</button>
+        </div>
+      </div>
+
+      <!-- L6: Formularz „Własne ćwiczenie” -->
+      <div class="var-group">
+        <span class="var-num">L6</span>
+        <span class="var-title">Własne ćwiczenie:</span>
+        <div class="ctrl-pill-group">
+          <button type="button" class="ctrl-pill is-active-crimson" id="btn-l6a" onclick="setLVariant(6, 'a')">A · Dwa kafle + lista</button>
+          <button type="button" class="ctrl-pill" id="btn-l6b" onclick="setLVariant(6, 'b')">B · 3 kafle + switch</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Pasek opisu wariantów L1–L6 (1 zdanie pod paskiem dla każdego wariantu) -->
+  <aside class="lab-diff-guide" id="diffGuide">
+    <div class="lab-diff-header" onclick="toggleGuide()">
+      <span class="lab-diff-title">
+        <span>Opis aktywnych wariantów L1–L6 (Założenia formy)</span>
+      </span>
+      <span id="guideChevron" style="font-size: 11px; color: var(--app-muted);">▼</span>
+    </div>
+    <div class="lab-diff-content" id="guideContent">
+      <div class="diff-item">
+        <div class="diff-item-title" id="descL1Title">L1 Źródło ćwiczenia</div>
+        <div class="diff-item-desc" id="descL1Text">A: Przełącznik segmentowy „Biblioteka / Własne ćwiczenie” pod nagłówkiem.</div>
+      </div>
+      <div class="diff-item">
+        <div class="diff-item-title" id="descL2Title">L2 Szukanie i filtry</div>
+        <div class="diff-item-desc" id="descL2Text">A: Pole + rząd filtrów Boks/Technika/Moje + lista rozwijana kategorii.</div>
+      </div>
+      <div class="diff-item">
+        <div class="diff-item-title" id="descL3Title">L3 Wiersz ćwiczenia</div>
+        <div class="diff-item-desc" id="descL3Text">A: Sama nazwa + gwiazdka, wiersz 48 px.</div>
+      </div>
+      <div class="diff-item">
+        <div class="diff-item-title" id="descL4Title">L4 Układ sekcji</div>
+        <div class="diff-item-desc" id="descL4Text">A: Sekcje jedna pod drugą z nagłówkami.</div>
+      </div>
+      <div class="diff-item">
+        <div class="diff-item-title" id="descL5Title">L5 Brak wyników</div>
+        <div class="diff-item-desc" id="descL5Text">A: Tekst + przycisk.</div>
+      </div>
+      <div class="diff-item">
+        <div class="diff-item-title" id="descL6Title">L6 Formularz „Własne ćwiczenie”</div>
+        <div class="diff-item-desc" id="descL6Text">A: Obecny układ: pole, dwa kafle wyboru, lista typu.</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       SCENA GŁÓWNA: TELEFON(Y)
+       ========================================================================= -->
+  <main class="stage-container" id="stageContainer">
+    <div class="phones-grid" id="phonesGrid">
+      <!-- Generowane dynamicznie w zależności od trybu (jeden ekran lub wszystkie 4 stany) -->
+    </div>
+  </main>
+
+  <!-- Szuflada filtrów od dołu (dla wariantu L2-B) -->
+  <div class="drawer-backdrop" id="filterDrawerBackdrop" onclick="closeFilterDrawer(event)">
+    <div class="bottom-drawer" id="filterDrawer" onclick="event.stopPropagation()">
+      <div class="drawer-handle"></div>
+      <div class="drawer-title-bar">
+        <span class="drawer-title">Filtry biblioteki</span>
+        <button type="button" class="btn-close-drawer" onclick="closeFilterDrawer()">✕</button>
+      </div>
+      <div class="filters-row" style="flex-direction: column; align-items: stretch;">
+        <button type="button" class="filter-chip" id="drawerFilterBoxing" aria-pressed="true" onclick="toggleFilterFromDrawer('boxing')">Boks</button>
+        <button type="button" class="filter-chip" id="drawerFilterTechnique" aria-pressed="true" onclick="toggleFilterFromDrawer('technique')">Technika</button>
+        <button type="button" class="filter-chip" id="drawerFilterMine" aria-pressed="false" onclick="toggleFilterFromDrawer('mine')">Moje</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast powiadomień -->
+  <div class="lab-toast" id="labToast" role="status" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       SKRYPT LOGIKI I STANU LABORATORIUM
+       ========================================================================= -->
+  <script>
+    // Baza danych ćwiczeń (prawdziwe dane z aplikacji)
+    const EXERCISE_DATA = [
+      { id: 'ex-1', name: 'Lewy prosty → prawy prosty', category: 'Kombinacje 2-ciosowe', params: '3 × 3:00 / 1:00', isRecent: true, isFav: false, isMine: false },
+      { id: 'ex-2', name: 'Prawy prosty → lewy sierp', category: 'Kombinacje 2-ciosowe', params: '3 × 3:00 / 1:00', isRecent: false, isFav: true, isMine: false },
+      { id: 'ex-3', name: 'Lewy podbródkowy → prawy prosty', category: 'Kombinacje 2-ciosowe', params: '3 × 3:00 / 1:00', isRecent: false, isFav: false, isMine: false },
+      { id: 'ex-4', name: 'Lewy prosty → prawy prosty → lewy sierp', category: 'Kombinacje 3-ciosowe', params: '3 × 3:00 / 1:00', isRecent: true, isFav: false, isMine: false },
+      { id: 'ex-5', name: 'Lewy prosty → prosty w korpus → prawy prosty', category: 'Kombinacje 3-ciosowe', params: '3 × 3:00 / 1:00', isRecent: false, isFav: false, isMine: false },
+      { id: 'ex-6', name: 'Lewy prosty → prawy prosty → lewy sierp → prawy prosty', category: 'Kombinacje 4-ciosowe', params: '3 × 3:00 / 1:00', isRecent: false, isFav: false, isMine: false },
+      { id: 'ex-7', name: 'Zbicie lewego prostego → prawy prosty', category: 'Obrona i kontra', params: '3 × 3:00 / 1:00', isRecent: false, isFav: false, isMine: false },
+      { id: 'ex-8', name: 'Lewy prosty → zejście pod prawy sierp → prawy prosty', category: 'Obrona i kontra', params: '3 × 3:00 / 1:00', isRecent: false, isFav: true, isMine: false },
+      { id: 'ex-9', name: 'Krok w przód → krok w tył', category: 'Postawa i poruszanie się', params: '3 × 3:00 / 1:00', isRecent: false, isFav: false, isMine: false },
+      { id: 'ex-10', name: 'Walka z cieniem — tylko lewy prosty i ruch', category: 'Cień i sparing zadaniowy', params: '3 × 3:00 / 1:00', isRecent: false, isFav: false, isMine: false },
+      { id: 'ex-11', name: 'Kontra po zejściu', category: 'Obrona i kontra', params: '3 × 3:00 / 1:00', isRecent: false, isFav: false, isMine: true }
+    ];
+
+    const ALL_CATEGORIES = [
+      'Wszystkie kategorie',
+      'Kombinacje 2-ciosowe',
+      'Kombinacje 3-ciosowe',
+      'Kombinacje 4-ciosowe',
+      'Obrona i kontra',
+      'Postawa i poruszanie się',
+      'Cień i sparing zadaniowy'
+    ];
+
+    // Stan globalny
+    let currentLVariants = { 1: 'a', 2: 'a', 3: 'a', 4: 'a', 5: 'a', 6: 'a' };
+    let currentScreenState = 'list'; // 'list', 'search', 'empty', 'custom', 'allFour'
+    let currentViewportWidth = 390;
+
+    // Filtry użytkownika
+    let filterState = {
+      boxing: true,
+      technique: true,
+      mine: false,
+      selectedCategory: 'Wszystkie kategorie',
+      searchQuery: '',
+      activeSourceTab: 'library', // 'library' | 'custom'
+      customExName: '',
+      customSaveScope: 'mine', // 'mine' | 'plan_only'
+      customType: 'Kombinacja', // 'Kombinacja' | 'Zadanie' | 'Ćwiczenie ciągłe'
+      customSaveToMineSwitch: true
+    };
+
+    // Opisy wariantów (1 zdanie na wariant)
+    const VARIANT_DESCRIPTIONS = {
+      1: {
+        a: 'A: Przełącznik segmentowy „Biblioteka / Własne ćwiczenie” pod nagłówkiem.',
+        b: 'B: Zakładki z podkreśleniem 2 px w kolorze żaru.',
+        c: 'C: Brak przełącznika na górze — wiersz „+ Własne ćwiczenie” na końcu listy i w braku wyników.'
+      },
+      2: {
+        a: 'A: Pole + rząd filtrów Boks/Technika/Moje + lista rozwijana kategorii.',
+        b: 'B: Pole + przewijany rząd plakietek kategorii, filtry Boks/Technika/Moje pod ikoną z licznikiem w szufladzie.',
+        c: 'C: Pole przyklejone do góry przy przewijaniu, pod nim aktywne filtry jako usuwalne plakietki (×).'
+      },
+      3: {
+        a: 'A: Sama nazwa + gwiazdka, wiersz 48 px.',
+        b: 'B: Nazwa + druga linia wyciszona: kategoria · 3 × 3:00 / 1:00, gwiazdka po prawej.',
+        c: 'C: Kombinacja jako ciąg małych prostokątnych segmentów ciosów rozdzielonych strzałkami z zawijaniem na 360 px.',
+        d: 'D: Jak B + po prawej przycisk „+” do szybkiego dodania z domyślnymi parametrami bez konfiguracji.'
+      },
+      4: {
+        a: 'A: Sekcje jedna pod drugą z nagłówkami.',
+        b: 'B: „Ostatnio używane” jako poziomy rząd kompaktowych kart, niżej lista z przyklejonymi nagłówkami kategorii.',
+        c: 'C: Lista pogrupowana w zwijane kategorie z liczbą ćwiczeń przy nazwie, „Ostatnio używane” i „Ulubione” zawsze rozwinięte.'
+      },
+      5: {
+        a: 'A: Tekst „Brak wyników. Zmień frazę lub filtry.” + przycisk „Utwórz „<fraza>” w Moich”.',
+        b: 'B: Karta pustego stanu z ikoną, przycisk z frazą oraz link „Wyczyść filtry”.'
+      },
+      6: {
+        a: 'A: Obecny układ: pole, dwa kafle wyboru, lista typu ćwiczenia.',
+        b: 'B: Pole + wybór typu jako 3 kafle obok siebie + switch „Zapisz w Moich ćwiczeniach” + przycisk „Dalej” przyklejony do dołu.'
+      }
+    };
+
+    // Renderowanie widoku telefonów
+    function renderPhones() {
+      const grid = document.getElementById('phonesGrid');
+      grid.innerHTML = '';
+
+      if (currentScreenState === 'allFour') {
+        grid.appendChild(createPhoneColumn('list', 'Stan 1: Lista (domyślny)', 'badge-primary', 'Boks + Technika aktywne · Domyślny widok'));
+        grid.appendChild(createPhoneColumn('search', 'Stan 2: Wyszukiwanie „sierp”', 'badge-search', 'Wpisa fraza „sierp” · 4 pasujące kombinacje'));
+        grid.appendChild(createPhoneColumn('empty', 'Stan 3: Brak wyników („hak z obrotu”)', 'badge-empty', 'Brak pozycji w bazie · Akcja tworzenia w Moich'));
+        grid.appendChild(createPhoneColumn('custom', 'Stan 4: Własne ćwiczenie', 'badge-custom', 'Formularz dodawania własnej techniki'));
+      } else {
+        const stateLabels = {
+          list: { title: 'Ekran: Wybór ćwiczenia · Lista', badge: 'badge-primary', desc: 'Boks + Technika aktywne · Domyślny widok' },
+          search: { title: 'Ekran: Wybór ćwiczenia · Szukanie „sierp”', badge: 'badge-search', desc: 'Wpisana fraza „sierp” · 4 pasujące kombinacje' },
+          empty: { title: 'Ekran: Wybór ćwiczenia · Brak wyników', badge: 'badge-empty', desc: 'Fraza „hak z obrotu” · Stan pusty z przyciskiem tworzenia' },
+          custom: { title: 'Ekran: Własne ćwiczenie', badge: 'badge-custom', desc: 'Formularz dodawania nowego ćwiczenia do planu lub Moich' }
+        };
+        const cur = stateLabels[currentScreenState];
+        grid.appendChild(createPhoneColumn(currentScreenState, cur.title, cur.badge, cur.desc));
+      }
+    }
+
+    // Tworzenie pojedynczej kolumny z telefonem
+    function createPhoneColumn(stateKey, title, badgeClass, desc) {
+      const col = document.createElement('div');
+      col.className = 'phone-column';
+
+      const meta = document.createElement('div');
+      meta.className = 'phone-meta';
+      meta.innerHTML = `
+        <span class="phone-meta-badge ${badgeClass}">${title}</span>
+        <span class="phone-meta-desc">${desc}</span>
+      `;
+      col.appendChild(meta);
+
+      const device = document.createElement('div');
+      device.className = `phone-device ${currentViewportWidth === 360 ? 'viewport-360' : ''}`;
+      device.setAttribute('data-screen-state', stateKey);
+
+      device.innerHTML = `
+        <div class="phone-notch"></div>
+        <div class="phone-status-bar">
+          <span>09:41</span>
+          <div class="phone-status-icons">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="6" width="18" height="12" rx="2" ry="2"></rect><line x1="23" y1="11" x2="23" y2="13"></line></svg>
+          </div>
+        </div>
+        <div class="screen-content" id="screenContent-${stateKey}">
+          ${renderScreenContentHtml(stateKey)}
+        </div>
+        <!-- Dolny pasek nawigacji (1:1 z builder/index.html) -->
+        <nav class="bottom-nav-bar" aria-label="Główna nawigacja">
+          <button type="button" class="nav-tab-item" onclick="showToast('Nawigacja: Start')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Start</span>
+          </button>
+          <button type="button" class="nav-tab-item" onclick="showToast('Nawigacja: Plan')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span>Plan</span>
+          </button>
+          <div class="nav-diamond-slot" onclick="showToast('Nawigacja: Trening (aktywny)')">
+            <div class="nav-diamond-btn is-active">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M12 5v14M5 12h14"></path></svg>
+            </div>
+            <span class="nav-diamond-label is-active">Trening</span>
+          </div>
+          <button type="button" class="nav-tab-item" onclick="showToast('Nawigacja: Postęp')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            <span>Postęp</span>
+          </button>
+          <button type="button" class="nav-tab-item" onclick="showToast('Nawigacja: Profil')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <span>Profil</span>
+          </button>
+        </nav>
+      `;
+
+      col.appendChild(device);
+      return col;
+    }
+
+    // Generowanie HTML wnętrza ekranu dla danego stanu
+    function renderScreenContentHtml(stateKey) {
+      const isCustomState = stateKey === 'custom';
+      const isSearchState = stateKey === 'search';
+      const isEmptyState = stateKey === 'empty';
+
+      // 1. Nagłówek „Dodaj ćwiczenie” ze strzałką wstecz
+      let html = `
+        <div class="top-app-bar">
+          <button type="button" class="top-bar-action" aria-label="Wstecz" onclick="showToast('Powrót do kreatora planu')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          </button>
+          <div class="top-bar-title-wrap">
+            <h2 class="top-bar-title">Dodaj ćwiczenie</h2>
+            <span class="top-bar-subtitle">Boks · Technika</span>
+          </div>
+          <div class="top-bar-spacer"></div>
+        </div>
+      `;
+
+      // 2. L1: Źródło ćwiczenia (Biblioteka / Własne ćwiczenie)
+      if (currentLVariants[1] === 'a') {
+        html += `
+          <div class="source-segmented-l1a" role="tablist" aria-label="Źródło ćwiczenia">
+            <button type="button" role="tab" class="source-seg-btn ${!isCustomState ? 'is-active' : ''}" aria-selected="${!isCustomState}" onclick="switchSourceTab('${stateKey}', 'library')">Biblioteka</button>
+            <button type="button" role="tab" class="source-seg-btn ${isCustomState ? 'is-active' : ''}" aria-selected="${isCustomState}" onclick="switchSourceTab('${stateKey}', 'custom')">Własne ćwiczenie</button>
+          </div>
+        `;
+      } else if (currentLVariants[1] === 'b') {
+        html += `
+          <div class="source-tabs-l1b" role="tablist" aria-label="Źródło ćwiczenia">
+            <button type="button" role="tab" class="source-tab-btn ${!isCustomState ? 'is-active' : ''}" aria-selected="${!isCustomState}" onclick="switchSourceTab('${stateKey}', 'library')">Biblioteka</button>
+            <button type="button" role="tab" class="source-tab-btn ${isCustomState ? 'is-active' : ''}" aria-selected="${isCustomState}" onclick="switchSourceTab('${stateKey}', 'custom')">Własne ćwiczenie</button>
+          </div>
+        `;
+      }
+      // Dla L1-C: brak przełącznika na górze
+
+      // 3. Jeśli stan to „Własne ćwiczenie” -> renderujemy formularz L6
+      if (isCustomState) {
+        return html + renderCustomExerciseFormHtml();
+      }
+
+      // 4. L2: Szukanie i filtry
+      let queryVal = '';
+      if (isSearchState) queryVal = 'sierp';
+      if (isEmptyState) queryVal = 'hak z obrotu';
+
+      html += renderSearchAndFiltersHtml(stateKey, queryVal);
+
+      // 5. Zawartość: Brak wyników (L5) vs Lista ćwiczeń (L3 + L4)
+      if (isEmptyState) {
+        html += renderEmptyStateHtml(queryVal);
+      } else {
+        html += renderExerciseSectionsHtml(stateKey, queryVal);
+      }
+
+      // Dla L1-C: wiersz „+ Własne ćwiczenie” na końcu listy
+      if (currentLVariants[1] === 'c') {
+        html += `
+          <button type="button" class="btn-row-add-custom-l1c" onclick="setScreenState('custom')">
+            <span style="font-size: 16px; font-weight: 800; color: var(--app-ember);">+</span>
+            <span>Własne ćwiczenie</span>
+          </button>
+        `;
+      }
+
+      return html;
+    }
+
+    // Renderowanie wyszukiwarki i filtrów (L2)
+    function renderSearchAndFiltersHtml(stateKey, queryVal) {
+      const isL2A = currentLVariants[2] === 'a';
+      const isL2B = currentLVariants[2] === 'b';
+      const isL2C = currentLVariants[2] === 'c';
+
+      let html = '';
+
+      if (isL2A) {
+        html += `
+          <div class="search-block">
+            <div class="search-input-wrap">
+              <span class="search-icon-slot">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </span>
+              <input type="text" class="search-input-field" placeholder="Szukaj kombinacji…" value="${queryVal}" aria-label="Szukaj ćwiczenia" oninput="handleSearchInput(this.value, '${stateKey}')">
+              ${queryVal ? `<button type="button" class="search-clear-btn" aria-label="Wyczyść szukanie" onclick="clearSearch('${stateKey}')">✕</button>` : ''}
+            </div>
+
+            <div class="filters-row" role="group" aria-label="Filtry źródła">
+              <button type="button" class="filter-chip" aria-pressed="${filterState.boxing}" onclick="toggleFilter('boxing', '${stateKey}')">Boks</button>
+              <button type="button" class="filter-chip" aria-pressed="${filterState.technique}" onclick="toggleFilter('technique', '${stateKey}')">Technika</button>
+              <button type="button" class="filter-chip" aria-pressed="${filterState.mine}" onclick="toggleFilter('mine', '${stateKey}')">Moje</button>
+            </div>
+
+            <div class="category-select-wrap">
+              <select class="category-select-field" aria-label="Wybór kategorii" onchange="handleCategorySelect(this.value, '${stateKey}')">
+                ${ALL_CATEGORIES.map(cat => `<option value="${cat}" ${filterState.selectedCategory === cat ? 'selected' : ''}>${cat}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `;
+      } else if (isL2B) {
+        // Liczba aktywnych filtrów Boks/Technika/Moje
+        const activeCount = (filterState.boxing ? 1 : 0) + (filterState.technique ? 1 : 0) + (filterState.mine ? 1 : 0);
+
+        html += `
+          <div class="search-block">
+            <div class="search-row-l2b">
+              <div class="search-input-wrap">
+                <span class="search-icon-slot">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </span>
+                <input type="text" class="search-input-field" placeholder="Szukaj kombinacji…" value="${queryVal}" aria-label="Szukaj ćwiczenia" oninput="handleSearchInput(this.value, '${stateKey}')">
+                ${queryVal ? `<button type="button" class="search-clear-btn" aria-label="Wyczyść szukanie" onclick="clearSearch('${stateKey}')">✕</button>` : ''}
+              </div>
+              <button type="button" class="btn-filter-drawer-open" aria-label="Otwórz filtry dyscypliny" onclick="openFilterDrawer()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                ${activeCount > 0 ? `<span class="filter-count-badge">${activeCount}</span>` : ''}
+              </button>
+            </div>
+
+            <div class="categories-scroll-row" role="radiogroup" aria-label="Kategorie ćwiczeń">
+              <button type="button" class="cat-pill-chip" aria-pressed="${filterState.selectedCategory === 'Wszystkie kategorie'}" onclick="handleCategorySelect('Wszystkie kategorie', '${stateKey}')">Wszystkie</button>
+              ${ALL_CATEGORIES.slice(1).map(cat => `
+                <button type="button" class="cat-pill-chip" aria-pressed="${filterState.selectedCategory === cat}" onclick="handleCategorySelect('${cat}', '${stateKey}')">${cat}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (isL2C) {
+        html += `
+          <div class="search-sticky-l2c">
+            <div class="search-input-wrap">
+              <span class="search-icon-slot">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </span>
+              <input type="text" class="search-input-field" placeholder="Szukaj kombinacji…" value="${queryVal}" aria-label="Szukaj ćwiczenia" oninput="handleSearchInput(this.value, '${stateKey}')">
+              ${queryVal ? `<button type="button" class="search-clear-btn" aria-label="Wyczyść szukanie" onclick="clearSearch('${stateKey}')">✕</button>` : ''}
+            </div>
+
+            <div class="active-removable-chips">
+              ${filterState.boxing ? `<span class="removable-chip">Boks <button type="button" class="btn-chip-remove" onclick="toggleFilter('boxing', '${stateKey}')">✕</button></span>` : ''}
+              ${filterState.technique ? `<span class="removable-chip">Technika <button type="button" class="btn-chip-remove" onclick="toggleFilter('technique', '${stateKey}')">✕</button></span>` : ''}
+              ${filterState.mine ? `<span class="removable-chip">Moje <button type="button" class="btn-chip-remove" onclick="toggleFilter('mine', '${stateKey}')">✕</button></span>` : ''}
+              ${filterState.selectedCategory !== 'Wszystkie kategorie' ? `<span class="removable-chip">${filterState.selectedCategory} <button type="button" class="btn-chip-remove" onclick="handleCategorySelect('Wszystkie kategorie', '${stateKey}')">✕</button></span>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      return html;
+    }
+
+    // Filtrowanie listy ćwiczeń
+    function getFilteredExercises(queryVal) {
+      let list = [...EXERCISE_DATA];
+
+      if (queryVal && queryVal.trim() !== '') {
+        const q = queryVal.toLowerCase().trim();
+        list = list.filter(ex => ex.name.toLowerCase().includes(q) || ex.category.toLowerCase().includes(q));
+      }
+
+      if (filterState.selectedCategory !== 'Wszystkie kategorie') {
+        list = list.filter(ex => ex.category === filterState.selectedCategory);
+      }
+
+      if (filterState.mine) {
+        list = list.filter(ex => ex.isMine);
+      }
+
+      return list;
+    }
+
+    // Renderowanie pojedynczego wiersza ćwiczenia (L3)
+    function renderExerciseRowHtml(ex, stateKey) {
+      const isL3A = currentLVariants[3] === 'a';
+      const isL3B = currentLVariants[3] === 'b';
+      const isL3C = currentLVariants[3] === 'c';
+      const isL3D = currentLVariants[3] === 'd';
+
+      let nameHtml = '';
+      if (isL3C && ex.name.includes('→')) {
+        // L3-C: Kombinacja rozbita na prostokątne segmenty ciosów
+        const parts = ex.name.split('→').map(p => p.trim());
+        nameHtml = `
+          <div class="strikes-flow-container">
+            ${parts.map((p, idx) => `
+              <span class="strike-segment">${p}</span>
+              ${idx < parts.length - 1 ? '<span class="strike-arrow-separator">→</span>' : ''}
+            `).join('')}
+            ${ex.isMine ? '<span class="badge-custom-mine">Moje</span>' : ''}
+          </div>
+        `;
+      } else {
+        nameHtml = `
+          <span class="exercise-name-text">
+            ${ex.name}
+            ${ex.isMine ? '<span class="badge-custom-mine">Moje</span>' : ''}
+          </span>
+        `;
+      }
+
+      let sublineHtml = '';
+      if (isL3B || isL3C || isL3D) {
+        sublineHtml = `<span class="exercise-muted-sub">${ex.category} · ${ex.params}</span>`;
+      }
+
+      return `
+        <div class="exercise-row" onclick="handleExerciseClick('${ex.name}')">
+          <div class="exercise-info">
+            ${nameHtml}
+            ${sublineHtml}
+          </div>
+          <div class="exercise-actions" onclick="event.stopPropagation()">
+            ${!ex.isMine ? `
+              <button type="button" class="btn-copy-mine" onclick="copyToMine('${ex.name}')" title="Kopiuj do moich">
+                Kopiuj do moich
+              </button>
+            ` : ''}
+            ${isL3D ? `
+              <button type="button" class="btn-quick-add-plus" onclick="quickAddExercise('${ex.name}')" title="Szybkie dodanie z domyślnymi parametrami">
+                +
+              </button>
+            ` : ''}
+            <button type="button" class="btn-star-fav ${ex.isFav ? 'is-fav' : ''}" aria-label="${ex.isFav ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'}" onclick="toggleFav('${ex.id}', '${stateKey}')">
+              ${ex.isFav ? '★' : '☆'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Renderowanie sekcji ćwiczeń (L4)
+    function renderExerciseSectionsHtml(stateKey, queryVal) {
+      const isL4A = currentLVariants[4] === 'a';
+      const isL4B = currentLVariants[4] === 'b';
+      const isL4C = currentLVariants[4] === 'c';
+
+      const allFiltered = getFilteredExercises(queryVal);
+      const recentList = EXERCISE_DATA.filter(ex => ex.isRecent);
+      const favList = EXERCISE_DATA.filter(ex => ex.isFav);
+
+      let html = '<div class="sections-container">';
+
+      if (isL4A) {
+        // L4-A: Sekcje jedna pod drugą (Ostatnio używane, Ulubione, Wszystkie ćwiczenia)
+        if (!queryVal && filterState.selectedCategory === 'Wszystkie kategorie' && !filterState.mine) {
+          html += `
+            <div class="section-block">
+              <div class="section-header-title">
+                <span>Ostatnio używane</span>
+                <span class="section-count-badge">${recentList.length}</span>
+              </div>
+              <div class="exercise-list">
+                ${recentList.map(ex => renderExerciseRowHtml(ex, stateKey)).join('')}
+              </div>
+            </div>
+
+            <div class="section-block">
+              <div class="section-header-title">
+                <span>Ulubione</span>
+                <span class="section-count-badge">${favList.length}</span>
+              </div>
+              <div class="exercise-list">
+                ${favList.map(ex => renderExerciseRowHtml(ex, stateKey)).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="section-block">
+            <div class="section-header-title">
+              <span>Wszystkie ćwiczenia</span>
+              <span class="section-count-badge">${allFiltered.length}</span>
+            </div>
+            <div class="exercise-list">
+              ${allFiltered.map(ex => renderExerciseRowHtml(ex, stateKey)).join('')}
+            </div>
+          </div>
+        `;
+      } else if (isL4B) {
+        // L4-B: „Ostatnio używane” jako poziomy rząd kart, niżej lista z przyklejonymi nagłówkami
+        if (!queryVal && filterState.selectedCategory === 'Wszystkie kategorie' && !filterState.mine) {
+          html += `
+            <div class="section-block">
+              <div class="section-header-title">
+                <span>Ostatnio używane</span>
+                <span class="section-count-badge">${recentList.length}</span>
+              </div>
+              <div class="recent-cards-scroll-row">
+                ${recentList.map(ex => `
+                  <div class="recent-compact-card" onclick="handleExerciseClick('${ex.name}')">
+                    <span class="recent-card-title">${ex.name}</span>
+                    <span class="recent-card-sub">${ex.category} · ${ex.params}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        // Grupowanie według kategorii z przyklejonym nagłówkiem
+        const grouped = {};
+        allFiltered.forEach(ex => {
+          if (!grouped[ex.category]) grouped[ex.category] = [];
+          grouped[ex.category].push(ex);
+        });
+
+        Object.keys(grouped).forEach(cat => {
+          html += `
+            <div class="section-block">
+              <div class="section-header-title sticky-cat-header">
+                <span>${cat}</span>
+                <span class="section-count-badge">${grouped[cat].length}</span>
+              </div>
+              <div class="exercise-list">
+                ${grouped[cat].map(ex => renderExerciseRowHtml(ex, stateKey)).join('')}
+              </div>
+            </div>
+          `;
+        });
+      } else if (isL4C) {
+        // L4-C: Pogrupowane w zwijane kategorie. „Ostatnio używane” i „Ulubione” na górze zawsze rozwinięte
+        if (!queryVal && filterState.selectedCategory === 'Wszystkie kategorie' && !filterState.mine) {
+          html += `
+            <div class="section-block">
+              <div class="section-header-title">
+                <span>Ostatnio używane</span>
+                <span class="section-count-badge">${recentList.length}</span>
+              </div>
+              <div class="exercise-list">
+                ${recentList.map(ex => renderExerciseRowHtml(ex, stateKey)).join('')}
+              </div>
+            </div>
+
+            <div class="section-block">
+              <div class="section-header-title">
+                <span>Ulubione</span>
+                <span class="section-count-badge">${favList.length}</span>
+              </div>
+              <div class="exercise-list">
+                ${favList.map(ex => renderExerciseRowHtml(ex, stateKey)).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        // Zwijane kategorie
+        const grouped = {};
+        allFiltered.forEach(ex => {
+          if (!grouped[ex.category]) grouped[ex.category] = [];
+          grouped[ex.category].push(ex);
+        });
+
+        html += `<div class="section-block" style="gap: 6px;">`;
+        Object.keys(grouped).forEach((cat, index) => {
+          const isExpanded = index === 0; // Pierwsza domyślnie rozwinięta
+          html += `
+            <div class="category-accordion-item ${isExpanded ? 'is-expanded' : ''}" id="accordion-${stateKey}-${index}">
+              <button type="button" class="accordion-header-btn" onclick="toggleAccordion('accordion-${stateKey}-${index}')">
+                <div class="accordion-header-left">
+                  <span>${cat}</span>
+                  <span class="accordion-count">(${grouped[cat].length})</span>
+                </div>
+                <span class="accordion-chevron">▼</span>
+              </button>
+              <div class="accordion-content">
+                ${grouped[cat].map(ex => renderExerciseRowHtml(ex, stateKey)).join('')}
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      html += '</div>';
+      return html;
+    }
+
+    // Renderowanie pustego stanu (L5)
+    function renderEmptyStateHtml(queryVal) {
+      const phrase = queryVal || 'hak z obrotu';
+      const isL5A = currentLVariants[5] === 'a';
+
+      if (isL5A) {
+        return `
+          <div class="empty-results-l5a">
+            <p class="empty-results-text">Brak wyników. Zmień frazę lub filtry.</p>
+            <button type="button" class="btn-create-in-mine" onclick="createCustomFromSearch('${phrase}')">
+              Utwórz „${phrase}” w Moich
+            </button>
+          </div>
+        `;
+      } else {
+        return `
+          <div class="empty-results-l5b">
+            <div class="empty-state-icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+            </div>
+            <p class="empty-results-text">Brak wyników. Zmień frazę lub filtry.</p>
+            <button type="button" class="btn-create-in-mine" onclick="createCustomFromSearch('${phrase}')">
+              Utwórz „${phrase}” w Moich
+            </button>
+            <button type="button" class="btn-clear-filters-link" onclick="resetFilters()">
+              Wyczyść filtry
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    // Renderowanie formularza „Własne ćwiczenie” (L6)
+    function renderCustomExerciseFormHtml() {
+      const isL6A = currentLVariants[6] === 'a';
+
+      if (isL6A) {
+        return `
+          <div class="custom-ex-form">
+            <div class="form-group">
+              <label class="form-label" for="customExNameInput">Nazwa ćwiczenia</label>
+              <input type="text" id="customExNameInput" class="form-text-input" placeholder="Wpisz nazwę ćwiczenia..." value="${filterState.customExName}" oninput="filterState.customExName = this.value">
+            </div>
+
+            <div class="form-group">
+              <span class="form-label">Zapis ćwiczenia</span>
+              <div class="tiles-pair-l6a" role="radiogroup" aria-label="Zapis ćwiczenia">
+                <button type="button" class="tile-choice-btn" role="radio" aria-checked="${filterState.customSaveScope === 'mine'}" onclick="setCustomSaveScope('mine')">
+                  Zapisz w Moich ćwiczeniach
+                </button>
+                <button type="button" class="tile-choice-btn" role="radio" aria-checked="${filterState.customSaveScope === 'plan_only'}" onclick="setCustomSaveScope('plan_only')">
+                  Tylko w tym planie
+                </button>
+              </div>
+            </div>
+
+            ${filterState.customSaveScope === 'mine' ? `
+              <div class="form-group" id="formGroupCustomType">
+                <label class="form-label" for="customTypeSelect">Typ ćwiczenia</label>
+                <select id="customTypeSelect" class="category-select-field" onchange="filterState.customType = this.value">
+                  <option value="Kombinacja" ${filterState.customType === 'Kombinacja' ? 'selected' : ''}>Kombinacja</option>
+                  <option value="Zadanie" ${filterState.customType === 'Zadanie' ? 'selected' : ''}>Zadanie</option>
+                  <option value="Ćwiczenie ciągłe" ${filterState.customType === 'Ćwiczenie ciągłe' ? 'selected' : ''}>Ćwiczenie ciągłe</option>
+                </select>
+              </div>
+            ` : ''}
+
+            <div class="form-submit-sticky-bar">
+              <button type="button" class="btn-form-submit" onclick="submitCustomExercise()">
+                Dalej
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        // L6-B: Pole + wybór typu jako trzy kafle obok siebie + switch + przycisk „Dalej” sticky do dołu
+        return `
+          <div class="custom-ex-form">
+            <div class="form-group">
+              <label class="form-label" for="customExNameInput">Nazwa ćwiczenia</label>
+              <input type="text" id="customExNameInput" class="form-text-input" placeholder="Wpisz nazwę ćwiczenia..." value="${filterState.customExName}" oninput="filterState.customExName = this.value">
+            </div>
+
+            <div class="form-group">
+              <span class="form-label">Typ ćwiczenia</span>
+              <div class="type-triplet-l6b" role="radiogroup" aria-label="Typ ćwiczenia">
+                <button type="button" class="type-tile-btn" role="radio" aria-checked="${filterState.customType === 'Kombinacja'}" onclick="setCustomType('Kombinacja')">Kombinacja</button>
+                <button type="button" class="type-tile-btn" role="radio" aria-checked="${filterState.customType === 'Zadanie'}" onclick="setCustomType('Zadanie')">Zadanie</button>
+                <button type="button" class="type-tile-btn" role="radio" aria-checked="${filterState.customType === 'Ćwiczenie ciągłe'}" onclick="setCustomType('Ćwiczenie ciągłe')">Ćwiczenie ciągłe</button>
+              </div>
+            </div>
+
+            <div class="switch-toggle-row" role="switch" aria-checked="${filterState.customSaveToMineSwitch}" onclick="toggleSaveToMineSwitch()">
+              <span class="switch-label-text">Zapisz w Moich ćwiczeniach</span>
+              <div class="switch-ui-track">
+                <div class="switch-ui-thumb"></div>
+              </div>
+            </div>
+
+            <div class="form-submit-sticky-bar">
+              <button type="button" class="btn-form-submit" onclick="submitCustomExercise()">
+                Dalej
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Interakcje i zdarzenia
+    function setScreenState(state) {
+      currentScreenState = state;
+      ['List', 'Search', 'Empty', 'Custom', 'AllFour'].forEach(s => {
+        const btn = document.getElementById(`btnState${s}`);
+        if (btn) btn.classList.toggle('is-active-crimson', s.toLowerCase() === state.toLowerCase());
+      });
+      renderPhones();
+      showToast(`Stan ekranu: ${state.toUpperCase()}`);
+    }
+
+    function setLVariant(sectionNum, variantLetter) {
+      currentLVariants[sectionNum] = variantLetter;
+      ['a', 'b', 'c', 'd'].forEach(v => {
+        const btn = document.getElementById(`btn-l${sectionNum}${v}`);
+        if (btn) btn.classList.toggle('is-active-crimson', currentLVariants[sectionNum] === v);
+      });
+      updateDiffGuide();
+      renderPhones();
+      showToast(`Sekcja L${sectionNum}: Wariant ${variantLetter.toUpperCase()}`);
+    }
+
+    function applyPreset(presetLetter) {
+      if (presetLetter === 'A') {
+        currentLVariants = { 1: 'a', 2: 'a', 3: 'a', 4: 'a', 5: 'a', 6: 'a' };
+      } else if (presetLetter === 'B') {
+        currentLVariants = { 1: 'b', 2: 'b', 3: 'b', 4: 'b', 5: 'b', 6: 'b' };
+      } else if (presetLetter === 'C') {
+        currentLVariants = { 1: 'c', 2: 'c', 3: 'c', 4: 'c', 5: 'b', 6: 'b' };
+      }
+      for (let s = 1; s <= 6; s++) {
+        ['a', 'b', 'c', 'd'].forEach(v => {
+          const btn = document.getElementById(`btn-l${s}${v}`);
+          if (btn) btn.classList.toggle('is-active-crimson', currentLVariants[s] === v);
+        });
+      }
+      ['A', 'B', 'C'].forEach(p => {
+        document.getElementById(`btnPreset${p}`)?.classList.toggle('is-active-crimson', p === presetLetter);
+      });
+      updateDiffGuide();
+      renderPhones();
+      showToast(`Zastosowano zestaw: Wszystkie ${presetLetter}`);
+    }
+
+    function updateDiffGuide() {
+      for (let s = 1; s <= 6; s++) {
+        const v = currentLVariants[s];
+        const textEl = document.getElementById(`descL${s}Text`);
+        if (textEl && VARIANT_DESCRIPTIONS[s][v]) {
+          textEl.textContent = VARIANT_DESCRIPTIONS[s][v];
+        }
+      }
+    }
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btnThemeDark').classList.toggle('is-active', theme === 'dark');
+      document.getElementById('btnThemeLight').classList.toggle('is-active', theme === 'light');
+      showToast(`Przełączono motyw: ${theme === 'dark' ? 'Ciemny' : 'Jasny'}`);
+    }
+
+    function setViewport(width) {
+      currentViewportWidth = width;
+      document.getElementById('btnVp390').classList.toggle('is-active', width === 390);
+      document.getElementById('btnVp360').classList.toggle('is-active', width === 360);
+      document.querySelectorAll('.phone-device').forEach(dev => {
+        dev.classList.toggle('viewport-360', width === 360);
+      });
+      showToast(`Szerokość telefonu: ${width} px`);
+    }
+
+    function toggleFilter(filterKey, stateKey) {
+      filterState[filterKey] = !filterState[filterKey];
+      renderPhones();
+      showToast(`Filtr ${filterKey}: ${filterState[filterKey] ? 'WŁĄCZONY' : 'WYŁĄCZONY'}`);
+    }
+
+    function toggleFilterFromDrawer(filterKey) {
+      filterState[filterKey] = !filterState[filterKey];
+      const chipId = filterKey === 'boxing' ? 'drawerFilterBoxing' : (filterKey === 'technique' ? 'drawerFilterTechnique' : 'drawerFilterMine');
+      document.getElementById(chipId)?.setAttribute('aria-pressed', filterState[filterKey]);
+      renderPhones();
+    }
+
+    function handleCategorySelect(catName, stateKey) {
+      filterState.selectedCategory = catName;
+      renderPhones();
+      showToast(`Kategoria: ${catName}`);
+    }
+
+    function handleSearchInput(val, stateKey) {
+      if (val.toLowerCase().includes('hak')) {
+        setScreenState('empty');
+      } else if (val.toLowerCase().includes('sierp')) {
+        setScreenState('search');
+      }
+    }
+
+    function clearSearch(stateKey) {
+      setScreenState('list');
+      showToast('Wyczyszczono pole szukania');
+    }
+
+    function resetFilters() {
+      filterState.boxing = true;
+      filterState.technique = true;
+      filterState.mine = false;
+      filterState.selectedCategory = 'Wszystkie kategorie';
+      setScreenState('list');
+      showToast('Zresetowano filtry i wyszukiwanie');
+    }
+
+    function switchSourceTab(stateKey, tabKey) {
+      if (tabKey === 'custom') {
+        setScreenState('custom');
+      } else {
+        setScreenState('list');
+      }
+    }
+
+    function toggleFav(exerciseId, stateKey) {
+      const ex = EXERCISE_DATA.find(e => e.id === exerciseId);
+      if (ex) {
+        ex.isFav = !ex.isFav;
+        renderPhones();
+        showToast(ex.isFav ? `Dodano „${ex.name}” do Ulubionych` : `Usunięto „${ex.name}” z Ulubionych`);
+      }
+    }
+
+    function copyToMine(exerciseName) {
+      showToast(`Skopiowano „${exerciseName}” do Moich ćwiczeń`);
+    }
+
+    function quickAddExercise(exerciseName) {
+      showToast(`Dodano „${exerciseName}” (3 × 3:00 / 1:00) do bloku`);
+    }
+
+    function handleExerciseClick(exerciseName) {
+      showToast(`Przejście do konfiguracji ćwiczenia: ${exerciseName}`);
+    }
+
+    function createCustomFromSearch(phrase) {
+      filterState.customExName = phrase;
+      setScreenState('custom');
+      showToast(`Tworzenie własnego ćwiczenia: „${phrase}”`);
+    }
+
+    function setCustomSaveScope(scope) {
+      filterState.customSaveScope = scope;
+      renderPhones();
+    }
+
+    function setCustomType(type) {
+      filterState.customType = type;
+      renderPhones();
+      showToast(`Typ ćwiczenia: ${type}`);
+    }
+
+    function toggleSaveToMineSwitch() {
+      filterState.customSaveToMineSwitch = !filterState.customSaveToMineSwitch;
+      renderPhones();
+      showToast(`Zapis w Moich: ${filterState.customSaveToMineSwitch ? 'WŁĄCZONY' : 'WYŁĄCZONY'}`);
+    }
+
+    function submitCustomExercise() {
+      const name = filterState.customExName || 'Nowa kombinacja';
+      showToast(`Zapisano ćwiczenie „${name}” i dodano do planu`);
+      setScreenState('list');
+    }
+
+    function toggleAccordion(id) {
+      document.getElementById(id)?.classList.toggle('is-expanded');
+    }
+
+    function openFilterDrawer() {
+      document.getElementById('filterDrawerBackdrop')?.classList.add('is-open');
+    }
+
+    function closeFilterDrawer() {
+      document.getElementById('filterDrawerBackdrop')?.classList.remove('is-open');
+    }
+
+    function toggleGuide() {
+      const content = document.getElementById('guideContent');
+      const chevron = document.getElementById('guideChevron');
+      const isOpen = content.style.display !== 'none';
+      content.style.display = isOpen ? 'none' : 'grid';
+      chevron.textContent = isOpen ? '▶' : '▼';
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('labToast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    // Inicjalizacja
+    window.addEventListener('load', () => {
+      renderPhones();
+      updateDiffGuide();
+    });
+  </script>
+</body>
+</html>

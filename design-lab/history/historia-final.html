@@ -1,0 +1,3987 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Historia – wersja do akceptacji · Laboratorium Designu: Postęp → Historia (Sporty Walki PWA)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================================
+       TOKENS & THEMING (1:1 ze wzorca postep-final.html & docs/design-system.md)
+       ========================================================================= */
+    :root,
+    :root[data-theme='dark'] {
+      color-scheme: dark;
+      --app-bg: #0b0b0d;
+      --app-surface: #161618;
+      --app-elevated: #1d1d20;
+      --app-border: #2a2a2e;
+      --app-border-faint: rgba(255, 255, 255, 0.08);
+      --app-ink: #f4f4f1;
+      --app-muted: #a7a7aa;
+      --app-faint: #85858a;
+      --app-crimson: #c1122f;
+      --app-crimson-hi: #d91535;
+      --app-crimson-ink: #ef5d6e;
+      --app-on-accent: #f4f4f1;
+      --app-ember: #f0753a;
+      --app-ember-ink: #f0753a;
+      --app-success: #3fb56b;
+      --app-success-ink: #8fd8a8;
+      --app-missed: #4a4a4f;
+      --app-nav: #111113;
+      --app-radius-sm: 4px;
+      --app-touch-min: 44px;
+      --app-focus-ring: #ef5d6e;
+
+      /* Kolory dyscyplin z combat-training-app/src/styles/index.css (ciemny motyw) */
+      --app-discipline-boxing: #e8a030;
+      --app-discipline-kickboxing: #6baf8a;
+      --app-discipline-muay-thai: #f06b82;
+      --app-discipline-k1: #7b9fd4;
+      --app-discipline-mma-striking: #a7a7aa;
+
+      --app-grad-primary: linear-gradient(120deg, #b8102a 0%, #d4152f 55%, #c8341a 100%);
+      --app-grad-accent: linear-gradient(90deg, #c1122f 0%, #f0753a 100%);
+      --app-grad-bar-current: linear-gradient(180deg, #f0753a 0%, #d4152f 25%, #9e0d24 100%);
+      --app-grad-plus: linear-gradient(150deg, #e0263f 0%, #b8102a 55%, #8e0b20 100%);
+    }
+
+    :root[data-theme='light'] {
+      color-scheme: light;
+      --app-bg: #f1f1ef;
+      --app-surface: #ffffff;
+      --app-elevated: #e8e8e5;
+      --app-border: #c9c9c5;
+      --app-border-faint: rgba(0, 0, 0, 0.08);
+      --app-ink: #111113;
+      --app-muted: #5f5f63;
+      --app-faint: #66666a;
+      --app-crimson: #b5122b;
+      --app-crimson-hi: #c1122f;
+      --app-crimson-ink: #a01027;
+      --app-on-accent: #f4f4f1;
+      --app-ember: #f0753a;
+      --app-ember-ink: #9a370e;
+      --app-success: #286243;
+      --app-success-ink: #286243;
+      --app-missed: #c9c9c5;
+      --app-nav: #ffffff;
+      --app-radius-sm: 4px;
+      --app-touch-min: 44px;
+      --app-focus-ring: #b5122b;
+
+      /* Kolory dyscyplin z combat-training-app/src/styles/index.css (jasny motyw) */
+      --app-discipline-boxing: #87520c;
+      --app-discipline-kickboxing: #286243;
+      --app-discipline-muay-thai: #b5122b;
+      --app-discipline-k1: #365d91;
+      --app-discipline-mma-striking: #5f5f63;
+
+      --app-grad-primary: linear-gradient(120deg, #a01027 0%, #b5122b 55%, #c24b10 100%);
+      --app-grad-accent: linear-gradient(90deg, #a01027 0%, #c24b10 100%);
+      --app-grad-bar-current: linear-gradient(180deg, #c24b10 0%, #b5122b 25%, #7a0c1d 100%);
+      --app-grad-plus: linear-gradient(150deg, #c1122f 0%, #a01027 55%, #7a0c1d 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: #060608;
+      color: #e2e2e6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================================================================
+       LAB HEADER & KONTROLKI WARIANTÓW (1..5 A/B/C)
+       ========================================================================= */
+    .lab-header {
+      background: #0f0f13;
+      border-bottom: 1px solid #23232a;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+    }
+    .lab-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .lab-title-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lab-title {
+      font-family: 'Archivo', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+    .lab-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      background: rgba(193, 18, 47, 0.2);
+      border: 1px solid rgba(193, 18, 47, 0.45);
+      color: #ff6b81;
+      border-radius: var(--app-radius-sm);
+    }
+    .contrast-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      background: rgba(63, 181, 107, 0.15);
+      border: 1px solid rgba(63, 181, 107, 0.4);
+      color: #5ee292;
+      border-radius: var(--app-radius-sm);
+    }
+
+    .lab-theme-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ctrl-pill-group {
+      display: inline-flex;
+      background: #17171d;
+      border: 1px solid #282832;
+      border-radius: var(--app-radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+    .ctrl-pill {
+      background: transparent;
+      border: none;
+      color: #92929c;
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .ctrl-pill:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .ctrl-pill.is-active {
+      background: #2b2b36;
+      color: #ffffff;
+    }
+    .ctrl-pill.is-active-crimson {
+      background: #b8102a;
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Pasek wyboru wariantów dla 5 sekcji */
+    .lab-variants-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #202028;
+    }
+    .var-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .var-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #a7a7aa;
+    }
+    .var-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 2px;
+      background: #252530;
+      color: #ef5d6e;
+      font-family: 'Archivo', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    /* =========================================================================
+       GŁÓWNY WIDOK: 2 TELEFONY OBOK SIEBIE
+       CAŁY EKRAN BEZ WEWNĘTRZNEGO PRZEWIJANIA (height: auto)
+       ========================================================================= */
+    .stage-container {
+      flex: 1;
+      padding: 24px 16px 80px;
+      overflow-x: auto;
+    }
+    .phones-grid {
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      min-width: fit-content;
+      margin: 0 auto;
+    }
+    .phone-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .phone-meta {
+      text-align: center;
+    }
+    .phone-meta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--app-radius-sm);
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .phone-meta-badge.badge-populated {
+      background: rgba(193, 18, 47, 0.2);
+      color: #ff5c72;
+      border: 1px solid rgba(193, 18, 47, 0.4);
+    }
+    .phone-meta-badge.badge-empty {
+      background: rgba(167, 167, 170, 0.15);
+      color: #d4d4d8;
+      border: 1px solid rgba(167, 167, 170, 0.35);
+    }
+    .phone-meta-desc {
+      font-size: 11px;
+      color: #8c8c94;
+    }
+
+    /* Obudowa telefonu — brak wewnętrznego scrolla, pełna wysokość zawartości */
+    .phone-device {
+      width: 390px;
+      min-height: 844px;
+      height: auto;
+      border-radius: 36px;
+      border: 4px solid #1c1c20;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px #282830;
+      background: var(--app-bg);
+      color: var(--app-ink);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      transition: width 0.2s ease;
+    }
+    .phone-device.viewport-360 {
+      width: 360px;
+    }
+
+    /* Pasek notcha & statusu telefonu */
+    .phone-notch {
+      width: 120px;
+      height: 26px;
+      background: #000000;
+      border-radius: 0 0 14px 14px;
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
+    .phone-status-bar {
+      height: 26px;
+      padding: 2px 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--app-ink);
+      flex-shrink: 0;
+    }
+    .phone-status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Wnętrze ekranu Postęp */
+    .screen-content {
+      padding: 10px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+    .viewport-360 .screen-content {
+      padding: 10px 12px 24px;
+      gap: 14px;
+    }
+
+    /* =========================================================================
+       NAGŁÓWEK EKRANU POSTĘP & SEGMENTED CONTROL ([Wykresy] [Historia])
+       Skopiowany 1:1 z postep-final.html
+       ========================================================================= */
+    .screen-header {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .screen-header-title {
+      font-family: 'Archivo', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--app-ink);
+      line-height: 1.1;
+    }
+    .screen-header-sub {
+      font-size: 13px;
+      color: var(--app-muted);
+    }
+
+    /* Główny przełącznik zakładek Postępu: [Wykresy | Historia] */
+    .top-segmented-control {
+      display: flex;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      overflow: hidden;
+      min-height: var(--app-touch-min);
+    }
+    .top-segmented-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: none;
+      background: transparent;
+      color: var(--app-muted);
+      cursor: pointer;
+      position: relative;
+    }
+    .top-segmented-btn.is-active {
+      background: var(--app-crimson);
+      color: var(--app-on-accent);
+      box-shadow: inset 0 0 0 2px var(--app-on-accent);
+    }
+    .top-segmented-btn.is-active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--app-ember);
+    }
+
+    /* =========================================================================
+       SEKCJA 1: PASEK WYSZUKIWANIA I FILTRÓW (1A / 1B / 1C)
+       ========================================================================= */
+    .search-filter-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    /* --- Wariant 1A: Kompaktowy pasek zintegrowany --- */
+    .sf-bar-1a {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+    .sf-input-row-1a {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .sf-input-box-1a {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      min-height: var(--app-touch-min);
+      padding: 0 6px 0 10px;
+      gap: 6px;
+      transition: border-color 0.15s ease;
+    }
+    .sf-input-box-1a:focus-within {
+      border-color: var(--app-crimson-ink);
+      outline: 1px solid var(--app-crimson-ink);
+    }
+    .sf-input-box-1a input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--app-ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      outline: none;
+    }
+    .sf-input-box-1a input::placeholder {
+      color: var(--app-faint);
+      font-size: 12px;
+    }
+    .sf-inline-filter-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 32px;
+      min-width: 32px;
+      padding: 0 7px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-ink);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+    .sf-inline-filter-btn.has-active {
+      border-color: var(--app-crimson);
+      color: var(--app-crimson-ink);
+    }
+    .sf-inline-filter-btn .filter-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--app-crimson);
+    }
+    .sf-add-btn-1a {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--app-touch-min);
+      height: var(--app-touch-min);
+      min-width: var(--app-touch-min);
+      min-height: var(--app-touch-min);
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-ink);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .sf-add-btn-1a:hover {
+      border-color: var(--app-crimson);
+      background: var(--app-elevated);
+    }
+
+    /* Panel filtrów rozwijany dla 1A */
+    .sf-drawer-1a {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sf-drawer-title {
+      font-family: 'Archivo', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--app-muted);
+    }
+    .sf-chips-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .sf-chips-scroll::-webkit-scrollbar { display: none; }
+    .sf-chip {
+      min-height: 34px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+    .sf-chip.is-selected {
+      border: 2px solid var(--app-crimson);
+      background: var(--app-elevated);
+      color: var(--app-ink);
+      font-weight: 700;
+    }
+
+    /* --- Wariant 1B: Podzielony pasek modułowy (POPRAWKA 3: mieści się na 390 i 360 px) --- */
+    .sf-bar-1b {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+    .sf-split-row-1b {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .sf-input-wrap-1b {
+      flex: 1 1 auto;
+      min-width: 0; /* Kluczowe: zapobiega wystawaniu pola poza ekran */
+      display: flex;
+      align-items: center;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      min-height: var(--app-touch-min);
+      padding: 0 8px 0 10px;
+      gap: 6px;
+    }
+    .sf-input-wrap-1b input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--app-ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      outline: none;
+    }
+    .sf-btn-filter-1b {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: var(--app-touch-min);
+      padding: 0 8px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sf-btn-filter-1b.is-active-btn {
+      border: 2px solid var(--app-crimson);
+      background: var(--app-elevated);
+    }
+    .filter-count-badge-1b {
+      font-size: 10px;
+      padding: 1px 5px;
+      background: var(--app-crimson);
+      color: var(--app-on-accent);
+      border-radius: 2px;
+      font-weight: 800;
+    }
+    .sf-btn-add-1b {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--app-touch-min);
+      height: var(--app-touch-min);
+      min-width: var(--app-touch-min);
+      min-height: var(--app-touch-min);
+      background: var(--app-crimson);
+      border: 1px solid var(--app-crimson-hi);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-on-accent);
+      cursor: pointer;
+    }
+
+    /* --- Wariant 1C: Taktyczna belka z szybką listwą chipsów --- */
+    .sf-bar-1c {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+    .sf-main-row-1c {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .sf-input-wrap-1c {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      min-height: 40px;
+      padding: 0 8px 0 10px;
+      gap: 6px;
+    }
+    .sf-input-wrap-1c input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--app-ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sf-quick-chips-1c {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 2px 0 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .sf-quick-chips-1c::-webkit-scrollbar { display: none; }
+    .sf-quick-chip-1c {
+      min-height: 30px;
+      padding: 0 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sf-quick-chip-1c.is-selected {
+      border: 2px solid var(--app-crimson);
+      background: var(--app-elevated);
+      color: var(--app-ink);
+      font-weight: 700;
+    }
+    .sf-quick-chip-1c .chip-cnt {
+      margin-left: 4px;
+      font-size: 10px;
+      opacity: 0.7;
+    }
+
+    /* Widoczność wariantów 1 */
+    body.var-1a .sf-bar-1a { display: flex; }
+    body.var-1a .sf-bar-1b { display: none; }
+    body.var-1a .sf-bar-1c { display: none; }
+
+    body.var-1b .sf-bar-1a { display: none; }
+    body.var-1b .sf-bar-1b { display: flex; }
+    body.var-1b .sf-bar-1c { display: none; }
+
+    body.var-1c .sf-bar-1a { display: none; }
+    body.var-1c .sf-bar-1b { display: none; }
+    body.var-1c .sf-bar-1c { display: flex; }
+
+
+    /* =========================================================================
+       SEKCJA 2: PRZEŁĄCZNIK TYGODNIE / MIESIĄC (2A / 2B / 2C)
+       ========================================================================= */
+    .view-switcher-section {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* --- Wariant 2A: Klasyczny Segmented Control akcentowy --- */
+    .vs-segmented-2a {
+      display: none;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      overflow: hidden;
+      min-height: 40px;
+    }
+    .vs-btn-2a {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      font-family: 'Archivo', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border: none;
+      background: transparent;
+      color: var(--app-muted);
+      cursor: pointer;
+      position: relative;
+    }
+    .vs-btn-2a.is-active {
+      background: var(--app-crimson);
+      color: var(--app-on-accent);
+    }
+    .vs-btn-2a.is-active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--app-ember);
+    }
+
+    /* --- Wariant 2B: Przełącznik kasetkowy z ikonami --- */
+    .vs-boxes-2b {
+      display: none;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 3px;
+      gap: 4px;
+    }
+    .vs-box-btn-2b {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      background: transparent;
+      color: var(--app-muted);
+      font-family: 'Archivo', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .vs-box-btn-2b.is-active {
+      background: var(--app-elevated);
+      border: 2px solid var(--app-crimson);
+      color: var(--app-ink);
+    }
+    .vs-box-btn-2b.is-active svg {
+      color: var(--app-crimson-ink);
+    }
+
+    /* --- Wariant 2C: Płaska listwa z podkreśleniem --- */
+    .vs-underline-2c {
+      display: none;
+      border-bottom: 1px solid var(--app-border);
+      gap: 16px;
+      padding: 0 4px;
+    }
+    .vs-tab-2c {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 2px 10px;
+      background: transparent;
+      border: none;
+      color: var(--app-muted);
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      position: relative;
+    }
+    .vs-tab-2c.is-active {
+      color: var(--app-ink);
+    }
+    .vs-tab-2c.is-active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background: var(--app-grad-accent);
+    }
+    .vs-tab-cnt-2c {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-muted);
+    }
+    .vs-tab-2c.is-active .vs-tab-cnt-2c {
+      background: rgba(193, 18, 47, 0.2);
+      border-color: rgba(193, 18, 47, 0.4);
+      color: var(--app-crimson-ink);
+    }
+
+    /* Widoczność wariantów 2 */
+    body.var-2a .vs-segmented-2a { display: flex; }
+    body.var-2a .vs-boxes-2b { display: none; }
+    body.var-2a .vs-underline-2c { display: none; }
+
+    body.var-2b .vs-segmented-2a { display: none; }
+    body.var-2b .vs-boxes-2b { display: flex; }
+    body.var-2b .vs-underline-2c { display: none; }
+
+    body.var-2c .vs-segmented-2a { display: none; }
+    body.var-2c .vs-boxes-2b { display: none; }
+    body.var-2c .vs-underline-2c { display: flex; }
+
+
+    /* =========================================================================
+       SEKCJA 3: NAGŁÓWEK TYGODNIA Z PODSUMOWANIEM (3A / 3B / 3C)
+       ========================================================================= */
+    .week-group {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      overflow: hidden;
+      background: var(--app-surface);
+    }
+
+    /* --- Wariant 3A: Pasek taktyczny z krawędzią akcentową --- */
+    .week-header-3a {
+      display: none;
+      padding: 10px 12px;
+      background: var(--app-surface);
+      border-bottom: 1px solid var(--app-border);
+      position: relative;
+    }
+    .week-header-3a::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--app-border);
+    }
+    .week-header-3a.is-current-week::before {
+      background: var(--app-grad-accent);
+    }
+    .week-title-row-3a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .week-name-3a {
+      font-family: 'Archivo', sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--app-ink);
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge-curr-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 1px 5px;
+      background: rgba(193, 18, 47, 0.2);
+      border: 1px solid rgba(193, 18, 47, 0.4);
+      color: var(--app-crimson-ink);
+      border-radius: 2px;
+    }
+    .week-meta-pills-3a {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--app-muted);
+      flex-wrap: wrap;
+    }
+    .week-meta-pills-3a .highlight-num {
+      color: var(--app-ink);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .week-plan-pill-3a {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-ink);
+    }
+    .week-plan-pill-3a.is-complete {
+      border-color: rgba(63, 181, 107, 0.4);
+      background: rgba(63, 181, 107, 0.12);
+      color: var(--app-success-ink);
+    }
+
+    /* --- Wariant 3B: Kasetowy banner z mini-statystykami --- */
+    .week-header-3b {
+      display: none;
+      padding: 10px 10px 8px;
+      background: var(--app-surface);
+      border-bottom: 1px solid var(--app-border);
+      flex-direction: column;
+      gap: 8px;
+    }
+    .week-title-row-3b {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .week-name-3b {
+      font-family: 'Archivo', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--app-ink);
+    }
+    .week-stat-strip-3b {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .mini-stat-kasetka-3b {
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      padding: 5px 6px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .mini-stat-kasetka-3b::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 14px;
+      height: 2px;
+      background: var(--app-grad-accent);
+    }
+    .mini-stat-val-3b {
+      font-family: 'Archivo', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--app-ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .mini-stat-lbl-3b {
+      font-size: 9.5px;
+      color: var(--app-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+
+    /* --- Wariant 3C: Kompaktowa belka split --- */
+    .week-header-3c {
+      display: none;
+      padding: 9px 12px;
+      background: var(--app-elevated);
+      border-bottom: 1px solid var(--app-border);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .week-left-3c {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .week-name-3c {
+      font-family: 'Archivo', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--app-ink);
+    }
+    .week-disc-dots-3c {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .disc-tag-3c {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 4px;
+      border-radius: 2px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+    }
+    .disc-tag-3c.tag-boxing { color: var(--app-discipline-boxing); border-color: var(--app-discipline-boxing); }
+    .disc-tag-3c.tag-kickboxing { color: var(--app-discipline-kickboxing); border-color: var(--app-discipline-kickboxing); }
+    .disc-tag-3c.tag-muaythai { color: var(--app-discipline-muay-thai); border-color: var(--app-discipline-muay-thai); }
+    .disc-tag-3c.tag-k1 { color: var(--app-discipline-k1); border-color: var(--app-discipline-k1); }
+    .disc-tag-3c.tag-mma { color: var(--app-discipline-mma-striking); border-color: var(--app-discipline-mma-striking); }
+
+    .week-right-3c {
+      text-align: right;
+      font-size: 11.5px;
+      color: var(--app-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .week-right-3c strong {
+      color: var(--app-ink);
+    }
+
+    /* Widoczność wariantów 3 */
+    body.var-3a .week-header-3a { display: block; }
+    body.var-3a .week-header-3b { display: none; }
+    body.var-3a .week-header-3c { display: none; }
+
+    body.var-3b .week-header-3a { display: none; }
+    body.var-3b .week-header-3b { display: flex; }
+    body.var-3b .week-header-3c { display: none; }
+
+    body.var-3c .week-header-3a { display: none; }
+    body.var-3c .week-header-3b { display: none; }
+    body.var-3c .week-header-3c { display: flex; }
+
+
+    /* =========================================================================
+       SEKCJA 4: WIERSZ TRENINGU I JEGO ROZWINIĘCIE (4A / 4B / 4C)
+       POPRAWKA 8: Nazwy treningów mieszczą 2 linie przed ucięciem
+       POPRAWKA 4: Kolory dyscyplin z tokenów --app-discipline-*
+       ========================================================================= */
+    .workouts-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .workout-item-wrap {
+      border-bottom: 1px solid var(--app-border);
+    }
+    .workout-item-wrap:last-child {
+      border-bottom: none;
+    }
+
+    /* Tytuły treningów: 2 linie przed ucięciem (POPRAWKA 8) */
+    .workout-title-4a,
+    .workout-title-4b,
+    .workout-title-4c {
+      font-family: 'Archivo', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--app-ink);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    /* --- Wariant 4A: Karta bokserska z kasetką dnia --- */
+    .workout-row-4a {
+      display: none;
+      flex-direction: column;
+    }
+    .workout-summary-4a {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      gap: 10px;
+      cursor: pointer;
+      min-height: var(--app-touch-min);
+      position: relative;
+    }
+    .day-box-4a {
+      width: 42px;
+      height: 42px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .day-box-day-4a {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--app-muted);
+      line-height: 1;
+    }
+    .day-box-num-4a {
+      font-family: 'Archivo', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--app-ink);
+      line-height: 1.1;
+      margin-top: 1px;
+    }
+    .workout-center-4a {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .workout-meta-line-4a {
+      font-size: 11.5px;
+      color: var(--app-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .workout-badges-4a {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .sparring-badge-4a {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .note-icon-badge-4a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-ember-ink);
+      background: var(--app-elevated);
+    }
+    .expand-chevron-icon {
+      color: var(--app-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .is-expanded .expand-chevron-icon {
+      transform: rotate(180deg);
+    }
+    .completion-bar-bottom-4a {
+      height: 2px;
+      background: var(--app-elevated);
+      width: 100%;
+    }
+    .completion-bar-fill-4a {
+      height: 100%;
+      background: var(--app-crimson);
+    }
+
+    /* Rozwinięte szczegóły dla 4A */
+    .workout-details-4a {
+      display: none;
+      padding: 12px 14px;
+      background: var(--app-surface);
+      border-top: 1px solid var(--app-border);
+      flex-direction: column;
+      gap: 12px;
+    }
+    .is-expanded .workout-details-4a {
+      display: flex;
+    }
+    .details-time-bar-4a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--app-muted);
+      border-bottom: 1px dashed var(--app-border);
+      padding-bottom: 8px;
+    }
+
+    /* Badges dyscyplin wg oficjalnych tokenów (POPRAWKA 4) */
+    .details-disc-badge-4a {
+      font-family: 'Archivo', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 2px;
+      border: 1px solid var(--app-border);
+      background: var(--app-elevated);
+    }
+    .badge-boxing {
+      border-color: var(--app-discipline-boxing);
+      color: var(--app-discipline-boxing);
+      background: color-mix(in srgb, var(--app-discipline-boxing) 12%, var(--app-surface));
+    }
+    .badge-kickboxing {
+      border-color: var(--app-discipline-kickboxing);
+      color: var(--app-discipline-kickboxing);
+      background: color-mix(in srgb, var(--app-discipline-kickboxing) 12%, var(--app-surface));
+    }
+    .badge-muaythai {
+      border-color: var(--app-discipline-muay-thai);
+      color: var(--app-discipline-muay-thai);
+      background: color-mix(in srgb, var(--app-discipline-muay-thai) 12%, var(--app-surface));
+    }
+    .badge-k1 {
+      border-color: var(--app-discipline-k1);
+      color: var(--app-discipline-k1);
+      background: color-mix(in srgb, var(--app-discipline-k1) 12%, var(--app-surface));
+    }
+    .badge-mma {
+      border-color: var(--app-discipline-mma-striking);
+      color: var(--app-discipline-mma-striking);
+      background: color-mix(in srgb, var(--app-discipline-mma-striking) 12%, var(--app-surface));
+    }
+    .badge-manual {
+      border-color: var(--app-border);
+      color: var(--app-muted);
+      background: var(--app-elevated);
+    }
+
+    .details-metrics-grid-4a {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .details-metric-tile-4a {
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .details-metric-label-4a {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--app-muted);
+    }
+    .details-metric-val-4a {
+      font-family: 'Archivo', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--app-ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .details-note-box-4a {
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-left: 3px solid var(--app-ember);
+      border-radius: 0 var(--app-radius-sm) var(--app-radius-sm) 0;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .details-note-header {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--app-ember-ink);
+    }
+    .details-note-text {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--app-ink);
+    }
+    .details-actions-bar-4a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+    }
+    .btn-action-edit-4a {
+      min-height: var(--app-touch-min);
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+    .btn-action-edit-4a:hover {
+      border-color: var(--app-crimson-ink);
+    }
+    .btn-action-delete-4a {
+      min-height: var(--app-touch-min);
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: var(--app-crimson-ink);
+      font-family: 'Archivo', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    /* --- Wariant 4B: Taktyczna lista z paskiem dyscypliny --- */
+    .workout-row-4b {
+      display: none;
+      flex-direction: column;
+    }
+    .workout-summary-4b {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      gap: 8px;
+      cursor: pointer;
+      min-height: var(--app-touch-min);
+      position: relative;
+    }
+    .tactical-disc-bar-4b {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--app-crimson);
+    }
+    .disc-boxing { background: var(--app-discipline-boxing); }
+    .disc-kickboxing { background: var(--app-discipline-kickboxing); }
+    .disc-muaythai { background: var(--app-discipline-muay-thai); }
+    .disc-k1 { background: var(--app-discipline-k1); }
+    .disc-mma { background: var(--app-discipline-mma-striking); }
+    .disc-manual { background: var(--app-muted); }
+
+    .workout-date-col-4b {
+      width: 48px;
+      flex-shrink: 0;
+      font-size: 11px;
+      color: var(--app-muted);
+      font-variant-numeric: tabular-nums;
+      padding-left: 2px;
+    }
+    .workout-date-col-4b strong {
+      display: block;
+      color: var(--app-ink);
+      font-size: 12px;
+    }
+    .workout-main-4b {
+      flex: 1;
+      min-width: 0;
+    }
+    .workout-chips-row-4b {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+      flex-wrap: wrap;
+    }
+    .tactical-chip-4b {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-muted);
+    }
+    .tactical-chip-4b.chip-note {
+      color: var(--app-ember-ink);
+      border-color: rgba(240, 117, 58, 0.4);
+    }
+
+    /* Rozwinięte 4B */
+    .workout-details-4b {
+      display: none;
+      padding: 12px 14px;
+      background: var(--app-elevated);
+      border-top: 1px solid var(--app-border);
+      flex-direction: column;
+      gap: 10px;
+    }
+    .is-expanded .workout-details-4b {
+      display: flex;
+    }
+    .metrics-statbar-4b {
+      display: flex;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 8px 4px;
+      align-items: center;
+    }
+    .statbar-cell-4b {
+      flex: 1;
+      text-align: center;
+      position: relative;
+    }
+    .statbar-cell-4b + .statbar-cell-4b::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 15%;
+      bottom: 15%;
+      width: 1px;
+      background: var(--app-border);
+    }
+    .statbar-num-4b {
+      font-family: 'Archivo', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--app-ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .statbar-lbl-4b {
+      font-size: 9.5px;
+      color: var(--app-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* --- Wariant 4C: Wizualny dziennik bojowy --- */
+    .workout-row-4c {
+      display: none;
+      flex-direction: column;
+    }
+    .workout-summary-4c {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      gap: 10px;
+      cursor: pointer;
+      min-height: var(--app-touch-min);
+    }
+    .rpe-square-4c {
+      width: 38px;
+      height: 38px;
+      background: var(--app-surface);
+      border: 2px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .rpe-square-4c.rpe-high {
+      border-color: var(--app-crimson);
+    }
+    .rpe-square-4c.rpe-mid {
+      border-color: var(--app-ember);
+    }
+    .rpe-num-4c {
+      font-family: 'Archivo', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--app-ink);
+      line-height: 1;
+    }
+    .rpe-lbl-4c {
+      font-size: 8px;
+      font-weight: 800;
+      color: var(--app-muted);
+      text-transform: uppercase;
+    }
+    .workout-info-4c {
+      flex: 1;
+      min-width: 0;
+    }
+    .workout-sub-4c {
+      font-size: 11.5px;
+      color: var(--app-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    /* Rozwinięte 4C */
+    .workout-details-4c {
+      display: none;
+      padding: 12px 14px;
+      background: var(--app-surface);
+      border-top: 1px solid var(--app-border);
+      flex-direction: column;
+      gap: 12px;
+    }
+    .is-expanded .workout-details-4c {
+      display: flex;
+    }
+    .combat-sheet-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 8px 12px;
+      font-size: 11.5px;
+    }
+    .combat-sheet-banner strong {
+      color: var(--app-ink);
+      font-weight: 700;
+    }
+
+    /* Dialog potwierdzenia usunięcia wpisu */
+    .delete-confirm-box {
+      background: rgba(193, 18, 47, 0.08);
+      border: 1px solid rgba(193, 18, 47, 0.45);
+      border-radius: var(--app-radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .delete-confirm-text {
+      font-size: 12px;
+      color: var(--app-ink);
+      line-height: 1.4;
+    }
+    .delete-confirm-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-delete-cancel {
+      min-height: 36px;
+      padding: 0 12px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-ink);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-delete-confirm {
+      min-height: 36px;
+      padding: 0 14px;
+      background: var(--app-crimson);
+      border: 1px solid var(--app-crimson-hi);
+      border-radius: 2px;
+      color: var(--app-on-accent);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* Widoczność wariantów 4 */
+    body.var-4a .workout-row-4a { display: flex; }
+    body.var-4a .workout-row-4b { display: none; }
+    body.var-4a .workout-row-4c { display: none; }
+
+    body.var-4b .workout-row-4a { display: none; }
+    body.var-4b .workout-row-4b { display: flex; }
+    body.var-4b .workout-row-4c { display: none; }
+
+    body.var-4c .workout-row-4a { display: none; }
+    body.var-4c .workout-row-4b { display: none; }
+    body.var-4c .workout-row-4c { display: flex; }
+
+
+    /* =========================================================================
+       SEKCJA 5: PRZERWA W TRENINGACH & WIDOK MIESIĄC (5A / 5B / 5C)
+       POPRAWKA 1: Siatka kalendarza widoczna nad listą w widoku Miesiąc
+       POPRAWKA 2: Wiersz przerwy widoczny w widoku Tygodnie
+       POPRAWKA 7: Usunięty przycisk "+ Uzupełnij" z wariantu 5C
+       ========================================================================= */
+
+    /* --- Część 1: Wiersz przerwy (tydzień bez treningów) w widoku Tygodnie --- */
+    .break-row-5a {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--app-surface);
+      border: 1px dashed var(--app-border);
+      border-radius: var(--app-radius-sm);
+      color: var(--app-muted);
+      font-size: 12.5px;
+      text-align: center;
+    }
+    .break-row-5a strong {
+      color: var(--app-ink);
+      font-weight: 600;
+    }
+
+    .break-row-5b {
+      display: none;
+      align-items: center;
+      padding: 8px 10px;
+      position: relative;
+    }
+    .timeline-divider-line {
+      flex: 1;
+      height: 1px;
+      background: var(--app-border);
+    }
+    .timeline-gap-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      font-size: 11.5px;
+      color: var(--app-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .timeline-gap-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--app-faint);
+    }
+
+    /* 5C: Karta regeneracji bez przycisku (POPRAWKA 7) */
+    .break-row-5c {
+      display: none;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .break-left-5c {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .break-title-5c {
+      font-family: 'Archivo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--app-ink);
+    }
+    .break-sub-5c {
+      font-size: 11px;
+      color: var(--app-muted);
+    }
+    .break-badge-5c {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 2px;
+      border: 1px solid var(--app-border);
+      color: var(--app-muted);
+      background: var(--app-elevated);
+      flex-shrink: 0;
+    }
+
+    /* Poprawione selektory widoczności przerwy 5 (POPRAWKA 2) */
+    body.view-mode-weeks.var-5a .break-row-5a { display: flex; }
+    body.view-mode-weeks.var-5a .break-row-5b { display: none; }
+    body.view-mode-weeks.var-5a .break-row-5c { display: none; }
+
+    body.view-mode-weeks.var-5b .break-row-5a { display: none; }
+    body.view-mode-weeks.var-5b .break-row-5b { display: flex; }
+    body.view-mode-weeks.var-5b .break-row-5c { display: none; }
+
+    body.view-mode-weeks.var-5c .break-row-5a { display: none; }
+    body.view-mode-weeks.var-5c .break-row-5b { display: none; }
+    body.view-mode-weeks.var-5c .break-row-5c { display: flex; }
+
+    /* Przełączanie kontenerów Tygodnie vs Miesiąc */
+    .weeks-container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .month-container {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    body.view-mode-weeks .weeks-container { display: flex; }
+    body.view-mode-weeks .month-container { display: none; }
+    body.view-mode-month .weeks-container { display: none; }
+    body.view-mode-month .month-container { display: flex; }
+
+
+    /* --- Część 2: Kalendarz w widoku Miesiąc (5A / 5B / 5C) --- */
+
+    /* 5A: Kalendarz siatkowy z kropkami żaru */
+    .calendar-card-5a {
+      display: none;
+      flex-direction: column;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 14px 12px;
+      gap: 12px;
+    }
+    .cal-nav-bar-5a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cal-month-title-5a {
+      font-family: 'Archivo', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--app-ink);
+      text-transform: capitalize;
+    }
+    .cal-nav-arrow-btn {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      color: var(--app-ink);
+      cursor: pointer;
+    }
+    .cal-days-header {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--app-muted);
+      text-transform: uppercase;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--app-border);
+    }
+    .cal-grid-5a {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+    .cal-day-cell {
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      cursor: pointer;
+      position: relative;
+      color: var(--app-ink);
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 0;
+    }
+    .cal-day-cell.is-empty {
+      cursor: default;
+      pointer-events: none;
+    }
+    .cal-day-cell.is-today::before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      width: 12px;
+      height: 2px;
+      background: var(--app-crimson-ink);
+    }
+    .cal-day-cell.is-selected-day {
+      border: 2px solid var(--app-crimson) !important;
+      background: var(--app-elevated) !important;
+      font-weight: 800;
+    }
+    .cal-training-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--app-crimson);
+      margin-top: 3px;
+    }
+
+    /* 5B: Taktyczny kalendarz z kasetkami i intensywnością */
+    .calendar-card-5b {
+      display: none;
+      flex-direction: column;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 12px 10px;
+      gap: 10px;
+    }
+    .cal-kasetka-cell-5b {
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      cursor: pointer;
+      position: relative;
+      color: var(--app-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .cal-kasetka-cell-5b.has-training {
+      color: var(--app-ink);
+      background: rgba(193, 18, 47, 0.12);
+      border-color: rgba(193, 18, 47, 0.35);
+    }
+    .cal-kasetka-cell-5b.is-selected-day {
+      border: 2px solid var(--app-crimson) !important;
+      background: var(--app-elevated) !important;
+      color: var(--app-ink);
+    }
+    .sparring-mini-marker {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 6px;
+      height: 6px;
+      transform: rotate(45deg);
+      background: var(--app-ember);
+      border-radius: 1px;
+    }
+
+    /* 5C: Zintegrowany kalendarz z paskiem podsumowania miesiąca */
+    .calendar-card-5c {
+      display: none;
+      flex-direction: column;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 14px 12px;
+      gap: 12px;
+    }
+    .month-stat-strip-5c {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      border-radius: 2px;
+      padding: 8px 12px;
+    }
+    .month-stat-val-5c {
+      font-family: 'Archivo', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--app-ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .month-stat-sub-5c {
+      font-size: 10.5px;
+      color: var(--app-muted);
+    }
+
+    /* Poprawione selektory widoczności kalendarza 5 (POPRAWKA 1) */
+    body.view-mode-month.var-5a .calendar-card-5a { display: flex; }
+    body.view-mode-month.var-5a .calendar-card-5b { display: none; }
+    body.view-mode-month.var-5a .calendar-card-5c { display: none; }
+
+    body.view-mode-month.var-5b .calendar-card-5a { display: none; }
+    body.view-mode-month.var-5b .calendar-card-5b { display: flex; }
+    body.view-mode-month.var-5b .calendar-card-5c { display: none; }
+
+    body.view-mode-month.var-5c .calendar-card-5a { display: none; }
+    body.view-mode-month.var-5c .calendar-card-5b { display: none; }
+    body.view-mode-month.var-5c .calendar-card-5c { display: flex; }
+
+    /* Podgląd treningów wybranego dnia pod kalendarzem */
+    .cal-selected-day-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cal-day-heading {
+      font-family: 'Archivo', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--app-ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+
+    /* =========================================================================
+       STAN PUSTY: NOWE KONTO (BRAK TRENINGÓW)
+       POPRAWKA 6: Usunięty podwójny plus w CTA
+       ========================================================================= */
+    .empty-state-box {
+      border: 1px dashed var(--app-border);
+      border-radius: var(--app-radius-sm);
+      background: var(--app-surface);
+      padding: 32px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .empty-state-icon-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--app-radius-sm);
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--app-crimson-ink);
+    }
+    .empty-state-title {
+      font-family: 'Archivo', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--app-ink);
+      line-height: 1.2;
+    }
+    .empty-state-desc {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--app-muted);
+      max-width: 260px;
+    }
+    .empty-state-cta {
+      min-height: var(--app-touch-min);
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--app-grad-primary);
+      border: none;
+      border-radius: var(--app-radius-sm);
+      color: var(--app-on-accent);
+      font-family: 'Archivo', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      margin-top: 4px;
+      box-shadow: 0 2px 8px rgba(184, 16, 42, 0.4);
+    }
+
+
+    /* =========================================================================
+       DOLNY PASEK NAWIGACJI (5 POZYCJI: START, PLAN, ROMB+ TRENING, POSTĘP, PROFIL)
+       Skopiowany 1:1 ze wzorca postep-final.html + romb z tokenem --app-grad-plus (POPRAWKA 5)
+       ========================================================================= */
+    .bottom-nav-bar {
+      margin-top: auto;
+      background: var(--app-nav);
+      border-top: 1px solid var(--app-border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: 60px;
+      flex-shrink: 0;
+      position: relative;
+      border-radius: 0 0 32px 32px;
+      align-items: center;
+      z-index: 10;
+    }
+    .nav-tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--app-muted);
+      text-decoration: none;
+      font-family: 'Archivo', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      position: relative;
+      height: 100%;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+    .nav-tab-item.is-active {
+      color: var(--app-ink);
+    }
+    .nav-tab-item.is-active svg {
+      color: var(--app-crimson-ink);
+    }
+    .nav-tab-item.is-active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 24px;
+      height: 2px;
+      background: var(--app-crimson-ink);
+      border-radius: 1px;
+    }
+
+    /* Centralny Romb z plusem dla Trening */
+    .nav-diamond-slot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+    .nav-diamond-btn {
+      position: absolute;
+      top: -9px;
+      width: 36px;
+      height: 36px;
+      transform: rotate(45deg);
+      background: var(--app-grad-plus);
+      box-shadow: 0 0 0 3px var(--app-nav), 0 0 0 4px color-mix(in srgb, var(--app-ember) 55%, transparent);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), box-shadow 150ms ease;
+    }
+    .nav-diamond-btn:active {
+      transform: rotate(45deg) scale(0.92);
+      box-shadow: 0 0 0 3px var(--app-nav), 0 0 0 5px rgba(240, 117, 58, 0.85);
+    }
+    .nav-diamond-btn svg {
+      transform: rotate(-45deg);
+      color: var(--app-on-accent);
+    }
+    .nav-diamond-label {
+      margin-top: 32px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+      font-family: 'Archivo', sans-serif;
+    }
+
+    /* Toast powiadomień */
+    .lab-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #17171d;
+      border: 1px solid var(--app-crimson);
+      color: var(--app-ink);
+      padding: 10px 18px;
+      border-radius: var(--app-radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .lab-toast.is-visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, ::before, ::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="var-1a var-2a var-3a var-4a var-5a view-mode-weeks">
+
+  <!-- =========================================================================
+       LABORATORIUM HEADER: KONTROLKI I NAWIGACJA PO WARIANTACH 1..5 A/B/C
+       ========================================================================= -->
+  <header class="lab-header">
+    <div class="lab-header-top">
+      <div class="lab-title-area">
+        <h1 class="lab-title">Historia – wersja do akceptacji (1A · 2B · 3B · 4B z rozwinięciem 4A · 5B)</h1>
+        <span class="lab-badge">Druga zakładka Postęp</span>
+        <span class="contrast-badge">Kontrast ≥ 4,5:1 (WCAG AA)</span>
+      </div>
+
+      <div class="lab-theme-controls">
+        <span style="font-size: 11.5px; color: #a7a7aa; font-weight: 600;">Widok:</span>
+        <div class="ctrl-pill-group">
+          <button id="btnViewWeeks" class="ctrl-pill is-active" type="button" onclick="setMode('weeks')">Tygodnie</button>
+          <button id="btnViewMonth" class="ctrl-pill" type="button" onclick="setMode('month')">Miesiąc (kalendarz)</button>
+        </div>
+
+        <span style="font-size: 11.5px; color: #a7a7aa; font-weight: 600; margin-left: 6px;">Szerokość:</span>
+        <div class="ctrl-pill-group">
+          <button id="btnWidth390" class="ctrl-pill is-active" type="button" onclick="setViewportWidth(390)">390 px (standard)</button>
+          <button id="btnWidth360" class="ctrl-pill" type="button" onclick="setViewportWidth(360)">360 px (mały)</button>
+        </div>
+
+        <span style="font-size: 11.5px; color: #a7a7aa; font-weight: 600; margin-left: 6px;">Motyw:</span>
+        <div class="ctrl-pill-group">
+          <button id="btnThemeDark" class="ctrl-pill is-active" type="button" onclick="setTheme('dark')">Ciemny</button>
+          <button id="btnThemeLight" class="ctrl-pill" type="button" onclick="setTheme('light')">Jasny</button>
+        </div>
+
+        <span style="font-size: 11.5px; color: #a7a7aa; font-weight: 600; margin-left: 6px;">Zestaw:</span>
+        <div class="ctrl-pill-group">
+          <button id="btnPresetA" class="ctrl-pill is-active-crimson" type="button" onclick="applyPreset('a')">Wszystko A</button>
+          <button id="btnPresetB" class="ctrl-pill" type="button" onclick="applyPreset('b')">Wszystko B</button>
+          <button id="btnPresetC" class="ctrl-pill" type="button" onclick="applyPreset('c')">Wszystko C</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pasek wyboru wariantów dla 5 sekcji: 1 A/B/C, 2 A/B/C, 3 A/B/C, 4 A/B/C, 5 A/B/C -->
+    <nav class="lab-variants-nav" aria-label="Warianty sekcji Historii">
+      <!-- 1. Pasek wyszukiwania i filtrów -->
+      <div class="var-group">
+        <span class="var-num">1</span>
+        <span class="var-title">Szukaj & Filtry:</span>
+        <div class="ctrl-pill-group">
+          <button id="btn-1a" class="ctrl-pill is-active is-active-crimson" type="button" onclick="setSectionVariant(1, 'a')">1A · Zintegrowany</button>
+          <button id="btn-1b" class="ctrl-pill" type="button" onclick="setSectionVariant(1, 'b')">1B · Split modułowy</button>
+          <button id="btn-1c" class="ctrl-pill" type="button" onclick="setSectionVariant(1, 'c')">1C · Belka z chipsami</button>
+        </div>
+      </div>
+
+      <!-- 2. Przełącznik Tygodnie / Miesiąc -->
+      <div class="var-group">
+        <span class="var-num">2</span>
+        <span class="var-title">Przełącznik widoku:</span>
+        <div class="ctrl-pill-group">
+          <button id="btn-2a" class="ctrl-pill is-active is-active-crimson" type="button" onclick="setSectionVariant(2, 'a')">2A · Segmented</button>
+          <button id="btn-2b" class="ctrl-pill" type="button" onclick="setSectionVariant(2, 'b')">2B · Kasetkowy</button>
+          <button id="btn-2c" class="ctrl-pill" type="button" onclick="setSectionVariant(2, 'c')">2C · Underline</button>
+        </div>
+      </div>
+
+      <!-- 3. Nagłówek tygodnia z podsumowaniem -->
+      <div class="var-group">
+        <span class="var-num">3</span>
+        <span class="var-title">Nagłówek tygodnia:</span>
+        <div class="ctrl-pill-group">
+          <button id="btn-3a" class="ctrl-pill is-active is-active-crimson" type="button" onclick="setSectionVariant(3, 'a')">3A · Pasek taktyczny</button>
+          <button id="btn-3b" class="ctrl-pill" type="button" onclick="setSectionVariant(3, 'b')">3B · Mini-kasetki</button>
+          <button id="btn-3c" class="ctrl-pill" type="button" onclick="setSectionVariant(3, 'c')">3C · Kompaktowy</button>
+        </div>
+      </div>
+
+      <!-- 4. Wiersz treningu i rozwinięcie -->
+      <div class="var-group">
+        <span class="var-num">4</span>
+        <span class="var-title">Wiersz treningu:</span>
+        <div class="ctrl-pill-group">
+          <button id="btn-4a" class="ctrl-pill is-active is-active-crimson" type="button" onclick="setSectionVariant(4, 'a')">4A · Karta z datą</button>
+          <button id="btn-4b" class="ctrl-pill" type="button" onclick="setSectionVariant(4, 'b')">4B · Taktyczna lista</button>
+          <button id="btn-4c" class="ctrl-pill" type="button" onclick="setSectionVariant(4, 'c')">4C · Dziennik bojowy</button>
+        </div>
+      </div>
+
+      <!-- 5. Przerwa i kalendarz miesiąca -->
+      <div class="var-group">
+        <span class="var-num">5</span>
+        <span class="var-title">Przerwa & Kalendarz:</span>
+        <div class="ctrl-pill-group">
+          <button id="btn-5a" class="ctrl-pill is-active is-active-crimson" type="button" onclick="setSectionVariant(5, 'a')">5A · Oś i kropki</button>
+          <button id="btn-5b" class="ctrl-pill" type="button" onclick="setSectionVariant(5, 'b')">5B · Kasetki i sparingi</button>
+          <button id="btn-5c" class="ctrl-pill" type="button" onclick="setSectionVariant(5, 'c')">5C · Karta i statystyka</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- =========================================================================
+       GŁÓWNA SCENA: 2 TELEFONY OBOK SIEBIE
+       ========================================================================= -->
+  <main class="stage-container">
+    <div class="phones-grid">
+
+      <!-- =====================================================================
+           TELEFON 1: Z DANYMI (Kilka tygodni, różne sporty, notatka, wpis ręczny)
+           ===================================================================== -->
+      <div class="phone-column">
+        <div class="phone-meta">
+          <span class="phone-meta-badge badge-populated">Stan 1: Z danymi</span>
+          <p class="phone-meta-desc">Kilka tygodni · Różne dyscypliny · Notatka · Wpis ręczny bez godziny</p>
+        </div>
+
+        <article class="phone-device" id="phonePopulated">
+          <div class="phone-notch"></div>
+          <header class="phone-status-bar" aria-hidden="true">
+            <span>21:19</span>
+            <div class="phone-status-icons">
+              <svg width="15" height="11" viewBox="0 0 17 11" fill="currentColor"><path d="M1 9h2V2H1v7zm4 0h2V0H5v9zm4 0h2V4H9v5zm4 0h2V6h-2v3z"/></svg>
+              <svg width="15" height="11" viewBox="0 0 16 12" fill="currentColor"><path d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-10C4.5 2 1.5 3.5 0 5.5l1.5 1.5C2.7 5.3 5.2 4 8 4s5.3 1.3 6.5 3L16 5.5C14.5 3.5 11.5 2 8 2z"/></svg>
+              <svg width="22" height="11" viewBox="0 0 25 12" fill="currentColor"><rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="3" width="13" height="6" rx="1.5"/><path d="M23 4.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+          </header>
+
+          <div class="screen-content">
+            <!-- Nagłówek ekranu: 1:1 z postep-final.html (POPRAWKA 5) -->
+            <div class="screen-header">
+              <h1 class="screen-header-title">Postęp</h1>
+              <p class="screen-header-sub">17–23 listopada · ten tydzień</p>
+            </div>
+
+            <!-- Główny przełącznik zakładek Postępu: [ Wykresy | Historia ] -->
+            <div class="top-segmented-control" role="tablist" aria-label="Główne zakładki Postępu">
+              <button class="top-segmented-btn" type="button" role="tab" aria-selected="false" onclick="showToast('Przełączono na zakładkę Wykresy (ekran wzorcowy)')">Wykresy</button>
+              <button class="top-segmented-btn is-active" type="button" role="tab" aria-selected="true">Historia</button>
+            </div>
+
+            <!-- SEKCJA 1: PASEK WYSZUKIWANIA I FILTRÓW (1A / 1B / 1C) -->
+            <section class="search-filter-section" aria-label="Wyszukiwanie i filtrowanie">
+              <!-- 1A: Zintegrowany kompaktowy pasek inline z wewnętrznym przyciskiem filtra -->
+              <div class="sf-bar-1a">
+                <div class="sf-input-row-1a">
+                  <div class="sf-input-box-1a">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--app-muted);"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="search" placeholder="Szukaj" aria-label="Szukaj w historii">
+                    <button class="sf-inline-filter-btn has-active" type="button" aria-expanded="false" onclick="toggleDrawer('drawer1a-pop')" aria-label="Rozwiń filtry">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+                      <span class="filter-dot" title="Aktywne filtry"></span>
+                    </button>
+                  </div>
+                  <button class="sf-add-btn-1a" type="button" aria-label="Dodaj wpis ręczny" onclick="showToast('Otwarto formularz wpisu ręcznego')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                </div>
+                <!-- Szufladka filtrów 1A (POPRAWKA 6: usunięto roboczy dopisek) -->
+                <div class="sf-drawer-1a" id="drawer1a-pop">
+                  <div class="sf-drawer-title">Dyscyplina:</div>
+                  <div class="sf-chips-scroll">
+                    <button class="sf-chip is-selected" type="button">Wszystkie</button>
+                    <button class="sf-chip" type="button">Boks</button>
+                    <button class="sf-chip" type="button">Kickboxing</button>
+                    <button class="sf-chip" type="button">Muay Thai</button>
+                    <button class="sf-chip" type="button">K-1</button>
+                    <button class="sf-chip" type="button">MMA stójka</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 1B: Podzielony pasek modułowy (POPRAWKA 3: mieści się na 390 i 360 px) -->
+              <div class="sf-bar-1b">
+                <div class="sf-split-row-1b">
+                  <div class="sf-input-wrap-1b">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--app-muted);"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="search" placeholder="Szukaj treningu…" aria-label="Szukaj treningu">
+                  </div>
+                  <button class="sf-btn-filter-1b is-active-btn" type="button" onclick="toggleDrawer('drawer1b-pop')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+                    <span>Filtry</span>
+                    <span class="filter-count-badge-1b">2</span>
+                  </button>
+                  <button class="sf-btn-add-1b" type="button" aria-label="Dodaj wpis" onclick="showToast('Otwarto formularz wpisu ręcznego')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                </div>
+                <div class="sf-drawer-1a" id="drawer1b-pop" style="display: none;">
+                  <div class="sf-drawer-title">Filtruj według dyscypliny:</div>
+                  <div class="sf-chips-scroll">
+                    <button class="sf-chip is-selected" type="button">Wszystkie (6)</button>
+                    <button class="sf-chip" type="button">Kickboxing (2)</button>
+                    <button class="sf-chip" type="button">Boks (1)</button>
+                    <button class="sf-chip" type="button">Muay Thai (1)</button>
+                    <button class="sf-chip" type="button">K-1 (1)</button>
+                    <button class="sf-chip" type="button">MMA stójka (1)</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 1C: Taktyczna belka z szybką wstęgą chipsów -->
+              <div class="sf-bar-1c">
+                <div class="sf-main-row-1c">
+                  <div class="sf-input-wrap-1c">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--app-muted);"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="search" placeholder="Szukaj" aria-label="Szukaj w nazwach">
+                  </div>
+                  <button class="sf-add-btn-1a" type="button" aria-label="Dodaj wpis" onclick="showToast('Otwarto formularz wpisu ręcznego')" style="min-height: 40px; min-width: 40px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                </div>
+                <div class="sf-quick-chips-1c">
+                  <button class="sf-quick-chip-1c is-selected" type="button">Wszystkie<span class="chip-cnt">6</span></button>
+                  <button class="sf-quick-chip-1c" type="button">Kickboxing<span class="chip-cnt">2</span></button>
+                  <button class="sf-quick-chip-1c" type="button">Boks<span class="chip-cnt">1</span></button>
+                  <button class="sf-quick-chip-1c" type="button">Muay Thai<span class="chip-cnt">1</span></button>
+                  <button class="sf-quick-chip-1c" type="button">K-1<span class="chip-cnt">1</span></button>
+                  <button class="sf-quick-chip-1c" type="button">MMA stójka<span class="chip-cnt">1</span></button>
+                </div>
+              </div>
+            </section>
+
+            <!-- SEKCJA 2: PRZEŁĄCZNIK TYGODNIE / MIESIĄC (2A / 2B / 2C) -->
+            <section class="view-switcher-section" aria-label="Przełącznik widoku historii">
+              <!-- 2A: Klasyczny Segmented Control akcentowy -->
+              <div class="vs-segmented-2a" role="radiogroup" aria-label="Widok historii">
+                <button class="vs-btn-2a is-active" id="btnModeWeeks-2a" type="button" onclick="setMode('weeks')">Tygodnie</button>
+                <button class="vs-btn-2a" id="btnModeMonth-2a" type="button" onclick="setMode('month')">Miesiąc</button>
+              </div>
+
+              <!-- 2B: Przełącznik kasetkowy z ikonami -->
+              <div class="vs-boxes-2b" role="radiogroup" aria-label="Widok historii">
+                <button class="vs-box-btn-2b is-active" id="btnModeWeeks-2b" type="button" onclick="setMode('weeks')">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                  Tygodnie
+                </button>
+                <button class="vs-box-btn-2b" id="btnModeMonth-2b" type="button" onclick="setMode('month')">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Miesiąc
+                </button>
+              </div>
+
+              <!-- 2C: Płaska listwa z podkreśleniem -->
+              <div class="vs-underline-2c" role="tablist">
+                <button class="vs-tab-2c is-active" id="btnModeWeeks-2c" type="button" onclick="setMode('weeks')">
+                  Tygodnie <span class="vs-tab-cnt-2c">3</span>
+                </button>
+                <button class="vs-tab-2c" id="btnModeMonth-2c" type="button" onclick="setMode('month')">
+                  Miesiąc (lis) <span class="vs-tab-cnt-2c">6</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- ===============================================================
+                 WIDOK TYGODNI (DOMYŚLNY): GRUPY TYGODNI + PRZERWA
+                 =============================================================== -->
+            <div class="weeks-container" id="weeksViewPopulated">
+
+              <!-- GRUPA 1: TEN TYDZIEŃ (16–22 lis 2026) -->
+              <div class="week-group">
+                <!-- SEKCJA 3: NAGŁÓWEK TYGODNIA (3A / 3B / 3C) -->
+                <!-- 3A: Pasek taktyczny z krawędzią akcentową -->
+                <div class="week-header-3a is-current-week">
+                  <div class="week-title-row-3a">
+                    <h2 class="week-name-3a">
+                      16–22 lis <span class="badge-curr-tag">Aktualny</span>
+                    </h2>
+                    <span class="week-plan-pill-3a is-complete">Plan 3/3</span>
+                  </div>
+                  <div class="week-meta-pills-3a">
+                    <span><strong class="highlight-num">3</strong> treningi</span>
+                    <span>·</span>
+                    <span><strong class="highlight-num">150</strong> min</span>
+                    <span>·</span>
+                    <span>10 rund sparingu</span>
+                  </div>
+                </div>
+
+                <!-- 3B: Kasetowy banner z mini-statystykami -->
+                <div class="week-header-3b">
+                  <div class="week-title-row-3b">
+                    <h2 class="week-name-3b">Ten tydzień · 16–22 listopada</h2>
+                    <span class="badge-curr-tag">Aktywny</span>
+                  </div>
+                  <div class="week-stat-strip-3b">
+                    <div class="mini-stat-kasetka-3b">
+                      <div class="mini-stat-val-3b">3</div>
+                      <div class="mini-stat-lbl-3b">treningi</div>
+                    </div>
+                    <div class="mini-stat-kasetka-3b">
+                      <div class="mini-stat-val-3b">150 m</div>
+                      <div class="mini-stat-lbl-3b">łączny czas</div>
+                    </div>
+                    <div class="mini-stat-kasetka-3b">
+                      <div class="mini-stat-val-3b">3 z 3</div>
+                      <div class="mini-stat-lbl-3b">plan 100%</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3C: Kompaktowa belka split -->
+                <div class="week-header-3c">
+                  <div class="week-left-3c">
+                    <h2 class="week-name-3c">16–22 lis</h2>
+                    <div class="week-disc-dots-3c">
+                      <span class="disc-tag-3c tag-kickboxing">KB</span>
+                      <span class="disc-tag-3c tag-boxing">BOKS</span>
+                    </div>
+                  </div>
+                  <div class="week-right-3c">
+                    <strong>3 treningi</strong> · 150 min · <strong>Plan 3/3</strong>
+                  </div>
+                </div>
+
+                <!-- SEKCJA 4: WIERSZE TRENINGÓW (4A / 4B / 4C) -->
+                <div class="workouts-list">
+
+                  <!-- TRENING 1: Niedziela, 22 lis · Kickboxing -->
+                  <div class="workout-item-wrap">
+                    <!-- 4A: Karta z kasetką dnia -->
+                    <div class="workout-row-4a" id="w1-4a">
+                      <div class="workout-summary-4a" onclick="toggleWorkout('w1-4a')">
+                        <div class="day-box-4a">
+                          <span class="day-box-day-4a">ND</span>
+                          <span class="day-box-num-4a">22</span>
+                        </div>
+                        <div class="workout-center-4a">
+                          <span class="workout-title-4a">Kickboxing – tarcze i kombinacje bokserskie</span>
+                          <span class="workout-meta-line-4a">Kickboxing · plan · 50 min · RPE 7</span>
+                        </div>
+                        <div class="workout-badges-4a">
+                          <span class="sparring-badge-4a">4 r.</span>
+                          <span class="note-icon-badge-4a" title="Zawiera notatkę">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                          </span>
+                          <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                      </div>
+                      <div class="completion-bar-bottom-4a"><div class="completion-bar-fill-4a" style="width: 100%;"></div></div>
+                      <!-- Rozwinięcie -->
+                      <div class="workout-details-4a">
+                        <div class="details-time-bar-4a">
+                          <span class="details-disc-badge-4a badge-kickboxing">Kickboxing</span>
+                          <span>Niedziela, 22 listopada · 18:30</span>
+                        </div>
+                        <div class="details-metrics-grid-4a">
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Czas trwania</span>
+                            <span class="details-metric-val-4a">50 min</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Odczucie RPE</span>
+                            <span class="details-metric-val-4a">7 / 10 · Ciężki</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Ćwiczenia</span>
+                            <span class="details-metric-val-4a">10 / 10 (100%)</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Sparing na tarczach</span>
+                            <span class="details-metric-val-4a">4 rundy</span>
+                          </div>
+                        </div>
+                        <div class="details-note-box-4a">
+                          <span class="details-note-header">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            Notatka zawodnika
+                          </span>
+                          <p class="details-note-text">Skupienie na unikach rotacyjnych i kontrze lewym sierpem. Dobra dynamika na nogach przez pierwsze 3 rundy.</p>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Otwarto edycję notatki')">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                            Edytuj notatkę
+                          </button>
+                          <button class="btn-action-delete-4a" type="button" onclick="toggleDeleteBox('del-w1')">Usuń wpis</button>
+                        </div>
+                        <div class="delete-confirm-box" id="del-w1" style="display: none;">
+                          <p class="delete-confirm-text">Czy na pewno chcesz usunąć ten trening? Tej operacji nie można cofnąć.</p>
+                          <div class="delete-confirm-actions">
+                            <button class="btn-delete-cancel" type="button" onclick="toggleDeleteBox('del-w1')">Anuluj</button>
+                            <button class="btn-delete-confirm" type="button" onclick="showToast('Trening został usunięty (symulacja)'); toggleDeleteBox('del-w1');">Usuń</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 4B: Taktyczna lista z paskiem dyscypliny -->
+                    <div class="workout-row-4b" id="w1-4b">
+                      <div class="workout-summary-4b" onclick="toggleWorkout('w1-4b')">
+                        <div class="tactical-disc-bar-4b disc-kickboxing"></div>
+                        <div class="workout-date-col-4b">
+                          <strong>ND 22</strong>
+                          <span>lis</span>
+                        </div>
+                        <div class="workout-main-4b">
+                          <div class="workout-title-4b">Kickboxing – tarcze i kombinacje bokserskie</div>
+                          <div class="workout-chips-row-4b">
+                            <span class="tactical-chip-4b">50 min</span>
+                            <span class="tactical-chip-4b">RPE 7</span>
+                            <span class="tactical-chip-4b">4 rundy</span>
+                            <span class="tactical-chip-4b chip-note">✎ Notatka</span>
+                          </div>
+                        </div>
+                        <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                      </div>
+                      <div class="workout-details-4b">
+                        <div class="details-time-bar-4a">
+                          <span class="details-disc-badge-4a badge-kickboxing">Kickboxing</span>
+                          <span>Niedziela, 22 listopada · 18:30</span>
+                        </div>
+                        <div class="details-metrics-grid-4a">
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Czas trwania</span>
+                            <span class="details-metric-val-4a">50 min</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Odczucie RPE</span>
+                            <span class="details-metric-val-4a">7 / 10 · Ciężki</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Ćwiczenia</span>
+                            <span class="details-metric-val-4a">10 / 10 (100%)</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Sparing na tarczach</span>
+                            <span class="details-metric-val-4a">4 rundy</span>
+                          </div>
+                        </div>
+                        <div class="details-note-box-4a">
+                          <span class="details-note-header">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            Notatka zawodnika
+                          </span>
+                          <p class="details-note-text">Skupienie na unikach rotacyjnych i kontrze lewym sierpem. Dobra dynamika na nogach przez pierwsze 3 rundy.</p>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Otwarto edycję notatki')">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                            Edytuj notatkę
+                          </button>
+                          <button class="btn-action-delete-4a" type="button" onclick="toggleDeleteBox('delb-w1')">Usuń wpis</button>
+                        </div>
+                        <div class="delete-confirm-box" id="delb-w1" style="display: none;">
+                          <p class="delete-confirm-text">Czy na pewno chcesz usunąć ten trening? Tej operacji nie można cofnąć.</p>
+                          <div class="delete-confirm-actions">
+                            <button class="btn-delete-cancel" type="button" onclick="toggleDeleteBox('delb-w1')">Anuluj</button>
+                            <button class="btn-delete-confirm" type="button" onclick="showToast('Trening został usunięty (symulacja)'); toggleDeleteBox('delb-w1');">Usuń</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 4C: Wizualny dziennik bojowy z kartą RPE -->
+                    <div class="workout-row-4c" id="w1-4c">
+                      <div class="workout-summary-4c" onclick="toggleWorkout('w1-4c')">
+                        <div class="rpe-square-4c rpe-mid">
+                          <span class="rpe-num-4c">7</span>
+                          <span class="rpe-lbl-4c">RPE</span>
+                        </div>
+                        <div class="workout-info-4c">
+                          <div class="workout-title-4c">Kickboxing – tarcze i kombinacje bokserskie</div>
+                          <div class="workout-sub-4c">
+                            <span>niedz., 22 lis</span>
+                            <span>·</span>
+                            <span>50 min</span>
+                            <span>·</span>
+                            <span>4 rundy</span>
+                            <span>·</span>
+                            <span style="color: var(--app-ember);">✎</span>
+                          </div>
+                        </div>
+                        <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                      </div>
+                      <div class="workout-details-4c">
+                        <div class="combat-sheet-banner">
+                          <span>Zakończono: <strong>18:30</strong> (niedz., 22 lis)</span>
+                          <span class="details-disc-badge-4a badge-kickboxing">Kickboxing</span>
+                        </div>
+                        <div class="details-note-box-4a">
+                          <span class="details-note-header">Zapisana notatka</span>
+                          <p class="details-note-text">Skupienie na unikach rotacyjnych i kontrze lewym sierpem. Dobra dynamika na nogach przez pierwsze 3 rundy.</p>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Edycja treningu')">Edytuj trening</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń trening')">Usuń trening</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- TRENING 2: Piątek, 20 lis · Boks ze sparingami -->
+                  <div class="workout-item-wrap">
+                    <div class="workout-row-4a" id="w2-4a">
+                      <div class="workout-summary-4a" onclick="toggleWorkout('w2-4a')">
+                        <div class="day-box-4a">
+                          <span class="day-box-day-4a">PT</span>
+                          <span class="day-box-num-4a">20</span>
+                        </div>
+                        <div class="workout-center-4a">
+                          <span class="workout-title-4a">Boks – sparing zadaniowy i praca na worku</span>
+                          <span class="workout-meta-line-4a">Boks · plan · 60 min · RPE 8</span>
+                        </div>
+                        <div class="workout-badges-4a">
+                          <span class="sparring-badge-4a">6 r.</span>
+                          <span class="note-icon-badge-4a" title="Zawiera notatkę">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                          </span>
+                          <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                      </div>
+                      <div class="completion-bar-bottom-4a"><div class="completion-bar-fill-4a" style="width: 100%;"></div></div>
+                      <div class="workout-details-4a">
+                        <div class="details-time-bar-4a">
+                          <span class="details-disc-badge-4a badge-boxing">Boks</span>
+                          <span>Piątek, 20 listopada · 20:15</span>
+                        </div>
+                        <div class="details-metrics-grid-4a">
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Czas trwania</span>
+                            <span class="details-metric-val-4a">60 min</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Odczucie RPE</span>
+                            <span class="details-metric-val-4a">8 / 10 · Bardzo ciężki</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Sparingi</span>
+                            <span class="details-metric-val-4a">6 rund (3 min / 1 min)</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Plan</span>
+                            <span class="details-metric-val-4a">100% zrealizowany</span>
+                          </div>
+                        </div>
+                        <div class="details-note-box-4a">
+                          <span class="details-note-header">Notatka zawodnika</span>
+                          <p class="details-note-text">Trudne rundy z wyższym mańkutem. Lepiej skracać dystans za przednią ręką i bić haki na wątrobę po zejściu z linii ciosu.</p>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Edycja wpisu')">Edytuj notatkę</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń wpis')">Usuń wpis</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="workout-row-4b" id="w2-4b">
+                      <div class="workout-summary-4b" onclick="toggleWorkout('w2-4b')">
+                        <div class="tactical-disc-bar-4b disc-boxing"></div>
+                        <div class="workout-date-col-4b">
+                          <strong>PT 20</strong>
+                          <span>lis</span>
+                        </div>
+                        <div class="workout-main-4b">
+                          <div class="workout-title-4b">Boks – sparing zadaniowy i praca na worku</div>
+                          <div class="workout-chips-row-4b">
+                            <span class="tactical-chip-4b">60 min</span>
+                            <span class="tactical-chip-4b">RPE 8</span>
+                            <span class="tactical-chip-4b">6 rund</span>
+                            <span class="tactical-chip-4b chip-note">✎ Notatka</span>
+                          </div>
+                        </div>
+                        <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                      </div>
+                      <div class="workout-details-4b">
+                        <div class="details-time-bar-4a">
+                          <span class="details-disc-badge-4a badge-boxing">Boks</span>
+                          <span>Piątek, 20 listopada · 20:15</span>
+                        </div>
+                        <div class="details-metrics-grid-4a">
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Czas trwania</span>
+                            <span class="details-metric-val-4a">60 min</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Odczucie RPE</span>
+                            <span class="details-metric-val-4a">8 / 10 · Bardzo ciężki</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Sparingi</span>
+                            <span class="details-metric-val-4a">6 rund (3 min / 1 min)</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Plan</span>
+                            <span class="details-metric-val-4a">100% zrealizowany</span>
+                          </div>
+                        </div>
+                        <div class="details-note-box-4a">
+                          <span class="details-note-header">Notatka zawodnika</span>
+                          <p class="details-note-text">Trudne rundy z wyższym mańkutem. Lepiej skracać dystans za przednią ręką i bić haki na wątrobę po zejściu z linii ciosu.</p>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Edycja wpisu')">Edytuj notatkę</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń wpis')">Usuń wpis</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="workout-row-4c" id="w2-4c">
+                      <div class="workout-summary-4c" onclick="toggleWorkout('w2-4c')">
+                        <div class="rpe-square-4c rpe-high">
+                          <span class="rpe-num-4c">8</span>
+                          <span class="rpe-lbl-4c">RPE</span>
+                        </div>
+                        <div class="workout-info-4c">
+                          <div class="workout-title-4c">Boks – sparing zadaniowy i praca na worku</div>
+                          <div class="workout-sub-4c">
+                            <span>piąt., 20 lis</span>
+                            <span>·</span>
+                            <span>60 min</span>
+                            <span>·</span>
+                            <span>6 rund</span>
+                            <span>·</span>
+                            <span style="color: var(--app-ember);">✎</span>
+                          </div>
+                        </div>
+                        <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                      </div>
+                      <div class="workout-details-4c">
+                        <div class="combat-sheet-banner">
+                          <span>Zakończono: <strong>20:15</strong></span>
+                          <span class="details-disc-badge-4a badge-boxing">Boks</span>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Edycja')">Edytuj</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń')">Usuń</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- TRENING 3: Wtorek, 17 lis · Wpis ręczny bez godziny -->
+                  <div class="workout-item-wrap">
+                    <div class="workout-row-4a" id="w3-4a">
+                      <div class="workout-summary-4a" onclick="toggleWorkout('w3-4a')">
+                        <div class="day-box-4a">
+                          <span class="day-box-day-4a">WT</span>
+                          <span class="day-box-num-4a">17</span>
+                        </div>
+                        <div class="workout-center-4a">
+                          <span class="workout-title-4a">Bieg tlenowy w terenie i skakanka szybkościowa</span>
+                          <span class="workout-meta-line-4a">Wpis ręczny · 40 min · RPE 5</span>
+                        </div>
+                        <div class="workout-badges-4a">
+                          <span class="sparring-badge-4a" style="color: var(--app-muted);">ręczny</span>
+                          <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                      </div>
+                      <div class="completion-bar-bottom-4a"><div class="completion-bar-fill-4a" style="width: 100%; background: var(--app-muted);"></div></div>
+                      <div class="workout-details-4a">
+                        <div class="details-time-bar-4a">
+                          <span class="details-disc-badge-4a badge-manual">Wpis ręczny</span>
+                          <span>Wtorek, 17 listopada · bez godziny</span>
+                        </div>
+                        <div class="details-metrics-grid-4a">
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Czas trwania</span>
+                            <span class="details-metric-val-4a">40 min</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Odczucie RPE</span>
+                            <span class="details-metric-val-4a">5 / 10 · Umiarkowany</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Tryb sesji</span>
+                            <span class="details-metric-val-4a">Kondycja / Bieg</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Godzina wpisu</span>
+                            <span class="details-metric-val-4a" style="color: var(--app-muted);">brak (ręczny)</span>
+                          </div>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Edycja wpisu ręcznego')">Edytuj wpis</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń wpis')">Usuń wpis</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="workout-row-4b" id="w3-4b">
+                      <div class="workout-summary-4b" onclick="toggleWorkout('w3-4b')">
+                        <div class="tactical-disc-bar-4b disc-manual"></div>
+                        <div class="workout-date-col-4b">
+                          <strong>WT 17</strong>
+                          <span>lis</span>
+                        </div>
+                        <div class="workout-main-4b">
+                          <div class="workout-title-4b">Bieg tlenowy w terenie i skakanka szybkościowa</div>
+                          <div class="workout-chips-row-4b">
+                            <span class="tactical-chip-4b">Ręczny</span>
+                            <span class="tactical-chip-4b">40 min</span>
+                            <span class="tactical-chip-4b">RPE 5</span>
+                          </div>
+                        </div>
+                        <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                      </div>
+                      <div class="workout-details-4b">
+                        <div class="details-time-bar-4a">
+                          <span class="details-disc-badge-4a badge-manual">Wpis ręczny</span>
+                          <span>Wtorek, 17 listopada · bez godziny</span>
+                        </div>
+                        <div class="details-metrics-grid-4a">
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Czas trwania</span>
+                            <span class="details-metric-val-4a">40 min</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Odczucie RPE</span>
+                            <span class="details-metric-val-4a">5 / 10 · Umiarkowany</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Tryb sesji</span>
+                            <span class="details-metric-val-4a">Kondycja / Bieg</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Godzina wpisu</span>
+                            <span class="details-metric-val-4a" style="color: var(--app-muted);">brak (ręczny)</span>
+                          </div>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Edycja wpisu ręcznego')">Edytuj wpis</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń wpis')">Usuń wpis</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="workout-row-4c" id="w3-4c">
+                      <div class="workout-summary-4c" onclick="toggleWorkout('w3-4c')">
+                        <div class="rpe-square-4c">
+                          <span class="rpe-num-4c">5</span>
+                          <span class="rpe-lbl-4c">RPE</span>
+                        </div>
+                        <div class="workout-info-4c">
+                          <div class="workout-title-4c">Bieg tlenowy w terenie i skakanka szybkościowa</div>
+                          <div class="workout-sub-4c">
+                            <span>wt., 17 lis</span>
+                            <span>·</span>
+                            <span>Wpis ręczny</span>
+                            <span>·</span>
+                            <span>40 min</span>
+                          </div>
+                        </div>
+                        <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                      </div>
+                      <div class="workout-details-4c">
+                        <div class="combat-sheet-banner">
+                          <span>Wpis ręczny · <strong>bez podanej godziny</strong></span>
+                          <span class="details-disc-badge-4a badge-manual">Kondycja</span>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Edytuj')">Edytuj</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń')">Usuń</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- SEKCJA 5 (CZĘŚĆ 1): WIERSZ PRZERWY (POPRAWKA 2: widoczny w widoku Tygodnie) -->
+              <!-- 5A: Dyskretny pasek spoczynku z przerywaną obramówką -->
+              <div class="break-row-5a">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>
+                <span>9–15 lis · <strong>przerwa (0 treningów)</strong> · regeneracja po zawodach</span>
+              </div>
+
+              <!-- 5B: Pas osi czasu z węzłem przerwy -->
+              <div class="break-row-5b">
+                <div class="timeline-divider-line"></div>
+                <div class="timeline-gap-pill">
+                  <span class="timeline-gap-dot"></span>
+                  <span>9–15 lis · przerwa 1 tydz. (0 treningów)</span>
+                </div>
+                <div class="timeline-divider-line"></div>
+              </div>
+
+              <!-- 5C: Karta regeneracji (POPRAWKA 7: usunięto przycisk + Uzupełnij) -->
+              <div class="break-row-5c">
+                <div class="break-left-5c">
+                  <span class="break-title-5c">9–15 lis · Tydzień spoczynku</span>
+                  <span class="break-sub-5c">Regeneracja powysiłkowa · 0 zarejestrowanych jednostek</span>
+                </div>
+                <span class="break-badge-5c">Przerwa</span>
+              </div>
+
+              <!-- GRUPA 2: POPRZEDNI TYDZIEŃ (2–8 lis 2026) -->
+              <div class="week-group">
+                <!-- 3A: Pasek taktyczny -->
+                <div class="week-header-3a">
+                  <div class="week-title-row-3a">
+                    <h2 class="week-name-3a">2–8 lis</h2>
+                    <span class="week-plan-pill-3a is-complete">Plan 3/3</span>
+                  </div>
+                  <div class="week-meta-pills-3a">
+                    <span><strong class="highlight-num">3</strong> treningi</span>
+                    <span>·</span>
+                    <span><strong class="highlight-num">190</strong> min</span>
+                    <span>·</span>
+                    <span>17 rund sparingu</span>
+                  </div>
+                </div>
+
+                <!-- 3B: Kasetki -->
+                <div class="week-header-3b">
+                  <div class="week-title-row-3b">
+                    <h2 class="week-name-3b">2–8 listopada 2026</h2>
+                  </div>
+                  <div class="week-stat-strip-3b">
+                    <div class="mini-stat-kasetka-3b">
+                      <div class="mini-stat-val-3b">3</div>
+                      <div class="mini-stat-lbl-3b">treningi</div>
+                    </div>
+                    <div class="mini-stat-kasetka-3b">
+                      <div class="mini-stat-val-3b">190 m</div>
+                      <div class="mini-stat-lbl-3b">czas</div>
+                    </div>
+                    <div class="mini-stat-kasetka-3b">
+                      <div class="mini-stat-val-3b">3 z 3</div>
+                      <div class="mini-stat-lbl-3b">plan 100%</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3C: Kompaktowa belka split -->
+                <div class="week-header-3c">
+                  <div class="week-left-3c">
+                    <h2 class="week-name-3c">2–8 lis</h2>
+                    <div class="week-disc-dots-3c">
+                      <span class="disc-tag-3c tag-mma">MMA</span>
+                      <span class="disc-tag-3c tag-muaythai">MT</span>
+                      <span class="disc-tag-3c tag-k1">K-1</span>
+                    </div>
+                  </div>
+                  <div class="week-right-3c">
+                    <strong>3 treningi</strong> · 190 min · <strong>Plan 3/3</strong>
+                  </div>
+                </div>
+
+                <!-- Treningi z 2-8 lis -->
+                <div class="workouts-list">
+                  <!-- Trening 4: Sobota, 7 lis · MMA Striking -->
+                  <div class="workout-item-wrap">
+                    <div class="workout-row-4a" id="w4-4a">
+                      <div class="workout-summary-4a" onclick="toggleWorkout('w4-4a')">
+                        <div class="day-box-4a">
+                          <span class="day-box-day-4a">SB</span>
+                          <span class="day-box-num-4a">7</span>
+                        </div>
+                        <div class="workout-center-4a">
+                          <span class="workout-title-4a">MMA Striking – obalenia przy siatce i kontrola parteru</span>
+                          <span class="workout-meta-line-4a">MMA stójka · plan · 75 min · RPE 9</span>
+                        </div>
+                        <div class="workout-badges-4a">
+                          <span class="sparring-badge-4a">8 r.</span>
+                          <span class="note-icon-badge-4a">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                          </span>
+                          <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                      </div>
+                      <div class="completion-bar-bottom-4a"><div class="completion-bar-fill-4a" style="width: 100%;"></div></div>
+                      <div class="workout-details-4a">
+                        <div class="details-time-bar-4a">
+                          <span class="details-disc-badge-4a badge-mma">MMA stójka</span>
+                          <span>Sobota, 7 listopada · 12:45</span>
+                        </div>
+                        <div class="details-metrics-grid-4a">
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Czas trwania</span>
+                            <span class="details-metric-val-4a">75 min</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Odczucie RPE</span>
+                            <span class="details-metric-val-4a">9 / 10 · Ekstremalny</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Sparingi MMA</span>
+                            <span class="details-metric-val-4a">8 rund</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Plan</span>
+                            <span class="details-metric-val-4a">100% zrealizowany</span>
+                          </div>
+                        </div>
+                        <div class="details-note-box-4a">
+                          <span class="details-note-header">Notatka zawodnika</span>
+                          <p class="details-note-text">Mocne sparingi w małych rękawicach. Dobre dociskanie do siatki po ciosach prostych, uwaga na gilotynę przy wejściu w nogi.</p>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Edycja')">Edytuj notatkę</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń')">Usuń wpis</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="workout-row-4b" id="w4-4b">
+                      <div class="workout-summary-4b" onclick="toggleWorkout('w4-4b')">
+                        <div class="tactical-disc-bar-4b disc-mma"></div>
+                        <div class="workout-date-col-4b">
+                          <strong>SB 7</strong>
+                          <span>lis</span>
+                        </div>
+                        <div class="workout-main-4b">
+                          <div class="workout-title-4b">MMA Striking – obalenia przy siatce i kontrola parteru</div>
+                          <div class="workout-chips-row-4b">
+                            <span class="tactical-chip-4b">75 min</span>
+                            <span class="tactical-chip-4b">RPE 9</span>
+                            <span class="tactical-chip-4b">8 rund</span>
+                            <span class="tactical-chip-4b chip-note">✎ Notatka</span>
+                          </div>
+                        </div>
+                        <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                      </div>
+                      <div class="workout-details-4b">
+                        <div class="details-time-bar-4a">
+                          <span class="details-disc-badge-4a badge-mma">MMA stójka</span>
+                          <span>Sobota, 7 listopada · 12:45</span>
+                        </div>
+                        <div class="details-metrics-grid-4a">
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Czas trwania</span>
+                            <span class="details-metric-val-4a">75 min</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Odczucie RPE</span>
+                            <span class="details-metric-val-4a">9 / 10 · Ekstremalny</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Sparingi MMA</span>
+                            <span class="details-metric-val-4a">8 rund</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Plan</span>
+                            <span class="details-metric-val-4a">100% zrealizowany</span>
+                          </div>
+                        </div>
+                        <div class="details-note-box-4a">
+                          <span class="details-note-header">Notatka zawodnika</span>
+                          <p class="details-note-text">Mocne sparingi w małych rękawicach. Dobre dociskanie do siatki po ciosach prostych, uwaga na gilotynę przy wejściu w nogi.</p>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Edycja')">Edytuj notatkę</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń')">Usuń wpis</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="workout-row-4c" id="w4-4c">
+                      <div class="workout-summary-4c" onclick="toggleWorkout('w4-4c')">
+                        <div class="rpe-square-4c rpe-high">
+                          <span class="rpe-num-4c">9</span>
+                          <span class="rpe-lbl-4c">RPE</span>
+                        </div>
+                        <div class="workout-info-4c">
+                          <div class="workout-title-4c">MMA Striking – obalenia przy siatce i kontrola parteru</div>
+                          <div class="workout-sub-4c">
+                            <span>sob., 7 lis</span>
+                            <span>·</span>
+                            <span>75 min</span>
+                            <span>·</span>
+                            <span>8 rund</span>
+                            <span>·</span>
+                            <span style="color: var(--app-ember);">✎</span>
+                          </div>
+                        </div>
+                        <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                      </div>
+                      <div class="workout-details-4c">
+                        <div class="combat-sheet-banner">
+                          <span>Zakończono: <strong>12:45</strong></span>
+                          <span class="details-disc-badge-4a badge-mma">MMA stójka</span>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Edytuj')">Edytuj</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń')">Usuń</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Trening 5: Czwartek, 5 lis · Muay Thai (bez notatki) -->
+                  <div class="workout-item-wrap">
+                    <div class="workout-row-4a" id="w5-4a">
+                      <div class="workout-summary-4a" onclick="toggleWorkout('w5-4a')">
+                        <div class="day-box-4a">
+                          <span class="day-box-day-4a">CZ</span>
+                          <span class="day-box-num-4a">5</span>
+                        </div>
+                        <div class="workout-center-4a">
+                          <span class="workout-title-4a">Muay Thai – klincz i technika łokci</span>
+                          <span class="workout-meta-line-4a">Muay Thai · plan · 60 min · RPE 7</span>
+                        </div>
+                        <div class="workout-badges-4a">
+                          <span class="sparring-badge-4a">5 r.</span>
+                          <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                      </div>
+                      <div class="completion-bar-bottom-4a"><div class="completion-bar-fill-4a" style="width: 100%;"></div></div>
+                      <div class="workout-details-4a">
+                        <div class="details-time-bar-4a">
+                          <span class="details-disc-badge-4a badge-muaythai">Muay Thai</span>
+                          <span>Czwartek, 5 listopada · 19:30</span>
+                        </div>
+                        <div class="details-metrics-grid-4a">
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Czas trwania</span>
+                            <span class="details-metric-val-4a">60 min</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Odczucie RPE</span>
+                            <span class="details-metric-val-4a">7 / 10 · Ciężki</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Klincz & Sparing</span>
+                            <span class="details-metric-val-4a">5 rund</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Notatka</span>
+                            <span class="details-metric-val-4a" style="color: var(--app-muted);">Brak notatki</span>
+                          </div>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Dodaj notatkę')">+ Dodaj notatkę</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń wpis')">Usuń wpis</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="workout-row-4b" id="w5-4b">
+                      <div class="workout-summary-4b" onclick="toggleWorkout('w5-4b')">
+                        <div class="tactical-disc-bar-4b disc-muaythai"></div>
+                        <div class="workout-date-col-4b">
+                          <strong>CZ 5</strong>
+                          <span>lis</span>
+                        </div>
+                        <div class="workout-main-4b">
+                          <div class="workout-title-4b">Muay Thai – klincz i technika łokci</div>
+                          <div class="workout-chips-row-4b">
+                            <span class="tactical-chip-4b">60 min</span>
+                            <span class="tactical-chip-4b">RPE 7</span>
+                            <span class="tactical-chip-4b">5 rund</span>
+                          </div>
+                        </div>
+                        <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                      </div>
+                      <div class="workout-details-4b">
+                        <div class="details-time-bar-4a">
+                          <span class="details-disc-badge-4a badge-muaythai">Muay Thai</span>
+                          <span>Czwartek, 5 listopada · 19:30</span>
+                        </div>
+                        <div class="details-metrics-grid-4a">
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Czas trwania</span>
+                            <span class="details-metric-val-4a">60 min</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Odczucie RPE</span>
+                            <span class="details-metric-val-4a">7 / 10 · Ciężki</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Klincz & Sparing</span>
+                            <span class="details-metric-val-4a">5 rund</span>
+                          </div>
+                          <div class="details-metric-tile-4a">
+                            <span class="details-metric-label-4a">Notatka</span>
+                            <span class="details-metric-val-4a" style="color: var(--app-muted);">Brak notatki</span>
+                          </div>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Dodaj notatkę')">+ Dodaj notatkę</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń wpis')">Usuń wpis</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="workout-row-4c" id="w5-4c">
+                      <div class="workout-summary-4c" onclick="toggleWorkout('w5-4c')">
+                        <div class="rpe-square-4c rpe-mid">
+                          <span class="rpe-num-4c">7</span>
+                          <span class="rpe-lbl-4c">RPE</span>
+                        </div>
+                        <div class="workout-info-4c">
+                          <div class="workout-title-4c">Muay Thai – klincz i technika łokci</div>
+                          <div class="workout-sub-4c">
+                            <span>czw., 5 lis</span>
+                            <span>·</span>
+                            <span>60 min</span>
+                            <span>·</span>
+                            <span>5 rund</span>
+                          </div>
+                        </div>
+                        <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                      </div>
+                      <div class="workout-details-4c">
+                        <div class="combat-sheet-banner">
+                          <span>Zakończono: <strong>19:30</strong></span>
+                          <span class="details-disc-badge-4a badge-muaythai">Muay Thai</span>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Dodaj notatkę')">+ Dodaj notatkę</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń')">Usuń</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Trening 6: Wtorek, 3 lis · K-1 -->
+                  <div class="workout-item-wrap">
+                    <div class="workout-row-4a" id="w6-4a">
+                      <div class="workout-summary-4a" onclick="toggleWorkout('w6-4a')">
+                        <div class="day-box-4a">
+                          <span class="day-box-day-4a">WT</span>
+                          <span class="day-box-num-4a">3</span>
+                        </div>
+                        <div class="workout-center-4a">
+                          <span class="workout-title-4a">K-1 – low-kicki i kombinacje bokserskie</span>
+                          <span class="workout-meta-line-4a">K-1 · plan · 55 min · RPE 8</span>
+                        </div>
+                        <div class="workout-badges-4a">
+                          <span class="sparring-badge-4a">4 r.</span>
+                          <span class="note-icon-badge-4a">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                          </span>
+                          <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                        </div>
+                      </div>
+                      <div class="completion-bar-bottom-4a"><div class="completion-bar-fill-4a" style="width: 100%;"></div></div>
+                      <div class="workout-details-4a">
+                        <div class="details-time-bar-4a">
+                          <span class="details-disc-badge-4a badge-k1">K-1</span>
+                          <span>Wtorek, 3 listopada · 19:15</span>
+                        </div>
+                        <div class="details-note-box-4a">
+                          <span class="details-note-header">Notatka zawodnika</span>
+                          <p class="details-note-text">Dobre bloki lewą nogą. Poprawić szybkość wyprowadzania prawego low-kicka zaraz po kombinacji lewy-prawy prosty.</p>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Edytuj notatkę')">Edytuj notatkę</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń wpis')">Usuń wpis</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="workout-row-4b" id="w6-4b">
+                      <div class="workout-summary-4b" onclick="toggleWorkout('w6-4b')">
+                        <div class="tactical-disc-bar-4b disc-k1"></div>
+                        <div class="workout-date-col-4b">
+                          <strong>WT 3</strong>
+                          <span>lis</span>
+                        </div>
+                        <div class="workout-main-4b">
+                          <div class="workout-title-4b">K-1 – low-kicki i kombinacje bokserskie</div>
+                          <div class="workout-chips-row-4b">
+                            <span class="tactical-chip-4b">55 min</span>
+                            <span class="tactical-chip-4b">RPE 8</span>
+                            <span class="tactical-chip-4b">4 rundy</span>
+                            <span class="tactical-chip-4b chip-note">✎ Notatka</span>
+                          </div>
+                        </div>
+                        <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                      </div>
+                      <div class="workout-details-4b">
+                        <div class="details-time-bar-4a">
+                          <span class="details-disc-badge-4a badge-k1">K-1</span>
+                          <span>Wtorek, 3 listopada · 19:15</span>
+                        </div>
+                        <div class="details-note-box-4a">
+                          <span class="details-note-header">Notatka zawodnika</span>
+                          <p class="details-note-text">Dobre bloki lewą nogą. Poprawić szybkość wyprowadzania prawego low-kicka zaraz po kombinacji lewy-prawy prosty.</p>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Edytuj notatkę')">Edytuj notatkę</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń wpis')">Usuń wpis</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="workout-row-4c" id="w6-4c">
+                      <div class="workout-summary-4c" onclick="toggleWorkout('w6-4c')">
+                        <div class="rpe-square-4c rpe-high">
+                          <span class="rpe-num-4c">8</span>
+                          <span class="rpe-lbl-4c">RPE</span>
+                        </div>
+                        <div class="workout-info-4c">
+                          <div class="workout-title-4c">K-1 – low-kicki i kombinacje bokserskie</div>
+                          <div class="workout-sub-4c">
+                            <span>wt., 3 lis</span>
+                            <span>·</span>
+                            <span>55 min</span>
+                            <span>·</span>
+                            <span>4 rundy</span>
+                            <span>·</span>
+                            <span style="color: var(--app-ember);">✎</span>
+                          </div>
+                        </div>
+                        <svg class="expand-chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                      </div>
+                      <div class="workout-details-4c">
+                        <div class="combat-sheet-banner">
+                          <span>Zakończono: <strong>19:15</strong></span>
+                          <span class="details-disc-badge-4a badge-k1">K-1</span>
+                        </div>
+                        <div class="details-actions-bar-4a">
+                          <button class="btn-action-edit-4a" type="button" onclick="showToast('Edytuj')">Edytuj</button>
+                          <button class="btn-action-delete-4a" type="button" onclick="showToast('Usuń')">Usuń</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+
+            <!-- ===============================================================
+                 WIDOK MIESIĄCA: KALENDARZ (5A/5B/5C) NAD LISTĄ TRENINGÓW
+                 POPRAWKA 1: Kalendarz wyświetla się poprawnie we wszystkich wariantach
+                 =============================================================== -->
+            <div class="month-container" id="monthViewPopulated">
+              <!-- SEKCJA 5 (CZĘŚĆ 2): KALENDARZ (5A / 5B / 5C) -->
+
+              <!-- 5A: Kalendarz siatkowy z kropkami żaru -->
+              <div class="calendar-card-5a">
+                <div class="cal-nav-bar-5a">
+                  <button class="cal-nav-arrow-btn" type="button" aria-label="Poprzedni miesiąc" onclick="showToast('Poprzedni miesiąc (październik)')">‹</button>
+                  <h2 class="cal-month-title-5a">Listopad 2026</h2>
+                  <button class="cal-nav-arrow-btn" type="button" aria-label="Następny miesiąc" onclick="showToast('Następny miesiąc (grudzień)')">›</button>
+                </div>
+                <div class="cal-days-header">
+                  <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>Sb</span><span>Nd</span>
+                </div>
+                <div class="cal-grid-5a">
+                  <div class="cal-day-cell is-empty"></div>
+                  <div class="cal-day-cell is-empty"></div>
+                  <div class="cal-day-cell is-empty"></div>
+                  <div class="cal-day-cell is-empty"></div>
+                  <div class="cal-day-cell is-empty"></div>
+                  <div class="cal-day-cell is-empty"></div>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(1)">1</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(2)">2</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(3)">3<span class="cal-training-dot"></span></button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(4)">4</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(5)">5<span class="cal-training-dot"></span></button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(6)">6</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(7)">7<span class="cal-training-dot"></span></button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(8)">8</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(9)">9</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(10)">10</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(11)">11</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(12)">12</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(13)">13</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(14)">14</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(15)">15</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(16)">16</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(17)">17<span class="cal-training-dot"></span></button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(18)">18</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(19)">19</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(20)">20<span class="cal-training-dot"></span></button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(21)">21</button>
+                  <button class="cal-day-cell is-selected-day is-today" id="dayCell22" type="button" onclick="selectDay(22)">22<span class="cal-training-dot"></span></button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(23)">23</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(24)">24</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(25)">25</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(26)">26</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(27)">27</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(28)">28</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(29)">29</button>
+                  <button class="cal-day-cell" type="button" onclick="selectDay(30)">30</button>
+                </div>
+              </div>
+
+              <!-- 5B: Taktyczny kalendarz z kasetkami i intensywnością -->
+              <div class="calendar-card-5b">
+                <div class="cal-nav-bar-5a">
+                  <button class="cal-nav-arrow-btn" type="button" onclick="showToast('Poprzedni miesiąc')">‹</button>
+                  <h2 class="cal-month-title-5a">Listopad 2026</h2>
+                  <button class="cal-nav-arrow-btn" type="button" onclick="showToast('Następny miesiąc')">›</button>
+                </div>
+                <div class="cal-days-header">
+                  <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>Sb</span><span>Nd</span>
+                </div>
+                <div class="cal-grid-5a">
+                  <div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(1)">1</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(2)">2</div>
+                  <div class="cal-kasetka-cell-5b has-training" onclick="selectDay(3)">3<span class="sparring-mini-marker"></span></div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(4)">4</div>
+                  <div class="cal-kasetka-cell-5b has-training" onclick="selectDay(5)">5<span class="sparring-mini-marker"></span></div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(6)">6</div>
+                  <div class="cal-kasetka-cell-5b has-training" onclick="selectDay(7)">7<span class="sparring-mini-marker"></span></div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(8)">8</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(9)">9</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(10)">10</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(11)">11</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(12)">12</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(13)">13</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(14)">14</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(15)">15</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(16)">16</div>
+                  <div class="cal-kasetka-cell-5b has-training" onclick="selectDay(17)">17</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(18)">18</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(19)">19</div>
+                  <div class="cal-kasetka-cell-5b has-training" onclick="selectDay(20)">20<span class="sparring-mini-marker"></span></div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(21)">21</div>
+                  <div class="cal-kasetka-cell-5b has-training is-selected-day" onclick="selectDay(22)">22<span class="sparring-mini-marker"></span></div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(23)">23</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(24)">24</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(25)">25</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(26)">26</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(27)">27</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(28)">28</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(29)">29</div>
+                  <div class="cal-kasetka-cell-5b" onclick="selectDay(30)">30</div>
+                </div>
+              </div>
+
+              <!-- 5C: Zintegrowany kalendarz z paskiem podsumowania -->
+              <div class="calendar-card-5c">
+                <div class="month-stat-strip-5c">
+                  <div>
+                    <div class="month-stat-val-5c">6 treningów · 340 min</div>
+                    <div class="month-stat-sub-5c">Listopad 2026 · 27 rund sparingu</div>
+                  </div>
+                  <div style="font-size: 11px; font-weight: 800; color: var(--app-crimson-ink); background: rgba(193, 18, 47, 0.15); padding: 3px 7px; border-radius: 2px;">
+                    PLAN 100%
+                  </div>
+                </div>
+                <div class="cal-nav-bar-5a">
+                  <button class="cal-nav-arrow-btn" type="button" onclick="showToast('Poprzedni miesiąc')">‹</button>
+                  <h2 class="cal-month-title-5a">Listopad 2026</h2>
+                  <button class="cal-nav-arrow-btn" type="button" onclick="showToast('Następny miesiąc')">›</button>
+                </div>
+                <div class="cal-days-header">
+                  <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>Sb</span><span>Nd</span>
+                </div>
+                <div class="cal-grid-5a">
+                  <div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div>
+                  <div class="cal-day-cell" onclick="selectDay(1)">1</div>
+                  <div class="cal-day-cell" onclick="selectDay(2)">2</div>
+                  <div class="cal-day-cell" onclick="selectDay(3)">3<span class="cal-training-dot"></span></div>
+                  <div class="cal-day-cell" onclick="selectDay(4)">4</div>
+                  <div class="cal-day-cell" onclick="selectDay(5)">5<span class="cal-training-dot"></span></div>
+                  <div class="cal-day-cell" onclick="selectDay(6)">6</div>
+                  <div class="cal-day-cell" onclick="selectDay(7)">7<span class="cal-training-dot"></span></div>
+                  <div class="cal-day-cell" onclick="selectDay(8)">8</div>
+                  <div class="cal-day-cell" onclick="selectDay(9)">9</div>
+                  <div class="cal-day-cell" onclick="selectDay(10)">10</div>
+                  <div class="cal-day-cell" onclick="selectDay(11)">11</div>
+                  <div class="cal-day-cell" onclick="selectDay(12)">12</div>
+                  <div class="cal-day-cell" onclick="selectDay(13)">13</div>
+                  <div class="cal-day-cell" onclick="selectDay(14)">14</div>
+                  <div class="cal-day-cell" onclick="selectDay(15)">15</div>
+                  <div class="cal-day-cell" onclick="selectDay(16)">16</div>
+                  <div class="cal-day-cell" onclick="selectDay(17)">17<span class="cal-training-dot"></span></div>
+                  <div class="cal-day-cell" onclick="selectDay(18)">18</div>
+                  <div class="cal-day-cell" onclick="selectDay(19)">19</div>
+                  <div class="cal-day-cell" onclick="selectDay(20)">20<span class="cal-training-dot"></span></div>
+                  <div class="cal-day-cell" onclick="selectDay(21)">21</div>
+                  <div class="cal-day-cell is-selected-day" onclick="selectDay(22)">22<span class="cal-training-dot"></span></div>
+                  <div class="cal-day-cell" onclick="selectDay(23)">23</div>
+                  <div class="cal-day-cell" onclick="selectDay(24)">24</div>
+                  <div class="cal-day-cell" onclick="selectDay(25)">25</div>
+                  <div class="cal-day-cell" onclick="selectDay(26)">26</div>
+                  <div class="cal-day-cell" onclick="selectDay(27)">27</div>
+                  <div class="cal-day-cell" onclick="selectDay(28)">28</div>
+                  <div class="cal-day-cell" onclick="selectDay(29)">29</div>
+                  <div class="cal-day-cell" onclick="selectDay(30)">30</div>
+                </div>
+              </div>
+
+              <!-- Lista treningów wybranego dnia w kalendarzu -->
+              <section class="cal-selected-day-section" aria-label="Treningi w wybranym dniu">
+                <div class="cal-day-heading">
+                  <span id="calDayTitle">Niedziela, 22 listopada 2026</span>
+                  <span style="font-size: 11px; font-weight: 700; color: var(--app-muted);">1 trening</span>
+                </div>
+
+                <div class="week-group" id="calDayWorkoutsWrap">
+                  <div class="workout-item-wrap">
+                    <div class="workout-row-4a" style="display: flex;">
+                      <div class="workout-summary-4a" onclick="showToast('Rozwinięto szczegóły z kalendarza')">
+                        <div class="day-box-4a">
+                          <span class="day-box-day-4a">ND</span>
+                          <span class="day-box-num-4a">22</span>
+                        </div>
+                        <div class="workout-center-4a">
+                          <span class="workout-title-4a">Kickboxing – tarcze i kombinacje bokserskie</span>
+                          <span class="workout-meta-line-4a">Kickboxing · plan · 50 min · RPE 7</span>
+                        </div>
+                        <div class="workout-badges-4a">
+                          <span class="sparring-badge-4a">4 r.</span>
+                          <span class="note-icon-badge-4a">✎</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+          </div>
+
+          <!-- DOLNY PASEK NAWIGACJI: 1:1 ze wzorca postep-final.html + romb Trening (POPRAWKA 5) -->
+          <nav class="bottom-nav-bar" aria-label="Nawigacja główna">
+            <button class="nav-tab-item" type="button" onclick="showToast('Ekran Start')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>Start</span>
+            </button>
+            <button class="nav-tab-item" type="button" onclick="showToast('Ekran Plan')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Plan</span>
+            </button>
+            <div class="nav-diamond-slot">
+              <button class="nav-diamond-btn" type="button" aria-label="Szybki trening" onclick="showToast('Otwarto arkusz startu treningu')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <span class="nav-diamond-label">Trening</span>
+            </div>
+            <button class="nav-tab-item is-active" type="button" aria-current="page">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span>Postęp</span>
+            </button>
+            <button class="nav-tab-item" type="button" onclick="showToast('Ekran Profil')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Profil</span>
+            </button>
+          </nav>
+        </article>
+      </div>
+
+
+      <!-- =====================================================================
+           TELEFON 2: PUSTY (Nowe konto, brak treningów w historii)
+           ===================================================================== -->
+      <div class="phone-column">
+        <div class="phone-meta">
+          <span class="phone-meta-badge badge-empty">Stan 2: Pusty (nowe konto)</span>
+          <p class="phone-meta-desc">Brak treningów · Pusty kalendarz · Zachęcające CTA</p>
+        </div>
+
+        <article class="phone-device" id="phoneEmpty">
+          <div class="phone-notch"></div>
+          <header class="phone-status-bar" aria-hidden="true">
+            <span>21:19</span>
+            <div class="phone-status-icons">
+              <svg width="15" height="11" viewBox="0 0 17 11" fill="currentColor"><path d="M1 9h2V2H1v7zm4 0h2V0H5v9zm4 0h2V4H9v5zm4 0h2V6h-2v3z"/></svg>
+              <svg width="15" height="11" viewBox="0 0 16 12" fill="currentColor"><path d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-10C4.5 2 1.5 3.5 0 5.5l1.5 1.5C2.7 5.3 5.2 4 8 4s5.3 1.3 6.5 3L16 5.5C14.5 3.5 11.5 2 8 2z"/></svg>
+              <svg width="22" height="11" viewBox="0 0 25 12" fill="currentColor"><rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="3" width="13" height="6" rx="1.5"/><path d="M23 4.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+          </header>
+
+          <div class="screen-content">
+            <!-- Nagłówek ekranu: 1:1 ze wzorcem (POPRAWKA 5) -->
+            <div class="screen-header">
+              <h1 class="screen-header-title">Postęp</h1>
+              <p class="screen-header-sub">17–23 listopada · ten tydzień</p>
+            </div>
+
+            <!-- Główny przełącznik [ Wykresy | Historia ] -->
+            <div class="top-segmented-control" role="tablist">
+              <button class="top-segmented-btn" type="button" role="tab" onclick="showToast('Wykresy (nowe konto)')">Wykresy</button>
+              <button class="top-segmented-btn is-active" type="button" role="tab">Historia</button>
+            </div>
+
+            <!-- SEKCJA 1: Pasek w stanie pustym -->
+            <section class="search-filter-section" aria-label="Wyszukiwanie">
+              <div class="sf-bar-1a">
+                <div class="sf-input-row-1a">
+                  <div class="sf-input-box-1a" style="opacity: 0.6;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--app-muted);"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="search" placeholder="Szukaj w historii…" disabled>
+                  </div>
+                  <button class="sf-add-btn-1a" type="button" onclick="showToast('Dodaj wpis ręczny')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- POPRAWKA 3: sf-bar-1b w stanie pustym -->
+              <div class="sf-bar-1b">
+                <div class="sf-split-row-1b">
+                  <div class="sf-input-wrap-1b" style="opacity: 0.6;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--app-muted);"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="search" placeholder="Szukaj treningu…" disabled>
+                  </div>
+                  <button class="sf-btn-add-1b" type="button" onclick="showToast('Dodaj wpis ręczny')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="sf-bar-1c">
+                <div class="sf-main-row-1c">
+                  <div class="sf-input-wrap-1c" style="opacity: 0.6;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--app-muted);"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="search" placeholder="Szukaj" disabled>
+                  </div>
+                  <button class="sf-add-btn-1a" type="button" onclick="showToast('Dodaj wpis ręczny')" style="min-height: 40px; min-width: 40px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- SEKCJA 2: Przełącznik widoku w pustym stanie -->
+            <section class="view-switcher-section">
+              <div class="vs-segmented-2a">
+                <button class="vs-btn-2a is-active" id="btnModeWeeks-2a-emp" type="button" onclick="setMode('weeks')">Tygodnie</button>
+                <button class="vs-btn-2a" id="btnModeMonth-2a-emp" type="button" onclick="setMode('month')">Miesiąc</button>
+              </div>
+              <div class="vs-boxes-2b">
+                <button class="vs-box-btn-2b is-active" id="btnModeWeeks-2b-emp" type="button" onclick="setMode('weeks')">Tygodnie</button>
+                <button class="vs-box-btn-2b" id="btnModeMonth-2b-emp" type="button" onclick="setMode('month')">Miesiąc</button>
+              </div>
+              <div class="vs-underline-2c">
+                <button class="vs-tab-2c is-active" id="btnModeWeeks-2c-emp" type="button" onclick="setMode('weeks')">Tygodnie (0)</button>
+                <button class="vs-tab-2c" id="btnModeMonth-2c-emp" type="button" onclick="setMode('month')">Miesiąc (0)</button>
+              </div>
+            </section>
+
+            <!-- Widok Tygodnie: Pusty stan z zachętą (POPRAWKA 6: usunięto podwójny plus) -->
+            <div class="weeks-container" id="weeksViewEmpty">
+              <div class="empty-state-box">
+                <div class="empty-state-icon-wrap">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></svg>
+                </div>
+                <h2 class="empty-state-title">Brak historii treningów</h2>
+                <p class="empty-state-desc">Nie zarejestrowano jeszcze żadnych jednostek treningowych. Zrealizuj swój pierwszy trening z planu lub dodaj wpis ręczny.</p>
+                <button class="empty-state-cta" type="button" onclick="showToast('Rozpoczęto dodawanie pierwszego treningu')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                  Dodaj pierwszy trening
+                </button>
+              </div>
+            </div>
+
+            <!-- Widok Miesiąc: Pusty kalendarz (POPRAWKA 1: wszystkie warianty 5A/5B/5C) -->
+            <div class="month-container" id="monthViewEmpty">
+              <!-- 5A (pusty) -->
+              <div class="calendar-card-5a">
+                <div class="cal-nav-bar-5a">
+                  <button class="cal-nav-arrow-btn" type="button">‹</button>
+                  <h2 class="cal-month-title-5a">Listopad 2026</h2>
+                  <button class="cal-nav-arrow-btn" type="button">›</button>
+                </div>
+                <div class="cal-days-header">
+                  <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>Sb</span><span>Nd</span>
+                </div>
+                <div class="cal-grid-5a">
+                  <div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div>
+                  <div class="cal-day-cell">1</div><div class="cal-day-cell">2</div><div class="cal-day-cell">3</div><div class="cal-day-cell">4</div><div class="cal-day-cell">5</div><div class="cal-day-cell">6</div><div class="cal-day-cell">7</div>
+                  <div class="cal-day-cell">8</div><div class="cal-day-cell">9</div><div class="cal-day-cell">10</div><div class="cal-day-cell">11</div><div class="cal-day-cell">12</div><div class="cal-day-cell">13</div><div class="cal-day-cell">14</div>
+                  <div class="cal-day-cell">15</div><div class="cal-day-cell">16</div><div class="cal-day-cell">17</div><div class="cal-day-cell">18</div><div class="cal-day-cell">19</div><div class="cal-day-cell">20</div><div class="cal-day-cell">21</div>
+                  <div class="cal-day-cell is-today is-selected-day">22</div><div class="cal-day-cell">23</div><div class="cal-day-cell">24</div><div class="cal-day-cell">25</div><div class="cal-day-cell">26</div><div class="cal-day-cell">27</div><div class="cal-day-cell">28</div>
+                  <div class="cal-day-cell">29</div><div class="cal-day-cell">30</div>
+                </div>
+              </div>
+
+              <!-- 5B (pusty) -->
+              <div class="calendar-card-5b">
+                <div class="cal-nav-bar-5a">
+                  <button class="cal-nav-arrow-btn" type="button">‹</button>
+                  <h2 class="cal-month-title-5a">Listopad 2026</h2>
+                  <button class="cal-nav-arrow-btn" type="button">›</button>
+                </div>
+                <div class="cal-days-header">
+                  <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>Sb</span><span>Nd</span>
+                </div>
+                <div class="cal-grid-5a">
+                  <div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div>
+                  <div class="cal-kasetka-cell-5b">1</div><div class="cal-kasetka-cell-5b">2</div><div class="cal-kasetka-cell-5b">3</div><div class="cal-kasetka-cell-5b">4</div><div class="cal-kasetka-cell-5b">5</div><div class="cal-kasetka-cell-5b">6</div><div class="cal-kasetka-cell-5b">7</div>
+                  <div class="cal-kasetka-cell-5b">8</div><div class="cal-kasetka-cell-5b">9</div><div class="cal-kasetka-cell-5b">10</div><div class="cal-kasetka-cell-5b">11</div><div class="cal-kasetka-cell-5b">12</div><div class="cal-kasetka-cell-5b">13</div><div class="cal-kasetka-cell-5b">14</div>
+                  <div class="cal-kasetka-cell-5b">15</div><div class="cal-kasetka-cell-5b">16</div><div class="cal-kasetka-cell-5b">17</div><div class="cal-kasetka-cell-5b">18</div><div class="cal-kasetka-cell-5b">19</div><div class="cal-kasetka-cell-5b">20</div><div class="cal-kasetka-cell-5b">21</div>
+                  <div class="cal-kasetka-cell-5b is-selected-day">22</div><div class="cal-kasetka-cell-5b">23</div><div class="cal-kasetka-cell-5b">24</div><div class="cal-kasetka-cell-5b">25</div><div class="cal-kasetka-cell-5b">26</div><div class="cal-kasetka-cell-5b">27</div><div class="cal-kasetka-cell-5b">28</div>
+                  <div class="cal-kasetka-cell-5b">29</div><div class="cal-kasetka-cell-5b">30</div>
+                </div>
+              </div>
+
+              <!-- 5C (pusty) -->
+              <div class="calendar-card-5c">
+                <div class="month-stat-strip-5c">
+                  <div>
+                    <div class="month-stat-val-5c">0 treningów · 0 min</div>
+                    <div class="month-stat-sub-5c">Listopad 2026 · brak zarejestrowanych jednostek</div>
+                  </div>
+                </div>
+                <div class="cal-nav-bar-5a">
+                  <button class="cal-nav-arrow-btn" type="button">‹</button>
+                  <h2 class="cal-month-title-5a">Listopad 2026</h2>
+                  <button class="cal-nav-arrow-btn" type="button">›</button>
+                </div>
+                <div class="cal-days-header">
+                  <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>Sb</span><span>Nd</span>
+                </div>
+                <div class="cal-grid-5a">
+                  <div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div><div class="cal-day-cell is-empty"></div>
+                  <div class="cal-day-cell">1</div><div class="cal-day-cell">2</div><div class="cal-day-cell">3</div><div class="cal-day-cell">4</div><div class="cal-day-cell">5</div><div class="cal-day-cell">6</div><div class="cal-day-cell">7</div>
+                  <div class="cal-day-cell">8</div><div class="cal-day-cell">9</div><div class="cal-day-cell">10</div><div class="cal-day-cell">11</div><div class="cal-day-cell">12</div><div class="cal-day-cell">13</div><div class="cal-day-cell">14</div>
+                  <div class="cal-day-cell">15</div><div class="cal-day-cell">16</div><div class="cal-day-cell">17</div><div class="cal-day-cell">18</div><div class="cal-day-cell">19</div><div class="cal-day-cell">20</div><div class="cal-day-cell">21</div>
+                  <div class="cal-day-cell is-selected-day">22</div><div class="cal-day-cell">23</div><div class="cal-day-cell">24</div><div class="cal-day-cell">25</div><div class="cal-day-cell">26</div><div class="cal-day-cell">27</div><div class="cal-day-cell">28</div>
+                  <div class="cal-day-cell">29</div><div class="cal-day-cell">30</div>
+                </div>
+              </div>
+
+              <p style="text-align: center; font-size: 13px; color: var(--app-muted); padding: 12px;">Brak treningów w wybranym miesiącu.</p>
+            </div>
+
+          </div>
+
+          <!-- DOLNY PASEK NAWIGACJI: 1:1 ze wzorca postep-final.html + romb Trening (POPRAWKA 5) -->
+          <nav class="bottom-nav-bar" aria-label="Nawigacja główna">
+            <button class="nav-tab-item" type="button" onclick="showToast('Ekran Start')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>Start</span>
+            </button>
+            <button class="nav-tab-item" type="button" onclick="showToast('Ekran Plan')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Plan</span>
+            </button>
+            <div class="nav-diamond-slot">
+              <button class="nav-diamond-btn" type="button" aria-label="Szybki trening" onclick="showToast('Otwarto arkusz startu treningu')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <span class="nav-diamond-label">Trening</span>
+            </div>
+            <button class="nav-tab-item is-active" type="button" aria-current="page">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span>Postęp</span>
+            </button>
+            <button class="nav-tab-item" type="button" onclick="showToast('Ekran Profil')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Profil</span>
+            </button>
+          </nav>
+        </article>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Element Toast do interakcji -->
+  <div class="lab-toast" id="labToast" role="status" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       SKRYPT ZARZĄDZAJĄCY LABORATORIUM I INTERAKCJAMI
+       ========================================================================= -->
+  <script>
+    const currentVariants = { 1: 'a', 2: 'b', 3: 'b', 4: 'b', 5: 'b' };
+    let currentMode = 'weeks'; // 'weeks' | 'month'
+
+    function setSectionVariant(sectionNumber, variantLetter) {
+      currentVariants[sectionNumber] = variantLetter;
+      updateBodyClasses();
+      updateNavButtons();
+    }
+
+    function applyPreset(presetLetter) {
+      for (let i = 1; i <= 5; i++) {
+        currentVariants[i] = presetLetter;
+      }
+      updateBodyClasses();
+      updateNavButtons();
+      ['a', 'b', 'c'].forEach(p => {
+        const btn = document.getElementById(`btnPreset${p.toUpperCase()}`);
+        if (btn) btn.classList.toggle('is-active-crimson', p === presetLetter);
+      });
+      showToast(`Zastosowano zestaw: Wszystko ${presetLetter.toUpperCase()}`);
+    }
+
+    function updateBodyClasses() {
+      const classes = [];
+      for (let i = 1; i <= 5; i++) {
+        classes.push(`var-${i}${currentVariants[i]}`);
+      }
+      classes.push(currentMode === 'weeks' ? 'view-mode-weeks' : 'view-mode-month');
+      document.body.className = classes.join(' ');
+    }
+
+    function updateNavButtons() {
+      for (let i = 1; i <= 5; i++) {
+        ['a', 'b', 'c'].forEach(v => {
+          const btn = document.getElementById(`btn-${i}${v}`);
+          if (btn) {
+            const isActive = currentVariants[i] === v;
+            btn.classList.toggle('is-active', isActive);
+            btn.classList.toggle('is-active-crimson', isActive);
+          }
+        });
+      }
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      updateBodyClasses();
+
+      const isWeeks = mode === 'weeks';
+      document.getElementById('btnViewWeeks').classList.toggle('is-active', isWeeks);
+      document.getElementById('btnViewMonth').classList.toggle('is-active', !isWeeks);
+
+      ['2a', '2b', '2c'].forEach(suffix => {
+        const btnW = document.getElementById(`btnModeWeeks-${suffix}`);
+        const btnM = document.getElementById(`btnModeMonth-${suffix}`);
+        if (btnW) btnW.classList.toggle('is-active', isWeeks);
+        if (btnM) btnM.classList.toggle('is-active', !isWeeks);
+
+        const btnWEmp = document.getElementById(`btnModeWeeks-${suffix}-emp`);
+        const btnMEmp = document.getElementById(`btnModeMonth-${suffix}-emp`);
+        if (btnWEmp) btnWEmp.classList.toggle('is-active', isWeeks);
+        if (btnMEmp) btnMEmp.classList.toggle('is-active', !isWeeks);
+      });
+
+      showToast(`Przełączono na widok: ${isWeeks ? 'Tygodnie' : 'Miesiąc (kalendarz)'}`);
+    }
+
+    function setViewportWidth(width) {
+      const phones = document.querySelectorAll('.phone-device');
+      phones.forEach(p => {
+        if (width === 360) {
+          p.classList.add('viewport-360');
+        } else {
+          p.classList.remove('viewport-360');
+        }
+      });
+      document.getElementById('btnWidth390').classList.toggle('is-active', width === 390);
+      document.getElementById('btnWidth360').classList.toggle('is-active', width === 360);
+      showToast(`Szerokość viewportu: ${width} px`);
+    }
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btnThemeDark').classList.toggle('is-active', theme === 'dark');
+      document.getElementById('btnThemeLight').classList.toggle('is-active', theme === 'light');
+      showToast(`Motyw: ${theme === 'dark' ? 'Ciemny' : 'Jasny'}`);
+    }
+
+    function toggleDrawer(id) {
+      const drawer = document.getElementById(id);
+      if (drawer) {
+        const isHidden = drawer.style.display === 'none';
+        drawer.style.display = isHidden ? 'flex' : 'none';
+      }
+    }
+
+    function toggleWorkout(id) {
+      const row = document.getElementById(id);
+      if (row) {
+        row.classList.toggle('is-expanded');
+      }
+    }
+
+    function toggleDeleteBox(id) {
+      const box = document.getElementById(id);
+      if (box) {
+        box.style.display = box.style.display === 'none' ? 'flex' : 'none';
+      }
+    }
+
+    function selectDay(dayNumber) {
+      document.querySelectorAll('.cal-day-cell, .cal-kasetka-cell-5b').forEach(cell => {
+        cell.classList.remove('is-selected-day');
+      });
+      if (window.event && window.event.currentTarget) {
+        window.event.currentTarget.classList.add('is-selected-day');
+      }
+
+      const titleEl = document.getElementById('calDayTitle');
+      const wrapEl = document.getElementById('calDayWorkoutsWrap');
+
+      const trainingDays = {
+        22: { title: 'Niedziela, 22 listopada 2026', name: 'Kickboxing – tarcze i kombinacje bokserskie', meta: 'Kickboxing · plan · 50 min · RPE 7 · 4 rundy' },
+        20: { title: 'Piątek, 20 listopada 2026', name: 'Boks – sparing zadaniowy i praca na worku', meta: 'Boks · plan · 60 min · RPE 8 · 6 rund' },
+        17: { title: 'Wtorek, 17 listopada 2026', name: 'Bieg tlenowy w terenie i skakanka szybkościowa', meta: 'Wpis ręczny · bez godziny · 40 min · RPE 5' },
+        7: { title: 'Sobota, 7 listopada 2026', name: 'MMA Striking – obalenia przy siatce i kontrola parteru', meta: 'MMA stójka · plan · 75 min · RPE 9 · 8 rund' },
+        5: { title: 'Czwartek, 5 listopada 2026', name: 'Muay Thai – klincz i technika łokci', meta: 'Muay Thai · plan · 60 min · RPE 7 · 5 rund' },
+        3: { title: 'Wtorek, 3 listopada 2026', name: 'K-1 – low-kicki i kombinacje bokserskie', meta: 'K-1 · plan · 55 min · RPE 8 · 4 rundy' }
+      };
+
+      if (trainingDays[dayNumber]) {
+        const data = trainingDays[dayNumber];
+        titleEl.textContent = data.title;
+        wrapEl.innerHTML = `
+          <div class="workout-item-wrap">
+            <div class="workout-row-4a" style="display: flex;">
+              <div class="workout-summary-4a" onclick="showToast('Szczegóły sesji')">
+                <div class="day-box-4a">
+                  <span class="day-box-day-4a">DZIEŃ</span>
+                  <span class="day-box-num-4a">${dayNumber}</span>
+                </div>
+                <div class="workout-center-4a">
+                  <span class="workout-title-4a">${data.name}</span>
+                  <span class="workout-meta-line-4a">${data.meta}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        titleEl.textContent = `${dayNumber} listopada 2026`;
+        wrapEl.innerHTML = `<p style="padding: 12px; font-size: 12.5px; color: var(--app-muted); text-align: center;">Brak treningów w tym dniu.</p>`;
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('labToast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('is-visible');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('is-visible');
+      }, 2400);
+    }
+
+    window.addEventListener('load', () => {
+      updateBodyClasses();
+      updateNavButtons();
+    });
+  </script>
+<script>window.addEventListener('load',()=>{updateBodyClasses();updateNavButtons();});</script></body>
+</html>

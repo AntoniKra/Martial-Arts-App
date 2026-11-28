@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorium Designu – Wybór dyscypliny</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================================
+   TOKENY (src/styles/index.css, te same co w kreator-final.html)
+   ========================================================================= */
+:root, :root[data-theme='dark'] {
+  color-scheme: dark;
+  --app-bg:#0b0b0d; --app-surface:#161618; --app-elevated:#1d1d20; --app-input:#1d1d20;
+  --app-border:#2a2a2e; --app-border-faint:rgba(255,255,255,.08);
+  --app-ink:#f4f4f1; --app-muted:#a7a7aa; --app-faint:#85858a;
+  --app-crimson:#c1122f; --app-crimson-hi:#d91535; --app-crimson-ink:#ef5d6e;
+  --app-on-accent:#f4f4f1; --app-ember:#f0753a; --app-ember-ink:#f0753a;
+  --app-radius-sm:4px; --app-radius-xs:2px; --app-touch-min:44px; --app-focus-ring:#ef5d6e;
+  --app-discipline-boxing:#e8a030; --app-discipline-kickboxing:#6baf8a; --app-discipline-muay-thai:#f06b82; --app-discipline-k1:#7b9fd4; --app-discipline-mma-striking:#a7a7aa;
+  --app-grad-primary:linear-gradient(120deg,#b8102a 0%,#d4152f 55%,#c8341a 100%);
+  --scrim:rgba(0,0,0,.62);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --app-bg:#f1f1ef; --app-surface:#ffffff; --app-elevated:#e8e8e5; --app-input:#ffffff;
+  --app-border:#c9c9c5; --app-border-faint:rgba(0,0,0,.08);
+  --app-ink:#111113; --app-muted:#5f5f63; --app-faint:#66666a;
+  --app-crimson:#b5122b; --app-crimson-hi:#c1122f; --app-crimson-ink:#a01027;
+  --app-on-accent:#f4f4f1; --app-ember:#f0753a; --app-ember-ink:#9a370e; --app-focus-ring:#b5122b;
+  --app-discipline-boxing:#87520c; --app-discipline-kickboxing:#286243; --app-discipline-muay-thai:#b5122b; --app-discipline-k1:#365d91; --app-discipline-mma-striking:#5f5f63;
+  --app-grad-primary:linear-gradient(120deg,#a01027 0%,#b5122b 55%,#c24b10 100%);
+  --scrim:rgba(0,0,0,.45);
+}
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body { background:#060608; color:#e2e2e6; font-family:'Inter',system-ui,-apple-system,sans-serif; min-height:100vh; display:flex; flex-direction:column; }
+button, input, select, textarea { font:inherit; color:inherit; }
+button { cursor:pointer; }
+fieldset { border:0; min-width:0; }
+:focus-visible { outline:2px solid var(--app-focus-ring); outline-offset:2px; }
+
+/* LAB: nagłówek (chrome laboratorium, nie część aplikacji) */
+.lab-header { background:#0f0f13; border-bottom:1px solid #23232a; padding:12px 20px; position:sticky; top:0; z-index:100; box-shadow:0 4px 20px rgba(0,0,0,.45); }
+.lab-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.lab-row + .lab-row { margin-top:10px; padding-top:10px; border-top:1px solid #202028; }
+.lab-title { font-family:'Archivo',sans-serif; font-size:17px; font-weight:800; color:#fff; }
+.lab-badge { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; padding:3px 8px; background:rgba(193,18,47,.2); border:1px solid rgba(193,18,47,.45); color:#ff6b81; border-radius:2px; }
+.grp { display:flex; align-items:center; gap:6px; }
+.grp-t { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#a7a7aa; white-space:nowrap; }
+.grp-t b { display:inline-flex; padding:1px 5px; border-radius:2px; background:#252530; color:#f0753a; font-family:'Archivo',sans-serif; font-size:10px; font-weight:800; margin-right:4px; }
+.pills { display:inline-flex; background:#17171d; border:1px solid #282832; border-radius:2px; padding:2px; gap:2px; }
+.pill { background:transparent; border:none; color:#92929c; font-size:12px; font-weight:600; padding:6px 10px; border-radius:2px; white-space:nowrap; }
+.pill:hover { color:#fff; background:rgba(255,255,255,.05); }
+.pill.on { background:#b8102a; color:#fff; }
+.lab-guide { margin:10px 20px 0; padding:10px 14px; border:1px solid #23232c; border-left:3px solid #f0753a; background:#141418; color:#b5b5ba; font-size:12px; line-height:1.5; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:6px 18px; }
+.lab-guide b { color:#f4f4f1; }
+.lab-guide span.k { color:#f0753a; font-family:'Archivo',sans-serif; font-weight:800; margin-right:4px; }
+.lab-contrast { margin:10px 20px 0; padding:10px 14px; border:1px solid #23232c; border-left:3px solid #6baf8a; background:#141418; color:#b5b5ba; font-size:12px; line-height:1.45; }
+.lab-contrast h2 { font-family:'Archivo',sans-serif; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#f4f4f1; margin-bottom:6px; }
+.lab-contrast table { border-collapse:collapse; font-variant-numeric:tabular-nums; margin:4px 0 6px; }
+.lab-contrast th, .lab-contrast td { padding:3px 10px 3px 0; text-align:left; white-space:nowrap; }
+.lab-contrast th { color:#8c8c94; font-weight:600; font-size:11px; }
+.lab-contrast .ok { color:#8fd8a8; } .lab-contrast .bad { color:#ff6b81; font-weight:700; }
+.stage { flex:1; padding:24px 20px 60px; display:flex; align-items:flex-start; overflow-x:auto; }
+.phones { display:flex; gap:28px; align-items:flex-start; margin:0 auto; }
+.pair { display:flex; gap:14px; align-items:flex-start; padding:12px; border:1px dashed #23232c; }
+.phone-column { display:flex; flex-direction:column; align-items:center; gap:12px; }
+.phone-meta { text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px; max-width:300px; }
+.phone-meta-badge { font-family:'Archivo',sans-serif; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; padding:3px 10px; border-radius:2px; background:rgba(240,117,58,.2); color:#f0753a; border:1px solid rgba(240,117,58,.4); }
+.phone-meta-badge.now { background:rgba(167,167,170,.15); color:#c9c9ce; border-color:rgba(167,167,170,.4); }
+.phone-meta-desc { font-size:11px; color:#8c8c94; }
+.phone-device { width:390px; min-height:844px; border-radius:36px; border:4px solid #1c1c20; box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 1px #282830; background:var(--app-bg); color:var(--app-ink); position:relative; display:flex; flex-direction:column; user-select:none; overflow:hidden; }
+.phone-device.viewport-360 { width:360px; }
+.phone-notch { width:120px; height:28px; background:#000; border-radius:0 0 14px 14px; margin:0 auto; flex-shrink:0; }
+.phone-status-bar { height:28px; padding:4px 20px 0; display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; flex-shrink:0; }
+.phone-status-icons { display:flex; align-items:center; gap:5px; }
+.screen { padding:12px 16px 24px; display:flex; flex-direction:column; gap:20px; flex:1; min-width:0; }
+
+/* =========================================================================
+   APLIKACJA: nagłówki, pola, przyciski (jak w kodzie)
+   ========================================================================= */
+.wb-topbar { display:flex; width:100%; min-height:44px; align-items:center; justify-content:space-between; gap:8px; }
+.wb-topbar-close { display:inline-flex; width:44px; height:44px; flex-shrink:0; align-items:center; justify-content:center; padding:0; border:0; border-radius:var(--app-radius-sm); background:transparent; color:var(--app-ink); }
+.wb-topbar-title { min-width:0; flex:1; padding:0 4px; font-family:'Archivo',sans-serif; font-size:15px; font-weight:800; letter-spacing:.03em; text-align:center; text-transform:uppercase; line-height:1.2; overflow-wrap:anywhere; }
+.viewport-360 .wb-topbar-title { font-size:13.5px; letter-spacing:.01em; }
+.wb-topbar-slot { display:inline-flex; min-width:44px; flex-shrink:0; }
+.hdr-c { display:flex; align-items:center; gap:4px; min-height:44px; }
+.hdr-c h2 { font-family:'Archivo',sans-serif; font-size:24px; font-weight:800; line-height:1.2; }
+.legend-plan { display:block; margin-bottom:6px; padding:0; font-family:'Archivo',sans-serif; font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--app-faint); }
+.legend-plan em, .lbl-plan em { font-style:normal; font-weight:400; text-transform:none; letter-spacing:0; }
+.legend-manual { margin-bottom:8px; padding:0; font-family:'Archivo',sans-serif; font-size:16px; font-weight:600; color:var(--app-ink); }
+.legend-timer { display:block; margin-bottom:8px; padding:0; font-family:'Archivo',sans-serif; font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--app-muted); }
+.legend-week { display:block; margin-bottom:8px; padding:0; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--app-muted); }
+.lbl-plan { display:block; margin-bottom:6px; font-family:'Archivo',sans-serif; font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--app-faint); }
+.field { display:block; width:100%; min-height:44px; padding:8px 12px; border:1px solid var(--app-border); border-radius:0; background:var(--app-input); font-family:'Archivo',sans-serif; font-size:16px; color:var(--app-ink); }
+.field::placeholder { color:var(--app-faint); }
+textarea.field { min-height:88px; resize:none; }
+.hint { font-size:13px; line-height:1.5; color:var(--app-muted); }
+.hint-s { font-size:12px; color:var(--app-muted); }
+.err { font-size:13px; line-height:1.5; color:var(--app-crimson-ink); }
+.err-s { font-size:12px; color:var(--app-crimson-ink); }
+.stack { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.cta { width:100%; min-height:50px; display:flex; align-items:center; justify-content:center; gap:8px; border:0; color:var(--app-on-accent); background:var(--app-grad-primary); font-family:'Archivo',sans-serif; font-size:13px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; box-shadow:0 4px 14px color-mix(in srgb,var(--app-crimson) 40%,transparent); clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%); }
+.cta:disabled { opacity:.6; cursor:not-allowed; }
+.submit-bar { margin:auto -16px -24px; padding:12px 16px 14px; border-top:1px solid var(--app-border-faint); background:var(--app-bg); }
+.btn-sec { display:inline-flex; min-height:44px; align-items:center; justify-content:center; padding:8px 12px; background:var(--app-elevated); border:1px solid var(--app-border); font-family:'Archivo',sans-serif; font-size:12px; font-weight:600; letter-spacing:.06em; }
+.row { display:flex; align-items:center; gap:8px; min-width:0; }
+.row .field { flex:1; min-width:0; }
+.chip { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 12px; border:1px solid var(--app-border); border-radius:var(--app-radius-sm); background:var(--app-surface); color:var(--app-muted); font-size:14px; font-weight:600; }
+.chip[aria-pressed='true'] { border:2px solid var(--app-crimson-ink); padding:7px 11px; color:var(--app-ink); background:color-mix(in srgb,var(--app-crimson) 14%,var(--app-surface)); }
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.btn-opt { min-height:44px; padding:12px; border:1px solid var(--app-border); background:var(--app-surface); color:var(--app-muted); font-size:14px; font-weight:600; }
+.btn-opt[aria-pressed='true'] { border:2px solid var(--app-crimson); padding:11px; background:var(--app-elevated); color:var(--app-ink); }
+.grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.seg2 { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--app-border); }
+.seg2 button { min-height:44px; padding:0 8px; border:0; background:transparent; color:var(--app-muted); font-size:13px; font-weight:600; }
+.seg2 button[aria-pressed='true'] { background:var(--app-elevated); color:var(--app-ink); box-shadow:inset 0 -2px 0 var(--app-crimson); }
+.dim { position:absolute; inset:0; background:var(--scrim); z-index:5; }
+.sheet { position:absolute; left:0; right:0; bottom:0; z-index:6; display:flex; flex-direction:column; gap:12px; padding:8px 16px 14px; background:var(--app-bg); border-top:2px solid var(--app-ember); border-radius:var(--app-radius-sm) var(--app-radius-sm) 0 0; }
+.sheet-title { font-family:'Archivo',sans-serif; font-size:16px; font-weight:800; text-transform:none; line-height:1.2; }
+.sel-wrap { position:relative; }
+.sel { display:block; width:100%; min-height:44px; padding:0 12px; border:1px solid var(--app-border); border-radius:0; background:var(--app-input); font-size:16px; color:var(--app-ink); }
+
+/* =========================================================================
+   „TERAZ”: ChoiceTile / compact-choice (index.css:641–704) – 1:1
+   ========================================================================= */
+.choice-option { display:block; position:relative; cursor:pointer; min-width:0; }
+.choice-radio { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; z-index:1; cursor:inherit; }
+.choice-face { position:relative; display:flex; align-items:center; gap:12px; min-height:56px; border:1px solid var(--app-border); border-radius:var(--app-radius-sm); background:var(--app-surface); padding:6px; color:var(--app-muted); font-size:14px; line-height:1.35; }
+.choice-option input:checked + .choice-face { border:2px solid var(--app-crimson-ink); color:var(--app-ink); background:color-mix(in srgb,var(--app-crimson) 12%,var(--app-surface)); box-shadow:inset 0 -3px 0 var(--app-crimson); }
+.choice-option input:focus-visible + .choice-face { outline:2px solid var(--app-focus-ring); outline-offset:3px; }
+.choice-option input:disabled + .choice-face { cursor:not-allowed; opacity:.6; }
+.compact-choice .choice-face { justify-content:center; min-height:52px; padding:10px 12px; color:var(--app-ink); font-weight:600; white-space:nowrap; }
+.compact-choice input:checked + .choice-face { background:color-mix(in srgb,var(--app-crimson) 14%,var(--app-surface)); }
+.dbadge { font-family:'Archivo',sans-serif; font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; }
+.dc-boxing { color:var(--app-discipline-boxing); } .dc-kickboxing { color:var(--app-discipline-kickboxing); } .dc-muay_thai { color:var(--app-discipline-muay-thai); }
+.dc-k1 { color:var(--app-discipline-k1); } .dc-mma_striking { color:var(--app-discipline-mma-striking); }
+.now-plan-grid { display:grid; gap:8px; }  /* grid gap-2 sm:grid-cols-2 – na telefonie jedna kolumna */
+
+/* =========================================================================
+   NOWY KOMPONENT: DisciplinePicker
+   ========================================================================= */
+.pick { display:grid; gap:8px; min-width:0; }
+.tile { position:relative; display:block; min-width:0; cursor:pointer; --dc:var(--app-muted); }
+.tile.boxing { --dc:var(--app-discipline-boxing); } .tile.kickboxing { --dc:var(--app-discipline-kickboxing); } .tile.muay_thai { --dc:var(--app-discipline-muay-thai); }
+.tile.k1 { --dc:var(--app-discipline-k1); } .tile.mma_striking { --dc:var(--app-discipline-mma-striking); }
+.tile input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; z-index:1; cursor:inherit; }
+.face { position:relative; display:flex; align-items:center; justify-content:center; min-height:52px; padding:10px 12px; border:1px solid var(--app-border); border-radius:var(--app-radius-sm); background:var(--app-surface); color:var(--dc); font-family:'Archivo',sans-serif; font-size:11px; font-weight:600; letter-spacing:.12em; line-height:1.2; text-transform:uppercase; white-space:nowrap; }
+.tile input:checked + .face { padding:9px 11px; border:2px solid var(--app-crimson-ink); background:color-mix(in srgb,var(--app-crimson) 14%,var(--app-surface)); }
+.tile input:focus-visible + .face { outline:2px solid var(--app-focus-ring); outline-offset:3px; }
+.tile input:disabled + .face { cursor:not-allowed; opacity:.5; }
+.tile input:disabled:checked + .face { opacity:1; }
+.tile:hover input:not(:checked):not(:disabled) + .face { background:var(--app-elevated); }
+/* D1-A: jak w Dane planu – na telefonie jedna kolumna (grid gap-2 sm:grid-cols-2) */
+.pick.l-a { grid-template-columns:minmax(0,1fr); }
+/* D1-B: kompaktowo, 3 + 2 */
+.pick.l-b { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.pick.l-b .tile:nth-child(-n+3) { grid-column:span 2; } .pick.l-b .tile:nth-child(n+4) { grid-column:span 3; }
+.pick.l-b .face { min-height:44px; padding:6px 2px; letter-spacing:.06em; font-size:11px; }
+.pick.l-b .tile input:checked + .face { padding:5px 1px; }
+/* D1-C: jedna kolumna z kolorowym znacznikiem po lewej */
+.pick.l-c { grid-template-columns:minmax(0,1fr); gap:6px; }
+.pick.l-c .face { justify-content:flex-start; min-height:48px; padding:8px 14px 8px 22px; }
+.pick.l-c .tile input:checked + .face { padding:7px 13px 7px 21px; }
+.pick.l-c .face::before { content:''; position:absolute; left:-1px; top:-1px; bottom:-1px; width:6px; background:var(--dc); border-radius:3px 0 0 3px; }
+.pick.l-c .tile input:checked + .face::before { left:-2px; top:-2px; bottom:-2px; }
+/* D2-B: ciemny kafel także w jasnym motywie (tokeny ciemnego motywu w obrębie kafli) */
+:root[data-theme='light'] .d2b .pick {
+  --app-surface:#161618; --app-elevated:#1d1d20; --app-border:#2a2a2e; --app-ink:#f4f4f1; --app-crimson:#c1122f; --app-crimson-ink:#ef5d6e; --app-focus-ring:#b5122b;
+  --app-discipline-boxing:#e8a030; --app-discipline-kickboxing:#6baf8a; --app-discipline-muay-thai:#f06b82; --app-discipline-k1:#7b9fd4; --app-discipline-mma-striking:#a7a7aa;
+}
+.pick-lock { margin-top:8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}
+</style>
+</head>
+<body>
+<header class="lab-header" role="banner" id="labHeader"></header>
+<div class="lab-guide" id="labGuide"></div>
+<div class="lab-contrast" id="labContrast"></div>
+<main class="stage"><div class="phones" id="phones"></div></main>
+
+<script>
+/* =========================================================================
+   TEKSTY I DANE — wyłącznie z kodu:
+   • domain/discipline/disciplineLabels.ts (DISCIPLINE_LABELS_PL) i kolejność kluczy
+   • workoutBuilderLabels.ts: planDetailsTitle, planDetailsContinue/Done, planDetailsNeedsDiscipline
+   • WorkoutMetadataForm.tsx: „Dyscyplina”, „Nazwa planu (opcjonalnie)”, „Główny cel (opcjonalnie)”, placeholdery, tekst blokady
+   • manualWorkoutLabels.ts + manualWorkoutEntry.ts: „Trening spoza aplikacji”, „Data”, „Do 7 dni wstecz.”, „Dziś”, „Wczoraj”,
+     „Dyscyplina”, „Części zajęć”, partsHint, „Wybierz dyscyplinę.”, „Zapisz”
+   • quickTimerLabels.ts + quickTimer.ts: „Szybki stoper”, „Rodzaj treningu”, „Dyscyplina”, „Wybierz dyscyplinę” (placeholder i błąd), „Gotowy format”, „Start”
+   • scheduleLabels.ts: „Zajęcia w klubie”, „Trening własny”, „Dyscyplina”, „Od”, „Do”, „Zapisz”, „Rodzaj pozycji”
+   ========================================================================= */
+const DISC = [['boxing','Boks'],['kickboxing','Kickboxing'],['muay_thai','Muay Thai'],['k1','K-1'],['mma_striking','MMA stójka']];
+const L = {
+  planTitle:'Dane planu', planDiscipline:'Dyscyplina', planName:'Nazwa planu', planGoal:'Główny cel', optional:'(opcjonalnie)',
+  planNamePh:'np. Trening techniczny — poniedziałek', planGoalPh:'np. Poprawa timingu jab — cross',
+  needs:'Wybierz dyscyplinę, aby przejść dalej.', locked:'Dyscyplina jest zablokowana po dodaniu pierwszego ćwiczenia.', next:'Dalej', done:'Gotowe',
+  close:'Zamknij', back:'Wstecz',
+  manualTitle:'Trening spoza aplikacji', date:'Data', dateHint:'Do 7 dni wstecz.', today:'Dziś', yesterday:'Wczoraj', discipline:'Dyscyplina',
+  parts:'Części zajęć', partsHint:'Zaznacz wszystkie części tych zajęć. Wybierz co najmniej jedną.', manualErr:'Wybierz dyscyplinę.', save:'Zapisz',
+  timerTitle:'Szybki stoper', category:'Rodzaj treningu', choose:'Wybierz dyscyplinę', format:'Gotowy format', start:'Start',
+  weekKind:'Rodzaj pozycji', club:'Zajęcia w klubie', own:'Trening własny', from:'Od', to:'Do',
+};
+const CATS = ['Technika','Tarcze','Worek','Sparing','Kondycja','Siła i motoryka'];   // getWorkoutBlockLabelPl
+const PARTS = ['Technika','Tarcze'];                                                  // manualPartLabel (próbka)
+const FORMATS = ['3 × 3:00 · przerwa 1:00','3 × 3:00 · przerwa 0:30'];               // ROUND_FORMAT_PRESETS (próbka)
+const WEEK_TITLE = 'poniedziałek, 30 listopada';                                      // Intl pl-PL (WeekActivitySheet)
+
+const Q = new URLSearchParams(location.search);
+const S = { theme:Q.get('theme')||'dark', vp:+(Q.get('vp')||360), view:Q.get('view')||'all', st:Q.get('st')||'selected',
+  d1:Q.get('d1')||'a', d2:Q.get('d2')||'a', sel:null };
+const VARS = {
+  d1:{ t:'Układ', d:{ a:'Dokładnie jak w „Dane planu”: pełna szerokość, jedna kolumna na telefonie (w kodzie dwie kolumny dopiero od 640 px).', b:'Kompakt: dwa rzędy 3 + 2, niższe kafle (44 px) – dla formularzy, gdzie dyscyplina to jedno z wielu pól.', c:'Jedna kolumna z kolorowym znacznikiem po lewej i tekstem wyrównanym do lewej, wiersze 48 px.' } },
+  d2:{ t:'Jasny motyw', d:{ a:'Kolory dyscyplin dokładnie z tokenów jasnego motywu na białym kaflu.', b:'Ciemny kafel (#161618) także w jasnym motywie, z kolorami dyscyplin z motywu ciemnego – wyniki kontrastu w tabeli niżej.' } },
+};
+const PLACES = [['all','Wszystkie 4'],['plan','Dane planu'],['manual','Trening spoza aplikacji'],['timer','Szybki stoper'],['week','Plan tygodnia']];
+const STATES = [['none','Nic nie wybrano'],['error','Nic + błąd po zapisie'],['selected','Wybrana'],['locked','Zablokowana']];
+const NOTE = { // czego nie ma w kodzie
+  plan:{ error:'W kodzie bez osobnego błędu – tylko podpowiedź nad nieaktywnym „Dalej”.', locked:'Kreator po dodaniu pierwszego ćwiczenia.' },
+  manual:{ locked:'Blokady nie ma w tym formularzu – pokazano stan „Wybrana”.' },
+  timer:{ locked:'Blokady nie ma w tym formularzu – pokazano stan „Wybrana”.' },
+  week:{ none:'W kodzie domyślnie wybrany Boks – stanu pustego nie ma.', error:'W kodzie domyślnie wybrany Boks – błąd dyscypliny nie występuje.', locked:'Blokady nie ma w tym formularzu.' },
+};
+
+const IC = { x:'<path d="M18 6 6 18M6 6l12 12"/>', back:'<path d="M19 12H5M12 19l-7-7 7-7"/>', chev:'<path d="m6 9 6 6 6-6"/>' };
+const ico = (n,s=22,sw=2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const statusBar = () => `<header class="phone-status-bar" aria-hidden="true"><span>21:19</span><div class="phone-status-icons"><svg width="15" height="11" viewBox="0 0 17 11" fill="currentColor"><path d="M1 9h2V2H1v7zm4 0h2V0H5v9zm4 0h2V4H9v5zm4 0h2V6h-2v3z"/></svg><svg width="22" height="11" viewBox="0 0 25 12" fill="currentColor"><rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="3" width="13" height="6" rx="1.5"/><path d="M23 4.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div></header>`;
+const topbarX = title => `<header class="wb-topbar"><button type="button" class="wb-topbar-close" aria-label="${L.close}">${ico('x')}</button><h2 class="wb-topbar-title">${title}</h2><div class="wb-topbar-slot"></div></header>`;
+
+/* stan wyboru zależny od ekranu i trybu */
+function effective(place) {
+  let st = S.st;
+  if (place==='week') return { sel: S.sel || 'boxing', st:'selected', note: NOTE.week[st] || null, locked:false, none:false, err:false };
+  if ((place==='manual'||place==='timer') && st==='locked') return { sel:S.sel||'kickboxing', st:'selected', note:NOTE[place].locked, locked:false, none:false, err:false };
+  if (place==='plan' && st==='error') return { sel:null, st:'none', note:NOTE.plan.error, locked:false, none:true, err:false };
+  if (st==='none')  return { sel:S.sel, st, note:null, locked:false, none:!S.sel, err:false };
+  if (st==='error') return { sel:S.sel, st, note:null, locked:false, none:!S.sel, err:!S.sel };
+  if (st==='locked') return { sel:S.sel||'kickboxing', st, note:place==='plan'?NOTE.plan.locked:null, locked:true, none:false, err:false };
+  return { sel:S.sel||'kickboxing', st:'selected', note:null, locked:false, none:false, err:false };
+}
+
+/* ---------- „Teraz”: dzisiejsze kontrolki ---------- */
+function nowTiles(name, e, cls, grid, badge) {
+  return `<div class="${grid}">${DISC.map(([k,l])=>`<label class="choice-option is-tile ${cls}"><input type="radio" class="choice-radio" name="${name}" value="${k}" data-pick="${k}" ${e.sel===k?'checked':''} ${e.locked?'disabled':''} aria-checked="${e.sel===k}"><span class="choice-face">${badge ? `<span class="dbadge dc-${k}">${l}</span>` : l}</span></label>`).join('')}</div>`;
+}
+const nowPlan = e => `<fieldset ${e.locked?'disabled':''} class="stack" style="gap:12px"><legend class="legend-plan">${L.planDiscipline}</legend>${nowTiles('now-plan',e,'compact-choice','now-plan-grid',true)}${e.locked?`<p class="hint">${L.locked}</p>`:''}</fieldset>`;
+const nowManual = e => `<fieldset class="stack" style="gap:12px"><legend class="legend-manual">${L.discipline}</legend>${nowTiles('now-manual',e,'compact-choice','grid2',false)}${e.err?`<p class="err" role="alert">${L.manualErr}</p>`:''}</fieldset>`;
+const nowTimer = e => `<div><label class="legend-timer" for="now-sel">${L.discipline}</label><div class="sel-wrap"><select class="sel" id="now-sel" data-selpick ${e.err?'aria-invalid="true"':''}><option value="" disabled ${e.sel?'':'selected'}>${L.choose}</option>${DISC.map(([k,l])=>`<option value="${k}" ${e.sel===k?'selected':''}>${l}</option>`).join('')}</select></div>${e.err?`<p class="err-s" role="alert" style="margin-top:8px">${L.choose}</p>`:''}</div>`;
+const nowWeek = e => `<fieldset><legend class="legend-week">${L.discipline}</legend>${nowTiles('now-week',e,'compact-choice','chips',false)}</fieldset>`;
+
+/* ---------- Nowy komponent ---------- */
+function picker(name, e) {
+  return `<div class="pick l-${S.d1}" role="radiogroup" aria-label="${L.discipline}">${DISC.map(([k,l])=>`<label class="tile ${k}"><input type="radio" name="${name}" value="${k}" data-pick="${k}" ${e.sel===k?'checked':''} ${e.locked?'disabled':''} aria-checked="${e.sel===k}"><span class="face">${l}</span></label>`).join('')}</div>`;
+}
+const newPlan = e => `<fieldset ${e.locked?'disabled':''} style="display:block"><legend class="legend-plan">${L.planDiscipline}</legend>${picker('new-plan',e)}${e.locked?`<p class="hint pick-lock">${L.locked}</p>`:''}</fieldset>`;
+const newManual = e => `<fieldset class="stack" style="gap:8px"><legend class="legend-manual">${L.discipline}</legend>${picker('new-manual',e)}${e.err?`<p class="err" role="alert">${L.manualErr}</p>`:''}</fieldset>`;
+const newTimer = e => `<fieldset class="stack" style="gap:8px"><legend class="legend-timer">${L.discipline}</legend>${picker('new-timer',e)}${e.err?`<p class="err-s" role="alert">${L.choose}</p>`:''}</fieldset>`;
+const newWeek = e => `<fieldset><legend class="legend-week">${L.discipline}</legend>${picker('new-week',e)}</fieldset>`;
+
+/* ---------- ekrany w kontekście ---------- */
+function planScreen(e, field) {
+  const disabled = e.none;
+  return `<div class="screen" style="gap:16px">${topbarX(L.planTitle)}
+    ${field(e)}
+    <div><label class="lbl-plan" for="pn-${field.name}">${L.planName} <em>${L.optional}</em></label><input class="field" id="pn-${field.name}" type="text" placeholder="${L.planNamePh}" tabindex="-1"></div>
+    <div><label class="lbl-plan" for="pg-${field.name}">${L.planGoal} <em>${L.optional}</em></label><textarea class="field" id="pg-${field.name}" placeholder="${L.planGoalPh}" tabindex="-1"></textarea></div>
+    <div class="submit-bar">${disabled?`<p class="hint" style="margin-bottom:12px">${L.needs}</p>`:''}<button type="button" class="cta" ${disabled?'disabled':''}>${e.locked ? L.done : L.next}</button></div></div>`;
+}
+function manualScreen(e, field) {
+  return `<div class="screen" style="gap:20px">${topbarX(L.manualTitle)}
+    <div><label class="legend-manual" style="display:block" for="md-${field.name}">${L.date}</label><div class="row"><input class="field" id="md-${field.name}" type="date" value="2026-11-26" tabindex="-1" style="font-size:16px;font-family:Inter,sans-serif"><button type="button" class="btn-sec">${L.today}</button><button type="button" class="btn-sec">${L.yesterday}</button></div><p class="hint-s" style="margin-top:8px">${L.dateHint}</p></div>
+    ${field(e)}
+    <fieldset class="stack" style="gap:8px"><legend class="legend-manual">${L.parts}</legend><p class="hint">${L.partsHint}</p><div class="chips">${PARTS.map((p,i)=>`<button type="button" class="chip" aria-pressed="${i===0}">${p}</button>`).join('')}</div></fieldset>
+    <div class="submit-bar"><button type="button" class="cta">${L.save}</button></div></div>`;
+}
+function timerScreen(e, field) {
+  return `<div class="screen" style="gap:24px"><div class="hdr-c"><button type="button" class="wb-topbar-close" aria-label="${L.back}">${ico('back')}</button><h2>${L.timerTitle}</h2></div>
+    <fieldset class="stack" style="gap:8px"><legend class="legend-timer">${L.category}</legend><div class="grid2">${CATS.map((c,i)=>`<button type="button" class="btn-opt" aria-pressed="${i===3}">${c}</button>`).join('')}</div></fieldset>
+    ${field(e)}
+    <fieldset class="stack" style="gap:8px"><legend class="legend-timer">${L.format}</legend>${FORMATS.map((f,i)=>`<button type="button" class="btn-opt" style="text-align:left" aria-pressed="${i===0}">${f}</button>`).join('')}</fieldset>
+    <div class="submit-bar"><button type="button" class="cta">${L.start}</button></div></div>`;
+}
+function weekScreen(e, field) {
+  return `<div class="screen" style="gap:12px"><div class="hdr-c"><h2 style="font-size:28px">Plan tygodnia</h2></div><div style="height:260px;border:1px solid var(--app-border);background:var(--app-surface)"></div></div>
+    <div class="dim"></div><section class="sheet" role="dialog" aria-label="${WEEK_TITLE}"><header class="wb-topbar"><button type="button" class="wb-topbar-close" aria-label="${L.close}">${ico('x')}</button><h2 class="sheet-title">${WEEK_TITLE}</h2><div class="wb-topbar-slot"></div></header>
+      <div class="seg2" role="group" aria-label="${L.weekKind}"><button type="button" aria-pressed="true">${L.club}</button><button type="button" aria-pressed="false">${L.own}</button></div>
+      ${field(e)}
+      <div class="grid2"><label class="hint-s">${L.from}<input class="field" type="time" value="18:00" tabindex="-1" style="margin-top:4px;font-family:Inter,sans-serif"></label><label class="hint-s">${L.to}<input class="field" type="time" value="19:30" tabindex="-1" style="margin-top:4px;font-family:Inter,sans-serif"></label></div>
+      <button type="button" class="cta">${L.save}</button></section>`;
+}
+const SCREENS = { plan:[planScreen,nowPlan,newPlan], manual:[manualScreen,nowManual,newManual], timer:[timerScreen,nowTimer,newTimer], week:[weekScreen,nowWeek,newWeek] };
+const PLACE_T = { plan:'Dane planu', manual:'Trening spoza aplikacji', timer:'Szybki stoper', week:'Plan tygodnia' };
+const PLACE_F = { plan:'WorkoutMetadataForm.tsx', manual:'ManualWorkoutForm.tsx', timer:'QuickTimerPage.tsx', week:'WeekActivityForm.tsx' };
+
+function phone(place, which) {
+  const [screen, nowF, newF] = SCREENS[place]; const e = effective(place);
+  const f = which==='now' ? nowF : newF;
+  const html = screen(e, f);
+  const badge = (which==='now' ? 'Teraz' : 'Nowy') + ' · ' + PLACE_T[place];
+  const desc = which==='now' ? PLACE_F[place] : `D1·${S.d1.toUpperCase()} D2·${S.d2.toUpperCase()}${e.note ? ' · ' + e.note : ''}`;
+  return `<section class="phone-column"><div class="phone-meta"><span class="phone-meta-badge ${which==='now'?'now':''}">${badge}</span><p class="phone-meta-desc">${desc}</p></div>
+    <article class="phone-device viewport-${S.vp}" data-kind="${place}:${which}" data-case="${S.st}" aria-label="${badge}"><div class="phone-notch"></div>${statusBar()}${html}</article></section>`;
+}
+
+/* ---------- kontrast WCAG (liczony z tokenów) ---------- */
+const hex = h => [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const lum = c => { const f = v => { v/=255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); }; return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2]); };
+const cr = (a,b) => { const x=lum(a), y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
+const mix = (a,b,p) => a.map((v,i)=>v*p+b[i]*(1-p));
+const TOK = {
+  light:{ surface:'#ffffff', bg:'#f1f1ef', crimson:'#b5122b', border:'#c9c9c5', ink:'#111113', cinkSel:'#a01027', d:['#87520c','#286243','#b5122b','#365d91','#5f5f63'] },
+  dark:{ surface:'#161618', bg:'#0b0b0d', crimson:'#c1122f', border:'#2a2a2e', ink:'#f4f4f1', cinkSel:'#ef5d6e', d:['#e8a030','#6baf8a','#f06b82','#7b9fd4','#a7a7aa'] },
+};
+function contrastData() {
+  const rows = DISC.map(([k,l],i) => {
+    const out = { l };
+    for (const [id, tok, page] of [['A','light','light'],['B','dark','light'],['D','dark','dark']]) {
+      const t = TOK[tok], un = hex(t.surface), sel = mix(hex(t.crimson), un, .14), fg = hex(t.d[i]);
+      out[id] = [cr(fg,un), cr(fg,sel)];
+    }
+    return out;
+  });
+  const edge = { A:[cr(hex(TOK.light.border),hex(TOK.light.bg))], B:[cr(hex(TOK.dark.surface),hex(TOK.light.bg))] };
+  const selEdge = { A:cr(hex(TOK.light.cinkSel),hex(TOK.light.bg)), B:cr(hex(TOK.dark.cinkSel),hex(TOK.dark.surface)) };
+  return { rows, edge, selEdge };
+}
+function contrastHtml() {
+  const c = contrastData(); const cell = v => `<td class="${v>=4.5?'ok':'bad'}">${v.toFixed(2)}:1 ${v>=4.5?'✓':'✗'}</td>`;
+  return `<h2>Kontrast tekstu dyscyplin (WCAG AA ≥ 4,5:1, tekst 11 px)</h2>
+  <table><thead><tr><th>Dyscyplina</th><th>A · jasny, kafel</th><th>A · jasny, zaznaczony</th><th>B · ciemny kafel w jasnym</th><th>B · zaznaczony</th><th>Ciemny motyw (ref.)</th><th>Ciemny, zaznaczony</th></tr></thead><tbody>
+  ${c.rows.map(r=>`<tr><th>${r.l}</th>${cell(r.A[0])}${cell(r.A[1])}${cell(r.B[0])}${cell(r.B[1])}${cell(r.D[0])}${cell(r.D[1])}</tr>`).join('')}</tbody></table>
+  <div>Kontrast niezwiązany z tekstem (WCAG 1.4.11, ≥ 3:1): krawędź niezaznaczonego kafla do tła strony – A ${c.edge.A[0].toFixed(2)}:1 ${c.edge.A[0]>=3?'✓':'✗'} (obwódka #c9c9c5 na #f1f1ef, jak dziś w kodzie), B ${c.edge.B[0].toFixed(2)}:1 ${c.edge.B[0]>=3?'✓':'✗'} (ciemne wypełnienie); obwódka zaznaczenia – A ${c.selEdge.A.toFixed(2)}:1 do tła strony, B ${c.selEdge.B.toFixed(2)}:1 do ciemnego kafla. Zaznaczenie niezależnie od koloru: grubość obwódki 1 → 2 px i tło.</div>`;
+}
+
+/* ---------- składanie ---------- */
+function labHeader() {
+  const pills = (key, items, label, titleHtml) => `<div class="grp">${titleHtml ? `<span class="grp-t">${titleHtml}</span>` : ''}<div class="pills" role="radiogroup" aria-label="${label}">${items.map(([v,t])=>`<button class="pill ${String(S[key])===String(v)?'on':''}" type="button" role="radio" aria-checked="${String(S[key])===String(v)}" data-lab="${key}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
+  const vg = (k, num, opts) => pills(k, opts, VARS[k].t, `<b>${num}</b>${VARS[k].t}`);
+  return `<div class="lab-row"><h1 class="lab-title">Wybór dyscypliny</h1><span class="lab-badge">Laboratorium designu</span>
+    ${pills('theme',[['dark','Ciemny'],['light','Jasny']],'Motyw','Motyw')}${pills('vp',[[360,'360 px'],[390,'390 px']],'Szerokość','Szerokość')}${pills('view',PLACES,'Ekran','Ekran')}${pills('st',STATES,'Stan','Stan')}</div>
+    <div class="lab-row">${vg('d1','D1',[['a','A'],['b','B'],['c','C']])}${vg('d2','D2',[['a','A'],['b','B']])}</div>`;
+}
+function render() {
+  const ae = document.activeElement, lab = ae && ae.dataset && ae.dataset.lab ? ae.dataset.lab + '|' + ae.dataset.v : null;
+  document.documentElement.dataset.theme = S.theme;
+  document.getElementById('labHeader').innerHTML = labHeader();
+  document.getElementById('labGuide').innerHTML = ['d1','d2'].map(k=>`<div><span class="k">${VARS[k].t} · ${S[k].toUpperCase()}</span>${VARS[k].d[S[k]]}</div>`).join('');
+  document.getElementById('labContrast').innerHTML = contrastHtml();
+  const places = S.view==='all' ? ['plan','manual','timer','week'] : [S.view];
+  document.getElementById('phones').innerHTML = `<div class="d2${S.d2} phones" style="display:flex;gap:28px">${places.map(p=>`<div class="pair ${S.d2==='b'?'d2b':''}">${phone(p,'now')}${phone(p,'new')}</div>`).join('')}</div>`;
+  if (lab) { const t = [...document.querySelectorAll('[data-lab]')].find(e=>e.dataset.lab+'|'+e.dataset.v===lab); t && t.focus({preventScroll:true}); }
+}
+document.addEventListener('click', e => {
+  const lab = e.target.closest('[data-lab]');
+  if (!lab) return;
+  const k = lab.dataset.lab, v = lab.dataset.v;
+  if (k==='vp') S.vp = +v; else S[k] = v;
+  if (k==='st') S.sel = (v==='none'||v==='error') ? null : null;
+  render();
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('[data-pick]')) { S.sel = t.dataset.pick; if (S.st==='none'||S.st==='error') S.st = 'selected'; render(); }
+  else if (t.matches('[data-selpick]')) { S.sel = t.value; if (S.st==='none'||S.st==='error') S.st = 'selected'; render(); }
+});
+render();
+window.__lab = { S, render, contrastData, set(p){ if (p.st !== undefined && p.st !== S.st) S.sel = null; Object.assign(S,p); render(); } };
+</script>
+</body>
+</html>
