@@ -110,7 +110,7 @@ export function Component() {
         </ChoiceTile>)}
       </fieldset>
       <button type="button" disabled={actionsDisabled} onClick={() => setEditor({ exercise: null, initial })}
-        className="my-exercise-create flex min-h-[50px] w-full items-center justify-center gap-2 rounded-sm border border-dashed border-bd bg-surface px-3 py-2 font-display text-sm font-bold">
+        className="my-exercise-create motion-press flex min-h-[50px] w-full items-center justify-center gap-2 rounded-sm border border-dashed border-bd bg-surface px-3 py-2 font-display text-sm font-bold">
         <svg aria-hidden="true" className="shrink-0 text-ember-ink" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
           <path d="M12 5v14M5 12h14" />
         </svg>
