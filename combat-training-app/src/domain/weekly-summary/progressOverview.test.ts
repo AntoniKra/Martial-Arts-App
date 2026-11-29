@@ -2,19 +2,10 @@ import { expect, it } from 'vitest'
 import { workoutSession } from '@/test/workoutSessionBuilders'
 import { manualWorkoutSession } from '@/test/manualWorkoutBuilder'
 import type { FocusSkillAssessment } from '@/domain/focus-skill/focusSkillProgress'
-import { focusCardSummary, latestCorrection, progressWeeks, sparringOverview, typicalProgress, weekTarget } from '@/domain/weekly-summary/progressOverview'
+import { focusCardSummary, latestCorrection, progressWeeks, sparringOverview, weekTarget } from '@/domain/weekly-summary/progressOverview'
 
 const entry = (workoutDate: string, minutes = 60, rpe: number | null = 5) => workoutSession({ id: workoutDate, workoutDate, durationSeconds: minutes * 60, rpe })
 const current = '2026-11-16'
-
-it('requires four full weeks and computes a median, including empty weeks and excluding the running week', () => {
-  expect(typicalProgress([], current)).toBeNull()
-  expect(typicalProgress([entry('2026-10-20')], current)).toBeNull()
-  const sessions = [entry('2026-10-19', 10), entry('2026-10-26', 30), entry('2026-11-02', 100), entry(current, 900)]
-  expect(typicalProgress(sessions, current)).toEqual({ minutes: 20, load: 100 })
-  expect(typicalProgress([...sessions, entry('2026-11-09', 20, null)], current)).toEqual({ minutes: 25, load: null })
-  expect(typicalProgress([entry('2026-10-19', 10, 0)], current)).toEqual({ minutes: 0, load: 0 })
-})
 
 it('starts at the first saved workout week, fills interior gaps and caps at twelve weeks', () => {
   expect(progressWeeks([], current)).toEqual([])
@@ -44,7 +35,8 @@ it('describes the last two numeric assessments for the current criterion without
 
 it('keeps missing sparring rounds distinct from zero and selects corrections from saved history', () => {
   const session = { ...entry(current), sparring: [{ blockId: null, intensity: null, rounds: null }] }
-  expect(sparringOverview([session], current, current)).toEqual({ rounds: 0, workouts: 1, unknown: 1 })
+  expect(sparringOverview([session], current, current)).toMatchObject({ rounds: 0, workoutCount: 1, roundsUnknownCount: 1 })
+  expect(sparringOverview([session], '2026-11-17', '2026-11-18').workoutCount).toBe(0)
   expect(latestCorrection([session])).toBeNull()
   const rating = { workoutItemId: 'one', focusSkillId: 'guard', skillNameSnapshot: 'Guard', criterionSnapshot: 'Chin', blockType: 'bag' as const,
     assessment: 3, correction: { problem: 'Low hand', fix: 'Chin' }, previousCorrectionCheck: null }
@@ -57,5 +49,7 @@ it('sums all manual intensities while counting each workout once', () => {
     { blockId: null, intensity: 'hard', rounds: 3 },
   ] })
   const unknown = manualWorkoutSession({ ...manual, id: 'unknown', sparring: [{ blockId: null, intensity: 'hard', rounds: null }] })
-  expect(sparringOverview([manual, unknown], current, current)).toEqual({ rounds: 9, workouts: 2, unknown: 1 })
+  expect(sparringOverview([manual, unknown], current, current)).toEqual({
+    rounds: 9, roundsUnknownCount: 1, hardRounds: 3, hardRoundsUnknownCount: 1, workoutCount: 2, intensityKnownCount: 2,
+  })
 })

@@ -9,6 +9,7 @@ import { ProfileDataState } from './ProfileDataState'
 import { profileDataUnavailable } from './profileDataUnavailable'
 import { profileLabels as labels, profileDateLabel, profileRangeLabel, formatProfileDurationSecondsPl } from './profileLabels'
 import { manualPartLabel } from '@/features/manual-workout/manualWorkoutLabels'
+import { formatSparringRounds, sparringSummaryLabels } from '@/features/workouts/sparringSummaryLabels'
 
 export function ProfileStatistics({ today, recentOnly = false }: { today: string; recentOnly?: boolean }) {
   const { sessions, retrySessions } = useWorkoutData()
@@ -26,9 +27,12 @@ export function ProfileStatistics({ today, recentOnly = false }: { today: string
         <dl className="space-y-3">
           <div className="flex justify-between gap-4"><dt>{labels.workouts}</dt><dd className="tabular-nums">{summary.workoutCount}</dd></div>
           <div className="flex justify-between gap-4"><dt>{labels.duration}</dt><dd className="tabular-nums">{formatProfileDurationSecondsPl(summary.durationSeconds)}</dd></div>
-          <div><dt>{labels.rounds}</dt><dd className="mt-1 tabular-nums">
-            {summary.sparringRounds === null ? labels.noData : `${summary.unknownRoundWorkouts ? 'co najmniej ' : ''}${summary.sparringRounds}`}
-            {summary.unknownRoundWorkouts > 0 && <span className="block text-sm text-muted">{labels.unknownRoundWorkouts(summary.unknownRoundWorkouts)}</span>}
+          <div><dt>{sparringSummaryLabels.rounds}</dt><dd className="mt-1 tabular-nums">
+            {formatSparringRounds(summary.sparring).inline}
+            {summary.sparring.roundsUnknownCount > 0 && <span className="block text-sm text-muted">{sparringSummaryLabels.unknownRounds(summary.sparring.roundsUnknownCount)}</span>}
+            {summary.sparring.intensityKnownCount < summary.sparring.workoutCount && <span className="block text-sm text-muted">
+              {sparringSummaryLabels.intensityCoverage(summary.sparring.intensityKnownCount, summary.sparring.workoutCount)}
+            </span>}
           </dd></div>
         </dl>
       </div>}

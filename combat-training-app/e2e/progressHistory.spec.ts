@@ -34,7 +34,7 @@ test('shows the weekly goal, expands five to twelve weeks, and opens the selecte
   await app.seedWeekPlan({ weekStart: current, items: [], schedule: [], targetCount: 4, createdAt: instant, updatedAt: instant, editedAfterWeekEnd: false })
   const summary = page.getByRole('region', { name: 'Ten tydzień w liczbach', exact: true })
   await expect(summary.getByRole('progressbar', { name: 'Plan tygodnia', exact: true })).toHaveAttribute('aria-valuetext', '1 z 4')
-  await expect(summary.getByRole('term')).toHaveText(['Plan tygodnia', 'minut', 'rund sparingu'])
+  await expect(summary.getByRole('term')).toHaveText(['Plan tygodnia', 'minut', 'Rundy sparingu'])
   const chart = page.getByRole('region', { name: 'Ostatnie tygodnie', exact: true })
   await expect(chart.getByRole('link')).toHaveCount(5)
   await chart.getByRole('button', { name: 'Pokaż 12 tygodni', exact: true }).click()
