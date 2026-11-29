@@ -241,6 +241,7 @@ service cloud.firestore {
           && isTimedSession(data, 'round'))
         || (data.source == 'manual'
           && (data.schemaVersion == 1 ? hasExactKeys(data, common.concat(['focusRatings']))
+              && data.sparring.size() <= 1 && (data.category != 'sparring' || data.sparring.size() == 1)
             : data.schemaVersion == 2 && hasExactKeys(data, common.concat(['focusRatings', 'parts'])) && isManualParts(data))
           && data.status == 'completed'
           && data.completion == null
@@ -249,7 +250,7 @@ service cloud.firestore {
           && data.rpe is int && data.rpe >= 0 && data.rpe <= 10
           && isInstant(data.rpeRecordedAt)
           && data.durationSeconds is int && data.durationSeconds >= 60 && data.durationSeconds <= 28800
-          && data.sparring is list && data.sparring.size() <= 1);
+          && isManualSparring(data.sparring));
     }
 
     function isManualParts(data) {
@@ -257,7 +258,29 @@ service cloud.firestore {
         && data.parts.toSet().size() == data.parts.size()
         && data.parts.hasOnly(['technique', 'pads', 'bag', 'sparring', 'conditioning', 'other'])
         && data.category == (data.parts.size() == 1 && data.parts[0] != 'other' ? data.parts[0] : 'mixed')
-        && data.sparring.size() == (data.parts.hasAny(['sparring']) ? 1 : 0);
+        && data.parts.hasAny(['sparring']) == (data.sparring.size() > 0);
+    }
+
+    function isManualSparringEntry(entry, allowUnknownRounds) {
+      // Keep in sync with MAX_MANUAL_SPARRING_ROUNDS.
+      let maxRounds = 50;
+      return entry is map && hasExactKeys(entry, ['blockId', 'intensity', 'rounds'])
+        && entry.blockId == null && entry.intensity in ['light', 'technical', 'hard']
+        && ((allowUnknownRounds && entry.rounds == null)
+          || (entry.rounds is int && entry.rounds >= 1 && entry.rounds <= maxRounds));
+    }
+
+    function sparringIntensityOrder(intensity) {
+      return {'light': 0, 'technical': 1, 'hard': 2}[intensity];
+    }
+
+    function isManualSparring(entries) {
+      return entries is list && entries.size() <= 3
+        && (entries.size() == 0 || isManualSparringEntry(entries[0], entries.size() == 1))
+        && (entries.size() < 2 || (isManualSparringEntry(entries[1], false)
+          && sparringIntensityOrder(entries[0].intensity) < sparringIntensityOrder(entries[1].intensity)))
+        && (entries.size() < 3 || (isManualSparringEntry(entries[2], false)
+          && sparringIntensityOrder(entries[1].intensity) < sparringIntensityOrder(entries[2].intensity)));
     }
 
     function isWorkoutSession(data, documentId) {

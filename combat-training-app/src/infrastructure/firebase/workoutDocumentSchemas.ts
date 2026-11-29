@@ -1,7 +1,8 @@
 import * as z from 'zod/mini'
 import { MANUAL_WORKOUT_PARTS } from '@/domain/workout-session/workoutSession.types'
-import { MAX_WORKOUT_SESSION_STEPS } from '@/domain/workout-session/workoutSessionLimits'
+import { MAX_MANUAL_SPARRING_ROUNDS, MAX_WORKOUT_SESSION_STEPS } from '@/domain/workout-session/workoutSessionLimits'
 import { manualWorkoutCategory } from '@/domain/workout-session/manualWorkoutParts'
+import { MANUAL_SPARRING_INTENSITIES } from '@/domain/workout-session/manualWorkoutEntry'
 
 export const instantSchema = z.iso.datetime({ precision: 3 })
 const id = z.string().check(z.minLength(1), z.refine((value) => !value.includes('/')))
@@ -56,6 +57,12 @@ export const sessionStepSchema = z.strictObject({
 }))
 
 const sparring = z.array(z.strictObject({ blockId: z.nullable(id), intensity, rounds: z.nullable(integer) }))
+const manualSparring = z.array(z.strictObject({
+  blockId: z.null(), intensity: z.enum(MANUAL_SPARRING_INTENSITIES),
+  rounds: z.nullable(z.number().check(z.int(), z.minimum(1), z.maximum(MAX_MANUAL_SPARRING_ROUNDS))),
+})).check(z.maxLength(MANUAL_SPARRING_INTENSITIES.length), z.refine((entries) =>
+  entries.length <= 1 || entries.every((entry, index) => entry.rounds !== null && (index === 0
+    || MANUAL_SPARRING_INTENSITIES.indexOf(entries[index - 1].intensity) < MANUAL_SPARRING_INTENSITIES.indexOf(entry.intensity)))))
 const completionFields = { completed: integer, planned: integer }
 const common = {
   ...identity, disciplineKey: discipline, category, workoutDate: z.iso.date(),
@@ -102,16 +109,16 @@ export const workoutSessionDocumentSchema = z.discriminatedUnion('source', [
     durationSeconds: z.number().check(z.int(), z.minimum(60), z.maximum(28800)),
     rpe: z.number().check(z.int(), z.minimum(0), z.maximum(10)), rpeRecordedAt: instantSchema,
     focusRatings: z.array(manualFocusRating).check(z.maxLength(3)),
-    sparring: z.array(z.strictObject({ blockId: z.null(), intensity: z.enum(['light', 'technical', 'hard']),
-      rounds: z.nullable(z.number().check(z.int(), z.minimum(1), z.maximum(50))) })).check(z.maxLength(1)),
+    sparring: manualSparring,
   }),
 ]).check(z.refine((session) => {
   if (session.source === 'plan' && session.schemaVersion !== (session.stepResults.some((step) => step.combinationId !== undefined) ? 2 : 1)) return false
   if ((session.rpe === null) !== (session.rpeRecordedAt === null)) return false
   if (session.source === 'manual') return new Set(session.focusRatings.map((value) => value.focusSkillId)).size === session.focusRatings.length
-    && (session.schemaVersion === 1 ? session.parts === undefined && (session.category !== 'sparring' || session.sparring.length === 1)
+    && (session.schemaVersion === 1 ? session.parts === undefined && session.sparring.length <= 1
+        && (session.category !== 'sparring' || session.sparring.length === 1)
       : session.parts !== undefined && session.category === manualWorkoutCategory(session.parts)
-        && session.sparring.length === (session.parts.includes('sparring') ? 1 : 0))
+        && session.parts.includes('sparring') === (session.sparring.length > 0))
   return session.completedAt >= session.startedAt
     && session.sparringSeconds <= session.workSeconds && session.workSeconds <= session.durationSeconds
     && session.completion.completed <= session.completion.planned

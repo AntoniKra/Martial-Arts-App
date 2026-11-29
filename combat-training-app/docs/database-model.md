@@ -137,11 +137,11 @@ Po korekcie zegara `−15 s` / `+15 s` (issue #91) `stepResults[].plannedDuratio
 | --- | --- | --- |
 | `blockId` | ID bloku albo `null` | `null` w szybkim stoperze i ręcznym wpisie |
 | `intensity` | `light`, `technical`, `hard` albo `null` | Z planu, do zmiany w podsumowaniu |
-| `rounds` | liczba całkowita ≥ 0 albo `null` | Dokończone rundy sparingu. W ręcznym wpisie podaje je użytkownik albo zostaje `null` |
+| `rounds` | liczba całkowita ≥ 0 albo `null` | Dokończone rundy sparingu. W ręcznym wpisie 1–50 dla każdej zapisanej intensywności, z wyjątkiem dawnego formatu |
 
 - Plan: jeden wpis na każdy blok `sparring`. `rounds` to liczba dokończonych etapów rundowych w tym bloku. Sparing w trybie ciągłym liczy się do `sparringSeconds`, ale nie do rund.
 - Twarde rundy w tygodniu to suma `rounds` z wpisów z `intensity: 'hard'`.
-- Ręczny wpis: najwyżej jeden element, `blockId: null`, intensywność wymagana, rundy 1–50 albo `null`; w wersji 2 dokładnie jeden element po wybraniu części `sparring`, poza tym pusta lista. Odznaczenie części czyści intensywność i rundy. W wersji 1 nadal dopuszczamy dawny osobny wybór sparingu. Czas pracy i sparingu pozostaje `null` niezależnie od liczby rund.
+- Ręczny wpis v2 z częścią `sparring` ma 1–3 elementy z `blockId: null` w kolejności `light`, `technical`, `hard`, po jednym na intensywność z co najmniej jedną rundą. Limit 50 rund na intensywność zachowuje dotychczasowy zakres. Bez tej części lista jest pusta. Obie wersje zachowują zgodność z pojedynczym dawnym elementem o `rounds: null`. Wersja 1 nadal obsługuje dawny osobny wybór sparingu z najwyżej jednym elementem. Czas pracy i sparingu pozostaje `null` niezależnie od liczby rund.
 
 ### `FocusRating` (ocena ćwiczenia celu)
 
@@ -287,7 +287,7 @@ Stare klucze `localStorage` z planami i sesjami aplikacja usuwa raz, po przejśc
 - Profil wymaga dokładnych kluczy, wersji 1, poprawnych znaczników czasu oraz dokładnej mapy zgody z potwierdzeniem 18+. Kategoria 1–20 znaków musi być `null` bez zgody. Aktualizacja zachowuje `createdAt` i nie podmienia istniejącej zgody.
 - `bodyWeights` i `readiness` wymagają przy zapisie własnej aktywnej zgody z `get(/users/{uid})`; odczyt i usunięcie pozostają dostępne zweryfikowanemu właścicielowi. `controlTests` i `controlTestResults` nadal odmawiają wszystkich operacji.
 - Elementów list (`stepResults`, `blocks`) reguły nie sprawdzają pole po polu. Sprawdzają typ i rozmiar listy, a resztę schemat `zod/mini` w aplikacji.
-- Gałąź `manual` wymaga kluczy wspólnych i `focusRatings` (lista ≤ 3), całkowitego RPE 0–10 i chwili jego podania, `null` czasów pracy i sparingu, całkowitego czasu 60–28 800 s oraz listy sparingu ≤ 1. Wersja 2 wymaga także `parts`. Reguły sprawdzają jej wartości, unikalność, zgodność z kategorią i obecność wpisu sparingu. Schemat klienta sprawdza również elementy ocen i ich unikalność. Zakresu 7 dni nie sprawdzamy względem `request.time`, aby późniejsza synchronizacja offline i edycja starszego wpisu mogły się powieść.
+- Gałąź `manual` wymaga kluczy wspólnych i `focusRatings` (lista ≤ 3), całkowitego RPE 0–10 i chwili jego podania, `null` czasów pracy i sparingu oraz całkowitego czasu 60–28 800 s. Reguły sprawdzają elementy sparingu, limit rund i kolejność zapewniającą unikalność intensywności. Wersja 2 wymaga `parts`, których wartości, unikalność i zgodność z kategorią oraz listą sparingu sprawdzają reguły. Schemat klienta sprawdza również elementy ocen i ich unikalność. Zakresu 7 dni nie sprawdzamy względem `request.time`, aby późniejsza synchronizacja offline i edycja starszego wpisu mogły się powieść.
 - Testy na emulatorze obejmują m.in. dostęp właściciela, drugiego konta, niezalogowanego i konta bez potwierdzonego e-maila, wersje dokumentów i nadmiarowe pola. Dla profilu i pomiarów sprawdzają również zgodę 18+, granice masy i usuwanie po wycofaniu zgody. Dla zarezerwowanych kolekcji sprawdzają odmowę.
 
 ## Odczyt (ADR 0007)

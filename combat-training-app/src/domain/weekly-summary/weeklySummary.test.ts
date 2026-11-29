@@ -98,7 +98,10 @@ describe('weekly sparring intensity', () => {
         { blockId: 'first', intensity: 'hard', rounds: 3 }, { blockId: 'second', intensity: 'technical', rounds: 2 },
       ] },
       { ...quick, sparring: [{ blockId: null, intensity: 'hard', rounds: 2 }] },
-      manual({ sparring: [{ blockId: null, intensity: 'hard', rounds: 4 }] }),
+      manual({ category: 'sparring', parts: ['sparring'], sparring: [
+        { blockId: null, intensity: 'light', rounds: 10 }, { blockId: null, intensity: 'technical', rounds: 7 },
+        { blockId: null, intensity: 'hard', rounds: 4 },
+      ] }),
       { ...plan(), id: 'light', sparring: [{ blockId: 'light', intensity: 'light', rounds: 5 }] },
       { ...plan(), id: 'none', sparring: [] },
       manual({ id: 'outside', workoutDate: '2027-01-04', sparring: [{ blockId: null, intensity: 'hard', rounds: 20 }] }),
