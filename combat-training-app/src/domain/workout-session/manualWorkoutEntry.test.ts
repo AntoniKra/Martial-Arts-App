@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { manualFocusRating, manualWorkoutSession } from '@/test/manualWorkoutBuilder'
 import { workoutSession } from '@/test/workoutSessionBuilders'
-import { buildManualWorkoutSession, changeManualParts, createManualWorkoutDraft, findManualWorkoutDuplicate, latestManualWorkout, previousWorkoutNotes, applyPreviousManualWorkout,
-  manualFocusPlace, validateManualWorkout, type ManualWorkoutDraft } from './manualWorkoutEntry'
+import { buildManualWorkoutSession, changeManualParts, changeManualSparringRounds, countManualSparringRounds, createManualWorkoutDraft, findManualWorkoutDuplicate,
+  latestManualWorkout, previousWorkoutNotes, applyPreviousManualWorkout, manualFocusPlace, validateManualWorkout,
+  type ManualWorkoutDraft } from './manualWorkoutEntry'
+import { MAX_MANUAL_SPARRING_ROUNDS } from './workoutSessionLimits'
 import { isRpeFromMemory } from './rpeRecall'
 import { getPreviousCorrection, prepareWorkoutFeedback } from './workoutFeedback'
 import type { FocusSkill } from '@/domain/focus-skill/focusSkill.types'
@@ -10,6 +12,7 @@ import { hasFocusSkillEntries, selectFocusSkillAssessments } from '@/domain/focu
 import { calculateProfileStatistics } from '@/domain/profile/profileStatistics'
 
 const today = '2026-11-12', now = '2026-11-12T12:00:00.000Z'
+const noRounds = { light: 0, technical: 0, hard: 0 }
 const draft = (patch: Partial<ManualWorkoutDraft> = {}): ManualWorkoutDraft => ({
   ...createManualWorkoutDraft(today), disciplineKey: 'boxing', category: 'bag', parts: ['bag'], durationMinutes: '90', rpe: 0, ...patch,
 })
@@ -35,8 +38,7 @@ describe('manual workout validation and construction', () => {
     expect(validateManualWorkout(draft({ durationMinutes }), today).ok).toBe(false)
   })
   it.each([{ disciplineKey: '' }, { parts: [] }, { parts: ['bag', 'bag'] }, { rpe: null }, { rpe: 11 }, { rpe: 1.5 },
-    { parts: ['sparring'], intensity: '' }, { parts: ['bag', 'sparring'], intensity: '' },
-    { parts: ['sparring'], intensity: 'hard', rounds: '51' }, { parts: ['sparring'], intensity: 'light', rounds: '1.5' },
+    { parts: ['sparring'] }, { parts: ['bag', 'sparring'] },
     { focusRatings: [{ ...manualFocusRating(), assessment: null }] },
     { parts: ['technique', 'pads'], focusRatings: [{ ...manualFocusRating(), blockType: null }] },
     { parts: ['conditioning'], focusRatings: [{ ...manualFocusRating(), blockType: null }] },
@@ -46,7 +48,7 @@ describe('manual workout validation and construction', () => {
     expect(validateManualWorkout(draft(patch), today).ok).toBe(false)
   })
   it('builds a complete new entry and preserves identity, timezone and RPE time on unrelated edits', () => {
-    const validated = validateManualWorkout(draft({ parts: ['sparring'], intensity: 'hard', rounds: '6' }), today)
+    const validated = validateManualWorkout(draft({ parts: ['sparring'], sparringRounds: { ...noRounds, hard: 6 } }), today)
     if (!validated.ok) throw new Error('Invalid fixture')
     const session = buildManualWorkoutSession(validated.values, { id: 'new', now, timezone: 'Europe/Warsaw' })
     expect(session).toMatchObject({ id: 'new', durationSeconds: 5400, rpe: 0, rpeRecordedAt: now, workSeconds: null,
@@ -73,6 +75,44 @@ describe('manual workout validation and construction', () => {
   })
 })
 
+describe('manual sparring rounds', () => {
+  it.each([-1, 1.5, MAX_MANUAL_SPARRING_ROUNDS + 1, null])('rejects an invalid count even when another intensity has rounds: %s', (hard) => {
+    const result = validateManualWorkout(draft({ parts: ['sparring'], sparringRounds: { ...noRounds, light: 2, hard } }), today)
+    expect(result).toMatchObject({ ok: false, errors: { sparringRounds: expect.any(String) } })
+  })
+
+  it('requires at least one round and saves only nonzero intensities in order', () => {
+    expect(validateManualWorkout(draft({ parts: ['sparring'] }), today)).toEqual({
+      ok: false, errors: { sparringRounds: 'Dodaj co najmniej 1 rundę sparingu albo odznacz „Sparing”.' },
+    })
+    const sparringRounds = { hard: 2, light: MAX_MANUAL_SPARRING_ROUNDS, technical: 0 }
+    expect(countManualSparringRounds(sparringRounds)).toBe(MAX_MANUAL_SPARRING_ROUNDS + 2)
+    expect(validateManualWorkout(draft({ parts: ['sparring'], sparringRounds }), today)).toMatchObject({
+      ok: true, values: { sparring: [{ blockId: null, intensity: 'light', rounds: MAX_MANUAL_SPARRING_ROUNDS },
+        { blockId: null, intensity: 'hard', rounds: 2 }] },
+    })
+    expect(validateManualWorkout(draft({ sparringRounds }), today)).toMatchObject({ ok: true, values: { sparring: [] } })
+    expect(changeManualSparringRounds(sparringRounds, 'light', 1)).toEqual(sparringRounds)
+    expect(changeManualSparringRounds(sparringRounds, 'technical', -1)).toEqual(sparringRounds)
+  })
+
+  it.each([undefined, ['sparring'] as const].map((parts) => ({ parts })))('preserves an unknown count until sparring changes, parts=%j', ({ parts }) => {
+    const original = manualWorkoutSession({ category: 'sparring', ...(parts ? { parts: [...parts] } : {}),
+      sparring: [{ blockId: null, intensity: 'hard', rounds: null }] })
+    const initial = createManualWorkoutDraft(today, '', original)
+    expect(initial.sparringRounds).toEqual({ ...noRounds, hard: null })
+    const validate = (values: ManualWorkoutDraft) => validateManualWorkout(values, today, original.workoutDate, original)
+    expect(validate({ ...initial, note: 'Only the note changed' })).toMatchObject({ ok: true, values: { sparring: original.sparring } })
+    const edited = changeManualSparringRounds(initial.sparringRounds, 'technical', 1)
+    expect(edited).toEqual({ ...noRounds, technical: 1 })
+    expect(validate({ ...initial, sparringRounds: edited })).toMatchObject({
+      ok: true, values: { sparring: [{ blockId: null, intensity: 'technical', rounds: 1 }] },
+    })
+    expect(validate({ ...initial, sparringRounds: changeManualSparringRounds(edited, 'technical', -1) }).ok).toBe(false)
+    expect(validate(changeManualParts(changeManualParts(initial, ['bag']), ['bag', 'sparring'])).ok).toBe(false)
+  })
+})
+
 describe('manual parts and reusable answers', () => {
   it('requires a conscious parts choice when editing only the note of legacy mixed sparring', () => {
     const original = manualWorkoutSession({ category: 'mixed', sparring: [{ blockId: null, intensity: 'hard', rounds: 6 }],
@@ -90,13 +130,14 @@ describe('manual parts and reusable answers', () => {
   it.each([undefined, ['technique', 'pads'] as const].map((parts) => ({ parts })))('preserves saved focus places across parts changes and allows explicit place edits, parts=%j', ({ parts }) => {
     const original = manualWorkoutSession({ category: 'mixed', ...(parts ? { parts: [...parts] } : {}),
       sparring: parts ? [] : [{ blockId: null, intensity: 'hard', rounds: 6 }], focusRatings: [manualFocusRating({ blockType: 'pads' })] })
-    const selected = changeManualParts(createManualWorkoutDraft(today, '', original), ['sparring'], original)
+    const initial = createManualWorkoutDraft(today, '', original)
+    const selected = changeManualParts({ ...initial, sparringRounds: { ...noRounds, hard: 6 } }, ['sparring'], original)
     expect(selected.focusRatings[0].blockType).toBe('pads')
-    const validated = validateManualWorkout({ ...selected, intensity: 'hard' }, today, original.workoutDate, original)
+    const validated = validateManualWorkout(selected, today, original.workoutDate, original)
     if (!validated.ok) throw new Error('Invalid confirmed parts')
     const saved = buildManualWorkoutSession(validated.values, { id: 'ignored', now, timezone: 'UTC', original })
     expect(saved).toMatchObject({ parts: ['sparring'], category: 'sparring', focusRatings: original.focusRatings, createdAt: original.createdAt })
-    const changedPlace = { ...selected, intensity: 'hard' as const, focusRatings: [manualFocusRating({ blockType: 'bag' })] }
+    const changedPlace = { ...selected, focusRatings: [manualFocusRating({ blockType: 'bag' })] }
     const explicit = validateManualWorkout(changedPlace, today, original.workoutDate, original)
     if (!explicit.ok) throw new Error('Invalid explicit place')
     expect(explicit.values.focusRatings[0].blockType).toBe('bag')
@@ -109,7 +150,8 @@ describe('manual parts and reusable answers', () => {
   })
   it('validates unknown, repeated and too many parts and accepts all six distinct values', () => {
     expect(validateManualWorkout({ ...draft(), parts: ['unknown'] } as unknown as ManualWorkoutDraft, today).ok).toBe(false)
-    expect(validateManualWorkout(draft({ parts: ['technique', 'pads', 'bag', 'sparring', 'conditioning', 'other'], intensity: 'light' }), today).ok).toBe(true)
+    expect(validateManualWorkout(draft({ parts: ['technique', 'pads', 'bag', 'sparring', 'conditioning', 'other'],
+      sparringRounds: { ...noRounds, light: 1 } }), today).ok).toBe(true)
     expect(validateManualWorkout({ ...draft(), parts: Array(7).fill('bag') }, today).ok).toBe(false)
   })
   it('copies only discipline, duration and parts from the previous club entry, never subjective answers', () => {
@@ -117,14 +159,14 @@ describe('manual parts and reusable answers', () => {
       sparring: [{ blockId: null, intensity: 'hard', rounds: 8 }], note: 'Previous note', rpe: 9 })
     const empty = createManualWorkoutDraft(today)
     expect(applyPreviousManualWorkout(empty, previous)).toMatchObject({ disciplineKey: 'kickboxing', durationMinutes: '90',
-      parts: previous.parts, rpe: null, intensity: '', rounds: '', note: '', focusRatings: [] })
-    const own = draft({ rpe: 4, intensity: 'light', rounds: '2', note: 'My note' })
-    expect(applyPreviousManualWorkout(own, previous)).toMatchObject({ rpe: 4, intensity: 'light', rounds: '2', note: 'My note' })
+      parts: previous.parts, rpe: null, sparringRounds: noRounds, note: '', focusRatings: [] })
+    const own = draft({ rpe: 4, sparringRounds: { ...noRounds, light: 2 }, note: 'My note' })
+    expect(applyPreviousManualWorkout(own, previous)).toMatchObject({ rpe: 4, sparringRounds: own.sparringRounds, note: 'My note' })
     expect(previous.parts).toEqual(['technique', 'pads', 'sparring'])
   })
-  it('clears sparring details on deselection and requires a new intensity on reselection', () => {
-    const cleared = changeManualParts(draft({ parts: ['bag', 'sparring'], intensity: 'hard', rounds: '6' }), ['bag'])
-    expect(cleared).toMatchObject({ intensity: '', rounds: '' })
+  it('clears sparring details on deselection and requires rounds on reselection', () => {
+    const cleared = changeManualParts(draft({ parts: ['bag', 'sparring'], sparringRounds: { ...noRounds, hard: 6 } }), ['bag'])
+    expect(cleared.sparringRounds).toEqual(noRounds)
     expect(validateManualWorkout(changeManualParts(cleared, ['bag', 'sparring']), today).ok).toBe(false)
   })
   it('selects only club entries by training day and offers at most three distinct nonempty notes', () => {

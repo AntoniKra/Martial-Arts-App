@@ -18,16 +18,16 @@ const form = (page: Page) => page.getByRole('form', { name: title, exact: true }
 const category = (page: Page) => form(page).getByRole('group', { name: 'Części zajęć', exact: true })
 const historyCard = (page: Page) => page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Trening poza aplikacją · Sparing', exact: true }) })
 const summary = (page: Page) => page.getByRole('region', { name: 'Podsumowanie treningów', exact: true })
+const sparring = (page: Page) => form(page).getByRole('region', { name: 'Szczegóły sparingu', exact: true })
+const addRound = (page: Page, intensity: string) => sparring(page).getByRole('button', { name: new RegExp(`^Dodaj rundę · ${intensity} ·`) })
+const removeRound = (page: Page, intensity: string) => sparring(page).getByRole('button', { name: new RegExp(`^Odejmij rundę · ${intensity} ·`) })
 async function fill(page: Page, kind = 'Sparing') {
   await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
   await form(page).getByRole('radio', { name: 'Boks', exact: true }).check()
   await category(page).getByRole('checkbox', { name: new RegExp(`^${kind}`) }).check()
   await form(page).getByRole('radio', { name: '90 min', exact: true }).check()
   await selectRpe(form(page), 7)
-  if (kind === 'Sparing') {
-    await form(page).getByRole('radio', { name: /^Twardy/ }).check()
-    await form(page).getByRole('spinbutton', { name: 'Liczba rund (opcjonalnie)', exact: true }).fill('6')
-  }
+  if (kind === 'Sparing') await addRound(page, 'Twarde').click()
 }
 async function save(page: Page) { await form(page).getByRole('button', { name: 'Zapisz', exact: true }).click() }
 async function capture(page: Page, info: TestInfo, name: string) {
@@ -69,10 +69,9 @@ test('saves three club parts with sparring, custom minutes and one session load'
   await expect(form(page).getByRole('slider', { name: 'RPE od 0 do 10' })).toHaveAttribute('aria-valuetext', 'Nie wybrano RPE')
   await form(page).getByRole('radio', { name: 'Kickboxing', exact: true }).check()
   for (const part of ['Technika', 'Tarcze', 'Sparing']) await category(page).getByRole('checkbox', { name: new RegExp(`^${part}`) }).check()
-  await expect(form(page).getByRole('region', { name: 'Szczegóły sparingu' })).toBeFocused()
-  await expect(form(page).getByRole('status')).toContainText('Otwarto szczegóły sparingu')
-  await form(page).getByRole('radio', { name: /^Techniczny/ }).check()
-  await form(page).getByRole('spinbutton', { name: 'Liczba rund (opcjonalnie)', exact: true }).fill('4')
+  await expect(sparring(page)).toBeFocused()
+  await expect(form(page).getByRole('status').filter({ hasText: 'Otwarto szczegóły sparingu' })).toBeVisible()
+  for (let round = 0; round < 4; round++) await addRound(page, 'Techniczne').click()
   const otherBox = await form(page).getByRole('radio', { name: 'Inny', exact: true }).locator('..').boundingBox()
   const otherDocumentY = (otherBox?.y ?? 0) + await page.evaluate(() => scrollY)
   await form(page).getByRole('radio', { name: 'Inny', exact: true }).click()
@@ -122,9 +121,7 @@ test('uses only previous discipline, duration and parts with badges until each f
   await expect(form(page).getByRole('radio', { name: '90 min', exact: true })).toBeChecked()
   await expect(form(page).getByRole('radio', { name: 'Kickboxing', exact: true })).toBeChecked()
   await expect(form(page).getByRole('slider', { name: 'RPE od 0 do 10' })).toHaveAttribute('aria-valuetext', 'Nie wybrano RPE')
-  const sparring = form(page).getByRole('region', { name: 'Szczegóły sparingu' })
-  await expect(sparring.getByRole('radio', { checked: true })).toHaveCount(0)
-  await expect(sparring.getByRole('spinbutton')).toHaveValue('')
+  await expect(sparring(page).getByRole('status')).toHaveText('Suma rund: 0')
   await expect(form(page).getByPlaceholder('Czego się uczyłeś? Co poprawiał trener?')).toHaveValue('')
   await form(page).getByRole('button', { name: 'Użyj', exact: true }).scrollIntoViewIfNeeded()
   await capture(page, info, 'parts-use-previous')
@@ -149,14 +146,12 @@ test('clears sparring details on deselection and preserves untouched legacy mixe
   expect((await app.readSessions())[0]).toMatchObject({ schemaVersion: 1, category: 'mixed' })
   expect((await app.readSessions())[0]).not.toHaveProperty('parts')
   await category(page).getByRole('checkbox', { name: /^Sparing/ }).check()
-  await form(page).getByRole('radio', { name: /^Twardy/ }).check()
-  await form(page).getByRole('spinbutton', { name: 'Liczba rund (opcjonalnie)' }).fill('6')
+  await addRound(page, 'Twarde').click()
   await category(page).getByRole('checkbox', { name: /^Sparing/ }).uncheck()
   await expect(form(page).getByRole('region', { name: 'Szczegóły sparingu' })).toHaveCount(0)
   await expect(form(page).getByRole('status')).toContainText('Usunięto szczegóły sparingu')
   await category(page).getByRole('checkbox', { name: /^Sparing/ }).check()
-  await expect(form(page).getByRole('region', { name: 'Szczegóły sparingu' }).getByRole('radio', { checked: true })).toHaveCount(0)
-  await expect(form(page).getByRole('spinbutton', { name: 'Liczba rund (opcjonalnie)' })).toHaveValue('')
+  await expect(sparring(page).getByRole('status')).toHaveText('Suma rund: 0')
 })
 
 test('requires confirmed parts for legacy mixed sparring and preserves saved focus places until explicitly changed', async ({ app, page }, info) => {
@@ -181,8 +176,8 @@ test('requires confirmed parts for legacy mixed sparring and preserves saved foc
   await category(page).scrollIntoViewIfNeeded(); await capture(page, info, 'legacy-mixed-choice-required')
   await category(page).getByRole('checkbox', { name: /^Sparing/ }).check()
   await expect(place).toHaveValue('pads')
-  await expect(form(page).getByRole('radio', { name: /^Twardy/ })).toBeChecked()
-  await expect(form(page).getByRole('spinbutton', { name: 'Liczba rund (opcjonalnie)' })).toHaveValue('6')
+  await expect(addRound(page, 'Twarde')).toHaveAccessibleName('Dodaj rundę · Twarde · Liczba rund: 6')
+  await expect(sparring(page).getByRole('status')).toHaveText('Suma rund: 6')
   await save(page)
   await expect(page).toHaveURL(/\/progress\?tab=history$/)
   await expect.poll(async () => (await app.readSessions())[0]?.note).toBe('Poprawiona notatka.')
@@ -315,6 +310,71 @@ test('edits duration and RPE while timed entries remain unavailable for editing'
   await expect(timedCard.getByRole('link', { name: 'Popraw', exact: true })).toHaveCount(0)
   await app.open('/workout-sessions/timed/edit')
   await expect(page.getByRole('heading', { name: 'Ten wpis można tylko usunąć.', exact: true })).toBeVisible()
+})
+
+test('validates, saves and edits manual sparring with two intensities', async ({ app, page }, info) => {
+  if (info.project.name === 'phone') await page.setViewportSize({ width: 390, height: 844 })
+  await app.open('/workout-sessions/new')
+  await fill(page)
+  await removeRound(page, 'Twarde').click()
+  await save(page)
+  await expect(sparring(page).getByRole('alert')).toHaveText('Dodaj co najmniej 1 rundę sparingu albo odznacz „Sparing”.')
+  await expect(sparring(page).locator('[aria-invalid="true"]')).toBeFocused()
+  expect(await app.readSessions()).toEqual([])
+
+  await addRound(page, 'Twarde').click()
+  await addRound(page, 'Lekkie').click()
+  await addRound(page, 'Lekkie').click()
+  await expect(sparring(page).getByRole('status')).toHaveText('Suma rund: 3')
+  await expect(sparring(page).getByRole('alert')).toHaveCount(0)
+  for (const button of await sparring(page).getByRole('button').all()) {
+    expect(await button.boundingBox()).toMatchObject({ width: 44, height: 44 })
+  }
+  if (info.project.name === 'phone' && info.repeatEachIndex === 0) {
+    await sparring(page).scrollIntoViewIfNeeded()
+    await page.evaluate(() => document.fonts.ready)
+    const file = info.outputPath('manual-sparring-390x844.png')
+    await page.screenshot({ path: file })
+    await info.attach('manual-sparring-390x844', { path: file, contentType: 'image/png' })
+  }
+  const stored = [
+    { blockId: null, intensity: 'light', rounds: 2 }, { blockId: null, intensity: 'hard', rounds: 1 },
+  ]
+  await save(page)
+  await expect.poll(async () => (await app.readSessions())[0]?.sparring).toEqual(stored)
+  await historyCard(page).getByRole('button', { name: /Szczegóły wpisu/ }).first().click()
+  await expect(historyCard(page)).toContainText('3 rundy')
+  await historyCard(page).getByRole('link', { name: 'Popraw', exact: true }).click()
+  await expect(addRound(page, 'Lekkie')).toHaveAccessibleName('Dodaj rundę · Lekkie · Liczba rund: 2')
+  await expect(addRound(page, 'Twarde')).toHaveAccessibleName('Dodaj rundę · Twarde · Liczba rund: 1')
+  await removeRound(page, 'Lekkie').click()
+  await addRound(page, 'Twarde').click()
+  await save(page)
+  await expect.poll(async () => (await app.readSessions()).map(({ sparring }) => sparring)).toEqual([[
+    { ...stored[0], rounds: 1 }, { ...stored[1], rounds: 2 },
+  ]])
+})
+
+test('keeps legacy unknown sparring rounds until a counter changes', async ({ app, page }) => {
+  const original = manualWorkoutSession({ category: 'sparring', parts: ['sparring'],
+    sparring: [{ blockId: null, intensity: 'hard', rounds: null }] })
+  await app.open('/progress?tab=history')
+  await app.seedSession(original)
+  const openEdit = async () => {
+    await historyCard(page).getByRole('button', { name: /Szczegóły wpisu/ }).first().click()
+    await historyCard(page).getByRole('link', { name: 'Popraw', exact: true }).click()
+  }
+  await openEdit()
+  await expect(sparring(page).getByText('liczba rund nieznana', { exact: true })).toBeVisible()
+  await expect(addRound(page, 'Twarde')).toHaveAccessibleName('Dodaj rundę · Twarde · liczba rund nieznana')
+  await form(page).getByPlaceholder('Czego się uczyłeś? Co poprawiał trener?').fill('Uzupełniona notatka.')
+  await save(page)
+  await expect.poll(async () => (await app.readSessions())[0]).toMatchObject({ note: 'Uzupełniona notatka.', sparring: original.sparring })
+  await openEdit()
+  await addRound(page, 'Techniczne').click()
+  await expect(sparring(page).getByText('liczba rund nieznana', { exact: true })).toHaveCount(0)
+  await save(page)
+  await expect.poll(async () => (await app.readSessions())[0]?.sparring).toEqual([{ blockId: null, intensity: 'technical', rounds: 1 }])
 })
 
 test('saves a manual entry offline and confirms it on reconnect', async ({ app, page, context }) => {

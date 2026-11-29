@@ -3,6 +3,24 @@ import type { SparringIntensity } from '@/domain/workout/workout.types'
 import { isCalendarDate, shiftCalendarDate } from '@/domain/week-plan/weekCalendar'
 import { MANUAL_WORKOUT_PARTS, type ManualWorkoutPart, type ManualFocusRating, type ManualWorkoutSession, type WorkoutSession, type WorkoutSessionCategory } from './workoutSession.types'
 import { manualDraftParts, manualSessionParts, manualWorkoutCategory } from './manualWorkoutParts'
+import { MAX_MANUAL_SPARRING_ROUNDS } from './workoutSessionLimits'
+
+export const MANUAL_SPARRING_INTENSITIES = ['light', 'technical', 'hard'] as const
+
+type ManualSparringRounds = Record<SparringIntensity, number | null>
+const emptySparringRounds: ManualSparringRounds = { light: 0, technical: 0, hard: 0 }
+
+export function countManualSparringRounds(rounds: ManualSparringRounds): number {
+  return MANUAL_SPARRING_INTENSITIES.reduce((total, intensity) => total + (rounds[intensity] ?? 0), 0)
+}
+
+export function changeManualSparringRounds(rounds: ManualSparringRounds, intensity: SparringIntensity, step: -1 | 1): ManualSparringRounds {
+  const current = rounds[intensity] ?? 0
+  const next = current + step
+  if (!isIntegerInRange(next, 0, MAX_MANUAL_SPARRING_ROUNDS)) return rounds
+  // A changed breakdown replaces the legacy single intensity with unknown rounds.
+  return { light: rounds.light ?? 0, technical: rounds.technical ?? 0, hard: rounds.hard ?? 0, [intensity]: next }
+}
 
 export interface ManualFocusRatingDraft extends Omit<ManualFocusRating, 'blockType' | 'assessment'> {
   blockType: ManualFocusRating['blockType'] | null
@@ -15,16 +33,16 @@ export interface ManualWorkoutDraft {
   parts: ManualWorkoutPart[]
   durationMinutes: string
   rpe: number | null
-  intensity: SparringIntensity | ''
-  rounds: string
+  sparringRounds: ManualSparringRounds
   focusRatings: ManualFocusRatingDraft[]
   note: string
 }
-export interface ManualWorkoutValues extends Omit<ManualWorkoutDraft, 'disciplineKey' | 'category' | 'rpe' | 'focusRatings'> {
+export interface ManualWorkoutValues extends Omit<ManualWorkoutDraft, 'disciplineKey' | 'category' | 'rpe' | 'focusRatings' | 'sparringRounds'> {
   disciplineKey: DisciplineKey
   category: WorkoutSessionCategory
   rpe: number
   focusRatings: ManualFocusRating[]
+  sparring: ManualWorkoutSession['sparring']
 }
 export type ManualWorkoutErrors = Partial<Record<keyof ManualWorkoutDraft | `focus-${string}`, string>>
 const disciplines = new Set(['boxing', 'kickboxing', 'muay_thai', 'k1', 'mma_striking'])
@@ -39,19 +57,20 @@ export function manualFocusPlace(category: ManualWorkoutDraft['category']): Manu
 
 export function changeManualParts(draft: ManualWorkoutDraft, parts: ManualWorkoutPart[], original?: ManualWorkoutSession): ManualWorkoutDraft {
   const category = manualWorkoutCategory(parts)
-  return { ...draft, parts, category, intensity: parts.includes('sparring') ? draft.intensity : '', rounds: parts.includes('sparring') ? draft.rounds : '',
+  return { ...draft, parts, category, sparringRounds: parts.includes('sparring') ? draft.sparringRounds : { ...emptySparringRounds },
     focusRatings: draft.focusRatings.map((rating) => original?.focusRatings.some((saved) => saved.focusSkillId === rating.focusSkillId)
       ? rating : { ...rating, blockType: manualFocusPlace(category) }) }
 }
 
 export function createManualWorkoutDraft(today: string, latestDiscipline: DisciplineKey | '' = '', session?: ManualWorkoutSession): ManualWorkoutDraft {
   const parts = session ? manualDraftParts(session) : []
+  const sparringRounds = { ...emptySparringRounds }
+  for (const entry of session?.sparring ?? []) sparringRounds[entry.intensity] = entry.rounds
   return session ? { workoutDate: session.workoutDate, disciplineKey: session.disciplineKey, category: manualWorkoutCategory(parts), parts,
-    durationMinutes: String(session.durationSeconds / 60), rpe: session.rpe,
-    intensity: session.sparring[0]?.intensity ?? '', rounds: session.sparring[0]?.rounds?.toString() ?? '',
+    durationMinutes: String(session.durationSeconds / 60), rpe: session.rpe, sparringRounds,
     focusRatings: structuredClone(session.focusRatings), note: session.note ?? '' }
     : { workoutDate: today, disciplineKey: latestDiscipline, category: '', parts: [], durationMinutes: '', rpe: null,
-      intensity: '', rounds: '', focusRatings: [], note: '' }
+      sparringRounds, focusRatings: [], note: '' }
 }
 
 export function latestManualWorkout(sessions: readonly WorkoutSession[]): ManualWorkoutSession | undefined {
@@ -83,9 +102,22 @@ export function validateManualWorkout(draft: ManualWorkoutDraft, today: string, 
   const category = manualWorkoutCategory(draft.parts)
   if (!draft.durationMinutes.trim() || !isIntegerInRange(Number(draft.durationMinutes), 1, 480)) errors.durationMinutes = 'Podaj czas trwania od 1 do 480 minut.'
   if (!isIntegerInRange(draft.rpe, 0, 10)) errors.rpe = 'Oceń wysiłek (RPE 0–10).'
+  const { sparringRounds, ...draftFields } = draft
+  const sparring: ManualWorkoutSession['sparring'] = []
   if (draft.parts.includes('sparring')) {
-    if (!['light', 'technical', 'hard'].includes(draft.intensity)) errors.intensity = 'Wybierz intensywność sparingu.'
-    if (draft.rounds.trim() && !isIntegerInRange(Number(draft.rounds), 1, 50)) errors.rounds = 'Podaj liczbę rund od 1 do 50 albo zostaw puste.'
+    const legacyEntry = original?.sparring.length === 1 && original.sparring[0].rounds === null ? original.sparring[0] : undefined
+    const total = countManualSparringRounds(sparringRounds)
+    const preserveUnknown = total === 0 && legacyEntry && sparringRounds[legacyEntry.intensity] === null
+    for (const intensity of MANUAL_SPARRING_INTENSITIES) {
+      const rounds = sparringRounds[intensity]
+      if (rounds === null && preserveUnknown && intensity === legacyEntry.intensity) sparring.push(legacyEntry)
+      else if (!isIntegerInRange(rounds, 0, MAX_MANUAL_SPARRING_ROUNDS)) {
+        errors.sparringRounds = `Podaj całkowitą liczbę rund od 0 do ${MAX_MANUAL_SPARRING_ROUNDS} dla każdej intensywności.`
+      } else if (rounds > 0) sparring.push({ blockId: null, intensity, rounds })
+    }
+    if (!errors.sparringRounds && !preserveUnknown && total < 1) {
+      errors.sparringRounds = 'Dodaj co najmniej 1 rundę sparingu albo odznacz „Sparing”.'
+    }
   }
   const focusRatings: ManualFocusRating[] = []
   const seen = new Set<string>()
@@ -106,24 +138,19 @@ export function validateManualWorkout(draft: ManualWorkoutDraft, today: string, 
   const note = draft.note.trim()
   if (note.length > 1000) errors.note = 'Notatka może mieć do 1000 znaków.'
   if (Object.keys(errors).length || !draft.disciplineKey || draft.rpe === null) return { ok: false, errors }
-  return { ok: true, values: { ...draft, disciplineKey: draft.disciplineKey, category, rpe: draft.rpe, focusRatings, note } }
+  return { ok: true, values: { ...draftFields, disciplineKey: draft.disciplineKey, category, rpe: draft.rpe, focusRatings, sparring, note } }
 }
 
 export function buildManualWorkoutSession(values: ManualWorkoutValues, options: {
   id: string; now: string; timezone: string; original?: ManualWorkoutSession
 }): ManualWorkoutSession {
   const { original, now } = options
-  const sparring: ManualWorkoutSession['sparring'] = []
-  if (values.parts.includes('sparring')) {
-    if (!values.intensity) throw new Error('Sparring intensity is required')
-    sparring.push({ blockId: null, intensity: values.intensity, rounds: values.rounds.trim() ? Number(values.rounds) : null })
-  }
   return { id: original?.id ?? options.id, source: 'manual', status: 'completed',
     workoutDate: values.workoutDate, disciplineKey: values.disciplineKey, category: manualWorkoutCategory(values.parts), parts: [...values.parts],
     durationSeconds: Number(values.durationMinutes) * 60, workSeconds: null, sparringSeconds: null, completion: null,
     rpe: values.rpe, rpeRecordedAt: original?.rpe === values.rpe ? original.rpeRecordedAt : now,
     timezone: original?.timezone ?? options.timezone, createdAt: original?.createdAt ?? now, updatedAt: now,
-    sparring,
+    sparring: values.sparring,
     note: values.note || null, focusRatings: values.focusRatings }
 }
 

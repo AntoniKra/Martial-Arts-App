@@ -63,7 +63,7 @@ describe('home schedule', () => {
     const draft = changeManualParts({ ...createManualWorkoutDraft(today), workoutDate: prefill.workoutDate,
       disciplineKey: prefill.disciplineKey, durationMinutes: prefill.durationMinutes }, prefill.parts)
     expect(draft).toMatchObject({ workoutDate: today, disciplineKey: 'muay_thai', durationMinutes: '90',
-      parts: ['technique', 'pads', 'sparring'], rpe: null, intensity: '', rounds: '', note: '' })
+      parts: ['technique', 'pads', 'sparring'], rpe: null, sparringRounds: { light: 0, technical: 0, hard: 0 }, note: '' })
     expect(prefill).not.toHaveProperty('rpe')
     expect(prefill).not.toHaveProperty('sparring')
   })

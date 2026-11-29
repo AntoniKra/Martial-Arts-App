@@ -44,7 +44,10 @@ describe('week plan matching', () => {
     expect(JSON.stringify({ items, entries })).toBe(before)
   })
   it('matches a multi-part club workout to a planned part, at most one goal per session', () => {
-    const entry: ManualWorkoutSession = { ...manual('club'), category: 'mixed', parts: ['technique', 'pads', 'sparring'] }
+    const entry: ManualWorkoutSession = { ...manual('club'), category: 'mixed', parts: ['technique', 'pads', 'sparring'], sparring: [
+      { blockId: null, intensity: 'light', rounds: 2 }, { blockId: null, intensity: 'technical', rounds: 4 },
+      { blockId: null, intensity: 'hard', rounds: 3 },
+    ] }
     const goal = plan([exact(), category('pads', 'pads'), category('sparring', 'sparring'), category('mixed', 'mixed')])
     expect(calculateWeekPlanProgress(monday, goal, [entry]).matches.map((match) => match.session?.id ?? null)).toEqual([null, 'club', null, null])
     expect(calculateWeekPlanProgress(monday, plan([category('sparring', 'sparring')]), [entry]).completed).toBe(1)
