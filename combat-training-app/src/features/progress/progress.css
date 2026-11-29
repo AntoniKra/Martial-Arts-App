@@ -90,3 +90,12 @@
 
 .progress-add-skill:not(.primary-action) { background: transparent; }
 .progress-add-skill:not(.primary-action):hover { background: var(--app-elevated); }
+
+.progress-more-button { min-height: 68px; }
+
+.progress-more-button > span > span:last-child > span {
+  padding: 1px 6px;
+  vertical-align: top;
+  font-size: 11px;
+  line-height: 1.35;
+}

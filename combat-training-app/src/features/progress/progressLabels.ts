@@ -25,8 +25,6 @@ export const progressLabels = {
   noData: 'Brak danych', historyUnavailable: 'Historia niedostępna',
   lastNote: 'Ostatnia notatka',
   sparringWorkouts: (count: number) => `${count} ${workoutCountNoun(count)} ze sparingiem · 4 tyg.`,
-  loadHint: 'sRPE × min · ten tydzień',
-  partialLoad: (known: number, total: number) => `RPE w ${known} z ${total} · suma tylko z RPE`,
   assessmentAxis: 'Ocena', dateAxis: 'Data treningu', placesLegend: 'Legenda miejsc',
   noActiveSkills: 'Brak aktywnych elementów do poprawy',
   notRatedYet: 'Jeszcze bez ocen', rateAfterWorkout: 'Ocenisz po najbliższym treningu',

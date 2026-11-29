@@ -36,11 +36,11 @@ function MoreTile({ kind, title, value, hint, children }: {
   const id = useId()
   return <div className="min-w-0 rounded-sm border border-bd bg-surface">
     <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
-      className="motion-press flex min-h-touch w-full items-center gap-2.5 px-3.5 py-3 text-left hover:bg-elevated">
+      className="progress-more-button motion-press flex w-full items-center gap-2.5 px-3.5 py-3 text-left hover:bg-elevated">
       <ProgressMoreIcon kind={kind} />
       <span className="min-w-0 flex-1">
         <span className="block font-display text-[13.5px] font-bold">{title}</span>
-        <span className="block text-[11px] text-muted">{hint}</span>
+        <span className="mt-0.5 block text-[11px] text-muted">{hint}</span>
       </span>
       <strong className={`max-w-[42%] shrink-0 text-right font-display font-extrabold tabular-nums ${value === labels.noData ? 'text-sm text-muted' : 'text-base'}`}>{value}</strong>
     </button>
@@ -120,8 +120,6 @@ export function ProgressMore() {
   const consented = profile.status === 'ready' && hasWellbeingConsent(athlete)
   const lastWellbeing = consented ? wellbeing.items.filter((entry) => entry.date <= today).sort((a, b) => b.date.localeCompare(a.date))[0] : undefined
   const baseline = lastWellbeing && !profileDataUnavailable(wellbeing) ? wellbeingBaseline(wellbeing.items, lastWellbeing.date, lastWellbeing.questionsVersion) : null
-  const loadHint = ready && summary.rpeCount < summary.workoutCount
-    ? labels.partialLoad(summary.rpeCount, summary.workoutCount) : labels.loadHint
   return <section aria-label={labels.more} className="space-y-2">
     <h2 className="font-display text-base font-extrabold">{labels.more}</h2>
     <div className="space-y-1.5">
@@ -130,7 +128,7 @@ export function ProgressMore() {
         <WeeklySummary weekStart={currentWeek} showTrends={false} /><ProfileStatistics today={today} recentOnly />
       </MoreTile>
       <MoreTile kind="load" title={labels.trainingLoad} value={ready && summary.load.units !== null ? Math.round(summary.load.units).toLocaleString('pl-PL') : labels.noData}
-        hint={<><span className="mb-1 block">{loadHint}</span><WeeklyLoadBadge comparison={loadComparison} /></>}>
+        hint={ready ? <WeeklyLoadBadge comparison={loadComparison} /> : labels.historyUnavailable}>
         <WeeklySummary weekStart={currentWeek} showTrends={false} />
       </MoreTile>
       {consented && <MoreTile kind="wellbeing" title={labels.wellbeing}
