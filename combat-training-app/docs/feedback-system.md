@@ -97,7 +97,9 @@ Opcjonalne oceny są w osobnej zwijanej karcie „Pozostałe ćwiczenia” (Q1, 
 4. Dobrze i powtarzalnie.
 5. Bardzo dobrze, swobodnie i pod kontrolą.
 
-Te oceny nie tworzą trendów.
+Na karcie w „Moich ćwiczeniach” od trzech ocen pokazujemy średnią arytmetyczną z jedną cyfrą po przecinku, liczbę ocen i ostatnią ocenę według daty treningu. Przy jednej lub dwóch ocenach karta pokazuje licznik do progu.
+
+Ocenę łączymy z ćwiczeniem przez identyfikator biblioteki (`combinationId`) z ukończonego etapu o tym samym `workoutItemId`. Brak identyfikatora, brak oceny, pominięcie i oceny elementów do poprawy nie wchodzą do obliczeń. Poprawka wpisu zastępuje poprzednią wersję jego ocen.
 
 ## RPE i obciążenie (Q2)
 
