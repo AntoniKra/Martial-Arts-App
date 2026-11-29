@@ -115,6 +115,7 @@ export interface ManualWorkoutSession extends WorkoutSessionFields {
   rpe: number
   rpeRecordedAt: string
   focusRatings: ManualFocusRating[]
+  /** At most one entry per intensity, in light, technical, hard order. A legacy singleton may have unknown rounds. */
   sparring: (SparringEntry & { blockId: null; intensity: SparringIntensity })[]
 }
 

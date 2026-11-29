@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { workoutSession } from '@/test/workoutSessionBuilders'
+import { manualWorkoutSession } from '@/test/manualWorkoutBuilder'
 import type { FocusSkillAssessment } from '@/domain/focus-skill/focusSkillProgress'
 import { focusCardSummary, latestCorrection, progressWeeks, sparringOverview, weekTarget } from '@/domain/weekly-summary/progressOverview'
 
@@ -40,4 +41,15 @@ it('keeps missing sparring rounds distinct from zero and selects corrections fro
   const rating = { workoutItemId: 'one', focusSkillId: 'guard', skillNameSnapshot: 'Guard', criterionSnapshot: 'Chin', blockType: 'bag' as const,
     assessment: 3, correction: { problem: 'Low hand', fix: 'Chin' }, previousCorrectionCheck: null }
   expect(latestCorrection([{ ...session, focusRatings: [rating] }])).toMatchObject({ problem: 'Low hand', fix: 'Chin', workoutDate: current })
+})
+
+it('sums all manual intensities while counting each workout once', () => {
+  const manual = manualWorkoutSession({ workoutDate: current, category: 'sparring', parts: ['sparring'], sparring: [
+    { blockId: null, intensity: 'light', rounds: 2 }, { blockId: null, intensity: 'technical', rounds: 4 },
+    { blockId: null, intensity: 'hard', rounds: 3 },
+  ] })
+  const unknown = manualWorkoutSession({ ...manual, id: 'unknown', sparring: [{ blockId: null, intensity: 'hard', rounds: null }] })
+  expect(sparringOverview([manual, unknown], current, current)).toEqual({
+    rounds: 9, roundsUnknownCount: 1, hardRounds: 3, hardRoundsUnknownCount: 1, workoutCount: 2, intensityKnownCount: 2,
+  })
 })

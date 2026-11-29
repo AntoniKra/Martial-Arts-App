@@ -25,6 +25,16 @@ it('has no completion time for a manual workout', () => {
   expect(mapWorkoutSessionToHistoryListItem(manualWorkoutSession())).toMatchObject({ workoutDate: '2026-11-12', dateLabelPl: '12 lis', timeLabelPl: '' })
 })
 
+it('shows the total across the sparring intensities and preserves an unknown total', () => {
+  const session = manualWorkoutSession({ category: 'sparring', parts: ['sparring'], sparring: [
+    { blockId: null, intensity: 'light', rounds: 2 }, { blockId: null, intensity: 'technical', rounds: 4 },
+    { blockId: null, intensity: 'hard', rounds: 3 },
+  ] })
+  expect(mapWorkoutSessionToHistoryListItem(session)).toMatchObject({ hasSparring: true, sparringRounds: 9 })
+  expect(mapWorkoutSessionToHistoryListItem({ ...session, sparring: [{ blockId: null, intensity: 'hard', rounds: null }] }))
+    .toMatchObject({ hasSparring: true, sparringRounds: null })
+})
+
 it('links a quick timer to its feedback and shows rounds without an exercise counter', () => {
   const plan = quickTimerPlan()
   const result = buildRecordedWorkoutSession(plan, createWorkoutPlaybackTimeline(plan).steps, quickTimerRecording(plan), quickTimerStart + 660_000, false, 'quickTimer')

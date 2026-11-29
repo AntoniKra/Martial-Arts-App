@@ -1,1 +1,2 @@
 export const MAX_WORKOUT_SESSION_STEPS = 500
+export const MAX_MANUAL_SPARRING_ROUNDS = 50

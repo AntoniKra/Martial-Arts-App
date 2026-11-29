@@ -7,7 +7,9 @@ import { useNavigate } from 'react-router-dom'
 import type { FocusSkill } from '@/domain/focus-skill/focusSkill.types'
 import { MANUAL_WORKOUT_PARTS, type ManualWorkoutSession, type WorkoutSession } from '@/domain/workout-session/workoutSession.types'
 import { manualDraftParts } from '@/domain/workout-session/manualWorkoutParts'
-import { changeManualParts, createManualWorkoutDraft, findManualWorkoutDuplicate, latestManualWorkout, previousWorkoutNotes, applyPreviousManualWorkout, manualFocusPlace, validateManualWorkout,
+import { MAX_MANUAL_SPARRING_ROUNDS } from '@/domain/workout-session/workoutSessionLimits'
+import { changeManualParts, changeManualSparringRounds, countManualSparringRounds, createManualWorkoutDraft, findManualWorkoutDuplicate, latestManualWorkout,
+  previousWorkoutNotes, applyPreviousManualWorkout, manualFocusPlace, validateManualWorkout, MANUAL_SPARRING_INTENSITIES,
   type ManualWorkoutDraft, type ManualWorkoutErrors, type ManualWorkoutValues } from '@/domain/workout-session/manualWorkoutEntry'
 import { calculateWorkoutDate } from '@/domain/workout-session/workoutSessionDefinitions'
 import { calendarDaysBetween } from '@/domain/workout-session/rpeRecall'
@@ -19,7 +21,6 @@ import { UnsavedPlanChangesGuard } from '@/features/workout-builder/components/U
 import { RpeScale } from '@/features/workout-feedback/RpeScale'
 import { FocusCard } from '@/features/workout-feedback/FocusCard'
 import { findPreviousAssessment } from '@/domain/focus-skill/previousAssessment'
-import { sparringIntensityLabels } from '@/features/workout-feedback/sparringIntensityLabels'
 import { workoutFeedbackLabels } from '@/features/workout-feedback/workoutFeedbackLabels'
 import { WEEK_PLAN_CATEGORIES, categoryLabel } from '@/features/week-plan/weekPlanLabels'
 import { workoutSessionName } from '@/features/workouts/utils/workoutSessionPresentation'
@@ -32,6 +33,7 @@ import { AddFocusSkill } from '@/features/focus-skills/AddFocusSkill'
 const inputClass = 'mt-2 block min-h-touch w-full border border-bd bg-input p-3 text-base text-ink'
 const groupClass = 'min-w-0 space-y-3'
 const legendClass = 'mb-2 font-display text-base font-semibold text-ink'
+const roundButtonClass = 'grid size-11 place-items-center border border-bd bg-input text-lg font-semibold text-ink disabled:opacity-40'
 
 function FieldError({ message, id }: { message?: string; id: string }) {
   return message ? <p id={id} role="alert" className="mt-2 text-sm text-crimson-ink">{message}</p> : null
@@ -90,6 +92,8 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
   const daysAgo = calendarDaysBetween(draft.workoutDate, today)
   const previous = latestManualWorkout(sessions)
   const notes = previousWorkoutNotes(sessions, original?.id)
+  const totalSparringRounds = countManualSparringRounds(draft.sparringRounds)
+  const hasUnknownSparringRounds = Object.values(draft.sparringRounds).includes(null)
   function set<K extends keyof ManualWorkoutDraft>(key: K, value: ManualWorkoutDraft[K]) {
     setDraft((current) => ({ ...current, [key]: value }))
     setErrors((current) => ({ ...current, [key]: undefined }))
@@ -201,14 +205,32 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
           <p className="sr-only" role="status">{sparringAnnouncement}</p>
           <section id={`${id}-sparring`} ref={sparringSection} tabIndex={-1} hidden={!draft.parts.includes('sparring')} aria-label={labels.sparring} className="space-y-3">
             {draft.parts.includes('sparring') && <>
-              <h2 className={legendClass}>{labels.sparring}</h2>
-              <fieldset className={groupClass} {...invalidProps('intensity')} tabIndex={errors.intensity ? -1 : undefined}>
-                <legend className={legendClass}>{labels.intensity}</legend>
-                {(Object.entries(sparringIntensityLabels) as [keyof typeof sparringIntensityLabels, string][]).map(([value, label]) => <ChoiceTile key={value} value={value} className="described-choice" name={`${id}-intensity`} checked={draft.intensity === value} onChange={() => set('intensity', value)}>{label}</ChoiceTile>)}<FieldError message={errors.intensity} id={errorId('intensity')} />
-              </fieldset>
-              <label className="block text-sm">{labels.rounds}<input type="number" min={1} max={50} step={1} inputMode="numeric" value={draft.rounds}
-                onChange={(event) => set('rounds', event.target.value)} {...invalidProps('rounds')} className={inputClass} /></label>
-              <FieldError message={errors.rounds} id={errorId('rounds')} />
+              <h2 id={`${id}-sparring-title`} className={legendClass}>{labels.sparring}</h2>
+              <div role="group" aria-labelledby={`${id}-sparring-title`} {...invalidProps('sparringRounds')}
+                tabIndex={errors.sparringRounds ? -1 : undefined} className="divide-y divide-bd border border-bd bg-surface px-3">
+                {MANUAL_SPARRING_INTENSITIES.map((intensity) => {
+                  const rounds = draft.sparringRounds[intensity]
+                  const name = labels.sparringIntensities[intensity]
+                  const count = rounds === null ? labels.unknownRounds : labels.sparringRoundCount(rounds)
+                  const { description } = workoutFeedbackLabels.sparringOptions[intensity]
+                  return <div key={intensity} className="flex items-center justify-between gap-2 py-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-ink">{name}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-muted first-letter:uppercase">{description}.</p>
+                      {rounds === null && <p className="mt-1 text-xs text-muted">{labels.unknownRounds}</p>}
+                    </div>
+                    <div className="flex shrink-0 items-center">
+                      <button type="button" aria-label={labels.removeSparringRound(name, count)} className={roundButtonClass}
+                        disabled={rounds === null || rounds === 0} onClick={() => set('sparringRounds', changeManualSparringRounds(draft.sparringRounds, intensity, -1))}>−</button>
+                      <span className="w-8 text-center font-display font-semibold tabular-nums">{rounds ?? '—'}</span>
+                      <button type="button" aria-label={labels.addSparringRound(name, count)} className={roundButtonClass}
+                        disabled={rounds === MAX_MANUAL_SPARRING_ROUNDS} onClick={() => set('sparringRounds', changeManualSparringRounds(draft.sparringRounds, intensity, 1))}>+</button>
+                    </div>
+                  </div>
+                })}
+              </div>
+              <p role="status" className="text-sm font-semibold tabular-nums text-ink">{labels.totalSparringRounds(hasUnknownSparringRounds ? null : totalSparringRounds)}</p>
+              <FieldError message={errors.sparringRounds} id={errorId('sparringRounds')} />
             </>}
           </section>
           <section aria-labelledby={`${id}-focus`} className="space-y-3">

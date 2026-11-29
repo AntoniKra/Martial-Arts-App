@@ -87,6 +87,8 @@ Issue #156 / ADR 0017: prywatne definicje „Moje ćwiczenia” mają stałe ID,
 
 Wersje dokumentów według kolekcji opisuje [model danych w Firestore](database-model.md). Ręczny wpis v2 ma 1–6 unikalnych części zajęć (`parts`), z jednym czasem i RPE dla całych zajęć. `category` służy zgodności: kilka części lub „Inne” daje `mixed`. Wersję 1, także „Mieszany”, aplikacja odczytuje bez przepisywania historii. W v2 szczegóły sparingu występują, gdy lista zawiera `sparring` (ADR 0016).
 
+W ręcznym wpisie sparing wymaga co najmniej jednej rundy. Zapis obejmuje dodatnie liczby całkowite do 50 rund na intensywność, w kolejności lekka, techniczna, twarda. Historyczna nieznana liczba rund pozostaje `null` do pierwszej zmiany sparingu w formularzu.
+
 ## WorkoutPlan i WorkoutSession
 
 `WorkoutPlan` opisuje zapisany, zatwierdzony plan treningowy bez pól wykonania.
