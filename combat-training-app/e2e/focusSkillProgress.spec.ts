@@ -186,7 +186,7 @@ test('shows and saves an existing archived reference but never offers it as a ne
   await capture(page, info, 'builder-archived')
   await app.savePlan()
   await expect(page.getByText(`· ★ ${skill.name}`, { exact: true })).toBeVisible()
-  await page.getByRole('link', { name: 'Edytuj plan', exact: true }).click()
+  await app.editPlan()
   await page.getByRole('button', { name: /^Akcje ćwiczenia / }).click()
   await page.getByRole('switch', { name: 'Element do poprawy · Oceniaj po treningu', exact: true }).click()
   await page.getByRole('switch', { name: 'Element do poprawy · Oceniaj po treningu', exact: true }).click()

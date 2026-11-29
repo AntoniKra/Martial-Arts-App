@@ -122,7 +122,7 @@ test('creates, reloads and shares focus skills between plans, permits repeats an
   await expect(page.getByText(`· ★ ${skillName}`, { exact: true })).toHaveCount(3)
   await app.open(new URL(page.url()).pathname)
   await expect(page.getByText('3 elementy do poprawy', { exact: true })).toBeVisible()
-  await page.getByRole('link', { name: 'Edytuj plan', exact: true }).click()
+  await app.editPlan()
   await expand(first)
   await expect(toggle(first)).toHaveAttribute('aria-checked', 'true')
   await changeSkill(first).click()
@@ -149,7 +149,7 @@ test('creates, reloads and shares focus skills between plans, permits repeats an
   await app.savePlan()
   const firstPlan = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Plan elementów do poprawy', exact: true }) })
   await firstPlan.getByRole('link', { name: 'Zobacz plan', exact: true }).click()
-  await page.getByRole('link', { name: 'Edytuj plan', exact: true }).click()
+  await app.editPlan()
   await expand(first)
   await changeSkill(first).click()
   await expect(skillOption(first, 'Jab i powrót do gardy')).toHaveAttribute('aria-checked', 'true')
@@ -158,7 +158,7 @@ test('creates, reloads and shares focus skills between plans, permits repeats an
 
 test('saves a focus skill offline, warns before sign-out and isolates the next account', async ({ app, page, context }) => {
   await app.createPlan('Plan offline')
-  await page.getByRole('link', { name: 'Edytuj plan', exact: true }).click()
+  await app.editPlan()
   const first = cardFor(page, 'Praca na nogach')
   await expand(first)
   await toggle(first).click()

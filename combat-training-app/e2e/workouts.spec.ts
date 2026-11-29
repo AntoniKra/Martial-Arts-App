@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures'
+import { block, continuousExercise, workoutPlan } from '../src/test/workoutBuilders'
 
 test('creates a plan in the builder and persists it on the list', async ({ app, page }) => {
   const planUrl = await app.createPlan('Plan z kreatora')
@@ -15,7 +16,7 @@ test('renames and deletes a plan while preserving the completed workout', async 
   await app.openPlayer()
   await app.finishWorkout()
   await app.open(planUrl)
-  await page.getByRole('link', { name: 'Edytuj plan', exact: true }).click()
+  await app.editPlan()
   await page.getByRole('button', { name: /^Dane planu: / }).click()
   await page.getByRole('textbox', { name: 'Nazwa planu' }).fill('Plan po edycji')
   await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
@@ -24,9 +25,11 @@ test('renames and deletes a plan while preserving the completed workout', async 
   await app.open('/workouts')
   await page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Plan po edycji', exact: true }) })
     .getByRole('link', { name: 'Zobacz plan', exact: true }).click()
-  await page.getByRole('button', { name: 'Usuń plan', exact: true }).click()
-  // The confirmation replaces the first button, so the visible name stays „Usuń plan” (WCAG 2.5.3).
-  await page.getByRole('button', { name: 'Usuń plan', exact: true }).click()
+  await page.getByRole('button', { name: 'Więcej opcji planu', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Usuń plan', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Usunąć plan?', exact: true })
+  await expect(dialog.getByRole('button', { name: 'Anuluj', exact: true })).toBeFocused()
+  await dialog.getByRole('button', { name: 'Usuń plan', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Plan został usunięty.' }))
     .toHaveText('Plan został usunięty. Treningi w historii pozostają dostępne.')
   await page.reload()
@@ -37,6 +40,123 @@ test('renames and deletes a plan while preserving the completed workout', async 
   await expect(history.getByRole('heading', { name: 'Plan przed edycją', exact: true })).toBeVisible()
   await expect(history.getByRole('article')).toHaveCount(1)
   await expect(history.getByText('2/2 ćwiczeń', { exact: true })).toBeVisible()
+})
+
+test('uses plan options with the keyboard and keeps the plan when deletion is cancelled', async ({ app, page }) => {
+  const plan = workoutPlan([block('technique', [continuousExercise('shadowboxing', 60)])])
+  await app.open('/workouts')
+  await app.seedPlan(plan)
+  await page.getByRole('link', { name: 'Zobacz plan', exact: true }).click()
+
+  const trigger = page.getByRole('button', { name: 'Więcej opcji planu', exact: true })
+  const menu = page.getByRole('menu', { name: 'Więcej opcji planu', exact: true })
+  const edit = menu.getByRole('menuitem', { name: 'Edytuj plan', exact: true })
+  const settings = menu.getByRole('menuitem', { name: 'Ustawienia treningu w Profilu', exact: true })
+  const remove = menu.getByRole('menuitem', { name: 'Usuń plan', exact: true })
+  await expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
+  await trigger.press('Enter')
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  await expect(edit).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(settings).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(remove).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(trigger).toBeFocused()
+
+  const dialog = page.getByRole('dialog', { name: 'Usunąć plan?', exact: true })
+  const cancel = dialog.getByRole('button', { name: 'Anuluj', exact: true })
+  await trigger.press('Enter')
+  await page.keyboard.press('ArrowUp')
+  await expect(remove).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(dialog.getByText(plan.nameSnapshot, { exact: true })).toBeVisible()
+  await expect(cancel).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
+
+  await trigger.click()
+  await remove.click()
+  await cancel.click()
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
+  await expect.poll(() => app.readPlans()).toMatchObject([plan])
+
+  await trigger.click()
+  await expect(edit).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(settings).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(page).toHaveURL(/\/profile#profile-training$/)
+  await expect(page.locator('#profile-training')).toBeVisible()
+})
+
+test('keeps the last timeline row above the docked start action in both themes', async ({ app, page }, info) => {
+  test.skip(info.project.name !== 'phone', 'Checks the requested phone and desktop viewports together.')
+  const exercises = [
+    'Walka z cieniem', 'Lewy prosty i odejście', 'Krok w bok po kombinacji', 'Podwójny lewy prosty',
+    'Kontra po zbiciu', 'Prawy prosty po odchyleniu', 'Zejście z linii', 'Unik pod sierpowym',
+    'Praca na dystansie', 'Obrona po kombinacji', 'Kombinacja na worku', 'Luźna praca nóg',
+  ]
+  const plan = {
+    ...workoutPlan(exercises.map((exerciseNameSnapshot, index) => block(`block-${index + 1}`, [{
+      ...continuousExercise(`item-${index + 1}`, 60),
+      exerciseNameSnapshot,
+    }]))),
+    nameSnapshot: 'Boks · Tempo i praca nóg',
+    mainGoal: 'Utrzymuj gardę i wychodź z linii po każdej kombinacji.',
+  }
+  await app.open('/workouts')
+  await app.seedPlan(plan)
+  await page.getByRole('link', { name: 'Zobacz plan', exact: true }).click()
+
+  const row = page.getByRole('region', { name: 'Blok 12 · Technika', exact: true }).getByRole('listitem')
+  const start = page.getByRole('link', { name: 'Rozpocznij trening', exact: true })
+  const trigger = page.getByRole('button', { name: 'Więcej opcji planu', exact: true })
+  const bar = page.locator('.workout-plan-start-bar')
+  for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport)
+    for (const theme of ['dark', 'light'] as const) {
+      await app.setTheme(theme)
+      await page.evaluate(() => {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+        window.scrollTo(0, 0)
+      })
+      await expect(start).toBeInViewport({ ratio: 1 })
+      await expect(row).not.toBeInViewport()
+      const initialBarTop = await bar.evaluate((node) => node.getBoundingClientRect().top)
+      if (viewport.width < 768) {
+        const navTop = await page.locator('.bottom-navigation').evaluate((node) => node.getBoundingClientRect().top)
+        const barBottom = await bar.evaluate((node) => node.getBoundingClientRect().bottom)
+        expect(barBottom).toBe(navTop)
+      }
+      const screenshotName = `plan-details-${viewport.width}-${theme}`
+      await info.attach(screenshotName, { body: await page.screenshot(), contentType: 'image/png' })
+      await trigger.click()
+      await expect(page.getByRole('menu')).toBeVisible()
+      await info.attach(`${screenshotName}-menu`, { body: await page.screenshot(), contentType: 'image/png' })
+      await page.getByRole('menuitem', { name: 'Usuń plan', exact: true }).click()
+      await expect(page.getByRole('dialog', { name: 'Usunąć plan?', exact: true })).toBeVisible()
+      await info.attach(`${screenshotName}-dialog`, { body: await page.screenshot(), contentType: 'image/png' })
+      await page.keyboard.press('Escape')
+      await expect(trigger).toBeFocused()
+      await trigger.press('Tab')
+      await expect(start).toBeFocused()
+      await expect(start).toHaveCSS('outline-offset', '-6px')
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+      await expect(row).toBeInViewport({ ratio: 1 })
+      await expect(start).toBeInViewport({ ratio: 1 })
+      const rowBottom = await row.evaluate((node) => node.getBoundingClientRect().bottom)
+      const barTop = await bar.evaluate((node) => node.getBoundingClientRect().top)
+      expect(rowBottom).toBeLessThanOrEqual(barTop)
+      // The page can end on a fractional CSS pixel while the scroll offset is rounded.
+      expect(Math.abs(barTop - initialBarTop)).toBeLessThanOrEqual(1)
+    }
+  }
+  await app.openPlayer()
 })
 
 test('"Poprzedni" restarts the step after three seconds and goes back before that', async ({ app, page }) => {

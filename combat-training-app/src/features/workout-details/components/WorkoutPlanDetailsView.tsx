@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { RouteScreenHeader } from '@/components/ScreenHeader'
 import { BackIcon } from '@/components/ui/BackButton'
 import { DisciplineBadge } from '@/components/domain/DisciplineBadge'
+import { PlayIcon } from '@/components/icons/PlayIcon'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
 import { calculateWorkoutPlanSummary } from '@/domain/workout/workoutCalculations'
 import type { WorkoutPlan } from '@/domain/workout/workout.types'
@@ -11,13 +12,13 @@ import type { WorkoutPlanDetailsLoadState } from '@/features/workout-details/typ
 import { formatEstimatedDuration } from '@/domain/time/formatDuration'
 import { polishPlural } from '@/domain/language/polishPlural'
 import { WorkoutPlanActions } from '@/features/workout-details/components/WorkoutPlanActions'
-import { routes } from '@/app/routes'
-import { profileSettingsLabels } from '@/features/profile/profileSettingsLabels'
 import { countFocusExercises } from '@/domain/focus-skill/focusSkillSelectors'
 import { focusSkillLabels } from '@/features/focus-skills/focusSkillLabels'
 import { workoutPlanLabels } from '@/features/workouts/workoutPlanLabels'
 import { ReadOnlyWorkoutTimeline } from '@/features/workout-builder/components/ReadOnlyWorkoutTimeline'
 import { workoutBuilderLabels } from '@/features/workout-builder/workoutBuilderLabels'
+
+import './workoutPlanDetails.css'
 
 interface WorkoutPlanDetailsViewProps {
   correctionNotes?: ReactNode
@@ -125,62 +126,66 @@ function WorkoutPlanDetailsSuccessView({
   const focusExerciseCount = countFocusExercises(plan.blocks)
 
   return (
-    <div className="flex flex-col items-start gap-3">
-      <RouteScreenHeader title={plan.nameSnapshot} fallback={workoutsListPath} />
-      <DisciplineBadge disciplineKey={plan.disciplineKey} className="text-[11px]" />
-      <p className="text-[13px] text-muted">{focusSkillLabels.planCount(focusExerciseCount)}</p>
+    <div className="workout-plan-details flex flex-1 flex-col">
+      <div className="mx-auto flex w-full max-w-lg flex-1 flex-col items-start gap-3 px-4 py-6 md:max-w-2xl md:py-8">
+        <RouteScreenHeader
+          title={plan.nameSnapshot}
+          fallback={workoutsListPath}
+          action={<WorkoutPlanActions key={plan.id} planName={plan.nameSnapshot} editPath={workoutEditPath} onDelete={onDelete} />}
+        />
+        <DisciplineBadge disciplineKey={plan.disciplineKey} className="text-[11px]" />
+        <p className="text-[13px] text-muted">{focusSkillLabels.planCount(focusExerciseCount)}</p>
 
-      {plan.mainGoal ? (
-        <p className="max-w-prose break-words text-[14px] leading-relaxed text-muted">{plan.mainGoal}</p>
-      ) : null}
+        {plan.mainGoal ? (
+          <p className="max-w-prose break-words text-[14px] leading-relaxed text-muted">{plan.mainGoal}</p>
+        ) : null}
 
-      <section aria-labelledby="workout-details-summary-heading" className="w-full">
-        <h2
-          id="workout-details-summary-heading"
-          className="font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-faint"
+        <section aria-labelledby="workout-details-summary-heading" className="w-full">
+          <h2
+            id="workout-details-summary-heading"
+            className="font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-faint"
+          >
+            Podsumowanie
+          </h2>
+          <p className="mt-2 text-[13px] leading-relaxed text-muted">
+            <span className="tabular-nums">{summary.blockCount}</span>{' '}
+            {polishPlural(summary.blockCount, 'blok', 'bloki', 'bloków')}
+            {' · '}
+            <span className="tabular-nums">{summary.exerciseCount}</span>{' '}
+            {polishPlural(summary.exerciseCount, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}
+            {' · '}
+            <span className="tabular-nums">{summary.plannedRoundCount}</span>{' '}
+            {polishPlural(summary.plannedRoundCount, 'runda', 'rundy', 'rund')}
+            {' · '}
+            ok. <span className="tabular-nums">{formatEstimatedDuration(summary.estimatedTotalSeconds)}</span>
+          </p>
+        </section>
+
+        {correctionNotes}
+
+        <section aria-labelledby="workout-details-blocks-heading" className="w-full space-y-3">
+          <h2
+            id="workout-details-blocks-heading"
+            className="font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-faint"
+          >
+            {workoutBuilderLabels.timelineHeading}
+          </h2>
+          <ReadOnlyWorkoutTimeline blocks={plan.blocks} />
+        </section>
+      </div>
+      <div className="workout-plan-start-bar mx-auto w-full max-w-lg border-t border-bd bg-bg px-4 pt-2.5 md:max-w-2xl">
+        <Link
+          to={workoutActivePath}
+          className={getButtonClassName({
+            variant: 'primary',
+            size: 'lg',
+            className: 'workout-plan-start chamfer-top-right w-full text-center',
+          })}
         >
-          Podsumowanie
-        </h2>
-        <p className="mt-2 text-[13px] leading-relaxed text-muted">
-          <span className="tabular-nums">{summary.blockCount}</span>{' '}
-          {polishPlural(summary.blockCount, 'blok', 'bloki', 'bloków')}
-          {' · '}
-          <span className="tabular-nums">{summary.exerciseCount}</span>{' '}
-          {polishPlural(summary.exerciseCount, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}
-          {' · '}
-          <span className="tabular-nums">{summary.plannedRoundCount}</span>{' '}
-          {polishPlural(summary.plannedRoundCount, 'runda', 'rundy', 'rund')}
-          {' · '}
-          ok. <span className="tabular-nums">{formatEstimatedDuration(summary.estimatedTotalSeconds)}</span>
-        </p>
-      </section>
-
-      <Link to={`${routes.profile}#profile-training`} className="inline-flex min-h-touch items-center text-sm text-muted">{profileSettingsLabels.trainingLink}</Link>
-
-      <Link
-        to={workoutActivePath}
-        className={getButtonClassName({
-          variant: 'primary',
-          size: 'lg',
-          className: 'w-full uppercase tracking-[0.1em]',
-        })}
-      >
-        Rozpocznij trening
-      </Link>
-
-      <WorkoutPlanActions key={plan.id} editPath={workoutEditPath} onDelete={onDelete} />
-
-      {correctionNotes}
-
-      <section aria-labelledby="workout-details-blocks-heading" className="w-full space-y-3">
-        <h2
-          id="workout-details-blocks-heading"
-          className="font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-faint"
-        >
-          {workoutBuilderLabels.timelineHeading}
-        </h2>
-        <ReadOnlyWorkoutTimeline blocks={plan.blocks} />
-      </section>
+          <PlayIcon className="size-[18px] shrink-0" />
+          {workoutPlanLabels.start}
+        </Link>
+      </div>
     </div>
   )
 }
@@ -195,30 +200,7 @@ export function WorkoutPlanDetailsView({
   onDelete,
   onRetry,
 }: WorkoutPlanDetailsViewProps) {
-  function renderContent() {
-    if (loadState.status === 'loading') {
-      return <WorkoutPlanDetailsLoadingState workoutsListPath={workoutsListPath} />
-    }
-
-    if (loadState.status === 'error') {
-      return (
-        <WorkoutPlanDetailsErrorState
-          message={loadState.message}
-          workoutsListPath={workoutsListPath}
-          onRetry={onRetry}
-        />
-      )
-    }
-
-    if (loadState.status === 'notFound') {
-      return (
-        <WorkoutPlanDetailsNotFoundState
-          workoutsListPath={workoutsListPath}
-          newWorkoutPath={newWorkoutPath}
-        />
-      )
-    }
-
+  if (loadState.status === 'success') {
     return (
       <WorkoutPlanDetailsSuccessView
         correctionNotes={correctionNotes}
@@ -231,10 +213,16 @@ export function WorkoutPlanDetailsView({
     )
   }
 
+  const status = loadState.status === 'loading'
+    ? <WorkoutPlanDetailsLoadingState workoutsListPath={workoutsListPath} />
+    : loadState.status === 'error'
+      ? <WorkoutPlanDetailsErrorState message={loadState.message} workoutsListPath={workoutsListPath} onRetry={onRetry} />
+      : <WorkoutPlanDetailsNotFoundState workoutsListPath={workoutsListPath} newWorkoutPath={newWorkoutPath} />
+
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
       <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-lg px-4 py-6 md:max-w-2xl md:py-8">{renderContent()}</div>
+        <div className="mx-auto w-full max-w-lg px-4 py-6 md:max-w-2xl md:py-8">{status}</div>
       </div>
     </div>
   )
