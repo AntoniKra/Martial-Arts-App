@@ -170,3 +170,13 @@ Główna galeria podglądu z ramkami telefonu i przyciskiem ponawiania animacji 
 5. **Czystość kodu:** Brak zewnętrznych bibliotek i frameworków w plikach laboratoryjnych; wyłącznie semantyczny HTML, standardowy CSS oraz czysty JavaScript.
 6. **Brak emoji:** Żadne unicode emoji nie zostały użyte w kodzie ani interfejsie — wszystkie piktogramy to precyzyjne wektory SVG.
 7. **Wsparcie `prefers-reduced-motion`:** W każdym pliku zaimplementowano regułę `@media (prefers-reduced-motion: reduce)`, która całkowicie unieszkodliwia ruch i skalowanie, zastępując je natychmiastowym przełączeniem stanów.
+
+---
+
+## Zasady labu (obowiązkowe)
+
+- Makieta to jeden plik index.html w design-lab/<nazwa>/. Tokeny, fonty (Archivo, Inter) i style bazowe kopiuj z design-lab/manual-v2/index.html. Nie czytaj całego design-system.md, chyba że prompt każe.
+- Wygląd: narożniki 0–4 px, ścięty róg tylko na głównym przycisku, gradienty tylko w przyciskach głównych, akcentach i dekoracji sceny, bez glassmorphism, status nie tylko kolorem, cele 44×44 px, widoczny fokus, prefers-reduced-motion, oba motywy (ciemny domyślny), polskie teksty, teksty obiecują tylko istniejące funkcje.
+- Budżet: czytaj tylko pliki wskazane w prompcie. Weryfikacja: jeden zrzut na wariant w 390 px (ciemny motyw) i jeden w 1280 px, chyba że prompt mówi inaczej. Bez automatycznego testowania wszystkich kombinacji.
+- Poprawki rób jako edycję wskazanych sekcji, nie przepisuj całego pliku.
+- Na koniec: git add tylko zmienionych plików, commit „design(lab): …”, git push origin design/antigravity-lab. Raport maksymalnie 10 linii.

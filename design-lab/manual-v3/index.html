@@ -1,0 +1,3252 @@
+<!doctype html>
+<html lang="pl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trening spoza aplikacji v3 · Laboratorium designu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================================
+   TOKENY SYSTEMU WIZUALNEGO (1:1 z docs/design-system.md i src/styles/index.css)
+   Kierunek: „Karmazyn z żarem” (ADR 0019)
+   ========================================================================= */
+:root {
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Archivo', system-ui, -apple-system, sans-serif;
+  --app-radius-none: 0px;
+  --app-radius-xs: 2px;
+  --app-radius-sm: 4px;
+  --app-touch-min: 44px;
+  --motion-fast: 100ms;
+  --motion-med: 220ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --app-bg: #0b0b0d;
+  --app-surface: #171719;
+  --app-discipline-picker-surface: #161618;
+  --app-elevated: #1d1d20;
+  --app-input: #1d1d20;
+  --app-border: #2a2a2e;
+  --app-border-faint: color-mix(in srgb, var(--app-ink) 8%, transparent);
+  --app-ink: #f4f4f1;
+  --app-muted: #a7a7aa;
+  --app-faint: #85858a;
+  --app-crimson: #c1122f;
+  --app-crimson-hi: #d91535;
+  --app-crimson-ink: #ef5d6e;
+  --app-on-accent: #f4f4f1;
+  --app-focus-ring: #ef5d6e;
+  --app-ember: #f0753a;
+  --app-ember-ink: #f0753a;
+  --app-success: #3fb56b;
+  --app-success-ink: #8fd8a8;
+  --app-missed: #4a4a4f;
+  --app-nav: #111113;
+
+  --app-discipline-boxing: #e8a030;
+  --app-discipline-kickboxing: #6baf8a;
+  --app-discipline-muay-thai: #f06b82;
+  --app-discipline-k1: #7b9fd4;
+  --app-discipline-mma-striking: #a7a7aa;
+
+  --app-grad-primary: linear-gradient(120deg, #b8102a 0%, #d4152f 55%, #c8341a 100%);
+  --app-grad-accent: linear-gradient(90deg, #c1122f 0%, #f0753a 100%);
+  --app-grad-bar-current: linear-gradient(180deg, #f0753a 0%, #d4152f 16%, #9e0d24 100%);
+  --app-grad-plus: linear-gradient(150deg, #e0263f 0%, #b8102a 55%, #8e0b20 100%);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --app-bg: #f1f1ef;
+  --app-surface: #ffffff;
+  --app-discipline-picker-surface: #ffffff;
+  --app-elevated: #e8e8e5;
+  --app-input: #ffffff;
+  --app-border: #c9c9c5;
+  --app-border-faint: color-mix(in srgb, var(--app-ink) 8%, transparent);
+  --app-ink: #111113;
+  --app-muted: #5f5f63;
+  --app-faint: #66666a;
+  --app-crimson: #b5122b;
+  --app-crimson-hi: #c1122f;
+  --app-crimson-ink: #a01027;
+  --app-on-accent: #f4f4f1;
+  --app-focus-ring: #b5122b;
+  --app-ember: #f0753a;
+  --app-ember-ink: #9a370e;
+  --app-success: #3fb56b;
+  --app-success-ink: #24613a;
+  --app-missed: #4a4a4f;
+  --app-nav: #ffffff;
+
+  --app-discipline-boxing: #87520c;
+  --app-discipline-kickboxing: #286243;
+  --app-discipline-muay-thai: #b5122b;
+  --app-discipline-k1: #365d91;
+  --app-discipline-mma-striking: #5f5f63;
+
+  --app-grad-primary: linear-gradient(120deg, #b8102a 0%, #d4152f 55%, #c8341a 100%);
+  --app-grad-accent: linear-gradient(90deg, #c1122f 0%, #f0753a 100%);
+  --app-grad-bar-current: linear-gradient(180deg, #f0753a 0%, #d4152f 16%, #9e0d24 100%);
+  --app-grad-plus: linear-gradient(150deg, #e0263f 0%, #b8102a 55%, #8e0b20 100%);
+}
+
+/* Lab chrome (poza ramkami podglądu aplikacji) */
+:root {
+  --lab-bg: #060608;
+  --lab-bar: #0f0f13;
+  --lab-panel: #141418;
+  --lab-pill-bg: #17171d;
+  --lab-border: #23232a;
+  --lab-border-soft: #202028;
+  --lab-ink: #f4f4f1;
+  --lab-muted: #a7a7aa;
+  --lab-faint: #8c8c94;
+  --lab-accent: #b8102a;
+  --lab-accent-ink: #ff6b81;
+  --lab-ember: #f0753a;
+  --lab-alt-on: #2d2d3a;
+  --lab-frame: #1c1c20;
+  --lab-ring: #282830;
+}
+
+/* Natychmiastowa zamiana motywu bez przejściowego spadku kontrastu */
+:root[data-theme-changing] *,
+:root[data-theme-changing] *::before,
+:root[data-theme-changing] *::after {
+  transition: none !important;
+}
+
+/* =========================================================================
+   BAZA I DOSTĘPNOŚĆ
+   ========================================================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--lab-bg);
+  color: var(--lab-ink);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+fieldset { border: 0; min-width: 0; }
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: 2px;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 200;
+  padding: 10px 14px;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  border: 2px solid var(--app-focus-ring);
+  border-radius: var(--app-radius-sm);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus { left: 12px; }
+
+/* =========================================================================
+   PANEL PRZEŁĄCZNIKÓW LABU (spójny z summary-v4 i login)
+   ========================================================================= */
+.lab-header {
+  background: var(--lab-bar);
+  border-bottom: 1px solid var(--lab-border);
+  padding: 12px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+}
+
+.lab-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.lab-row + .lab-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--lab-border-soft);
+}
+
+.lab-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 4px;
+}
+.lab-brand::before {
+  content: '';
+  display: block;
+  width: 3px;
+  height: 18px;
+  background: var(--app-grad-accent);
+}
+.lab-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--lab-ink);
+  letter-spacing: -0.01em;
+}
+.lab-badge {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  background: color-mix(in srgb, var(--lab-accent) 24%, transparent);
+  border: 1px solid color-mix(in srgb, var(--lab-accent) 50%, transparent);
+  color: var(--lab-accent-ink);
+  border-radius: 0;
+}
+
+.grp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.grp-t {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--lab-muted);
+  white-space: nowrap;
+}
+.grp-t b {
+  display: inline-flex;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: var(--lab-alt-on);
+  color: var(--lab-ember);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  margin-right: 4px;
+}
+
+.pills {
+  display: inline-flex;
+  background: var(--lab-pill-bg);
+  border: 1px solid var(--lab-ring);
+  border-radius: 2px;
+  padding: 2px;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.pill {
+  background: transparent;
+  border: none;
+  color: var(--lab-muted);
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 2px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pill:hover {
+  color: var(--lab-ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+.pill.on {
+  background: var(--lab-accent);
+  color: var(--lab-ink);
+}
+.pill.on-alt {
+  background: var(--lab-alt-on);
+  color: var(--lab-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lab-ember) 55%, transparent);
+}
+
+.lab-guide {
+  margin: 12px 20px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--lab-border);
+  border-left: 3px solid var(--lab-ember);
+  background: var(--lab-panel);
+  color: var(--lab-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 6px 16px;
+}
+.lab-guide b { color: var(--lab-ink); }
+.lab-guide .k {
+  color: var(--lab-ember);
+  font-family: var(--font-display);
+  font-weight: 800;
+  margin-right: 4px;
+}
+
+/* =========================================================================
+   SCENA: NAJPIERW TELEFON 390 PX, POTEM DESKTOP
+   ========================================================================= */
+.stage {
+  flex: 1;
+  padding: 24px 20px 64px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.devices-layout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 32px;
+  width: 100%;
+  max-width: 1400px;
+}
+
+.device-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.device-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.device-meta-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.device-badge {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--lab-ember) 18%, transparent);
+  color: var(--lab-ember);
+  border: 1px solid color-mix(in srgb, var(--lab-ember) 40%, transparent);
+}
+.device-badge.is-primary {
+  background: var(--app-grad-primary);
+  color: var(--app-on-accent);
+  border-color: transparent;
+}
+.device-desc {
+  font-size: 12px;
+  color: var(--lab-faint);
+}
+
+/* Obudowa telefonu 390 px (lub 360 px) */
+.phone-device {
+  width: 390px;
+  min-height: 844px;
+  border-radius: 34px;
+  border: 4px solid var(--lab-frame);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px var(--lab-ring);
+  background: var(--app-bg);
+  color: var(--app-ink);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.phone-device.is-360 { width: 360px; }
+
+.phone-notch {
+  width: 120px;
+  height: 26px;
+  background: #000000;
+  border-radius: 0 0 14px 14px;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+.phone-status-bar {
+  height: 26px;
+  padding: 2px 20px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--app-ink);
+  flex-shrink: 0;
+}
+.phone-status-icons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Obudowa Desktop (860 px: boczna nawigacja 200 px + kolumna formularza max 576 px) */
+.desktop-device {
+  width: min(860px, 100vw - 40px);
+  min-height: 844px;
+  border-radius: 8px;
+  border: 1px solid var(--lab-ring);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+  background: var(--app-bg);
+  color: var(--app-ink);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.desktop-chrome {
+  height: 36px;
+  padding: 0 14px;
+  background: var(--app-nav);
+  border-bottom: 1px solid var(--app-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--app-muted);
+}
+.desktop-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.desktop-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--app-border);
+}
+.desktop-url {
+  padding: 3px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 2px;
+  background: var(--app-bg);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--app-muted);
+}
+
+.desktop-shell {
+  display: grid;
+  grid-template-columns: 204px minmax(0, 1fr);
+  flex: 1;
+  min-width: 0;
+}
+
+.desktop-sidebar {
+  background: var(--app-nav);
+  border-right: 1px solid var(--app-border);
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 10px 16px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--app-border-faint);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-ink);
+}
+.sidebar-brand::before {
+  content: '';
+  width: 3px;
+  height: 18px;
+  background: var(--app-grad-accent);
+  flex-shrink: 0;
+}
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--app-radius-sm) var(--app-radius-sm) 0;
+  background: transparent;
+  color: var(--app-muted);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: left;
+}
+.sidebar-link:hover {
+  color: var(--app-ink);
+  background: var(--app-elevated);
+}
+.sidebar-link.is-active {
+  border-left-color: var(--app-crimson-ink);
+  background: color-mix(in srgb, var(--app-crimson) 12%, transparent);
+  color: var(--app-ink);
+}
+.sidebar-link.is-active svg {
+  color: var(--app-crimson-ink);
+}
+
+.desktop-main {
+  padding: 22px 28px 36px;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+.desktop-main .app-screen {
+  width: 100%;
+  max-width: 576px;
+  padding: 0;
+}
+
+/* =========================================================================
+   APLIKACJA: TRENING SPOZA APLIKACJI (wyłącznie tokeny --app-*)
+   ========================================================================= */
+.app-screen {
+  padding: 10px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1;
+  min-width: 0;
+  background: var(--app-bg);
+  color: var(--app-ink);
+}
+
+/* Górny pasek ekranu */
+.top-app-bar {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  width: 100%;
+}
+.top-bar-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--app-radius-sm);
+  color: var(--app-ink);
+}
+.top-bar-btn:hover {
+  color: var(--app-crimson-ink);
+  background: var(--app-elevated);
+}
+.top-bar-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--app-ink);
+  line-height: 1.2;
+}
+.is-360 .top-bar-title {
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+}
+.desktop-main .top-app-bar {
+  grid-template-columns: 44px minmax(0, 1fr);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--app-border-faint);
+}
+.desktop-main .top-bar-title {
+  text-align: left;
+  font-size: 22px;
+  text-transform: none;
+  letter-spacing: -0.015em;
+}
+
+/* Baner „Jak ostatnio” */
+.prev-banner {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-left: 3px solid var(--app-ember);
+  border-radius: var(--app-radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.prev-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.prev-kicker {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--app-ember-ink);
+}
+.prev-summary {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--app-ink);
+}
+.btn-secondary {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-elevated);
+  color: var(--app-ink);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+}
+.btn-secondary:hover {
+  border-color: var(--app-crimson-ink);
+  background: var(--app-surface);
+}
+
+/* Baner zbiorczy błędów walidacji / potwierdzenia zapisu */
+.alert-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--app-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--app-crimson-ink) 50%, var(--app-border));
+  border-left: 3px solid var(--app-crimson);
+  background: color-mix(in srgb, var(--app-crimson) 12%, var(--app-surface));
+  color: var(--app-ink);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.alert-banner svg {
+  flex-shrink: 0;
+  color: var(--app-crimson-ink);
+  margin-top: 1px;
+}
+.alert-banner strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--app-crimson-ink);
+  margin-bottom: 2px;
+}
+
+.save-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--app-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--app-success) 55%, var(--app-border));
+  border-left: 3px solid var(--app-success);
+  background: color-mix(in srgb, var(--app-success) 12%, var(--app-surface));
+  color: var(--app-ink);
+  font-size: 13px;
+}
+.save-toast-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.save-toast svg { color: var(--app-success-ink); flex-shrink: 0; }
+.save-toast strong { color: var(--app-success-ink); font-family: var(--font-display); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; }
+
+/* Sekcje formularza */
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.form-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sec-legend {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--app-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.copied-tag {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--app-ember-ink);
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--app-ember) 45%, var(--app-border));
+  border-radius: 0;
+  background: color-mix(in srgb, var(--app-ember) 12%, var(--app-surface));
+}
+.sec-meta {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+.sec-hint {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--app-muted);
+  margin-top: -4px;
+}
+
+/* Błąd przy polu (ikona + tekst — nigdy sam kolor) */
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--app-crimson-ink);
+}
+.field-error svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.has-error-ring {
+  padding: 6px;
+  margin: -6px;
+  border: 1px solid color-mix(in srgb, var(--app-crimson-ink) 65%, var(--app-border));
+  border-radius: var(--app-radius-sm);
+  background: color-mix(in srgb, var(--app-crimson) 5%, transparent);
+}
+
+/* Prostokątna plakietka (radius 0 wg design-system.md) */
+.rect-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.rect-badge.is-rpe {
+  background: var(--app-grad-primary);
+  color: var(--app-on-accent);
+}
+.rect-badge.is-neutral {
+  border: 1px solid var(--app-border);
+  background: var(--app-elevated);
+  color: var(--app-muted);
+}
+.rect-badge.is-ember {
+  border: 1px solid color-mix(in srgb, var(--app-ember) 50%, var(--app-border));
+  background: color-mix(in srgb, var(--app-ember) 14%, var(--app-surface));
+  color: var(--app-ember-ink);
+}
+.rect-badge.is-error {
+  border: 1px solid var(--app-crimson-ink);
+  background: color-mix(in srgb, var(--app-crimson) 14%, var(--app-surface));
+  color: var(--app-crimson-ink);
+}
+
+/* =========================================================================
+   WZÓR KAFLI: DYSCYPLINA (BEZ ZMIAN — 1:1 z DisciplinePicker na main)
+   ========================================================================= */
+.discipline-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+.desktop-main .discipline-picker {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.disc-tile {
+  position: relative;
+  display: block;
+  min-width: 0;
+  cursor: pointer;
+  --dc: var(--app-muted);
+}
+.disc-tile.is-boxing { --dc: var(--app-discipline-boxing); }
+.disc-tile.is-kickboxing { --dc: var(--app-discipline-kickboxing); }
+.disc-tile.is-muay_thai { --dc: var(--app-discipline-muay-thai); }
+.disc-tile.is-k1 { --dc: var(--app-discipline-k1); }
+.disc-tile.is-mma_striking { --dc: var(--app-discipline-mma-striking); }
+
+.tile-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  z-index: 1;
+  cursor: inherit;
+}
+
+.disc-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-discipline-picker-surface);
+  color: var(--dc);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+}
+.disc-tile:hover .tile-input:not(:checked) + .disc-face {
+  background: var(--app-elevated);
+}
+.disc-tile .tile-input:checked + .disc-face {
+  padding: 9px 11px;
+  border: 2px solid var(--app-crimson-ink);
+  background: color-mix(in srgb, var(--app-crimson) 14%, var(--app-discipline-picker-surface));
+  font-weight: 800;
+}
+.disc-tile .tile-input:focus-visible + .disc-face {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: 3px;
+}
+.disc-tile:active .disc-face { transform: scale(0.985); }
+
+/* =========================================================================
+   DATA (3 równe kafle „Dziś / Wczoraj / Inna data”, narożniki jak Dyscyplina)
+   ========================================================================= */
+.date-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kafel-option {
+  position: relative;
+  display: block;
+  min-width: 0;
+  cursor: pointer;
+}
+.kafel-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 52px;
+  padding: 8px 6px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-discipline-picker-surface);
+  color: var(--app-muted);
+  text-align: center;
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+}
+.kafel-title {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-ink);
+  line-height: 1.2;
+}
+.kafel-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--app-muted);
+  line-height: 1.2;
+}
+.kafel-option:hover .tile-input:not(:checked) + .kafel-face {
+  background: var(--app-elevated);
+}
+.kafel-option .tile-input:checked + .kafel-face {
+  padding: 7px 5px;
+  border: 2px solid var(--app-crimson-ink);
+  background: color-mix(in srgb, var(--app-crimson) 14%, var(--app-discipline-picker-surface));
+  color: var(--app-ink);
+}
+.kafel-option .tile-input:checked + .kafel-face .kafel-title {
+  font-weight: 800;
+}
+.kafel-option .tile-input:checked + .kafel-face .kafel-sub {
+  color: var(--app-ink);
+  font-weight: 600;
+}
+.kafel-option .tile-input:focus-visible + .kafel-face {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: 3px;
+}
+.kafel-option:active .kafel-face { transform: scale(0.985); }
+
+.custom-date-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+}
+.custom-date-box label {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--app-muted);
+  white-space: nowrap;
+}
+.app-input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-input);
+  color: var(--app-ink);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.app-input::placeholder { color: var(--app-faint); font-size: 13.5px; }
+.app-input[aria-invalid='true'] {
+  border: 2px solid var(--app-crimson-ink);
+}
+
+/* =========================================================================
+   CZĘŚCI TRENINGU (kafle wielokrotnego wyboru w stylu Dyscypliny + opis)
+   ========================================================================= */
+.parts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.part-tile {
+  position: relative;
+  display: block;
+  min-width: 0;
+  cursor: pointer;
+}
+.part-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  min-height: 70px;
+  height: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-discipline-picker-surface);
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+}
+.part-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.part-name {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--app-ink);
+  line-height: 1.2;
+}
+.part-check {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--app-border);
+  border-radius: 2px;
+  background: var(--app-elevated);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+}
+.part-desc {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--app-muted);
+}
+.part-tile:hover .tile-input:not(:checked) + .part-face {
+  background: var(--app-elevated);
+}
+.part-tile .tile-input:checked + .part-face {
+  padding: 10px 11px;
+  border: 2px solid var(--app-crimson-ink);
+  background: color-mix(in srgb, var(--app-crimson) 14%, var(--app-discipline-picker-surface));
+}
+.part-tile .tile-input:checked + .part-face .part-name {
+  font-weight: 800;
+}
+.part-tile .tile-input:checked + .part-face .part-check {
+  border-color: var(--app-crimson);
+  background: var(--app-crimson);
+  color: var(--app-on-accent);
+}
+.part-tile .tile-input:checked + .part-face .part-desc {
+  color: var(--app-ink);
+}
+.part-tile .tile-input:focus-visible + .part-face {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: 3px;
+}
+.part-tile:active .part-face { transform: scale(0.985); }
+
+/* =========================================================================
+   CZAS TRWANIA (duża liczba, −5/+5, 5 kafli)
+   ========================================================================= */
+.dur-stepper-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dur-stepper-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 10px;
+}
+.step-btn {
+  min-width: 44px;
+  min-height: 44px;
+  height: 48px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-elevated);
+  color: var(--app-ink);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+}
+.step-btn:hover:not(:disabled) {
+  border-color: var(--app-crimson-ink);
+  background: var(--app-surface);
+}
+.step-btn:active:not(:disabled) { transform: scale(0.96); }
+.step-btn:disabled { opacity: 0.4; }
+
+.dur-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.dur-big-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  padding: 2px 10px 4px;
+  border-bottom: 2px solid var(--app-ember);
+}
+.dur-big-input {
+  width: 3.4ch;
+  min-width: 64px;
+  background: transparent;
+  border: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--app-ink);
+  -moz-appearance: textfield;
+}
+.dur-big-input::-webkit-inner-spin-button,
+.dur-big-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.dur-big-input::placeholder { color: var(--app-faint); }
+.dur-unit {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+.dur-step-hint {
+  font-size: 11px;
+  color: var(--app-faint);
+}
+
+.dur-presets-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.dur-preset-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 2px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-discipline-picker-surface);
+  color: var(--app-ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
+}
+.dur-preset-btn small {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--app-muted);
+}
+.dur-preset-btn:hover { background: var(--app-elevated); }
+.dur-preset-btn[aria-pressed='true'] {
+  border: 2px solid var(--app-crimson-ink);
+  background: color-mix(in srgb, var(--app-crimson) 14%, var(--app-discipline-picker-surface));
+  font-weight: 900;
+}
+.dur-preset-btn[aria-pressed='true'] small { color: var(--app-ink); }
+
+/* =========================================================================
+   WYSIŁEK (RPE) — skala 0–10 (11 słupków), 3 warianty otoczenia A / B / C
+   ========================================================================= */
+.rpe-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rpe-card.is-var-c {
+  padding: 12px 14px;
+  gap: 10px;
+}
+
+.rpe-track-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rpe-slider {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 3px;
+  height: 60px;
+  align-items: end;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+  padding: 2px 0;
+  border-radius: var(--app-radius-xs);
+}
+.rpe-bar {
+  position: relative;
+  width: 100%;
+  height: var(--bar-h, 100%);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-xs);
+  background: var(--app-elevated);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--app-faint);
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
+}
+.rpe-bar.is-filled {
+  background: color-mix(in srgb, var(--app-crimson) var(--bar-mix, 40%), var(--app-surface));
+  border-color: color-mix(in srgb, var(--app-crimson-ink) 45%, var(--app-border));
+  color: var(--app-ink);
+}
+:root[data-theme='light'] .rpe-bar.is-filled {
+  background: color-mix(in srgb, var(--app-crimson) calc(var(--bar-mix, 40%) * 0.42), var(--app-surface));
+  border-color: color-mix(in srgb, var(--app-crimson-ink) 55%, var(--app-border));
+  color: var(--app-ink);
+}
+.rpe-bar.is-current {
+  background: var(--app-grad-bar-current);
+  border: 2px solid var(--app-ink);
+  color: var(--app-on-accent);
+  font-weight: 900;
+}
+
+.rpe-anchors {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--app-muted);
+}
+
+/* RPE Wariant A: duża wartość i opis słowny nad skalą */
+.rpe-a-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--app-border-faint);
+}
+.rpe-a-num-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  flex-shrink: 0;
+  min-width: 58px;
+}
+.rpe-a-num {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  color: var(--app-ink);
+}
+.rpe-a-num.is-empty {
+  color: var(--app-faint);
+}
+.rpe-a-of {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--app-muted);
+}
+.rpe-a-rule {
+  width: 2px;
+  align-self: stretch;
+  min-height: 36px;
+  background: var(--app-border);
+  flex-shrink: 0;
+}
+.rpe-a-rule.is-active {
+  background: var(--app-grad-accent);
+}
+.rpe-a-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.rpe-a-desc {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--app-ink);
+}
+.rpe-a-desc.is-empty {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--app-muted);
+}
+.rpe-a-sub {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--app-muted);
+}
+
+/* RPE Wariant B: opis przy wybranym słupku + podziałka 4 stref pod skalą */
+.rpe-b-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.rpe-b-callout-area {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.rpe-b-rail {
+  position: relative;
+  width: 100%;
+}
+.rpe-b-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 5px 10px 5px 6px;
+  border: 1px solid var(--app-crimson-ink);
+  border-radius: var(--app-radius-xs);
+  background: color-mix(in srgb, var(--app-crimson) 14%, var(--app-elevated));
+  left: var(--rpe-pct, 50%);
+  transform: translateX(calc(-1 * var(--rpe-pct, 50%)));
+}
+.rpe-b-tag-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 0;
+  background: var(--app-grad-primary);
+  color: var(--app-on-accent);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.rpe-b-tag-text {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--app-ink);
+}
+.rpe-b-stem-row {
+  position: relative;
+  width: 100%;
+  height: 9px;
+}
+.rpe-b-stem {
+  position: absolute;
+  top: 0;
+  left: var(--rpe-pct, 50%);
+  width: 2px;
+  height: 9px;
+  background: var(--app-crimson-ink);
+  transform: translateX(-50%);
+}
+.rpe-b-stem::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 6px;
+  height: 2px;
+  background: var(--app-ember);
+  transform: translateX(-50%);
+}
+.rpe-b-empty {
+  min-height: 34px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 1px dashed var(--app-border);
+  border-radius: var(--app-radius-xs);
+  font-size: 12.5px;
+  color: var(--app-muted);
+  text-align: center;
+}
+
+.rpe-b-zones {
+  display: grid;
+  grid-template-columns: 3fr 2fr 3fr 3fr;
+  gap: 3px;
+  margin-top: 6px;
+}
+.rpe-b-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: visible;
+}
+.rpe-b-zone-bracket {
+  width: 100%;
+  height: 5px;
+  border-bottom: 2px solid var(--app-border);
+  border-left: 1px solid var(--app-border);
+  border-right: 1px solid var(--app-border);
+}
+.rpe-b-zone-lbl {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--app-muted);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.rpe-b-zone.is-active .rpe-b-zone-bracket {
+  border-color: var(--app-crimson-ink);
+  background: color-mix(in srgb, var(--app-crimson) 18%, transparent);
+}
+.rpe-b-zone.is-active .rpe-b-zone-lbl {
+  color: var(--app-ink);
+  font-weight: 800;
+}
+
+/* RPE Wariant C: minimalny — sama skala i jedna linia opisu pod nią */
+.rpe-c-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.rpe-c-main {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.rpe-c-val {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--app-crimson-ink);
+  flex-shrink: 0;
+}
+.rpe-c-sep {
+  color: var(--app-faint);
+}
+.rpe-c-desc {
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.rpe-c-empty {
+  color: var(--app-muted);
+  font-size: 12.5px;
+}
+
+/* Baner ostrzeżenia „z pamięci” z ikoną */
+.recall-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: var(--app-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--app-ember) 45%, var(--app-border));
+  border-left: 3px solid var(--app-ember);
+  background: color-mix(in srgb, var(--app-ember) 10%, var(--app-surface));
+  color: var(--app-ink);
+}
+.recall-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--app-radius-xs);
+  background: color-mix(in srgb, var(--app-ember) 18%, var(--app-surface));
+  color: var(--app-ember-ink);
+  margin-top: 1px;
+}
+.recall-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.recall-title {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-ember-ink);
+}
+.recall-text {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--app-ink);
+}
+
+/* =========================================================================
+   SPARING (3 wiersze z licznikiem rund — min. 1 runda)
+   ========================================================================= */
+.sparring-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-left: 3px solid var(--app-crimson);
+  border-radius: var(--app-radius-sm);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sparring-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--app-crimson-ink);
+}
+
+.rounds-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rounds-counter .step-btn {
+  width: 44px;
+  height: 44px;
+  font-size: 19px;
+}
+
+.sparring-rows-b {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.spar-row-b {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 11px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-discipline-picker-surface);
+  transition: border-color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
+}
+.spar-row-b.is-active {
+  padding: 9px 10px;
+  border: 2px solid var(--app-crimson-ink);
+  background: color-mix(in srgb, var(--app-crimson) 12%, var(--app-discipline-picker-surface));
+}
+.spar-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.spar-row-title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.spar-row-name {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--app-ink);
+}
+.spar-row-desc {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--app-muted);
+}
+.spar-row-b.is-active .spar-row-desc { color: var(--app-ink); }
+.spar-count-val {
+  min-width: 30px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--app-muted);
+}
+.spar-row-b.is-active .spar-count-val {
+  color: var(--app-ink);
+  font-weight: 900;
+}
+.sparring-total-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--app-border-faint);
+  font-size: 12px;
+  color: var(--app-muted);
+  flex-wrap: wrap;
+}
+.sparring-total-bar strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--app-ink);
+}
+
+/* =========================================================================
+   ELEMENTY DO POPRAWY + KARTA OCENY + POLE „CO POPRAWIAŁ TRENER?” (W6 B)
+   ========================================================================= */
+.skills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.skill-chip {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+.skill-chip-face {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-discipline-picker-surface);
+  color: var(--app-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
+}
+.skill-chip:hover .tile-input:not(:checked) + .skill-chip-face { background: var(--app-elevated); }
+.skill-chip .tile-input:checked + .skill-chip-face {
+  padding: 9px 11px;
+  border: 2px solid var(--app-crimson-ink);
+  background: color-mix(in srgb, var(--app-crimson) 14%, var(--app-discipline-picker-surface));
+  font-weight: 700;
+}
+.skill-chip .tile-input:checked + .skill-chip-face .part-check {
+  border-color: var(--app-crimson);
+  background: var(--app-crimson);
+  color: var(--app-on-accent);
+}
+.skill-chip .tile-input:focus-visible + .skill-chip-face {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: 2px;
+}
+
+.focus-card {
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.focus-meta-line {
+  font-size: 11.5px;
+  color: var(--app-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+.focus-place-tag {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-ember-ink);
+}
+.focus-title {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--app-ink);
+}
+.goal-bar {
+  padding-left: 10px;
+  border-left: 2px solid var(--app-crimson-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.goal-bar span {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--app-crimson-ink);
+}
+.goal-bar p {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--app-ink);
+}
+
+/* Skala 1-5 w karcie elementu do poprawy (spójna z summary-v4) */
+.focus-scale-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.focus-seg {
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid var(--app-border);
+  background: var(--app-elevated);
+  color: var(--app-muted);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.focus-seg + .focus-seg { margin-left: -1px; }
+.focus-seg:first-child { border-radius: var(--app-radius-sm) 0 0 var(--app-radius-sm); }
+.focus-seg:last-child { border-radius: 0 var(--app-radius-sm) var(--app-radius-sm) 0; }
+.focus-seg:hover:not([aria-pressed='true']) { color: var(--app-ink); }
+.focus-seg[aria-pressed='true'] {
+  z-index: 1;
+  border-color: var(--app-crimson-ink);
+  box-shadow: inset 0 0 0 1px var(--app-crimson-ink);
+  background: color-mix(in srgb, var(--app-crimson) 18%, var(--app-surface));
+  color: var(--app-ink);
+  font-weight: 900;
+}
+.focus-caption {
+  padding-left: 8px;
+  border-left: 2px solid var(--app-border);
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--app-muted);
+}
+.focus-caption.is-on {
+  border-left-color: var(--app-crimson-ink);
+  color: var(--app-ink);
+}
+.focus-sub-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.link-btn {
+  min-height: 44px;
+  padding: 6px 4px;
+  background: transparent;
+  border: 0;
+  color: var(--app-muted);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.link-btn:hover { color: var(--app-ink); }
+.link-btn.is-accent { color: var(--app-crimson-ink); }
+.link-btn[aria-pressed='true'] {
+  color: var(--app-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* W6 B: Dedykowane pole „Co poprawiał trener?” przy elementach do poprawy */
+.coach-cue-card {
+  border: 1px solid color-mix(in srgb, var(--app-ember) 40%, var(--app-border));
+  border-left: 3px solid var(--app-ember);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.coach-cue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.coach-cue-label {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--app-ink);
+}
+.coach-cue-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--app-muted);
+}
+.coach-cue-hint svg {
+  flex-shrink: 0;
+  color: var(--app-ember-ink);
+  margin-top: 2px;
+}
+.focus-add-row {
+  display: flex;
+  justify-content: center;
+}
+
+/* =========================================================================
+   NOTATKA + PRZYCISKI AKCJI
+   ========================================================================= */
+.note-textarea {
+  display: block;
+  width: 100%;
+  min-height: 92px;
+  padding: 10px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-input);
+  color: var(--app-ink);
+  font-size: 15px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.note-textarea::placeholder {
+  color: var(--app-faint);
+  font-size: 13.5px;
+}
+.note-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--app-muted);
+}
+
+.form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--app-border-faint);
+}
+.desktop-main .form-actions {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+}
+.btn-primary {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: var(--app-radius-sm);
+  background: var(--app-grad-primary);
+  color: var(--app-on-accent);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+.btn-primary:active { transform: scale(0.985); }
+.desktop-main .btn-primary { width: auto; min-width: 210px; }
+
+.btn-ghost {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--app-radius-sm);
+  background: transparent;
+  color: var(--app-muted);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.btn-ghost:hover {
+  color: var(--app-ink);
+  background: var(--app-elevated);
+}
+.desktop-main .btn-ghost { width: auto; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+  .disc-tile:active .disc-face,
+  .kafel-option:active .kafel-face,
+  .part-tile:active .part-face,
+  .step-btn:active,
+  .btn-primary:active { transform: none !important; }
+}
+
+/* Małe ekrany przeglądarki dla ramki desktopowej */
+@media (max-width: 720px) {
+  .desktop-shell { grid-template-columns: 1fr; }
+  .desktop-sidebar { display: none; }
+  .desktop-main { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#stage">Przejdź do makiety formularza</a>
+
+<header class="lab-header" role="banner" id="labHeader"></header>
+<div class="lab-guide" id="labGuide" aria-live="polite"></div>
+
+<main class="stage" id="stage">
+  <div class="devices-layout" id="devices"></div>
+</main>
+
+<script>
+/* =========================================================================
+   DANE I ETYKIETY (zgodne z manualWorkoutLabels.ts, rpeLabels.ts,
+   sparringIntensityLabels.ts, disciplineLabels.ts oraz feedback-system.md)
+   ========================================================================= */
+const TODAY = '2026-11-28'; // sobota, 28 listopada 2026
+
+const DISCIPLINES = [
+  ['boxing', 'Boks'],
+  ['kickboxing', 'Kickboxing'],
+  ['muay_thai', 'Muay Thai'],
+  ['k1', 'K-1'],
+  ['mma_striking', 'MMA stójka'],
+];
+
+const PARTS = [
+  ['technique', 'Technika', 'walka z cieniem, technika w parach'],
+  ['pads', 'Tarcze', 'rundy na tarczach z trenerem'],
+  ['bag', 'Worek', 'rundy na worku'],
+  ['sparring', 'Sparing', 'sparing w klubie'],
+  ['conditioning', 'Kondycja', 'bieganie, skakanka, interwały'],
+  ['other', 'Inne', 'siłownia, ćwiczenia z obciążeniem'],
+];
+
+const RPE_DESC = [
+  'Odpoczynek',
+  'Bardzo, bardzo lekko',
+  'Lekko',
+  'Umiarkowanie',
+  'Dość ciężko',
+  'Ciężko',
+  'Między ciężko a bardzo ciężko',
+  'Bardzo ciężko',
+  'Między bardzo ciężko a maksymalnie',
+  'Prawie maksymalnie',
+  'Maksymalnie',
+];
+
+const RPE_ZONES = [
+  { key: 'light', label: 'lekko', min: 0, max: 2 },
+  { key: 'moderate', label: 'umiarkowanie', min: 3, max: 4 },
+  { key: 'hard', label: 'ciężko', min: 5, max: 7 },
+  { key: 'max', label: 'maksymalnie', min: 8, max: 10 },
+];
+
+const SPARRING_INTENSITIES = [
+  { key: 'light', title: 'Lekkie', desc: 'Luźna wymiana, ciosy bez siły.' },
+  { key: 'technical', title: 'Techniczne', desc: 'Kontrolowana siła, praca nad konkretnymi elementami.' },
+  { key: 'hard', title: 'Twarde', desc: 'Pełne tempo i siła, jak w walce.' },
+];
+
+const FOCUS_SKILLS = [
+  {
+    id: 'sk1',
+    name: 'Powrót do gardy',
+    criterion: 'Po każdej kombinacji obie rękawice wracają do policzków.',
+    prev: 'Ostatnio 3/5 · 21.11 · Worek',
+  },
+  {
+    id: 'sk2',
+    name: 'Niski kop po kombinacji',
+    criterion: 'Po kopnięciu wracam do stabilnej pozycji i patrzę na cel.',
+    prev: 'Ostatnio 4/5 · 24.11 · Tarcze',
+  },
+  {
+    id: 'sk3',
+    name: 'Wyjście po kombinacji',
+    criterion: 'Po trzecim ciosie schodzę z linii ataku w bok.',
+    prev: 'Ostatnio 3/5 · 19.11 · Sparing',
+  },
+];
+
+const FOCUS_SCALE = [
+  'Nie udaje się nawet w prostej próbie.',
+  'Udaje się czasem, zwykle przerywam, żeby poprawić.',
+  'Udaje się, gdy świadomie pilnuję wskazówki.',
+  'Zwykle się udaje, błąd sam łapię i poprawiam.',
+  'Udaje się bez myślenia o wskazówce.',
+];
+
+const PLACES = [
+  ['technique', 'Technika'],
+  ['pads', 'Tarcze'],
+  ['bag', 'Worek'],
+  ['sparring', 'Sparing'],
+  ['conditioning', 'Kondycja'],
+];
+
+const PREVIOUS_WORKOUT = {
+  discipline: 'kickboxing',
+  disciplineLabel: 'Kickboxing',
+  duration: 90,
+  parts: ['technique', 'pads', 'sparring'],
+  partsLabel: 'technika, tarcze, sparing',
+};
+
+/* =========================================================================
+   IKONY SVG (bez emoji)
+   ========================================================================= */
+const IC = {
+  back: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  check: '<path d="m5 12 5 5L20 7"/>',
+  alert: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+  chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+};
+const ico = (n, s = 18, sw = 2) =>
+  `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+
+/* =========================================================================
+   STAN LABU I FORMULARZA
+   ========================================================================= */
+const Q = new URLSearchParams(location.search);
+const LAB = {
+  theme: Q.get('theme') || 'dark',
+  view: Q.get('view') || 'both',       // both (390 + Desktop) | 390 | 360 | desktop
+  preset: Q.get('state') || 'filled',  // empty | filled | error | recall
+  rpe: Q.get('rpe') || 'a',            // RPE: a (wartość nad skalą) | b (strefy + opis przy słupku) | c (minimalny)
+  w5: Q.get('w5') || 'a',              // Elementy do poprawy: a (na końcu) | b (zaraz po RPE)
+  w6: Q.get('w6') || 'a',              // Notatka: a (czysta) | b (+ Co poprawiał trener? przy elementach)
+};
+
+function createPresetForm(preset) {
+  if (preset === 'empty') {
+    return {
+      date: TODAY,
+      dateMode: 'today',
+      discipline: '',
+      parts: [],
+      duration: '',
+      rpe: null,
+      sparringRounds: { light: 0, technical: 0, hard: 0 },
+      selectedSkills: [],
+      skillRatings: {},
+      skillPlaces: {},
+      skillCorrOpen: {},
+      skillCorrProblem: {},
+      skillCorrFix: {},
+      coachCue: '',
+      note: '',
+      copied: {},
+      errors: {},
+      savedMsg: '',
+      sparringAnnounce: '',
+    };
+  }
+  if (preset === 'error') {
+    return {
+      date: TODAY,
+      dateMode: 'today',
+      discipline: '',
+      parts: [],
+      duration: '',
+      rpe: null,
+      sparringRounds: { light: 0, technical: 0, hard: 0 },
+      selectedSkills: [],
+      skillRatings: {},
+      skillPlaces: {},
+      skillCorrOpen: {},
+      skillCorrProblem: {},
+      skillCorrFix: {},
+      coachCue: '',
+      note: '',
+      copied: {},
+      errors: {
+        discipline: 'Wybierz dyscyplinę.',
+        parts: 'Wybierz co najmniej jedną część treningu.',
+        duration: 'Podaj czas trwania od 1 do 480 minut.',
+        rpe: 'Oceń wysiłek całego treningu (RPE 0–10).',
+      },
+      savedMsg: '',
+      sparringAnnounce: '',
+    };
+  }
+  if (preset === 'recall') {
+    return {
+      date: '2026-11-25',
+      dateMode: 'other',
+      discipline: 'boxing',
+      parts: ['bag', 'sparring'],
+      duration: '75',
+      rpe: 6,
+      sparringRounds: { light: 0, technical: 2, hard: 4 },
+      selectedSkills: ['sk1'],
+      skillRatings: { sk1: 3 },
+      skillPlaces: { sk1: 'sparring' },
+      skillCorrOpen: {},
+      skillCorrProblem: {},
+      skillCorrFix: {},
+      coachCue: 'Przy lewym sierpowym trzymaj prawą rękawicę przy skroni — nie opuszczaj jej do klatki.',
+      note: 'Mocne rundy w ringu, w końcówce ciężko było utrzymać dystans.',
+      copied: {},
+      errors: {},
+      savedMsg: '',
+      sparringAnnounce: '',
+    };
+  }
+  // filled (domyślny)
+  return {
+    date: TODAY,
+    dateMode: 'today',
+    discipline: 'kickboxing',
+    parts: ['technique', 'pads', 'sparring'],
+    duration: '90',
+    rpe: 7,
+    sparringRounds: { light: 2, technical: 3, hard: 1 },
+    selectedSkills: ['sk1'],
+    skillRatings: { sk1: 4 },
+    skillPlaces: { sk1: 'sparring' },
+    skillCorrOpen: {},
+    skillCorrProblem: {},
+    skillCorrFix: {},
+    coachCue: 'Po prawym prostym prawa ręka wraca od razu do policzka zanim wyjdzie niski kop.',
+    note: 'Sparingi zadaniowe z Markiem — lewy prosty na wejściu dobrze otwierał niskiego kopa.',
+    copied: {},
+    errors: {},
+    savedMsg: '',
+    sparringAnnounce: '',
+  };
+}
+
+let F = createPresetForm(LAB.preset);
+
+/* =========================================================================
+   POMOCNIKI DAT I ODMIANY
+   ========================================================================= */
+function daysAgoFromIso(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return 0;
+  const a = Date.parse(`${iso}T12:00:00Z`);
+  const b = Date.parse(`${TODAY}T12:00:00Z`);
+  return Math.max(0, Math.round((b - a) / 86400000));
+}
+
+function formatShortDm(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return 'Wybierz';
+  return `${iso.slice(8, 10)}.${iso.slice(5, 7)}`;
+}
+
+function polishRounds(n) {
+  if (n === 1) return '1 runda';
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) return `${n} rundy`;
+  return `${n} rund`;
+}
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* =========================================================================
+   PRZEWODNIK WARIANTÓW
+   ========================================================================= */
+const GUIDE_INFO = {
+  rpe: {
+    t: 'RPE',
+    a: 'Duża wartość i opis słowny nad skalą 11 słupków (0–10); wybór kliknięciem, przeciągnięciem i klawiaturą.',
+    b: 'Podziałka 4 stref pod skalą (lekko · umiarkowanie · ciężko · maksymalnie) i opis przy wybranym słupku.',
+    c: 'Minimalny: sama skala 11 słupków (0–10) i jedna linia opisu bezpośrednio pod nią.',
+  },
+  w5: {
+    t: 'W5 Elementy',
+    a: 'Elementy do poprawy na końcu formularza (po Sparingu, przed Notatką — jak dziś).',
+    b: 'Elementy do poprawy wyżej, zaraz po wysiłku (RPE).',
+  },
+  w6: {
+    t: 'W6 Notatka',
+    a: 'Bez „Wcześniejszych notatek”, jedno pole z placeholderem „Np. z kim sparowałeś, co zadziałało”.',
+    b: 'Jak A + przy elementach do poprawy osobne pole „Co poprawiał trener?” wracające przed kolejnym treningiem.',
+  },
+};
+
+/* =========================================================================
+   RENDER NAGŁÓWKA LABU
+   ========================================================================= */
+function renderLabChrome() {
+  const pillGrp = (key, items, label, code, title, alt = false) => `
+    <div class="grp">
+      <span class="grp-t">${code ? `<b>${code}</b>` : ''}${title}</span>
+      <div class="pills" role="radiogroup" aria-label="${label}">
+        ${items.map(([v, txt]) => {
+          const active = String(LAB[key]) === String(v);
+          return `<button type="button" class="pill ${active ? (alt ? 'on-alt' : 'on') : ''}" role="radio" aria-checked="${active}" data-lab="${key}" data-v="${v}">${txt}</button>`;
+        }).join('')}
+      </div>
+    </div>`;
+
+  document.getElementById('labHeader').innerHTML = `
+    <div class="lab-row">
+      <div class="lab-brand">
+        <h1 class="lab-title">Trening spoza aplikacji · v3</h1>
+        <span class="lab-badge">Laboratorium designu</span>
+      </div>
+      ${pillGrp('theme', [['dark', 'Ciemny'], ['light', 'Jasny']], 'Motyw', '', 'Motyw', true)}
+      ${pillGrp('view', [['both', '390 + Desktop'], ['390', 'Telefon 390 px'], ['360', '360 px'], ['desktop', 'Desktop']], 'Widok', '', 'Widok', true)}
+      ${pillGrp('preset', [['empty', 'Pusty'], ['filled', 'Wypełniony'], ['error', 'Błąd walidacji'], ['recall', 'Sprzed 3 dni']], 'Stan formularza', '', 'Stan')}
+    </div>
+    <div class="lab-row">
+      ${pillGrp('rpe', [['a', 'A · Nad skalą'], ['b', 'B · Strefy + opis'], ['c', 'C · Minimalny']], 'Wariant RPE', 'RPE', '')}
+      ${pillGrp('w5', [['a', 'A · Na końcu'], ['b', 'B · Zaraz po RPE']], 'Pozycja elementów do poprawy', 'W5', 'Elementy')}
+      ${pillGrp('w6', [['a', 'A · Czysta notatka'], ['b', 'B · + Co poprawiał trener?']], 'Wariant notatki', 'W6', 'Notatka')}
+    </div>`;
+
+  document.getElementById('labGuide').innerHTML = ['rpe', 'w5', 'w6']
+    .map((k) => `<div><span class="k">${GUIDE_INFO[k].t} · ${LAB[k].toUpperCase()}</span>${GUIDE_INFO[k][LAB[k]]}</div>`)
+    .join('');
+}
+
+/* =========================================================================
+   SEKCJE FORMULARZA (wspólne dla 390 px i Desktop, unikalne ID na prefix)
+   ========================================================================= */
+function renderFieldError(msg, id) {
+  if (!msg) return '';
+  return `<p id="${id}" role="alert" class="field-error">${ico('alert', 15, 2.2)}<span>${esc(msg)}</span></p>`;
+}
+
+function renderDateSection(p) {
+  const err = F.errors.date;
+  const daysAgo = daysAgoFromIso(F.date);
+  const trio = [
+    { key: 'today', label: 'Dziś', sub: '28.11' },
+    { key: 'yesterday', label: 'Wczoraj', sub: '27.11' },
+    { key: 'other', label: 'Inna data', sub: F.dateMode === 'other' ? formatShortDm(F.date) : 'do 7 dni' },
+  ];
+
+  return `
+    <fieldset class="form-sec">
+      <div class="sec-head">
+        <legend class="sec-legend">Data</legend>
+        ${daysAgo >= 3 ? `<span class="rect-badge is-ember">${ico('clock', 12, 2.3)} ${daysAgo} dni temu</span>` : ''}
+      </div>
+      <div class="date-trio" role="radiogroup" aria-label="Wybierz datę treningu">
+        ${trio.map((t) => {
+          const checked = F.dateMode === t.key;
+          return `<label class="kafel-option">
+            <input type="radio" class="tile-input" name="${p}-date-mode" value="${t.key}" ${checked ? 'checked' : ''} data-act="date-mode">
+            <span class="kafel-face">
+              <span class="kafel-title">${t.label}</span>
+              <span class="kafel-sub tnum">${t.sub}</span>
+            </span>
+          </label>`;
+        }).join('')}
+      </div>
+      ${F.dateMode === 'other' ? `
+        <div class="custom-date-box">
+          <label for="${p}-date-input">Data</label>
+          <input id="${p}-date-input" type="date" class="app-input tnum" min="2026-11-21" max="${TODAY}" value="${esc(F.date)}" data-act="date-custom" ${err ? 'aria-invalid="true"' : ''}>
+        </div>` : ''}
+      ${renderFieldError(err, `${p}-err-date`)}
+    </fieldset>`;
+}
+
+function renderDisciplineSection(p) {
+  const err = F.errors.discipline;
+  return `
+    <fieldset class="form-sec ${err ? 'has-error-ring' : ''}" ${err ? `aria-invalid="true" aria-describedby="${p}-err-disc"` : ''}>
+      <div class="sec-head">
+        <legend class="sec-legend">Dyscyplina${F.copied.discipline ? '<span class="copied-tag">jak ostatnio</span>' : ''}</legend>
+      </div>
+      <div class="discipline-picker" role="radiogroup" aria-label="Dyscyplina">
+        ${DISCIPLINES.map(([k, label]) => {
+          const checked = F.discipline === k;
+          return `<label class="disc-tile is-${k}">
+            <input type="radio" class="tile-input" name="${p}-disc" value="${k}" ${checked ? 'checked' : ''} aria-label="${label}" data-act="discipline">
+            <span class="disc-face">${label}</span>
+          </label>`;
+        }).join('')}
+      </div>
+      ${renderFieldError(err, `${p}-err-disc`)}
+    </fieldset>`;
+}
+
+function renderPartsSection(p) {
+  const err = F.errors.parts;
+  const count = F.parts.length;
+  return `
+    <fieldset class="form-sec ${err ? 'has-error-ring' : ''}" ${err ? `aria-invalid="true" aria-describedby="${p}-err-parts"` : ''}>
+      <div class="sec-head">
+        <legend class="sec-legend">Co było na treningu?${F.copied.parts ? '<span class="copied-tag">jak ostatnio</span>' : ''}</legend>
+        ${count > 0 ? `<span class="rect-badge is-neutral">Wybrano: ${count}</span>` : ''}
+      </div>
+      <p class="sec-hint">Zaznacz wszystkie części treningu. Wybierz co najmniej jedną.</p>
+      <div class="parts-grid">
+        ${PARTS.map(([key, label, desc]) => {
+          const checked = F.parts.includes(key);
+          return `<label class="part-tile">
+            <input type="checkbox" class="tile-input" value="${key}" ${checked ? 'checked' : ''}
+              ${key === 'sparring' ? `aria-controls="${p}-sparring-sec" aria-expanded="${checked}"` : ''}
+              data-act="part">
+            <span class="part-face">
+              <span class="part-top">
+                <span class="part-name">${label}</span>
+                <span class="part-check" aria-hidden="true">${checked ? ico('check', 12, 3) : ''}</span>
+              </span>
+              <span class="part-desc">${desc}</span>
+            </span>
+          </label>`;
+        }).join('')}
+      </div>
+      ${renderFieldError(err, `${p}-err-parts`)}
+    </fieldset>`;
+}
+
+function renderDurationSection(p) {
+  const err = F.errors.duration;
+  const presets5 = [45, 60, 75, 90, 120];
+  const numVal = F.duration === '' ? null : Number(F.duration);
+
+  return `
+    <fieldset class="form-sec ${err ? 'has-error-ring' : ''}" ${err ? `aria-invalid="true" aria-describedby="${p}-err-dur"` : ''}>
+      <div class="sec-head">
+        <legend class="sec-legend">Czas trwania${F.copied.duration ? '<span class="copied-tag">jak ostatnio</span>' : ''}</legend>
+      </div>
+      <div class="dur-stepper-card">
+        <div class="dur-stepper-row">
+          <button type="button" class="step-btn" data-act="dur-step" data-delta="-5" aria-label="Zmniejsz czas o 5 minut" ${numVal !== null && numVal <= 5 ? 'disabled' : ''}>−5</button>
+          <div class="dur-readout">
+            <div class="dur-big-wrap">
+              <input id="${p}-dur-num" type="number" min="1" max="480" step="1" inputmode="numeric"
+                class="dur-big-input tnum" placeholder="—" aria-label="Czas trwania w minutach"
+                value="${esc(F.duration)}" data-act="dur-input" ${err ? 'aria-invalid="true"' : ''}>
+              <span class="dur-unit" aria-hidden="true">min</span>
+            </div>
+            <span class="dur-step-hint">Cały trening z rozgrzewką · krok co 5 min</span>
+          </div>
+          <button type="button" class="step-btn" data-act="dur-step" data-delta="5" aria-label="Zwiększ czas o 5 minut" ${numVal !== null && numVal >= 480 ? 'disabled' : ''}>+5</button>
+        </div>
+        <div class="dur-presets-5" role="group" aria-label="Szybki wybór minut">
+          ${presets5.map((m) => {
+            const on = String(F.duration) === String(m);
+            return `<button type="button" class="dur-preset-btn tnum" aria-pressed="${on}" data-act="dur-preset" data-v="${m}">${m}<small>min</small></button>`;
+          }).join('')}
+        </div>
+      </div>
+      ${renderFieldError(err, `${p}-err-dur`)}
+    </fieldset>`;
+}
+
+function renderRpeSection(p) {
+  const err = F.errors.rpe;
+  const daysAgo = daysAgoFromIso(F.date);
+  const val = F.rpe;
+  const desc = val === null ? 'Nie wybrano poziomu wysiłku' : RPE_DESC[val];
+  const valueText = val === null ? 'Nie wybrano RPE' : `${val} z 10 · ${desc}`;
+  const rpePct = val === null ? 50 : ((val + 0.5) / 11) * 100;
+
+  const bars = Array.from({ length: 11 }, (_, n) => {
+    const h = 42 + Math.round((n / 10) * 58); // 42% -> 100%
+    const mix = 24 + n * 7;
+    const isFilled = val !== null && n < val;
+    const isCurrent = val === n;
+    return `<span class="rpe-bar ${isCurrent ? 'is-current' : isFilled ? 'is-filled' : ''}"
+      style="--bar-h:${h}%;--bar-mix:${mix}%" aria-hidden="true">${n}</span>`;
+  }).join('');
+
+  const sliderHtml = `
+    <div class="rpe-slider" role="slider" tabindex="0"
+      aria-label="RPE od 0 do 10" aria-valuemin="0" aria-valuemax="10"
+      aria-valuenow="${val ?? 0}" aria-valuetext="${esc(valueText)}"
+      aria-describedby="${p}-rpe-desc" aria-orientation="horizontal"
+      data-act="rpe-slider" data-rpe-prefix="${p}">
+      ${bars}
+    </div>`;
+
+  let cardInner = '';
+  if (LAB.rpe === 'a') {
+    cardInner = `
+      <div class="rpe-a-head" aria-live="polite" aria-atomic="true">
+        <div class="rpe-a-num-wrap tnum" aria-hidden="true">
+          <span class="rpe-a-num ${val === null ? 'is-empty' : ''}">${val ?? '—'}</span>
+          <span class="rpe-a-of">/10</span>
+        </div>
+        <span class="rpe-a-rule ${val !== null ? 'is-active' : ''}" aria-hidden="true"></span>
+        <div class="rpe-a-copy">
+          <span id="${p}-rpe-desc" class="rpe-a-desc ${val === null ? 'is-empty' : ''}">${esc(desc)}</span>
+          <span class="rpe-a-sub">${val === null ? 'Wybierz słupek od 0 do 10' : 'Dotknij lub przeciągnij słupek'}</span>
+        </div>
+      </div>
+      <div class="rpe-track-wrap">
+        ${sliderHtml}
+        <div class="rpe-anchors" aria-hidden="true">
+          <span>0 · odpoczynek</span>
+          <span>10 · maksymalnie</span>
+        </div>
+      </div>`;
+  } else if (LAB.rpe === 'b') {
+    cardInner = `
+      <div class="rpe-b-wrap">
+        <div class="rpe-b-callout-area" aria-live="polite" aria-atomic="true">
+          ${val !== null ? `
+            <div class="rpe-b-rail">
+              <div class="rpe-b-tag" style="--rpe-pct:${rpePct.toFixed(3)}%">
+                <span class="rpe-b-tag-num tnum" aria-hidden="true">${val}</span>
+                <span id="${p}-rpe-desc" class="rpe-b-tag-text">${esc(desc)}</span>
+              </div>
+            </div>
+            <div class="rpe-b-stem-row" aria-hidden="true">
+              <span class="rpe-b-stem" style="--rpe-pct:${rpePct.toFixed(3)}%"></span>
+            </div>` : `
+            <div id="${p}-rpe-desc" class="rpe-b-empty">Dotknij lub przeciągnij słupek (0–10)</div>`}
+        </div>
+        ${sliderHtml}
+        <div class="rpe-b-zones" aria-hidden="true">
+          ${RPE_ZONES.map((z) => {
+            const active = val !== null && val >= z.min && val <= z.max;
+            return `<div class="rpe-b-zone ${active ? 'is-active' : ''}">
+              <span class="rpe-b-zone-bracket"></span>
+              <span class="rpe-b-zone-lbl">${z.label}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  } else {
+    cardInner = `
+      ${sliderHtml}
+      <div class="rpe-c-line" aria-live="polite" aria-atomic="true">
+        ${val !== null ? `
+          <span class="rpe-c-main">
+            <strong class="rpe-c-val tnum">${val}/10</strong>
+            <span class="rpe-c-sep" aria-hidden="true">·</span>
+            <span id="${p}-rpe-desc" class="rpe-c-desc">${esc(desc)}</span>
+          </span>` : `
+          <span id="${p}-rpe-desc" class="rpe-c-empty">Dotknij lub przeciągnij słupek (0–10)</span>`}
+      </div>`;
+  }
+
+  return `
+    <fieldset class="form-sec ${err ? 'has-error-ring' : ''}" ${err ? `aria-invalid="true" aria-describedby="${p}-err-rpe"` : ''}>
+      <div class="sec-head">
+        <legend class="sec-legend">Wysiłek (RPE)</legend>
+        ${err
+          ? `<span class="rect-badge is-error">Wymagane</span>`
+          : `<span class="sec-meta">Skala 0–10</span>`}
+      </div>
+      <p class="sec-hint">Oceń cały trening — od rozgrzewki do końca, nie tylko ostatnią rundę.</p>
+
+      <div class="rpe-card is-var-${LAB.rpe}">
+        ${cardInner}
+      </div>
+
+      ${daysAgo >= 3 ? `
+        <div class="recall-banner" role="note">
+          <span class="recall-icon">${ico('clock', 17, 2.2)}</span>
+          <div class="recall-body">
+            <span class="recall-title">Ocena z pamięci · ${daysAgo} dni po treningu</span>
+            <p class="recall-text">Ten trening był ${daysAgo} dni temu. RPE dostanie znaczek „z pamięci”, bo ocena po kilku dniach jest mniej dokładna.</p>
+          </div>
+        </div>` : ''}
+
+      ${renderFieldError(err, `${p}-err-rpe`)}
+    </fieldset>`;
+}
+
+function renderSparringSection(p) {
+  if (!F.parts.includes('sparring')) return '';
+  const err = F.errors.sparring;
+  const counts = F.sparringRounds;
+  const total = counts.light + counts.technical + counts.hard;
+  const breakdown = [];
+  if (counts.light > 0) breakdown.push(`${counts.light} lekk.`);
+  if (counts.technical > 0) breakdown.push(`${counts.technical} tech.`);
+  if (counts.hard > 0) breakdown.push(`${counts.hard} tward.`);
+
+  return `
+    <section id="${p}-sparring-sec" class="form-sec" aria-label="Szczegóły sparingu">
+      <div class="sparring-card ${err ? 'has-error-ring' : ''}">
+        <div class="sec-head">
+          <span class="sparring-eyebrow">${ico('shield', 14, 2.2)} Sparing · rundy według intensywności</span>
+          ${total > 0
+            ? `<span class="rect-badge is-rpe tnum">${polishRounds(total)}</span>`
+            : err
+              ? `<span class="rect-badge is-error">Min. 1 runda</span>`
+              : `<span class="rect-badge is-neutral">Min. 1 runda</span>`}
+        </div>
+
+        <div class="sparring-rows-b">
+          ${SPARRING_INTENSITIES.map((item) => {
+            const c = counts[item.key] || 0;
+            const active = c > 0;
+            return `<div class="spar-row-b ${active ? 'is-active' : ''}">
+              <div class="spar-row-info">
+                <div class="spar-row-title-line">
+                  <span class="spar-row-name">${item.title}</span>
+                  ${active ? `<span class="rect-badge is-ember tnum">${polishRounds(c)}</span>` : ''}
+                </div>
+                <p class="spar-row-desc">${item.desc}</p>
+              </div>
+              <div class="rounds-counter" role="group" aria-label="Rundy ${item.title.toLowerCase()}">
+                <button type="button" class="step-btn" data-act="spar-b-step" data-k="${item.key}" data-delta="-1" aria-label="Odejmij rundę: ${item.title}" ${c <= 0 ? 'disabled' : ''}>−</button>
+                <span class="spar-count-val tnum" aria-live="polite">${c}</span>
+                <button type="button" class="step-btn" data-act="spar-b-step" data-k="${item.key}" data-delta="1" aria-label="Dodaj rundę: ${item.title}" ${c >= 50 ? 'disabled' : ''}>+</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+
+        <div class="sparring-total-bar">
+          ${total > 0
+            ? `<span>Łącznie: <strong class="tnum">${polishRounds(total)}</strong></span><span class="tnum">${breakdown.join(' · ')}</span>`
+            : `<span>Dodaj co najmniej 1 rundę przy rodzaju sparingu, który robiłeś.</span>`}
+        </div>
+        ${renderFieldError(err, `${p}-err-spar`)}
+      </div>
+    </section>`;
+}
+
+function renderFocusSection(p) {
+  const showPlaceSelect = F.parts.length !== 1 || F.parts.includes('other') || F.parts.includes('conditioning');
+  return `
+    <section class="form-sec" aria-labelledby="${p}-focus-h">
+      <div class="sec-head">
+        <h3 id="${p}-focus-h" class="sec-legend">Elementy do poprawy</h3>
+        <span class="sec-meta">Opcjonalnie · maks. 3</span>
+      </div>
+      <p class="sec-hint">Oceń elementy, nad którymi pracowałeś na tych zajęciach.</p>
+
+      <div class="skills-list">
+        ${FOCUS_SKILLS.map((sk) => {
+          const checked = F.selectedSkills.includes(sk.id);
+          const disabled = !checked && F.selectedSkills.length >= 3;
+          return `<label class="skill-chip">
+            <input type="checkbox" class="tile-input" value="${sk.id}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''} data-act="skill-toggle">
+            <span class="skill-chip-face">
+              <span>${esc(sk.name)}</span>
+              <span class="part-check" aria-hidden="true">${checked ? ico('check', 12, 3) : ''}</span>
+            </span>
+          </label>`;
+        }).join('')}
+      </div>
+
+      ${F.selectedSkills.map((skId) => {
+        const sk = FOCUS_SKILLS.find((x) => x.id === skId);
+        if (!sk) return '';
+        const rating = F.skillRatings[skId] ?? null;
+        const place = F.skillPlaces[skId] ?? (F.parts.length === 1 && !['other', 'conditioning'].includes(F.parts[0]) ? F.parts[0] : '');
+        const placeLabel = (PLACES.find(([k]) => k === place) || ['', 'Wybierz miejsce'])[1];
+        const corrOpen = !!F.skillCorrOpen[skId];
+
+        return `<article class="focus-card" aria-label="Ocena: ${esc(sk.name)}">
+          <div>
+            <div class="focus-meta-line">
+              <span class="focus-place-tag">${esc(placeLabel)}</span>
+              <span>·</span>
+              <span>${esc(sk.prev)}</span>
+            </div>
+            <h4 class="focus-title" style="margin-top:3px">${esc(sk.name)}</h4>
+          </div>
+
+          <div class="goal-bar">
+            <span>Cel</span>
+            <p>${esc(sk.criterion)}</p>
+          </div>
+
+          ${showPlaceSelect ? `
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <label for="${p}-place-${skId}" style="font-size:12px;font-weight:600;color:var(--app-ink)">Gdzie ćwiczyłeś?</label>
+              <select id="${p}-place-${skId}" class="app-input" data-act="skill-place" data-sk="${skId}">
+                <option value="">Wybierz miejsce</option>
+                ${PLACES.map(([pk, pl]) => `<option value="${pk}" ${place === pk ? 'selected' : ''}>${pl}</option>`).join('')}
+              </select>
+            </div>` : ''}
+
+          <fieldset style="display:flex;flex-direction:column;gap:8px">
+            <legend style="font-family:var(--font-display);font-size:13px;font-weight:800;color:var(--app-ink)">Jak dobrze ci wychodziło?</legend>
+            <div class="focus-scale-bar" role="group" aria-label="Skala 1 do 5: ${esc(sk.name)}">
+              ${[1, 2, 3, 4, 5].map((n) => `
+                <button type="button" class="focus-seg tnum" aria-pressed="${rating === n}" data-act="skill-rate" data-sk="${skId}" data-v="${n}">${n}</button>
+              `).join('')}
+            </div>
+            <p class="focus-caption ${rating ? 'is-on' : ''}">
+              ${rating === 'unable'
+                ? 'Wybrano: <strong>Nie umiem ocenić</strong> (nie wchodzi do średniej).'
+                : typeof rating === 'number'
+                  ? `<strong>Poziom ${rating}:</strong> ${FOCUS_SCALE[rating - 1]}`
+                  : 'Wybierz stopień opanowania 1–5.'}
+            </p>
+            <div class="focus-sub-actions">
+              <button type="button" class="link-btn" aria-pressed="${rating === 'unable'}" data-act="skill-rate" data-sk="${skId}" data-v="unable">Nie umiem ocenić</button>
+              ${rating !== null ? `<button type="button" class="link-btn is-accent" data-act="skill-rate" data-sk="${skId}" data-v="clear">Wyczyść ocenę</button>` : ''}
+            </div>
+          </fieldset>
+
+          ${LAB.w6 === 'a' ? `
+            <div style="border-top:1px solid var(--app-border-faint);padding-top:6px">
+              <button type="button" class="link-btn is-accent" aria-expanded="${corrOpen}" data-act="skill-corr-toggle" data-sk="${skId}">
+                ${ico('plus', 15, 2.2)} ${corrOpen ? 'Ukryj notatkę: błąd i wskazówka' : 'Dodaj notatkę: błąd i wskazówka'}
+              </button>
+              ${corrOpen ? `
+                <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+                  <label style="font-size:12px;font-weight:600;color:var(--app-ink)">Błąd
+                    <input type="text" class="app-input" style="margin-top:4px" placeholder="np. po uniku robię krok w tył"
+                      value="${esc(F.skillCorrProblem[skId] || '')}" data-act="skill-corr-problem" data-sk="${skId}">
+                  </label>
+                  <label style="font-size:12px;font-weight:600;color:var(--app-ink)">Wskazówka
+                    <input type="text" class="app-input" style="margin-top:4px" placeholder="np. kontra z miejsca, ciężar na przedniej nodze"
+                      value="${esc(F.skillCorrFix[skId] || '')}" data-act="skill-corr-fix" data-sk="${skId}">
+                  </label>
+                </div>` : ''}
+            </div>` : ''}
+        </article>`;
+      }).join('')}
+
+      ${LAB.w6 === 'b' ? `
+        <div class="coach-cue-card">
+          <div class="coach-cue-head">
+            <label for="${p}-coach-cue" class="coach-cue-label">Co poprawiał trener?</label>
+            <span class="rect-badge is-ember">${ico('repeat', 12, 2.3)} Wraca na następnym treningu</span>
+          </div>
+          <textarea id="${p}-coach-cue" class="note-textarea" style="min-height:76px" maxlength="300"
+            placeholder="Np. opuszczasz prawą rękę przy niskim kopnięciu — trzymaj rękawicę przy policzku"
+            data-act="coach-cue">${esc(F.coachCue)}</textarea>
+          <p class="coach-cue-hint">
+            ${ico('repeat', 14, 2.2)}
+            <span>Ta korekta wróci przed następnym treningiem, żebyś pamiętał, czego pilnować.</span>
+          </p>
+        </div>` : ''}
+
+      <div class="focus-add-row">
+        <button type="button" class="btn-secondary" data-act="add-skill-demo">
+          ${ico('plus', 15, 2.4)} Dodaj nowy element
+        </button>
+      </div>
+    </section>`;
+}
+
+function renderNoteSection(p) {
+  const len = F.note.length;
+  return `
+    <section class="form-sec" aria-labelledby="${p}-note-lbl">
+      <div class="sec-head">
+        <label id="${p}-note-lbl" for="${p}-note" class="sec-legend">Notatka do treningu</label>
+        <span class="sec-meta">Opcjonalnie</span>
+      </div>
+      <textarea id="${p}-note" class="note-textarea" rows="3" maxlength="1000"
+        placeholder="Np. z kim sparowałeś, co zadziałało"
+        data-act="note">${esc(F.note)}</textarea>
+      <div class="note-foot">
+        <span>Widoczne tylko w Twoim dzienniku</span>
+        <span class="tnum" data-note-count="${p}">${len} / 1000</span>
+      </div>
+    </section>`;
+}
+
+function renderFormContent(p) {
+  const errCount = Object.keys(F.errors).length;
+  const focusHtml = renderFocusSection(p);
+  const sparringHtml = renderSparringSection(p);
+
+  return `
+    <div class="app-screen">
+      <header class="top-app-bar">
+        <button type="button" class="top-bar-btn" aria-label="Wstecz">${ico('back', 22, 2.2)}</button>
+        <h2 class="top-bar-title">Trening spoza aplikacji</h2>
+        <span aria-hidden="true"></span>
+      </header>
+
+      ${F.savedMsg ? `
+        <div class="save-toast" role="status">
+          <div class="save-toast-left">
+            ${ico('check', 18, 2.6)}
+            <div><strong>Zapisano</strong> · ${esc(F.savedMsg)}</div>
+          </div>
+          <span class="rect-badge is-neutral">W dzienniku</span>
+        </div>` : ''}
+
+      ${errCount > 0 ? `
+        <div class="alert-banner" role="alert">
+          ${ico('alert', 18, 2.2)}
+          <div>
+            <strong>Uzupełnij wymagane pola (${errCount})</strong>
+            Popraw zaznaczone miejsca poniżej, aby zapisać trening.
+          </div>
+        </div>` : ''}
+
+      ${LAB.preset === 'empty' && !F.discipline && F.parts.length === 0 ? `
+        <div class="prev-banner">
+          <div class="prev-copy">
+            <span class="prev-kicker">Jak ostatnio</span>
+            <span class="prev-summary">${PREVIOUS_WORKOUT.disciplineLabel} · ${PREVIOUS_WORKOUT.duration} min · ${PREVIOUS_WORKOUT.partsLabel}</span>
+          </div>
+          <button type="button" class="btn-secondary" data-act="use-previous">Użyj</button>
+        </div>` : ''}
+
+      <form class="form-stack" data-form="${p}" novalidate>
+        ${renderDateSection(p)}
+        ${renderDisciplineSection(p)}
+        ${renderPartsSection(p)}
+        ${renderDurationSection(p)}
+        ${renderRpeSection(p)}
+        <p class="sr-only" role="status">${esc(F.sparringAnnounce)}</p>
+        ${LAB.w5 === 'b' ? `${focusHtml}${sparringHtml}` : `${sparringHtml}${focusHtml}`}
+        ${renderNoteSection(p)}
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Zapisz trening</button>
+          <button type="button" class="btn-ghost" data-act="reset-preset">Anuluj</button>
+        </div>
+      </form>
+    </div>`;
+}
+
+/* =========================================================================
+   RAMKI URZĄDZEŃ (1. Telefon 390 px, 2. Desktop)
+   ========================================================================= */
+function renderStatusBar() {
+  return `
+    <div class="phone-status-bar" aria-hidden="true">
+      <span class="tnum">21:19</span>
+      <div class="phone-status-icons">
+        <svg width="15" height="11" viewBox="0 0 17 11" fill="currentColor"><path d="M1 9h2V2H1v7zm4 0h2V0H5v9zm4 0h2V4H9v5zm4 0h2V6h-2v3z"/></svg>
+        <svg width="22" height="11" viewBox="0 0 25 12" fill="currentColor"><rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="3" width="13" height="6" rx="1.5"/><path d="M23 4.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+    </div>`;
+}
+
+function renderPhoneFrame(width) {
+  const presetLabel = { empty: 'Pusty', filled: 'Wypełniony', error: 'Błąd walidacji', recall: 'Sprzed 3 dni' }[LAB.preset];
+  return `
+    <section class="device-col" aria-label="Podgląd telefon ${width} px">
+      <div class="device-meta">
+        <div class="device-meta-left">
+          <span class="device-badge is-primary">1 · Telefon ${width} px</span>
+          <span class="device-desc">${presetLabel} · urządzenie główne</span>
+        </div>
+      </div>
+      <article class="phone-device ${width === 360 ? 'is-360' : ''}" aria-label="Ekran Trening spoza aplikacji — telefon ${width} px">
+        <div class="phone-notch" aria-hidden="true"></div>
+        ${renderStatusBar()}
+        ${renderFormContent('p')}
+      </article>
+    </section>`;
+}
+
+function renderDesktopFrame() {
+  const presetLabel = { empty: 'Pusty', filled: 'Wypełniony', error: 'Błąd walidacji', recall: 'Sprzed 3 dni' }[LAB.preset];
+  return `
+    <section class="device-col" aria-label="Podgląd desktop">
+      <div class="device-meta">
+        <div class="device-meta-left">
+          <span class="device-badge">2 · Desktop 860 px</span>
+          <span class="device-desc">${presetLabel} · boczna nawigacja + kolumna 576 px</span>
+        </div>
+      </div>
+      <article class="desktop-device" aria-label="Ekran Trening spoza aplikacji — desktop">
+        <div class="desktop-chrome" aria-hidden="true">
+          <div class="desktop-dots"><span></span><span></span><span></span></div>
+          <div class="desktop-url">app.combattraining.pl / workouts / manual</div>
+          <span>Desktop</span>
+        </div>
+        <div class="desktop-shell">
+          <aside class="desktop-sidebar" aria-label="Nawigacja główna">
+            <div class="sidebar-brand">Combat Log</div>
+            <button type="button" class="sidebar-link">${ico('home', 17, 2)}<span>Start</span></button>
+            <button type="button" class="sidebar-link">${ico('cal', 17, 2)}<span>Plan</span></button>
+            <button type="button" class="sidebar-link is-active" aria-current="page">${ico('list', 17, 2)}<span>Historia</span></button>
+            <button type="button" class="sidebar-link">${ico('chart', 17, 2)}<span>Postęp</span></button>
+            <button type="button" class="sidebar-link">${ico('user', 17, 2)}<span>Profil</span></button>
+          </aside>
+          <div class="desktop-main">
+            ${renderFormContent('d')}
+          </div>
+        </div>
+      </article>
+    </section>`;
+}
+
+function renderAll(preserveFocus = true) {
+  let focusKey = null;
+  let selStart = null;
+  let selEnd = null;
+  if (preserveFocus && document.activeElement) {
+    const el = document.activeElement;
+    if (el.dataset && el.dataset.lab) focusKey = `lab|${el.dataset.lab}|${el.dataset.v}`;
+    else if (el.id) {
+      focusKey = `id|${el.id}`;
+      if (typeof el.selectionStart === 'number') {
+        selStart = el.selectionStart;
+        selEnd = el.selectionEnd;
+      }
+    }
+  }
+
+  document.documentElement.dataset.theme = LAB.theme;
+  renderLabChrome();
+
+  const wrap = document.getElementById('devices');
+  if (LAB.view === '390') wrap.innerHTML = renderPhoneFrame(390);
+  else if (LAB.view === '360') wrap.innerHTML = renderPhoneFrame(360);
+  else if (LAB.view === 'desktop') wrap.innerHTML = renderDesktopFrame();
+  else wrap.innerHTML = renderPhoneFrame(390) + renderDesktopFrame();
+
+  if (focusKey) {
+    let target = null;
+    if (focusKey.startsWith('lab|')) {
+      const [, k, v] = focusKey.split('|');
+      target = document.querySelector(`[data-lab="${k}"][data-v="${v}"]`);
+    } else if (focusKey.startsWith('id|')) {
+      target = document.getElementById(focusKey.slice(3));
+    }
+    if (target) {
+      target.focus({ preventScroll: true });
+      if (selStart !== null && typeof target.setSelectionRange === 'function') {
+        try { target.setSelectionRange(selStart, selEnd); } catch (_) {}
+      }
+    }
+  }
+}
+
+/* =========================================================================
+   WALIDACJA FORMULARZA (interaktywna przy kliknięciu „Zapisz trening”)
+   ========================================================================= */
+function validateForm() {
+  const errors = {};
+  if (!F.date || daysAgoFromIso(F.date) > 7) errors.date = 'Data może być najwyżej 7 dni wstecz.';
+  if (!F.discipline) errors.discipline = 'Wybierz dyscyplinę.';
+  if (F.parts.length === 0) errors.parts = 'Wybierz co najmniej jedną część treningu.';
+  const dur = Number(F.duration);
+  if (!String(F.duration).trim() || !Number.isInteger(dur) || dur < 1 || dur > 480) {
+    errors.duration = 'Podaj czas trwania od 1 do 480 minut.';
+  }
+  if (F.rpe === null || F.rpe < 0 || F.rpe > 10) {
+    errors.rpe = 'Oceń wysiłek całego treningu (RPE 0–10).';
+  }
+  if (F.parts.includes('sparring')) {
+    const sum = F.sparringRounds.light + F.sparringRounds.technical + F.sparringRounds.hard;
+    if (sum < 1) errors.sparring = 'Dodaj co najmniej 1 rundę sparingu albo odznacz „Sparing”.';
+  }
+  return errors;
+}
+
+/* =========================================================================
+   ZDARZENIA: LAB + INTERAKTYWNY FORMULARZ + SUWAK RPE (mysz/dotyk/klawiatura)
+   ========================================================================= */
+document.addEventListener('click', (e) => {
+  const labBtn = e.target.closest('[data-lab]');
+  if (labBtn) {
+    const k = labBtn.dataset.lab;
+    const v = labBtn.dataset.v;
+    if (k === 'theme') {
+      document.documentElement.setAttribute('data-theme-changing', '');
+      LAB.theme = v;
+      renderAll();
+      requestAnimationFrame(() => document.documentElement.removeAttribute('data-theme-changing'));
+      return;
+    }
+    LAB[k] = v;
+    if (k === 'preset') {
+      F = createPresetForm(v);
+    }
+    renderAll();
+    return;
+  }
+
+  const actBtn = e.target.closest('[data-act]');
+  if (!actBtn) return;
+  const act = actBtn.dataset.act;
+
+  if (act === 'use-previous') {
+    F.discipline = PREVIOUS_WORKOUT.discipline;
+    F.parts = [...PREVIOUS_WORKOUT.parts];
+    F.duration = String(PREVIOUS_WORKOUT.duration);
+    F.copied = { discipline: true, parts: true, duration: true };
+    F.errors = {};
+    F.savedMsg = '';
+    F.sparringAnnounce = 'Otwarto szczegóły sparingu.';
+    renderAll(false);
+    return;
+  }
+
+  if (act === 'dur-step') {
+    const delta = Number(actBtn.dataset.delta);
+    const cur = F.duration === '' ? (delta > 0 ? 55 : 65) : Number(F.duration);
+    const next = Math.min(480, Math.max(5, Math.round((cur + delta) / 5) * 5));
+    F.duration = String(next);
+    delete F.errors.duration;
+    delete F.copied.duration;
+    F.savedMsg = '';
+    renderAll(false);
+    return;
+  }
+
+  if (act === 'dur-preset') {
+    F.duration = actBtn.dataset.v;
+    delete F.errors.duration;
+    delete F.copied.duration;
+    F.savedMsg = '';
+    renderAll(false);
+    return;
+  }
+
+  if (act === 'spar-b-step') {
+    const key = actBtn.dataset.k;
+    const delta = Number(actBtn.dataset.delta);
+    const cur = F.sparringRounds[key] || 0;
+    F.sparringRounds[key] = Math.min(50, Math.max(0, cur + delta));
+    delete F.errors.sparring;
+    F.savedMsg = '';
+    renderAll(false);
+    return;
+  }
+
+  if (act === 'skill-rate') {
+    const sk = actBtn.dataset.sk;
+    const v = actBtn.dataset.v;
+    F.skillRatings[sk] = v === 'clear' ? null : v === 'unable' ? 'unable' : Number(v);
+    F.savedMsg = '';
+    renderAll(false);
+    return;
+  }
+
+  if (act === 'skill-corr-toggle') {
+    const sk = actBtn.dataset.sk;
+    F.skillCorrOpen[sk] = !F.skillCorrOpen[sk];
+    renderAll(false);
+    return;
+  }
+
+  if (act === 'add-skill-demo') {
+    const nextSkill = FOCUS_SKILLS.find((s) => !F.selectedSkills.includes(s.id));
+    if (nextSkill && F.selectedSkills.length < 3) {
+      F.selectedSkills.push(nextSkill.id);
+      renderAll(false);
+    }
+    return;
+  }
+
+  if (act === 'reset-preset') {
+    F = createPresetForm(LAB.preset);
+    renderAll(false);
+    return;
+  }
+});
+
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  const act = el.dataset && el.dataset.act;
+  if (!act) return;
+
+  if (act === 'date-mode') {
+    F.dateMode = el.value;
+    if (el.value === 'today') F.date = TODAY;
+    else if (el.value === 'yesterday') F.date = '2026-11-27';
+    else if (F.date === TODAY || F.date === '2026-11-27') F.date = '2026-11-25';
+    delete F.errors.date;
+    F.savedMsg = '';
+    renderAll(false);
+    return;
+  }
+
+  if (act === 'date-custom') {
+    F.date = el.value;
+    if (F.date === TODAY) F.dateMode = 'today';
+    else if (F.date === '2026-11-27') F.dateMode = 'yesterday';
+    else F.dateMode = 'other';
+    delete F.errors.date;
+    F.savedMsg = '';
+    renderAll(false);
+    return;
+  }
+
+  if (act === 'discipline') {
+    F.discipline = el.value;
+    delete F.errors.discipline;
+    delete F.copied.discipline;
+    F.savedMsg = '';
+    renderAll(false);
+    return;
+  }
+
+  if (act === 'part') {
+    const val = el.value;
+    if (el.checked) {
+      if (!F.parts.includes(val)) F.parts.push(val);
+      if (val === 'sparring') F.sparringAnnounce = 'Otwarto szczegóły sparingu.';
+    } else {
+      F.parts = F.parts.filter((x) => x !== val);
+      if (val === 'sparring') {
+        F.sparringRounds = { light: 0, technical: 0, hard: 0 };
+        delete F.errors.sparring;
+        F.sparringAnnounce = 'Usunięto szczegóły sparingu.';
+      }
+    }
+    delete F.errors.parts;
+    delete F.copied.parts;
+    F.savedMsg = '';
+    renderAll(false);
+    return;
+  }
+
+  if (act === 'skill-toggle') {
+    const id = el.value;
+    if (el.checked) {
+      if (!F.selectedSkills.includes(id) && F.selectedSkills.length < 3) F.selectedSkills.push(id);
+    } else {
+      F.selectedSkills = F.selectedSkills.filter((x) => x !== id);
+    }
+    F.savedMsg = '';
+    renderAll(false);
+    return;
+  }
+
+  if (act === 'skill-place') {
+    F.skillPlaces[el.dataset.sk] = el.value;
+    renderAll(false);
+    return;
+  }
+});
+
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  const act = el.dataset && el.dataset.act;
+  if (!act) return;
+
+  if (act === 'dur-input') {
+    F.duration = el.value;
+    delete F.errors.duration;
+    delete F.copied.duration;
+    F.savedMsg = '';
+    document.querySelectorAll('[data-act="dur-input"]').forEach((node) => {
+      if (node !== el) node.value = el.value;
+    });
+    document.querySelectorAll('[data-act="dur-preset"]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.v === String(F.duration)));
+    });
+  } else if (act === 'note') {
+    F.note = el.value;
+    document.querySelectorAll('[data-act="note"]').forEach((node) => {
+      if (node !== el) node.value = el.value;
+    });
+    document.querySelectorAll('[data-note-count]').forEach((node) => {
+      node.textContent = `${F.note.length} / 1000`;
+    });
+  } else if (act === 'coach-cue') {
+    F.coachCue = el.value;
+    document.querySelectorAll('[data-act="coach-cue"]').forEach((node) => {
+      if (node !== el) node.value = el.value;
+    });
+  } else if (act === 'skill-corr-problem') {
+    F.skillCorrProblem[el.dataset.sk] = el.value;
+    document.querySelectorAll(`[data-act="skill-corr-problem"][data-sk="${el.dataset.sk}"]`).forEach((node) => {
+      if (node !== el) node.value = el.value;
+    });
+  } else if (act === 'skill-corr-fix') {
+    F.skillCorrFix[el.dataset.sk] = el.value;
+    document.querySelectorAll(`[data-act="skill-corr-fix"][data-sk="${el.dataset.sk}"]`).forEach((node) => {
+      if (node !== el) node.value = el.value;
+    });
+  }
+});
+
+document.addEventListener('submit', (e) => {
+  const form = e.target.closest('form[data-form]');
+  if (!form) return;
+  e.preventDefault();
+  const errs = validateForm();
+  F.errors = errs;
+  if (Object.keys(errs).length === 0) {
+    const dLabel = (DISCIPLINES.find(([k]) => k === F.discipline) || ['', ''])[1];
+    F.savedMsg = `${dLabel}, ${F.duration} min, RPE ${F.rpe}${daysAgoFromIso(F.date) >= 3 ? ' (z pamięci)' : ''}.`;
+  } else {
+    F.savedMsg = '';
+  }
+  renderAll(false);
+});
+
+/* Interaktywny suwak RPE 0–10 (wskaźnik + klawiatura) */
+function pickRpeFromPointer(slider, clientX) {
+  const rect = slider.getBoundingClientRect();
+  const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+  const next = Math.min(10, Math.max(0, Math.floor(ratio * 11)));
+  if (F.rpe !== next) {
+    F.rpe = next;
+    delete F.errors.rpe;
+    F.savedMsg = '';
+    renderAll(false);
+  }
+}
+
+let activeRpePrefix = null;
+document.addEventListener('pointerdown', (e) => {
+  const slider = e.target.closest('[data-act="rpe-slider"]');
+  if (!slider || e.button !== 0) return;
+  e.preventDefault();
+  const prefix = slider.dataset.rpePrefix;
+  activeRpePrefix = prefix;
+  pickRpeFromPointer(slider, e.clientX);
+  const current = document.querySelector(`[data-act="rpe-slider"][data-rpe-prefix="${prefix}"]`);
+  if (current) current.focus({ preventScroll: true });
+});
+document.addEventListener('pointermove', (e) => {
+  if (!activeRpePrefix) return;
+  const current = document.querySelector(`[data-act="rpe-slider"][data-rpe-prefix="${activeRpePrefix}"]`);
+  if (current) pickRpeFromPointer(current, e.clientX);
+});
+document.addEventListener('pointerup', () => { activeRpePrefix = null; });
+document.addEventListener('pointercancel', () => { activeRpePrefix = null; });
+
+document.addEventListener('keydown', (e) => {
+  const slider = e.target.closest('[data-act="rpe-slider"]');
+  if (!slider) return;
+  const prefix = slider.dataset.rpePrefix;
+  let next = null;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = F.rpe === null ? 5 : Math.min(10, F.rpe + 1);
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = F.rpe === null ? 5 : Math.max(0, F.rpe - 1);
+  else if (e.key === 'Home') next = 0;
+  else if (e.key === 'End') next = 10;
+  if (next !== null) {
+    e.preventDefault();
+    F.rpe = next;
+    delete F.errors.rpe;
+    F.savedMsg = '';
+    renderAll(false);
+    const refocus = document.querySelector(`[data-act="rpe-slider"][data-rpe-prefix="${prefix}"]`);
+    if (refocus) refocus.focus({ preventScroll: true });
+  }
+});
+
+renderAll(false);
+</script>
+</body>
+</html>
