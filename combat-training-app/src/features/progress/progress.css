@@ -11,10 +11,15 @@
 }
 
 .progress-summary-plan { display: flex; flex: 1.3; flex-direction: column; padding: 12px 12px 10px; }
-.progress-summary-side { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 6px; }
+.progress-summary-side { display: grid; flex: 1; min-width: 0; grid-template-rows: repeat(2, 1fr); gap: 6px; }
 .progress-summary-mini { display: flex; flex: 1 1 0; align-items: center; gap: 3px; padding: 6px 10px 9px; }
 .progress-summary-mini dt { order: 1; font-size: 11px; color: var(--app-muted); }
 .progress-summary-mini dd { font: 800 16px var(--font-display); font-variant-numeric: tabular-nums; }
+.progress-summary-rounds { display: grid; align-content: center; gap: 1px; }
+.progress-summary-rounds dt { order: 0; }
+.progress-summary-rounds dd > span,
+.progress-summary-rounds small { display: block; }
+.progress-summary-rounds small { font: 400 11px var(--font-sans); color: var(--app-muted); }
 
 .progress-summary-plan::before,
 .progress-summary-mini::after {

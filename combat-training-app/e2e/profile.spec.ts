@@ -12,7 +12,7 @@ const statistics = (page: Page) => page.getByRole('region', { name: 'Statystyki'
 const history = (page: Page) => page.getByRole('region', { name: 'Lista pomiarów', exact: true })
 const withdrawal = (page: Page) => page.getByRole('dialog', { name: 'Wycofać zgodę?', exact: true })
 const first = workoutSession({ id: 'profile-plan', status: 'partial', workoutDate: '2026-10-17', category: 'bag', durationSeconds: 1800.25,
-  sparring: [{ blockId: 'one', intensity: 'technical', rounds: 3 }] })
+  sparring: [{ blockId: 'one', intensity: 'hard', rounds: 3 }] })
 const manual: ManualWorkoutSession = { id: 'profile-manual', source: 'manual', status: 'completed', disciplineKey: 'boxing',
   category: 'sparring', workoutDate: '2026-11-12', timezone: 'Pacific/Honolulu', durationSeconds: 900,
   workSeconds: null, sparringSeconds: null, completion: null, note: null, rpe: 5, rpeRecordedAt: instant,
@@ -87,10 +87,10 @@ for (const theme of ['dark', 'light'] as const) {
     await accessible(page); await capture(page, info, 'profile-no-consent', theme)
 
     for (const entry of [first, manual, quick, old]) await app.seedSession(entry)
-    await expect(statistics(page)).toContainText('co najmniej 9')
-    await expect(statistics(page)).toContainText('(w 1 treningu liczba rund nieznana)')
+    await expect(statistics(page)).toContainText('co najmniej 9 · 3 twarde')
+    await expect(statistics(page)).toContainText('W 1 treningu liczba rund nieznana.')
     await expect(statistics(page)).toContainText('od 16.10.2026')
-    await expect(statistics(page).getByRole('definition')).toHaveText(['4', '1 h 16 min', 'co najmniej 9(w 1 treningu liczba rund nieznana)', '51 min', '15 min'])
+    await expect(statistics(page).getByRole('definition')).toHaveText(['4', '1 h 16 min', /co najmniej 9 · 3 twarde/, '51 min', '15 min'])
     await expect(statistics(page)).toContainText('17.10.2026–13.11.2026')
     await expect(statistics(page)).toContainText('Suma1 h 6 min')
     await statistics(page).evaluate((element) => element.scrollIntoView({ block: 'start' }))
@@ -147,7 +147,7 @@ for (const theme of ['dark', 'light'] as const) {
     await expect.poll(() => app.readBodyWeights()).toEqual([])
     await expect.poll(() => app.readProfile()).toMatchObject({ healthDataConsent: null, weightClassLabel: null })
     await expandProfileSection(page, 'Statystyki')
-    await expect(statistics(page)).toContainText('co najmniej 9')
+    await expect(statistics(page)).toContainText('co najmniej 9 · 3 twarde')
   })
 }
 

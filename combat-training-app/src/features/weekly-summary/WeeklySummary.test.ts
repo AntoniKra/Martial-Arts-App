@@ -12,14 +12,15 @@ const weekStart = '2026-11-09'
 const entry = workoutSession({ workoutDate: weekStart, durationSeconds: 30.4, workSeconds: 0, sparringSeconds: 0 })
 const timed = (id: string, workoutDate: string, minutes: number, rpe: number | null) =>
   workoutSession({ id, workoutDate, durationSeconds: minutes * 60, workoutPlanNameSnapshot: `Plan ${id}`, rpe })
-let data: Pick<WorkoutData, 'sessions' | 'retrySessions' | 'currentWeek'>
+let data: Pick<WorkoutData, 'sessions' | 'retrySessions' | 'currentWeek' | 'profile' | 'wellbeing'>
 const render = () => renderToStaticMarkup(createElement(WeeklySummary, { weekStart }))
 const row = (html: string, label: string) => html.match(new RegExp(`<dt[^>]*>${label}</dt><dd[^>]*>([^<]*)</dd>`))?.[1]
 const details = (html: string) => html.slice(html.indexOf('class="disclosure-card'))
 
 beforeEach(() => {
-  data = { sessions: { status: 'ready', complete: true, items: [entry], pendingIds: new Set(),
-    hasPendingWrites: false, fromCache: false, invalidDocumentIds: [] }, retrySessions: vi.fn(), currentWeek: weekStart }
+  const ready = { status: 'ready' as const, complete: true, items: [], pendingIds: new Set<string>(),
+    hasPendingWrites: false, fromCache: false, invalidDocumentIds: [] }
+  data = { sessions: { ...ready, items: [entry] }, profile: ready, wellbeing: ready, retrySessions: vi.fn(), currentWeek: weekStart }
   useWorkoutData.mockImplementation(() => data)
 })
 
@@ -142,24 +143,25 @@ describe('WeeklySummary typical week comparison', () => {
 })
 
 describe('WeeklySummary sparring intensity', () => {
-  it('shows hard rounds below sparring time, with separate intensity and round coverage', () => {
+  it('shows total and hard rounds below sparring time, with intensity and round coverage', () => {
     data.sessions.items = [
       { ...entry, sparring: [{ blockId: 'hard', intensity: 'hard', rounds: 3 }, { blockId: 'unknown', intensity: null, rounds: 2 }] },
       { ...entry, id: 'missing-rounds', sparring: [{ blockId: 'no-rounds', intensity: 'hard', rounds: null }] },
       { ...entry, id: 'no-sparring' },
     ]
     const html = render()
-    expect(row(html, 'Twarde rundy sparingu')).toBe('3')
+    expect(row(html, 'Rundy sparingu')).toBe('co najmniej 5 · co najmniej 3 twarde')
     expect(html).toContain('Intensywność znana w 1 z 2 treningów ze sparingiem')
-    expect(html).toContain('Twardy sparing bez liczby rund w 1 treningu. Rund bez podanej liczby nie doliczamy.')
-    expect(html.indexOf('Czas sparingu')).toBeLessThan(html.indexOf('Twarde rundy sparingu'))
-    expect(html.indexOf('Twarde rundy sparingu')).toBeLessThan(html.indexOf('Zarejestrowane obciążenie'))
+    expect(html).toContain('W 1 treningu liczba rund nieznana.')
+    expect(html).toContain('Twardy sparing bez liczby rund w 1 treningu.')
+    expect(html.indexOf('Czas sparingu')).toBeLessThan(html.indexOf('Rundy sparingu'))
+    expect(html.indexOf('Rundy sparingu')).toBeLessThan(html.indexOf('Zarejestrowane obciążenie'))
   })
 
   it('shows zero without coverage warnings for no sparring or fully known technical sparring', () => {
     for (const sparring of [[], [{ blockId: 'block', intensity: 'technical' as const, rounds: 3 }]]) {
       data.sessions.items = [{ ...entry, sparring }]
-      expect(row(render(), 'Twarde rundy sparingu')).toBe('0')
+      expect(row(render(), 'Rundy sparingu')).toBe(`${sparring[0]?.rounds ?? 0} · 0 twardych`)
       expect(render()).not.toContain('Intensywność znana')
       expect(render()).not.toContain('Twardy sparing bez liczby rund')
     }

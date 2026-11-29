@@ -161,12 +161,16 @@ Tydzień od poniedziałku do niedzieli, według dnia treningu. Pokazujemy:
 - liczbę treningów;
 - czas treningu, pracy i sparingu;
 - sumę obciążenia, obok czas i RPE;
-- liczbę twardych rund;
+- liczbę wszystkich rund i rund twardych, wspólnie formatowaną w Postępie, podsumowaniu tygodnia i statystykach Profilu. Przy brakujących liczbach zapis wskazuje znaną dolną granicę albo brak danych;
 - **pokrycie danych**, np. „RPE w 4 z 5 treningów” oraz liczba wpisów ze znanym czasem pracy i sparingu;
-- wdrożone porównanie liczb w tabeli „Ten tydzień” i „Zwykle”: liczba treningów, czas treningu i obciążenie obok średniej z 3 poprzednich tygodni; bez słownej oceny i arbitralnego progu „więcej niż zwykle”, dopiero gdy historia sięga początku tego okresu;
+- porównanie liczb w tabeli „Ten tydzień” i „Zwykle”: liczba treningów, czas treningu i obciążenie obok średniej z 3 poprzednich tygodni, gdy historia sięga początku tego okresu;
 - wdrożony wykres ostatnich 12 tygodni: liczba treningów lub minuty czasu treningu (ADR 0011), bez obciążenia.
 
 Nie pokazujemy: ACWR, monotonii i strain Fostera, wyniku 0–100, prognoz.
+
+„Na tle Twojej normy” pod liczbami wyświetla opis obciążenia względem tej samej średniej co kafel „Obciążenie treningowe” w Postępie. Różnica do ±15% włącznie oznacza „Jak zwykle”. Poza tym zakresem pojawia się kierunek i procent zaokrąglony do całości. Porównanie wymaga pełnych ocen RPE. Jeżeli typowe obciążenie to zero, procent można podać tylko wtedy, gdy obciążenie wybranego tygodnia też wynosi zero.
+
+Po zgodzie na samopoczucie sekcja porównuje każdy wpis tygodnia z normą sprzed dnia wpisu. Pola z co najmniej dwoma gorszymi dniami mają wspólny wiersz z licznikami w skali 7 dni. Pozostałe pola z porównywalnymi wpisami trafiają do wiersza „Jak zwykle”. Bez porównywalnych wpisów sekcja pokazuje samo obciążenie.
 
 ## Kierunki rozwoju
 

@@ -38,7 +38,7 @@ describe('calculateWeeklySummary', () => {
     expect(totals).toEqual({
       workoutCount: 4, completedCount: 3, partialCount: 1, durationSeconds: 90.4 + 60.4 + 60 + 90.4,
       work: { seconds: 140, knownCount: 3 }, sparring: { seconds: 10, knownCount: 3 }, rpeCount: 3,
-      sparringIntensity: { hardRounds: 0, workoutCount: 0, intensityKnownCount: 0, hardRoundsUnknownCount: 0 },
+      sparringIntensity: { rounds: 0, roundsUnknownCount: 0, hardRounds: 0, workoutCount: 0, intensityKnownCount: 0, hardRoundsUnknownCount: 0 },
       load: { units: 7 * 90.4 / 60, durationSeconds: 60 + 60.4 + 90.4, knownCount: 3 },
     })
     expect(sessionLoads.map(({ session, load }) => [session.id, load])).toEqual([
@@ -76,7 +76,7 @@ describe('calculateWeeklySummary', () => {
     expect(calculateWeeklySummary(monday, [])).toEqual({
       workoutCount: 0, completedCount: 0, partialCount: 0, durationSeconds: 0,
       work: { seconds: null, knownCount: 0 }, sparring: { seconds: null, knownCount: 0 }, rpeCount: 0,
-      sparringIntensity: { hardRounds: 0, workoutCount: 0, intensityKnownCount: 0, hardRoundsUnknownCount: 0 },
+      sparringIntensity: { rounds: 0, roundsUnknownCount: 0, hardRounds: 0, workoutCount: 0, intensityKnownCount: 0, hardRoundsUnknownCount: 0 },
       load: { units: null, durationSeconds: null, knownCount: 0 }, sessionLoads: [],
     })
   })
@@ -104,7 +104,7 @@ describe('weekly sparring intensity', () => {
       manual({ id: 'outside', workoutDate: '2027-01-04', sparring: [{ blockId: null, intensity: 'hard', rounds: 20 }] }),
     ]
     expect(calculateWeeklySummary(monday, entries).sparringIntensity).toEqual({
-      hardRounds: 9, workoutCount: 4, intensityKnownCount: 4, hardRoundsUnknownCount: 0,
+      rounds: 16, roundsUnknownCount: 0, hardRounds: 9, workoutCount: 4, intensityKnownCount: 4, hardRoundsUnknownCount: 0,
     })
   })
 
@@ -120,7 +120,7 @@ describe('weekly sparring intensity', () => {
     ]
     const before = structuredClone(entries)
     expect(calculateWeeklySummary(monday, entries).sparringIntensity).toEqual({
-      hardRounds: 4, workoutCount: 4, intensityKnownCount: 2, hardRoundsUnknownCount: 2,
+      rounds: 11, roundsUnknownCount: 2, hardRounds: 4, workoutCount: 4, intensityKnownCount: 2, hardRoundsUnknownCount: 2,
     })
     expect(entries).toEqual(before)
   })
@@ -129,9 +129,9 @@ describe('weekly sparring intensity', () => {
     expect(calculateWeeklySummary(monday, [
       { ...plan(), sparring: [{ blockId: 'zero', intensity: 'hard', rounds: 0 }] },
       manual({ sparring: [{ blockId: null, intensity: 'technical', rounds: null }] }),
-    ]).sparringIntensity).toEqual({ hardRounds: 0, workoutCount: 1, intensityKnownCount: 1, hardRoundsUnknownCount: 0 })
+    ]).sparringIntensity).toEqual({ rounds: 0, roundsUnknownCount: 1, hardRounds: 0, workoutCount: 1, intensityKnownCount: 1, hardRoundsUnknownCount: 0 })
     expect(calculateWeeklySummary(monday, [{ ...quick, sparring: [{ blockId: null, intensity: null, rounds: 3 }] }]).sparringIntensity)
-      .toEqual({ hardRounds: 0, workoutCount: 1, intensityKnownCount: 0, hardRoundsUnknownCount: 0 })
+      .toEqual({ rounds: 3, roundsUnknownCount: 0, hardRounds: 0, workoutCount: 1, intensityKnownCount: 0, hardRoundsUnknownCount: 0 })
   })
 
   it('excludes skipped sparring workouts and ignores skipped blocks when checking intensity coverage', () => {
@@ -146,11 +146,11 @@ describe('weekly sparring intensity', () => {
     const summary = calculateWeeklySummary(monday, entries)
     expect(summary.workoutCount).toBe(2)
     expect(summary.sparringIntensity).toEqual({
-      hardRounds: 1, workoutCount: 1, intensityKnownCount: 1, hardRoundsUnknownCount: 0,
+      rounds: 1, roundsUnknownCount: 0, hardRounds: 1, workoutCount: 1, intensityKnownCount: 1, hardRoundsUnknownCount: 0,
     })
     expect(entries).toEqual(before)
     expect(calculateWeeklySummary(monday, [entries[0]]).sparringIntensity).toEqual({
-      hardRounds: 0, workoutCount: 0, intensityKnownCount: 0, hardRoundsUnknownCount: 0,
+      rounds: 0, roundsUnknownCount: 0, hardRounds: 0, workoutCount: 0, intensityKnownCount: 0, hardRoundsUnknownCount: 0,
     })
   })
 })

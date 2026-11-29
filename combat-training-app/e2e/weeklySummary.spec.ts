@@ -3,12 +3,16 @@ import { mkdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import type { Page, TestInfo } from '@playwright/test'
-import { test, expect, openProfile } from './fixtures'
+import { test, expect, openProfile, expandProfileSection } from './fixtures'
 import { createVerifiedAccount, signIn } from './authEmulator'
 import { selectRpe } from './rpeSlider'
 import { block, continuousExercise, workoutPlan } from '../src/test/workoutBuilders'
 import { sessionStep, workoutSession } from '../src/test/workoutSessionBuilders'
 import type { ManualWorkoutSession, QuickTimerWorkoutSession } from '../src/domain/workout-session/workoutSession.types'
+import { shiftCalendarDate } from '../src/domain/week-plan/weekCalendar'
+import { WELLBEING_QUESTIONS_VERSION } from '../src/domain/wellbeing/wellbeing'
+import { wellbeingLabels } from '../src/features/wellbeing/wellbeingLabels'
+import { manualWorkoutSession } from '../src/test/manualWorkoutBuilder'
 
 const weekStart = '2026-11-09', instant = '2026-11-10T10:00:00.000Z'
 const plan = { ...workoutPlan([block('bag', [continuousExercise('one', 60)], 'bag')]), id: 'weekly-bag', nameSnapshot: 'Worek tygodnia' }
@@ -27,7 +31,7 @@ const phoneViewports = [{ width: 360, height: 800 }, { width: 390, height: 844 }
 const summary = (page: Page) => page.getByRole('region', { name: 'Podsumowanie treningów', exact: true })
 // Sparring intensity has its own scenario in sparringIntensity.spec.ts.
 const totals = (page: Page) => summary(page).locator(':scope > dl > div')
-  .filter({ hasNot: page.locator('dt', { hasText: /^Twarde rundy sparingu$/ }) }).getByRole('definition')
+  .filter({ hasNot: page.locator('dt', { hasText: /^Rundy sparingu$/ }) }).getByRole('definition')
 const loadDetails = (page: Page) => summary(page).getByRole('list', { name: 'Szczegóły obciążenia', exact: true }).getByRole('listitem')
 
 async function checkLayout(page: Page) {
@@ -55,6 +59,81 @@ async function capture(page: Page, info: TestInfo, name: string, viewport: typeo
 }
 
 test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date(instant)) })
+
+test('shows the same load comparison in Progress and the week, with wellbeing gated by consent', { tag: '@weekly-norm' }, async ({ app, page }, info) => {
+  await page.clock.setFixedTime(new Date('2026-11-15T12:00:00Z'))
+  await app.open('/progress')
+  const current = manualWorkoutSession({ id: 'norm-current', workoutDate: weekStart, durationSeconds: 131 * 60, rpe: 1,
+    category: 'sparring', parts: ['sparring'], sparring: [{ blockId: null, intensity: 'hard', rounds: 4 }] })
+  await app.seedSession(current)
+  await app.seedSession({ ...current, id: 'norm-technical', rpe: 0, durationSeconds: 30 * 60,
+    sparring: [{ blockId: null, intensity: 'technical', rounds: 8 }] })
+  for (const [index, minutes] of [70, 100, 130].entries()) {
+    const date = shiftCalendarDate(weekStart, -21 + index * 7)
+    await app.seedSession(manualWorkoutSession({ id: date, workoutDate: date, durationSeconds: minutes * 60, rpe: 1 }))
+  }
+  for (let offset = -28; offset <= 2; offset++) {
+    const date = shiftCalendarDate(weekStart, offset)
+    await app.seedWellbeing({ date, questionsVersion: WELLBEING_QUESTIONS_VERSION, note: null,
+      createdAt: `${date}T09:00:00.000Z`, updatedAt: `${date}T09:00:00.000Z`,
+      sleep: offset >= 0 ? 1 : 4, soreness: offset >= 1 ? 2 : 4, energy: 4, stress: 4 })
+  }
+  const progressLoad = page.getByRole('button', { name: /^Obciążenie treningowe/ })
+  await expect(progressLoad).toContainText('↑ Więcej niż zwykle +31%')
+  const tile = page.getByRole('region', { name: 'Ten tydzień w liczbach' })
+  await expect(tile.getByText('12', { exact: true })).toBeVisible()
+  await expect(tile.getByText('w tym 4 twarde', { exact: true })).toBeVisible()
+
+  const norm = page.getByRole('region', { name: 'Na tle Twojej normy', exact: true })
+  const weeklyLoad = norm.getByText('Obciążenie', { exact: true }).locator('..')
+  const openWeek = async () => {
+    await app.open(`/progress/week/${weekStart}`)
+    await page.getByRole('button', { name: /^Podsumowanie tygodnia/ }).click()
+    await expect(weeklyLoad.getByText('↑ Więcej niż zwykle +31%', { exact: true })).toBeVisible()
+    await expect(summary(page).getByText('12 · 4 twarde', { exact: true })).toBeVisible()
+  }
+  const screenshot = async (state: 'bez-zgody' | 'ze-zgoda') => {
+    if (info.project.name !== 'phone') return
+    await page.setViewportSize(phoneViewports[1])
+    for (const theme of ['dark', 'light'] as const) {
+      await app.setTheme(theme)
+      await checkLayout(page)
+      if (process.env.CAPTURE_WEEKLY_NORM_SCREENSHOTS !== '1' || info.repeatEachIndex !== 0) continue
+      const folder = path.resolve('docs/screenshots/weekly-norm')
+      await mkdir(folder, { recursive: true })
+      await page.evaluate(() => document.fonts.ready)
+      await summary(page).evaluate((section) => section.scrollIntoView({ block: 'start' }))
+      await page.screenshot({ path: path.join(folder, `${state}-${theme}-390x844.png`) })
+    }
+  }
+
+  await openWeek()
+  await expect(norm).toContainText('Zwykle = Twoje 3 poprzednie tygodnie. To opis, nie porada.')
+  await expect(norm.getByText(/↓ Gorzej|w Twojej normie/)).toHaveCount(0)
+  await screenshot('bez-zgody')
+
+  await app.open('/profile')
+  await expandProfileSection(page, wellbeingLabels.title)
+  await page.getByRole('link', { name: wellbeingLabels.enable, exact: true }).click()
+  await page.getByRole('switch', { name: wellbeingLabels.adult, exact: true }).check()
+  await page.getByRole('switch', { name: wellbeingLabels.agree, exact: true }).check()
+  await page.getByRole('button', { name: wellbeingLabels.enable, exact: true }).click()
+  await expect(page).toHaveURL('/profile')
+  await expect.poll(async () => (await app.readProfile())?.wellbeingConsent?.adultConfirmed).toBe(true)
+
+  await openWeek()
+  await expect(norm.getByText('↓ Gorzej Sen gorszy niż zwykle w 3 z 7 dni, bolesność w 2 z 7.', { exact: true })).toBeVisible()
+  await expect(norm.getByText('= Jak zwykle · Energia i stres w Twojej normie.', { exact: true })).toBeVisible()
+  await expect(norm).toContainText('Zwykle = Twoje 3 poprzednie tygodnie i Twoja norma samopoczucia. To opis, nie porada.')
+  await screenshot('ze-zgoda')
+
+  await app.seedSession({ ...current, durationSeconds: 100 * 60 })
+  await expect(weeklyLoad.getByText('= Jak zwykle', { exact: true })).toBeVisible()
+  await app.seedSession({ ...current, durationSeconds: 59 * 60 })
+  await expect(weeklyLoad.getByText('↓ Mniej niż zwykle −41%', { exact: true })).toBeVisible()
+  await app.open('/progress')
+  await expect(progressLoad).toContainText('↓ Mniej niż zwykle −41%')
+})
 
 test('summarizes all sources with recorded load, follows live edits and week selection, and retains the collapsed week summary', async ({ app, page }, info) => {
   await app.open('/workouts'); await app.seedPlan(plan)

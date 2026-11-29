@@ -1,5 +1,6 @@
 import { shiftCalendarDate } from '@/domain/week-plan/weekCalendar'
 import type { WorkoutSession } from '@/domain/workout-session/workoutSession.types'
+import { summarizeSparring, type SparringSummary } from '@/domain/workout-session/sparringSummary'
 
 export interface RecordedTime {
   seconds: number | null
@@ -16,13 +17,6 @@ export interface RecordedLoad {
 export interface WeeklySessionLoad {
   session: WorkoutSession
   load: number | null
-}
-
-export interface SparringSummary {
-  hardRounds: number
-  workoutCount: number
-  intensityKnownCount: number
-  hardRoundsUnknownCount: number
 }
 
 export interface WeeklySummary {
@@ -71,18 +65,6 @@ function sumRecordedLoad(sessionLoads: readonly WeeklySessionLoad[]): RecordedLo
 
 function newestFirst(left: WorkoutSession, right: WorkoutSession): number {
   return right.workoutDate.localeCompare(left.workoutDate) || (left.id < right.id ? -1 : left.id > right.id ? 1 : 0)
-}
-
-function summarizeSparring(sessions: readonly WorkoutSession[]): SparringSummary {
-  const withSparring = sessions.map((session) => session.sparring.filter((entry) => entry.rounds === null || entry.rounds >= 1))
-    .filter((entries) => entries.length > 0)
-  return {
-    hardRounds: withSparring.reduce((total, entries) => total + entries.reduce((rounds, entry) =>
-      rounds + (entry.intensity === 'hard' ? entry.rounds ?? 0 : 0), 0), 0),
-    workoutCount: withSparring.length,
-    intensityKnownCount: withSparring.filter((entries) => entries.every((entry) => entry.intensity !== null)).length,
-    hardRoundsUnknownCount: withSparring.filter((entries) => entries.some((entry) => entry.intensity === 'hard' && entry.rounds === null)).length,
-  }
 }
 
 /** Uses the saved calendar day; goals and timestamps do not affect journal totals. */

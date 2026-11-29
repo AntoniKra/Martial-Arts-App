@@ -19,9 +19,14 @@ test('aligns the weekly tiles at both phone widths in both themes', async ({ app
   await expect(summary.getByText('W 1 treningu liczba rund nieznana.', { exact: true })).toBeVisible()
   await app.seedWeekPlan({ weekStart, items: [], schedule: [], targetCount: 3, createdAt: instant, updatedAt: instant, editedAfterWeekEnd: false })
   await expect(progress).toHaveAttribute('aria-valuetext', '1 z 3')
-  const cards = ['Plan tygodnia', 'minut', 'rund sparingu'].map((label) =>
+  const cards = ['Plan tygodnia', 'minut', 'Rundy sparingu'].map((label) =>
     summary.getByRole('term').filter({ hasText: new RegExp(`^${label}$`, 'i') }).locator('..'))
-  await expect(cards[2].getByRole('definition')).toHaveText('?')
+  const rounds = cards[2].getByRole('definition')
+  await expect(rounds.getByText('Brak danych', { exact: true })).toBeVisible()
+  await app.seedSession(manualWorkoutSession({ id: 'known-rounds', workoutDate: weekStart, category: 'sparring', parts: ['sparring'],
+    sparring: [{ blockId: null, intensity: 'hard', rounds: 4 }] }))
+  await expect(rounds.getByText('co najmniej 4', { exact: true })).toBeVisible()
+  await expect(rounds.getByText('w tym 4 twarde', { exact: true })).toBeVisible()
   const viewport = page.viewportSize()!
   for (const width of info.project.name === 'phone' ? [360, 390] : [viewport.width]) {
     await page.setViewportSize({ ...viewport, width })
@@ -98,6 +103,7 @@ test('shows only an open note from an active skill and keeps the More rows expan
   await app.seedFocusSkill({ ...skill, openCorrection: null })
   await expect(note).toHaveCount(0)
   const more = page.getByRole('region', { name: 'Więcej', exact: true })
+  await expect(more.getByRole('button', { name: /^Obciążenie treningowe/ })).toContainText('Za mało danych do porównania')
   const sparring = more.getByRole('button', { name: /^Sparing .*4 tyg/ })
   await expect(sparring).toHaveAttribute('aria-expanded', 'false')
   await sparring.click()
