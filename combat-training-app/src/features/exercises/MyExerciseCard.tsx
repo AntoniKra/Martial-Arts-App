@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { workoutDataLabels } from '@/application/workoutDataLabels'
 import { DisciplineBadge } from '@/components/domain/DisciplineBadge'
 import type { PersonalExercise } from '@/domain/exercise/exercise'
+import { MIN_EXERCISE_RATINGS_FOR_AVERAGE, type ExerciseRatingSummary } from '@/domain/exercise/exerciseRatingSummary'
 import { exerciseLabels as labels } from './exerciseLabels'
 import { formatMyExerciseParameters } from './myExerciseList'
 
@@ -12,8 +13,30 @@ interface ExerciseAction {
   danger?: boolean
 }
 
-export function MyExerciseCard({ exercise, actions, disabled, pending, referenced }: {
+const averageFormat = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const ratingBarHeights = ['h-1', 'h-1.5', 'h-2', 'h-2.5', 'h-3'] as const
+
+function ExerciseRatingLine({ average, count, latestRating }: ExerciseRatingSummary) {
+  if (average === null) return <p className="text-xs text-muted tabular-nums">
+    {labels.insufficientRatings(count, MIN_EXERCISE_RATINGS_FOR_AVERAGE)}
+  </p>
+
+  const filledBars = Math.round(average)
+  return <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-muted tabular-nums">
+    <span className="inline-flex items-baseline gap-2">
+      <span aria-hidden="true" className="inline-flex items-end gap-0.5">
+        {ratingBarHeights.map((height, index) => <span key={height}
+          className={`w-1 ${height} ${index < filledBars ? 'bg-crimson' : 'bg-bd'}`} />)}
+      </span>
+      <strong className="font-display text-sm text-ink">{averageFormat.format(average)}</strong>
+    </span>
+    <span>{labels.ratingSummary(count, latestRating)}</span>
+  </p>
+}
+
+export function MyExerciseCard({ exercise, actions, disabled, pending, referenced, ratingSummary }: {
   exercise: PersonalExercise; actions: readonly ExerciseAction[]; disabled: boolean; pending: boolean; referenced: boolean
+  ratingSummary?: ExerciseRatingSummary
 }) {
   const [open, setOpen] = useState(false)
   const menuId = useId()
@@ -90,6 +113,7 @@ export function MyExerciseCard({ exercise, actions, disabled, pending, reference
       </span>
       <span className="tabular-nums">{formatMyExerciseParameters(exercise.defaultConfiguration)}</span>
     </div>
+    {ratingSummary && <ExerciseRatingLine {...ratingSummary} />}
     {pending && <p role="status" className="text-sm text-muted">{workoutDataLabels.pending}</p>}
     {referenced && <p className="text-sm text-muted">{labels.referenced}</p>}
   </li>

@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import type { Page, TestInfo } from '@playwright/test'
+import { sessionStep, workoutSession } from '../src/test/workoutSessionBuilders'
 import { expect, setExerciseValue, test } from './fixtures'
 
 const exerciseName = 'Żółw → lewy sierp'
@@ -35,6 +36,73 @@ async function capture(page: Page, info: TestInfo, name: string) {
   await page.screenshot({ path: file, fullPage: true })
   await info.attach(name, { path: file, contentType: 'image/png' })
 }
+
+test('shows the average of optional workout ratings on the matching personal exercise card', async ({ app, page }, info) => {
+  await app.open('/exercises')
+  const otherName = 'Uniki z zejściem z linii'
+  for (const name of [exerciseName, otherName]) {
+    await page.getByRole('button', { name: 'Nowe ćwiczenie', exact: true }).click()
+    await page.getByRole('textbox', { name: 'Nazwa ćwiczenia', exact: true }).fill(name)
+    await page.getByRole('button', { name: 'Zapisz ćwiczenie', exact: true }).click()
+    await expect(exerciseMenu(page, name)).toBeVisible()
+  }
+  await expect.poll(async () => (await app.readExercises()).length).toBe(2)
+  const exercises = await app.readExercises()
+  const rows = page.getByRole('list', { name: 'Moje ćwiczenia', exact: true }).getByRole('listitem')
+  const card = (name: string) => rows.filter({ has: page.getByRole('heading', { name, exact: true }) })
+  const average = () => card(exerciseName).getByText(/średnio ·/)
+  const threshold = (name: string, count: number) => card(name).getByText(`Za mało ocen do średniej (${count} z 3)`, { exact: true })
+  await expect(card(exerciseName).getByText(/średnio ·|Za mało ocen/)).toHaveCount(0)
+
+  function entry(day: number, rating: number | null, name = exerciseName) {
+    const workoutDate = `2026-11-${day}`
+    const step = sessionStep({ combinationId: exercises.find((exercise) => exercise.namePl === name)?.id,
+      nameSnapshot: 'Dawna nazwa ćwiczenia' })
+    return workoutSession({ id: `rating-${name === exerciseName ? 'main' : 'other'}-${day}`, workoutDate,
+      startedAt: `${workoutDate}T10:00:00.000Z`, completedAt: `${workoutDate}T10:01:00.000Z`, stepResults: [step],
+      exerciseRatings: rating === null ? [] : [{ workoutItemId: step.workoutItemId, nameSnapshot: step.nameSnapshot,
+        blockType: step.blockType, rating }] })
+  }
+
+  await app.seedSession(entry(10, 3))
+  await expect(threshold(exerciseName, 1)).toBeVisible()
+  const third = entry(12, null)
+  await app.seedSession(third)
+  await app.seedSession(entry(11, 4))
+  await expect(threshold(exerciseName, 2)).toBeVisible()
+  await expect(average()).toHaveCount(0)
+
+  await app.open(`/workout-sessions/${third.id}/feedback`)
+  await page.getByRole('button', { name: /Pozostałe ćwiczenia/ }).click()
+  await page.getByRole('radio', { name: /^4 / }).check()
+  await page.getByRole('button', { name: 'Zapisz oceny', exact: true }).click()
+  await expect(page).toHaveURL(/\/progress\?tab=history$/)
+  await expect.poll(async () => (await app.readSessions()).find((session) => session.id === third.id))
+    .toMatchObject({ exerciseRatings: [{ rating: 4 }] })
+  await app.open('/exercises')
+  await expect(average()).toHaveText('średnio · 3 oceny · ostatnio 4')
+  await expect(card(exerciseName).getByText('3,7', { exact: true })).toBeVisible()
+  await expect(threshold(exerciseName, 2)).toHaveCount(0)
+  await expect(card(otherName).getByText(/średnio ·|Za mało ocen/)).toHaveCount(0)
+
+  for (const entryToSeed of [entry(13, 3), entry(14, 5), entry(15, 4), entry(14, 3, otherName), entry(15, 4, otherName)]) {
+    await app.seedSession(entryToSeed)
+  }
+  await expect(average()).toHaveText('średnio · 6 ocen · ostatnio 4')
+  await expect(card(exerciseName).getByText('3,8', { exact: true })).toBeVisible()
+  await expect(threshold(otherName, 2)).toBeVisible()
+  const bars = card(exerciseName).locator('p').filter({ hasText: /średnio ·/ }).locator('[aria-hidden="true"] > span')
+  await expect(bars).toHaveCount(5)
+  await expect(bars.and(page.locator('.bg-crimson'))).toHaveCount(4)
+  for (const theme of ['dark', 'light'] as const) {
+    await app.setTheme(theme)
+    await accessible(page)
+    if (process.env.MY_EXERCISES_SCREENSHOTS && info.project.name === 'phone' && info.repeatEachIndex === 0) {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await capture(page, info, `exercise-rating-average-${theme}`)
+    }
+  }
+})
 
 test('reuses a personal exercise across two rated plans, keeps one focus trend and preserves history after editing and archiving', async ({ app, page }, info) => {
   test.setTimeout(90_000)
