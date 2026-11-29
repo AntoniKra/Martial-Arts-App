@@ -8,6 +8,7 @@ import {
 import { setLogLevel } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { personalExercise } from '../src/test/exerciseBuilders'
+import { MAX_MANUAL_SPARRING_ROUNDS } from '../src/domain/workout-session/workoutSessionLimits'
 
 const ownerId = 'athlete-one'
 const documentId = '21a507bc-7f90-4b9f-a890-2ba3a53ee67a'
@@ -617,6 +618,38 @@ describe.each(['plan', 'quickTimer'] as const)('%s timed session', (source) => {
 describe('manual session', () => {
   const path = `users/${ownerId}/workoutSessions/${documentId}`
   const multi = () => ({ ...workoutSession('manual'), schemaVersion: 2, category: 'mixed', parts: ['technique', 'pads', 'sparring'] })
+  const light = { blockId: null, intensity: 'light', rounds: MAX_MANUAL_SPARRING_ROUNDS }
+  const technical = { ...light, intensity: 'technical', rounds: 1 }
+  const hard = { ...light, intensity: 'hard', rounds: 2 }
+  const allIntensities = [light, technical, hard]
+  it.each([[hard], [light, hard], allIntensities].map((sparring) => ({ sparring })))('allows valid manual sparring: %j', async ({ sparring }) => {
+    const ref = ownerDatabase().doc(path)
+    await assertSucceeds(ref.set({ ...multi(), sparring }))
+    await assertSucceeds(ref.update({ sparring }))
+    expect((await ref.get()).data()?.sparring).toEqual(sparring)
+  })
+  it.each([
+    [], [hard, hard], [hard, light], [...allIntensities, hard],
+    [{ ...light, rounds: null }, hard], [light, { ...hard, rounds: null }],
+    [{ ...light, blockId: 'unexpected' }], [{ ...hard, intensity: null }], [{ ...hard, extra: true }],
+    ...[0, -1, 1.5, MAX_MANUAL_SPARRING_ROUNDS + 1].map((rounds) => [{ ...hard, rounds }]),
+  ].map((sparring) => ({ sparring })))('rejects malformed sparring on create and update: %j', async ({ sparring }) => {
+    const ref = ownerDatabase().doc(path)
+    await assertFails(ref.set({ ...multi(), sparring }))
+    await assertSucceeds(ref.set(multi()))
+    await assertFails(ref.update({ sparring }))
+  })
+  it('allows legacy unknown rounds in both versions and requires a sparring part in v2', async () => {
+    const ref = ownerDatabase().doc(path)
+    const sparring = [{ ...hard, rounds: null }]
+    await assertSucceeds(ref.set({ ...workoutSession('manual'), sparring }))
+    await assertSucceeds(ref.update({ note: 'Edited legacy note' }))
+    await assertSucceeds(ref.set({ ...multi(), sparring }))
+    await assertSucceeds(ref.update({ note: 'Edited v2 note' }))
+    expect((await ref.get()).data()?.sparring).toEqual(sparring)
+    await assertFails(ref.set({ ...multi(), category: 'pads', parts: ['pads'], sparring: allIntensities }))
+    await assertFails(ref.update({ category: 'pads', parts: ['pads'] }))
+  })
   it('accepts v2 lists from one to six parts and keeps v1 entries readable without rewriting', async () => {
     const ref = ownerDatabase().doc(path)
     await assertSucceeds(ref.set(multi()))
@@ -640,11 +673,14 @@ describe('manual session', () => {
     await assertFails(ownerDatabase().doc(path).set(value))
   })
   it.each(['other', 'signedOut', 'unverified'])('rejects v2 access by %s', async (actor) => {
-    await ownerDatabase().doc(path).set(multi())
+    const value = { ...multi(), sparring: allIntensities }
+    await ownerDatabase().doc(path).set(value)
     const context = actor === 'signedOut' ? environment.unauthenticatedContext()
       : environment.authenticatedContext(actor === 'other' ? 'athlete-two' : ownerId, { email_verified: actor !== 'unverified' })
-    const ref = context.firestore().doc(path)
-    await assertFails(ref.get()); await assertFails(ref.set(multi())); await assertFails(ref.update({ note: 'Forbidden' })); await assertFails(ref.delete())
+    const db = context.firestore()
+    const ref = db.doc(path)
+    await assertFails(ref.get()); await assertFails(ref.set(value)); await assertFails(ref.update({ sparring: [light] })); await assertFails(ref.delete())
+    await assertFails(db.doc(`users/${ownerId}/workoutSessions/new`).set({ ...value, id: 'new' }))
   })
   it.each([
     ['startedAt', instant], ['completedAt', instant], ['stepResults', []],
