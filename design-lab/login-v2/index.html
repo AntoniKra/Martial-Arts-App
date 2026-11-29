@@ -1,0 +1,2828 @@
+<!doctype html>
+<html lang="pl" data-theme="dark" data-dir="k1" data-state="login" data-vp="390">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logowanie v2 (K1–K3) · Design Lab · Combat Training</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — 1:1 z combat-training-app/src/styles/index.css
+          oraz docs/design-system.md („Karmazyn z żarem”, ADR 0019)
+       ========================================================================= */
+    :root,
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-display: 'Archivo', system-ui, -apple-system, sans-serif;
+
+      --app-bg: #0b0b0d;
+      --app-surface: #171719;
+      --app-elevated: #1d1d20;
+      --app-border: #2a2a2e;
+      --app-border-faint: color-mix(in srgb, var(--app-ink) 9%, transparent);
+      --app-ink: #f4f4f1;
+      --app-muted: #a7a7aa;
+      --app-faint: #85858a;
+      --app-crimson: #c1122f;
+      --app-crimson-hi: #d91535;
+      --app-crimson-ink: #ef5d6e;
+      --app-on-accent: #f4f4f1;
+      --app-input: #1d1d20;
+      --app-focus-ring: #ef5d6e;
+      --app-ember: #f0753a;
+      --app-ember-ink: #f0753a;
+      --app-success: #3fb56b;
+      --app-success-ink: #8fd8a8;
+      --app-missed: #4a4a4f;
+      --app-nav: #111113;
+
+      --app-radius-none: 0px;
+      --app-radius-xs: 2px;
+      --app-radius-sm: 4px;
+      --app-touch-min: 44px;
+
+      --app-storm-line: #ffffff;
+      --app-storm-opacity: 1;
+      --app-storm-border: #34262a;
+      --app-storm-mid: #d4152f;
+      --app-storm-end: #9e0d24;
+
+      --app-grad-primary: linear-gradient(120deg, #b8102a 0%, #d4152f 55%, #c8341a 100%);
+      --app-grad-accent: linear-gradient(90deg, #c1122f 0%, #f0753a 100%);
+      --app-grad-bar-current: linear-gradient(180deg, #f0753a 0%, #d4152f 16%, #9e0d24 100%);
+      --app-grad-bar-past: linear-gradient(180deg, #7a1a28 0%, #4a121c 100%);
+
+      /* Dedykowane powierzchnie sceny marki K1 i komunikatów — oparte wyłącznie o tokeny */
+      --scene-bg-base: #0d090b;
+      --scene-wash:
+        radial-gradient(115% 95% at 96% 6%, color-mix(in srgb, var(--app-ember) 34%, transparent) 0%, color-mix(in srgb, var(--app-crimson) 38%, transparent) 38%, transparent 74%),
+        linear-gradient(155deg, color-mix(in srgb, var(--app-crimson) 24%, #0b0b0d) 0%, #0b0b0d 66%);
+      --google-btn-bg: #131314;
+      --google-btn-hover: #1d1d20;
+      --google-btn-border: #3c4043;
+      --google-btn-ink: #f4f4f1;
+
+      --alert-bg: color-mix(in srgb, var(--app-crimson) 13%, var(--app-surface));
+      --alert-border: color-mix(in srgb, var(--app-crimson-ink) 48%, var(--app-border));
+      --status-bg: color-mix(in srgb, var(--app-success) 13%, var(--app-surface));
+      --status-border: color-mix(in srgb, var(--app-success) 48%, var(--app-border));
+
+      --motion-fast: 120ms;
+      --motion-med: 240ms;
+      --motion-slow: 360ms;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --app-bg: #f1f1ef;
+      --app-surface: #ffffff;
+      --app-elevated: #e8e8e5;
+      --app-border: #c9c9c5;
+      --app-border-faint: color-mix(in srgb, var(--app-ink) 9%, transparent);
+      --app-ink: #111113;
+      --app-muted: #555559;
+      --app-faint: #626266;
+      --app-crimson: #b5122b;
+      --app-crimson-hi: #c1122f;
+      --app-crimson-ink: #a01027;
+      --app-on-accent: #f4f4f1;
+      --app-input: #ffffff;
+      --app-focus-ring: #b5122b;
+      --app-ember: #f0753a;
+      --app-ember-ink: #9a370e;
+      --app-success: #2f8f53;
+      --app-success-ink: #1e5b35;
+      --app-missed: #4a4a4f;
+      --app-nav: #ffffff;
+
+      --app-storm-line: #111113;
+      --app-storm-opacity: 0.6;
+      --app-storm-border: #c9c9c5;
+      --app-storm-mid: #d4152f;
+      --app-storm-end: #9e0d24;
+
+      --scene-bg-base: #eceae7;
+      --scene-wash:
+        radial-gradient(110% 90% at 96% 4%, color-mix(in srgb, var(--app-ember) 28%, transparent) 0%, color-mix(in srgb, var(--app-crimson) 18%, transparent) 42%, transparent 74%),
+        linear-gradient(155deg, color-mix(in srgb, var(--app-crimson) 10%, #f5f3f0) 0%, #eae8e4 70%);
+      --google-btn-bg: #ffffff;
+      --google-btn-hover: #f4f4f2;
+      --google-btn-border: #747775;
+      --google-btn-ink: #1f1f1f;
+
+      --alert-bg: color-mix(in srgb, var(--app-crimson) 8%, var(--app-surface));
+      --alert-border: color-mix(in srgb, var(--app-crimson-ink) 42%, var(--app-border));
+      --status-bg: color-mix(in srgb, var(--app-success) 10%, var(--app-surface));
+      --status-border: color-mix(in srgb, var(--app-success) 45%, var(--app-border));
+    }
+
+    /* Lab Chrome Palette (stały ciemny pasek narzędziowy ponad makietą) */
+    :root {
+      --lab-canvas: #060608;
+      --lab-bar: #0e0e12;
+      --lab-panel: #15151b;
+      --lab-border: #25252e;
+      --lab-ink: #f4f4f1;
+      --lab-muted: #9e9ea6;
+      --lab-pill: #1a1a22;
+      --preview-w: 390px;
+    }
+    :root[data-vp="360"] { --preview-w: 360px; }
+    :root[data-vp="390"] { --preview-w: 390px; }
+    :root[data-vp="1280"] { --preview-w: 1280px; }
+
+    :root[data-theme-changing] *,
+    :root[data-theme-changing] *::before,
+    :root[data-theme-changing] *::after {
+      transition: none !important;
+    }
+
+    /* =========================================================================
+       2. RESET & BASE ACCESSIBILITY
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [hidden] { display: none !important; }
+
+    html {
+      min-width: 320px;
+      background: var(--lab-canvas);
+      color: var(--app-ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--lab-canvas);
+      color: var(--app-ink);
+      font: 400 14px/1.5 var(--font-sans);
+    }
+
+    h1, h2, h3, h4 { font-family: var(--font-display); }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; }
+    button:disabled { cursor: not-allowed; }
+
+    :focus-visible {
+      outline: 2px solid var(--app-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 200;
+      transform: translateY(-200%);
+      padding: 10px 14px;
+      background: var(--app-surface);
+      color: var(--app-ink);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: 'tnum' 1;
+    }
+
+    /* =========================================================================
+       3. LAB CONTROL PANEL (górny pasek przełączania K1–K3, stanów, motywu, VP)
+       ========================================================================= */
+    .lab-chrome {
+      background: var(--lab-bar);
+      color: var(--lab-ink);
+      border-bottom: 1px solid var(--lab-border);
+      z-index: 90;
+    }
+    @media (min-width: 900px) {
+      .lab-chrome {
+        position: sticky;
+        top: 0;
+      }
+    }
+
+    .lab-chrome-inner {
+      max-width: 1320px;
+      margin-inline: auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lab-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+    }
+
+    .lab-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font: 800 12.5px/1.2 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lab-ink);
+    }
+    .lab-brand::before {
+      content: "";
+      width: 3px;
+      height: 16px;
+      background: var(--app-grad-accent);
+      flex-shrink: 0;
+    }
+    .lab-tag {
+      padding: 2px 6px;
+      background: color-mix(in srgb, #c1122f 24%, transparent);
+      border: 1px solid color-mix(in srgb, #ef5d6e 45%, transparent);
+      color: #ff8593;
+      font: 800 10px/1.2 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: 0;
+    }
+
+    .lab-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      padding-top: 8px;
+      border-top: 1px solid color-mix(in srgb, var(--lab-ink) 8%, transparent);
+    }
+
+    .lab-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .lab-group-label {
+      font: 700 10.5px/1.2 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lab-muted);
+    }
+
+    .lab-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 2px;
+      background: var(--lab-pill);
+      border: 1px solid var(--lab-border);
+      border-radius: var(--app-radius-sm);
+      max-width: 100%;
+    }
+
+    .lab-pill {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: var(--app-radius-xs);
+      color: var(--lab-muted);
+      font: 600 12px/1.2 var(--font-sans);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+    }
+    .lab-pill b {
+      font: 800 11.5px/1 var(--font-display);
+      color: #f0753a;
+    }
+    .lab-pill:hover {
+      color: var(--lab-ink);
+      background: color-mix(in srgb, var(--lab-ink) 6%, transparent);
+    }
+    .lab-pill[aria-pressed="true"] {
+      background: #c1122f;
+      color: #f4f4f1;
+    }
+    .lab-pill[aria-pressed="true"] b {
+      color: #f4f4f1;
+    }
+
+    .lab-note-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding-top: 6px;
+      border-top: 1px solid color-mix(in srgb, var(--lab-ink) 7%, transparent);
+      font-size: 12px;
+      color: var(--lab-muted);
+    }
+    .lab-note-bar strong {
+      color: var(--lab-ink);
+      font-family: var(--font-display);
+    }
+
+    .lab-sub-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .lab-mini-btn {
+      min-height: 34px;
+      padding: 4px 9px;
+      border: 1px solid var(--lab-border);
+      border-radius: var(--app-radius-xs);
+      background: var(--lab-panel);
+      color: var(--lab-ink);
+      font: 600 11.5px/1.2 var(--font-sans);
+    }
+    .lab-mini-btn:hover {
+      border-color: #ef5d6e;
+    }
+    .lab-mini-btn[aria-pressed="true"] {
+      border-color: #f0753a;
+      background: color-mix(in srgb, #f0753a 18%, var(--lab-panel));
+    }
+
+    /* Na wąskich oknach przeglądarki (np. test 360 i 390 px) kompaktowy pasek zwijany,
+       żeby makieta pod spodem była w 100% widoczna i miała dokładną szerokość ekranu */
+    .lab-mobile-summary {
+      display: none;
+    }
+    @media (max-width: 600px) {
+      .lab-chrome-inner {
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      .lab-mobile-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+      }
+      .lab-mobile-toggle {
+        min-height: var(--app-touch-min);
+        min-width: var(--app-touch-min);
+        padding: 0 10px;
+        border: 1px solid var(--lab-border);
+        border-radius: var(--app-radius-sm);
+        background: var(--lab-panel);
+        color: var(--lab-ink);
+        font: 700 11.5px/1.2 var(--font-display);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .lab-chrome:not(.is-open) .lab-top-row,
+      .lab-chrome:not(.is-open) .lab-controls-row,
+      .lab-chrome:not(.is-open) .lab-note-bar {
+        display: none;
+      }
+      .lab-pill {
+        min-height: var(--app-touch-min);
+        padding: 6px 8px;
+        font-size: 11.5px;
+      }
+      .lab-mini-btn {
+        min-height: var(--app-touch-min);
+      }
+      .vp-group {
+        display: none;
+      }
+    }
+
+    /* =========================================================================
+       4. STAGE & SIMULATED VIEWPORT FRAME
+       ========================================================================= */
+    .lab-stage {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px 48px;
+      width: 100%;
+    }
+    :root[data-vp="1280"] .lab-stage {
+      padding: 16px 16px 40px;
+    }
+
+    .viewport-frame {
+      width: 100%;
+      max-width: var(--preview-w);
+      min-height: 844px;
+      background: var(--app-bg);
+      color: var(--app-ink);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      container-type: inline-size;
+      container-name: authvp;
+      position: relative;
+    }
+    :root[data-vp="360"] .viewport-frame {
+      min-height: 800px;
+    }
+    :root[data-vp="1280"] .viewport-frame {
+      min-height: 780px;
+    }
+
+    @media (max-width: 600px) {
+      .lab-stage {
+        padding: 0;
+      }
+      .viewport-frame {
+        max-width: 100%;
+        min-height: calc(100dvh - 57px);
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* =========================================================================
+       5. SHARED AUTH BUILDING BLOCKS (100% zgodne z design-system.md)
+       ========================================================================= */
+    .app-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-width: 0;
+      background: var(--app-bg);
+      color: var(--app-ink);
+    }
+
+    /* Przełącznik motywu (44×44 px, widoczny focus, czytelny na każdym tle) */
+    .theme-btn {
+      width: var(--app-touch-min);
+      height: var(--app-touch-min);
+      min-width: var(--app-touch-min);
+      min-height: var(--app-touch-min);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      background: color-mix(in srgb, var(--app-surface) 88%, transparent);
+      color: var(--app-ink);
+    }
+    .theme-btn:hover {
+      border-color: var(--app-crimson-ink);
+      color: var(--app-crimson-ink);
+    }
+
+    /* Znak słowny marki */
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-bar {
+      width: 3px;
+      height: 20px;
+      background: var(--app-grad-accent);
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font: 800 13px/1.1 var(--font-display);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--app-ink);
+    }
+
+    /* Przełącznik trybu Logowanie / Rejestracja (0–4 px, cel dotyku >= 44 px) */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px;
+      padding: 2px;
+      background: var(--app-bg);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+    }
+    .mode-tab {
+      min-height: var(--app-touch-min);
+      padding: 6px 10px;
+      border-radius: var(--app-radius-xs);
+      font: 800 12.5px/1.2 var(--font-display);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+    .mode-tab:hover:not([aria-selected="true"]) {
+      color: var(--app-ink);
+    }
+    .mode-tab[aria-selected="true"] {
+      background: var(--app-elevated);
+      color: var(--app-ink);
+      box-shadow: inset 0 -2px 0 var(--app-crimson-ink);
+    }
+
+    /* Oficjalny przycisk Google — zgodny z Google Identity Branding Guidelines:
+       oryginalne 4-kolorowe logo G, czysta przestrzeń 12 px, sentence-case Inter,
+       kontrastowa neutralna powierzchnia w obu motywach, cel dotyku >= 48 px */
+    .btn-google {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 16px;
+      border: 1px solid var(--google-btn-border);
+      border-radius: var(--app-radius-sm);
+      background: var(--google-btn-bg);
+      color: var(--google-btn-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font: 600 14.5px/1.25 var(--font-sans);
+      letter-spacing: 0.005em;
+      text-align: center;
+    }
+    .btn-google:hover:not(:disabled) {
+      background: var(--google-btn-hover);
+      border-color: var(--app-ink);
+    }
+    .btn-google:disabled {
+      opacity: 0.45;
+    }
+    .google-g-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    /* Separator „lub” */
+    .divider-or {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--app-muted);
+      font: 600 11.5px/1.2 var(--font-display);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .divider-or::before,
+    .divider-or::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--app-border);
+    }
+
+    /* Pola formularza */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .field-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .field-label {
+      font: 600 13px/1.35 var(--font-sans);
+      color: var(--app-ink);
+    }
+    .input-wrap {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      background: var(--app-input);
+    }
+    .input-wrap:hover:not(.is-disabled):not(.is-invalid) {
+      border-color: var(--app-muted);
+    }
+    .input-wrap:focus-within {
+      border-color: var(--app-focus-ring);
+      outline: 2px solid var(--app-focus-ring);
+      outline-offset: 1px;
+    }
+    .input-wrap.is-invalid {
+      border: 2px solid var(--app-crimson-ink);
+    }
+    .input-wrap.is-disabled {
+      opacity: 0.6;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      background: var(--app-input);
+      color: var(--app-ink);
+      font: 400 16px/1.35 var(--font-sans);
+    }
+    .pwd-bare-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 46px;
+      padding: 9px 6px 9px 14px;
+      border: 0;
+      border-radius: var(--app-radius-sm) 0 0 var(--app-radius-sm);
+      background: transparent;
+      color: var(--app-ink);
+      font: 400 16px/1.35 var(--font-sans);
+    }
+    .pwd-bare-input:focus-visible {
+      outline: none;
+    }
+    .input-wrap.is-invalid .pwd-bare-input {
+      padding-left: 13px;
+    }
+    .text-input::placeholder,
+    .pwd-bare-input::placeholder {
+      color: var(--app-faint);
+      font-size: 14.5px;
+    }
+    .text-input:hover:not(:disabled):not([aria-invalid="true"]) {
+      border-color: var(--app-muted);
+    }
+    .text-input:focus-visible {
+      border-color: var(--app-focus-ring);
+      outline: 2px solid var(--app-focus-ring);
+      outline-offset: 1px;
+    }
+    .text-input[aria-invalid="true"] {
+      border: 2px solid var(--app-crimson-ink);
+      padding-inline: 13px;
+    }
+    .text-input:disabled,
+    .pwd-bare-input:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .pwd-toggle {
+      width: var(--app-touch-min);
+      min-width: var(--app-touch-min);
+      min-height: 46px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--app-muted);
+      border-radius: 0 var(--app-radius-xs) var(--app-radius-xs) 0;
+    }
+    .pwd-toggle:hover:not(:disabled) {
+      color: var(--app-ink);
+    }
+    .pwd-toggle:focus-visible {
+      outline: 2px solid var(--app-focus-ring);
+      outline-offset: -2px;
+    }
+
+    /* Błąd przy polu — ikona + tekst, nigdy samym kolorem */
+    .field-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      color: var(--app-crimson-ink);
+      font: 600 12.5px/1.4 var(--font-sans);
+    }
+    .field-error svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Wymagania hasła widoczne przy polu (rejestracja) — status ikoną, plakietką i tekstem */
+    .pwd-rules {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 11px;
+      border: 1px solid var(--app-border);
+      border-left: 3px solid var(--app-border);
+      border-radius: var(--app-radius-xs);
+      background: var(--app-elevated);
+    }
+    .pwd-rules.is-met {
+      border-left-color: var(--app-success);
+      border-color: color-mix(in srgb, var(--app-success) 40%, var(--app-border));
+    }
+    .pwd-rule-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+    .pwd-rule-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--app-ink);
+    }
+    .pwd-rule-main svg {
+      flex-shrink: 0;
+      color: var(--app-muted);
+    }
+    .pwd-rules.is-met .pwd-rule-main svg {
+      color: var(--app-success-ink);
+    }
+    .pwd-rule-count {
+      font: 700 11px/1.2 var(--font-display);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+    }
+    .pwd-rules.is-met .pwd-rule-count {
+      color: var(--app-success-ink);
+    }
+    .pwd-meter {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      height: 4px;
+    }
+    .pwd-meter span {
+      background: var(--app-border);
+      border-radius: 0;
+    }
+    .pwd-meter span.is-on {
+      background: var(--app-crimson);
+    }
+    .pwd-rules.is-met .pwd-meter span.is-on {
+      background: var(--app-success);
+    }
+
+    /* Baner błędu i potwierdzenia — prostokątny badge (radius 0) + ikona + opis */
+    .banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--app-radius-sm);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--app-ink);
+    }
+    .banner.is-error {
+      background: var(--alert-bg);
+      border: 1px solid var(--alert-border);
+      border-left: 3px solid var(--app-crimson);
+    }
+    .banner.is-status {
+      background: var(--status-bg);
+      border: 1px solid var(--status-border);
+      border-left: 3px solid var(--app-success);
+    }
+    .banner-icon {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .banner.is-error .banner-icon { color: var(--app-crimson-ink); }
+    .banner.is-status .banner-icon { color: var(--app-success-ink); }
+
+    .banner-body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .rect-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      align-self: flex-start;
+      padding: 2px 6px;
+      border-radius: 0;
+      font: 800 10px/1.25 var(--font-display);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+    .rect-badge.is-error {
+      background: var(--app-crimson);
+      color: var(--app-on-accent);
+    }
+    .rect-badge.is-status {
+      border: 1px solid var(--app-success);
+      background: var(--app-surface);
+      color: var(--app-success-ink);
+    }
+    .rect-badge.is-work {
+      background: var(--app-grad-primary);
+      color: var(--app-on-accent);
+    }
+    .rect-badge.is-improve {
+      border: 1px solid var(--app-success);
+      background: color-mix(in srgb, var(--app-success) 12%, var(--app-surface));
+      color: var(--app-success-ink);
+    }
+
+    /* GŁÓWNY PRZYCISK AKCJI — JEDYNY element ze ściętym rogiem (design-system / summary-v4) */
+    .btn-primary {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 0;
+      background: var(--app-grad-primary);
+      color: var(--app-on-accent);
+      font: 800 13.5px/1.25 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    /* Wyłączony nie ma gradientu (docs/design-system.md); stan ładowania zachowuje czytelność */
+    .btn-primary:disabled:not([aria-busy="true"]) {
+      background: var(--app-missed);
+      color: var(--app-on-accent);
+      opacity: 0.65;
+    }
+    .btn-primary[aria-busy="true"] {
+      cursor: wait;
+    }
+    .btn-primary:focus-visible {
+      outline: 2px solid var(--app-on-accent);
+      outline-offset: -4px;
+    }
+    @container authvp (max-width: 370px) {
+      .btn-primary {
+        font-size: 12.5px;
+        letter-spacing: 0.06em;
+        padding-inline: 12px;
+      }
+    }
+
+    /* Przycisk drugorzędny — kanciasty 4 px (BEZ ściętego rogu) */
+    .btn-secondary {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 16px;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      background: var(--app-elevated);
+      color: var(--app-ink);
+      font: 700 13px/1.25 var(--font-display);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--app-muted);
+      background: color-mix(in srgb, var(--app-ink) 6%, var(--app-elevated));
+    }
+    .btn-secondary:disabled {
+      opacity: 0.55;
+    }
+
+    /* Linki i akcje tekstowe (zawsze >= 44×44 px) */
+    .text-link-btn {
+      min-height: var(--app-touch-min);
+      min-width: var(--app-touch-min);
+      padding: 6px 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--app-muted);
+      font: 600 13px/1.3 var(--font-sans);
+      text-align: left;
+      border-radius: var(--app-radius-xs);
+    }
+    .text-link-btn strong {
+      color: var(--app-crimson-ink);
+      font-weight: 600;
+    }
+    .text-link-btn:hover {
+      color: var(--app-ink);
+    }
+    .text-link-btn:hover strong {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .aux-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin-top: -4px;
+    }
+
+    /* Kanciasty spinner ładowania */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 1px;
+      flex-shrink: 0;
+      animation: spin 700ms linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Ekran „Sprawdź skrzynkę” i „Reset · Wysłano” — ramka adresu konta */
+    .account-pill-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      background: var(--app-elevated);
+    }
+    .account-pill-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .account-pill-left svg {
+      flex-shrink: 0;
+      color: var(--app-crimson-ink);
+    }
+    .account-pill-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .account-pill-eyebrow {
+      font: 800 10px/1.2 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+    }
+    .account-pill-email {
+      font: 600 14px/1.3 var(--font-sans);
+      color: var(--app-ink);
+      overflow-wrap: anywhere;
+    }
+    .account-change-btn {
+      min-height: var(--app-touch-min);
+      min-width: var(--app-touch-min);
+      padding: 0 10px;
+      margin: -6px -6px -6px 0;
+      border-radius: var(--app-radius-xs);
+      font: 800 11.5px/1 var(--font-display);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--app-crimson-ink);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .account-change-btn:hover {
+      color: var(--app-ink);
+      background: color-mix(in srgb, var(--app-ink) 6%, transparent);
+    }
+
+    .state-copy {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--app-muted);
+    }
+
+    .subview-head {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .subview-eyebrow {
+      font: 800 11px/1.3 var(--font-display);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--app-crimson-ink);
+    }
+    .subview-title {
+      font: 800 24px/1.12 var(--font-display);
+      letter-spacing: -0.02em;
+      color: var(--app-ink);
+    }
+
+    /* =========================================================================
+       6. KIERUNEK K1 — „SCENA MARKI”
+          Mobile: górne ~45% ekranu to scena marki (gradient karmazyn → żar,
+          ukośne linie i błyskawica z karty Start, duży tytuł Archivo 40–48 px),
+          formularz w panelu od dołu ekranu.
+          Desktop: dwie kolumny: scena | formularz.
+       ========================================================================= */
+    .k1-layout {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      background: var(--scene-bg-base);
+    }
+
+    .k1-scene {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 368px;
+      flex: 0 0 auto;
+      padding: 16px 20px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      background: var(--scene-wash);
+    }
+    @container authvp (max-width: 370px) {
+      .k1-scene {
+        min-height: 344px;
+        padding: 14px 16px 22px;
+      }
+    }
+    /* Górna krawędź gradientu karmazyn → żar (3 px) */
+    .k1-scene::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--app-grad-accent);
+      z-index: 3;
+      pointer-events: none;
+    }
+    /* Ukośne linie 115deg z karty Start */
+    .k1-stripes {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      opacity: var(--app-storm-opacity);
+      background: repeating-linear-gradient(
+        115deg,
+        color-mix(in srgb, var(--app-storm-line) 3.4%, transparent) 0 1px,
+        transparent 1px 11px
+      );
+    }
+    /* Autentyczna dekoracja burzy (StormDecoration.tsx) — tekst omija najjaśniejszą część */
+    .k1-storm {
+      position: absolute;
+      top: -6px;
+      right: -12px;
+      width: 310px;
+      height: 295px;
+      z-index: -1;
+      pointer-events: none;
+      opacity: var(--app-storm-opacity);
+    }
+
+    .k1-scene-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .k1-scene-hero {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 286px;
+    }
+    @container authvp (max-width: 370px) {
+      .k1-scene-hero {
+        max-width: 262px;
+      }
+    }
+    .k1-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 3px 8px;
+      border-radius: 0;
+      background: var(--app-grad-primary);
+      color: var(--app-on-accent);
+      font: 800 10.5px/1.2 var(--font-display);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    /* Duży tytuł Archivo 40–48 px (40 px na 360, 44 px na 390, 48 px na desktopie) */
+    .k1-hero-title {
+      font: 900 44px/0.98 var(--font-display);
+      letter-spacing: -0.03em;
+      color: var(--app-ink);
+    }
+    @container authvp (max-width: 374px) {
+      .k1-hero-title {
+        font-size: 40px;
+      }
+    }
+    .k1-hero-sub {
+      font: 500 13.5px/1.45 var(--font-sans);
+      color: var(--app-muted);
+      max-width: 30ch;
+    }
+    .k1-disciplines {
+      display: none;
+    }
+
+    /* Panel formularza od dołu ekranu */
+    .k1-sheet {
+      flex: 1;
+      background: var(--app-surface);
+      border-top: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm) var(--app-radius-sm) 0 0;
+      padding: 20px 20px 24px;
+      position: relative;
+      z-index: 4;
+      margin-top: -6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.28);
+    }
+    .k1-sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 20px;
+      width: 64px;
+      height: 2px;
+      background: var(--app-grad-accent);
+    }
+    @container authvp (max-width: 374px) {
+      .k1-sheet {
+        padding: 18px 16px 22px;
+      }
+      .k1-sheet::before {
+        left: 16px;
+      }
+    }
+
+    .k1-sheet-inner {
+      width: 100%;
+      max-width: 416px;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .k1-desktop-bar {
+      display: none;
+    }
+
+    /* K1 DESKTOP: dwie kolumny — scena | formularz */
+    @container authvp (min-width: 900px) {
+      .k1-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        min-height: 780px;
+      }
+      .k1-scene {
+        min-height: 100%;
+        padding: 36px 48px 40px;
+        border-right: 1px solid var(--app-border);
+      }
+      .k1-storm {
+        top: 12px;
+        right: 8px;
+        width: 420px;
+        height: 400px;
+      }
+      .k1-scene-top .theme-btn {
+        display: none;
+      }
+      .k1-scene-hero {
+        max-width: 470px;
+        gap: 16px;
+        margin-block: auto 28px;
+      }
+      .k1-hero-title {
+        font-size: 48px;
+        line-height: 0.97;
+      }
+      .k1-hero-sub {
+        font-size: 15px;
+        max-width: 38ch;
+      }
+      .k1-disciplines {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 20px;
+        border-top: 1px solid var(--app-border-faint);
+      }
+      .k1-disc-chip {
+        padding: 4px 9px;
+        border: 1px solid var(--app-border);
+        border-radius: 0;
+        background: color-mix(in srgb, var(--app-surface) 75%, transparent);
+        font: 700 10.5px/1.2 var(--font-display);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--app-ink);
+      }
+      .k1-sheet {
+        margin-top: 0;
+        border-top: 0;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 72px 48px 40px;
+        justify-content: center;
+        position: relative;
+      }
+      .k1-sheet::before {
+        display: none;
+      }
+      .k1-desktop-bar {
+        display: flex;
+        position: absolute;
+        top: 28px;
+        right: 36px;
+      }
+    }
+
+    /* =========================================================================
+       7. KIERUNEK K2 — „MINIMAL PREMIUM”
+          Prawie czarne tło, bardzo duża typografia, jeden krok naraz
+          (najpierw e-mail, potem hasło), „Kontynuuj z Google” jako pierwszy
+          wybór, dużo powietrza.
+       ========================================================================= */
+    .k2-layout {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100%;
+      padding: 18px 22px 26px;
+      background: var(--app-bg);
+      position: relative;
+    }
+    @container authvp (max-width: 374px) {
+      .k2-layout {
+        padding: 16px 16px 22px;
+      }
+    }
+
+    .k2-topbar {
+      width: 100%;
+      max-width: 480px;
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .k2-center {
+      width: 100%;
+      max-width: 440px;
+      margin-inline: auto;
+      padding-block: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    @container authvp (max-width: 374px) {
+      .k2-center {
+        padding-block: 20px;
+        gap: 22px;
+      }
+    }
+
+    .k2-head {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .k2-step-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .k2-step-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font: 800 11px/1.2 var(--font-display);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--app-crimson-ink);
+    }
+    .k2-step-tag::before {
+      content: "";
+      width: 18px;
+      height: 2px;
+      background: var(--app-grad-accent);
+    }
+
+    /* Bardzo duża typografia K2 (38–52 px) */
+    .k2-display-title {
+      font: 900 42px/1.0 var(--font-display);
+      letter-spacing: -0.035em;
+      color: var(--app-ink);
+    }
+    @container authvp (max-width: 374px) {
+      .k2-display-title {
+        font-size: 38px;
+      }
+    }
+    .k2-lead {
+      font: 400 15px/1.5 var(--font-sans);
+      color: var(--app-muted);
+      max-width: 36ch;
+    }
+
+    /* Przełącznik kroków 01 E-mail / 02 Hasło — cel dotyku >= 44 px */
+    .k2-step-pills {
+      display: inline-grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 4px;
+      align-self: flex-start;
+      border-bottom: 1px solid var(--app-border);
+    }
+    .k2-step-btn {
+      min-height: var(--app-touch-min);
+      padding: 8px 10px 8px 0;
+      margin-right: 8px;
+      font: 700 11.5px/1.2 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--app-faint);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .k2-step-btn[aria-current="step"] {
+      color: var(--app-ink);
+      border-bottom-color: var(--app-crimson-ink);
+    }
+    .k2-step-btn:hover:not([aria-current="step"]) {
+      color: var(--app-muted);
+    }
+
+    .k2-body {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .k2-layout .btn-google {
+      min-height: 52px;
+      font-size: 15px;
+    }
+    .k2-layout .text-input {
+      min-height: 52px;
+      background: var(--app-surface);
+    }
+    .k2-layout .input-wrap {
+      min-height: 52px;
+      background: var(--app-surface);
+    }
+    .k2-layout .pwd-bare-input,
+    .k2-layout .pwd-toggle {
+      min-height: 50px;
+    }
+    .k2-layout .btn-primary {
+      min-height: 54px;
+    }
+
+    .k2-footer {
+      width: 100%;
+      max-width: 480px;
+      margin-inline: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--app-border-faint);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+    }
+
+    @container authvp (min-width: 900px) {
+      .k2-layout {
+        padding: 36px 56px 40px;
+      }
+      .k2-topbar,
+      .k2-footer {
+        max-width: 1040px;
+      }
+      .k2-center {
+        max-width: 460px;
+        padding-block: 44px;
+        gap: 32px;
+      }
+      .k2-display-title {
+        font-size: 52px;
+      }
+    }
+
+    /* =========================================================================
+       8. KIERUNEK K3 — „POKAŻ, CO DOSTAJĘ”
+          Nad formularzem 2–3 karty pokazujące wartość aplikacji:
+          1) timer rund, 2) obciążenie tygodnia, 3) postęp elementu do poprawy
+          z subtelnym ruchem; formularz pod spodem.
+       ========================================================================= */
+    .k3-layout {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      padding: 14px 16px 24px;
+      gap: 14px;
+      background: var(--app-bg);
+    }
+
+    .k3-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .k3-showcase {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .val-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .val-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: var(--app-grad-accent);
+    }
+    .val-card.is-wide {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+    }
+
+    /* Karta 1: Timer rund (okrągły timer pierścieniowy dozwolony przez design-system.md) */
+    .timer-widget {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .timer-ring-svg {
+      width: 58px;
+      height: 58px;
+      transform: rotate(-90deg);
+    }
+    .timer-ring-track {
+      stroke: var(--app-border);
+    }
+    .timer-ring-prog {
+      stroke: var(--app-crimson);
+      transition: stroke-dashoffset 900ms linear;
+    }
+    .timer-readout {
+      position: absolute;
+      font: 900 13.5px/1 var(--font-display);
+      color: var(--app-ink);
+    }
+    .val-timer-copy {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .val-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .val-eyebrow {
+      font: 800 10px/1.2 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--app-ember-ink);
+    }
+    .val-title {
+      font: 800 14.5px/1.2 var(--font-display);
+      color: var(--app-ink);
+    }
+    .val-desc {
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--app-muted);
+    }
+
+    /* Karta 2: Obciążenie tygodnia (słupki z kreską planu jak w Postępie) */
+    .mini-bars-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mini-metric {
+      font: 900 20px/1.05 var(--font-display);
+      color: var(--app-ink);
+    }
+    .mini-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 32px;
+      padding-bottom: 2px;
+      border-bottom: 1px solid var(--app-border);
+      position: relative;
+      flex: 1;
+      max-width: 78px;
+    }
+    .mini-bars::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 7px;
+      border-top: 1.5px dashed color-mix(in srgb, var(--app-ink) 45%, transparent);
+      pointer-events: none;
+    }
+    .mini-bar {
+      flex: 1;
+      border-radius: 2px 2px 0 0;
+      background: var(--app-grad-bar-past);
+      transform-origin: bottom;
+    }
+    .mini-bar.is-now {
+      background: var(--app-grad-bar-current);
+    }
+
+    /* Karta 3: Postęp elementu do poprawy (skala 1–5) */
+    .mastery-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mastery-segments {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+      height: 8px;
+      flex: 1;
+      max-width: 86px;
+    }
+    .mastery-seg {
+      border-radius: 1px;
+      background: var(--app-elevated);
+      border: 1px solid var(--app-border);
+    }
+    .mastery-seg.is-filled {
+      background: var(--app-crimson);
+      border-color: var(--app-crimson);
+    }
+    .mastery-seg.is-peak {
+      background: var(--app-grad-accent);
+      border-color: var(--app-ember);
+    }
+
+    .val-foot-label {
+      font: 600 11.5px/1.25 var(--font-sans);
+      color: var(--app-muted);
+    }
+    .val-foot-label strong {
+      color: var(--app-ink);
+      font-weight: 700;
+    }
+
+    /* Panel formularza pod kartami K3 */
+    .k3-form-card {
+      flex: 1;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 18px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* K3 DESKTOP: szeroka wstęga 3 kart wartości nad wyśrodkowanym formularzem */
+    @container authvp (min-width: 900px) {
+      .k3-layout {
+        padding: 28px 48px 40px;
+        gap: 22px;
+        align-items: center;
+      }
+      .k3-topbar {
+        width: 100%;
+        max-width: 940px;
+      }
+      .k3-showcase {
+        width: 100%;
+        max-width: 940px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .val-card {
+        padding: 16px 18px;
+        gap: 12px;
+      }
+      .val-card.is-wide {
+        grid-column: auto;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px 18px;
+      }
+      .val-timer-row-inner {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .k3-form-card {
+        width: 100%;
+        max-width: 448px;
+        flex: 0 0 auto;
+        padding: 26px 28px;
+        gap: 16px;
+      }
+    }
+    @container authvp (max-width: 899px) {
+      .val-timer-row-inner {
+        display: contents;
+      }
+    }
+
+    /* =========================================================================
+       9. SUBTELNY RUCH & PREFERS-REDUCED-MOTION
+       ========================================================================= */
+    @media (prefers-reduced-motion: no-preference) {
+      .btn-primary,
+      .btn-secondary,
+      .btn-google,
+      .theme-btn,
+      .mode-tab {
+        transition:
+          transform var(--motion-fast) var(--ease-standard),
+          background-color var(--motion-fast) var(--ease-standard),
+          border-color var(--motion-fast) var(--ease-standard),
+          color var(--motion-fast) var(--ease-standard),
+          filter var(--motion-fast) var(--ease-standard);
+      }
+      .btn-primary:not(:disabled):active,
+      .btn-secondary:not(:disabled):active,
+      .btn-google:not(:disabled):active {
+        transform: scale(0.985);
+      }
+      .stage-enter {
+        animation: panelFadeUp 220ms var(--ease-out) both;
+      }
+      .val-card:nth-child(1) { animation: cardRise 220ms var(--ease-out) 0ms both; }
+      .val-card:nth-child(2) { animation: cardRise 220ms var(--ease-out) 35ms both; }
+      .val-card:nth-child(3) { animation: cardRise 220ms var(--ease-out) 70ms both; }
+      .mini-bar.is-now {
+        animation: barBreath 3.4s ease-in-out infinite;
+      }
+      .mastery-seg.is-peak {
+        animation: peakPulse 3.4s ease-in-out infinite;
+      }
+      @keyframes panelFadeUp {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes cardRise {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes barBreath {
+        0%, 100% { transform: scaleY(1); }
+        50% { transform: scaleY(0.92); }
+      }
+      @keyframes peakPulse {
+        0%, 100% { filter: brightness(1); }
+        50% { filter: brightness(1.22); }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#app-main">Przejdź do makiety</a>
+
+  <!-- GÓRNY PANEL LABORATORYJNY -->
+  <header class="lab-chrome" id="lab-chrome">
+    <div class="lab-chrome-inner">
+      <div class="lab-mobile-summary">
+        <span class="lab-brand" id="mobile-summary-label">K1 · Logowanie</span>
+        <button type="button" class="lab-mobile-toggle" id="mobile-chrome-toggle" aria-expanded="false" aria-controls="lab-controls-body">
+          <span>Warianty</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="lab-top-row" id="lab-controls-body">
+        <div class="lab-group">
+          <span class="lab-brand">Combat Training · Design Lab</span>
+          <span class="lab-tag">login-v2</span>
+        </div>
+
+        <div class="lab-group" role="group" aria-label="Kierunek wizualny">
+          <span class="lab-group-label">Kierunek</span>
+          <div class="lab-pills">
+            <button type="button" class="lab-pill" data-set-dir="k1" aria-pressed="true"><b>K1</b> Scena marki</button>
+            <button type="button" class="lab-pill" data-set-dir="k2" aria-pressed="false"><b>K2</b> Minimal premium</button>
+            <button type="button" class="lab-pill" data-set-dir="k3" aria-pressed="false"><b>K3</b> Pokaż, co dostaję</button>
+          </div>
+        </div>
+
+        <div class="lab-group" role="group" aria-label="Motyw kolorystyczny">
+          <span class="lab-group-label">Motyw</span>
+          <div class="lab-pills">
+            <button type="button" class="lab-pill" data-set-theme="dark" aria-pressed="true">Ciemny</button>
+            <button type="button" class="lab-pill" data-set-theme="light" aria-pressed="false">Jasny</button>
+          </div>
+        </div>
+
+        <div class="lab-group vp-group" role="group" aria-label="Szerokość podglądu">
+          <span class="lab-group-label">Ekran</span>
+          <div class="lab-pills">
+            <button type="button" class="lab-pill" data-set-vp="360" aria-pressed="false">360 px</button>
+            <button type="button" class="lab-pill" data-set-vp="390" aria-pressed="true">390 px</button>
+            <button type="button" class="lab-pill" data-set-vp="1280" aria-pressed="false">1280 px</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-controls-row">
+        <div class="lab-group" role="group" aria-label="Stan ekranu autoryzacji">
+          <span class="lab-group-label">Stan</span>
+          <div class="lab-pills">
+            <button type="button" class="lab-pill" data-set-state="login" aria-pressed="true">Logowanie</button>
+            <button type="button" class="lab-pill" data-set-state="register" aria-pressed="false">Rejestracja</button>
+            <button type="button" class="lab-pill" data-set-state="verify" aria-pressed="false">Sprawdź skrzynkę</button>
+            <button type="button" class="lab-pill" data-set-state="reset" aria-pressed="false">Reset hasła</button>
+            <button type="button" class="lab-pill" data-set-state="reset-sent" aria-pressed="false">Wysłano</button>
+            <button type="button" class="lab-pill" data-set-state="error" aria-pressed="false">Błąd</button>
+            <button type="button" class="lab-pill" data-set-state="loading" aria-pressed="false">Ładowanie</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-note-bar">
+        <p id="lab-dir-desc"></p>
+        <div class="lab-sub-actions" id="lab-context-tools"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SCENA PODGLĄDU -->
+  <div class="lab-stage">
+    <div class="viewport-frame" id="viewport-frame">
+      <main class="app-main" id="app-main"></main>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* =========================================================================
+       TEKSTY INTERFEJSU (polskie etykiety spójne z src/features/auth/authLabels.ts)
+       ========================================================================= */
+    const L = {
+      brand: 'Combat Training',
+      login: 'Zaloguj się',
+      register: 'Utwórz konto',
+      continueWithGoogle: 'Kontynuuj z Google',
+      or: 'lub',
+      email: 'Adres e-mail',
+      emailPlaceholder: 'np. zawodnik@klub.pl',
+      password: 'Hasło',
+      passwordPlaceholder: 'Wpisz hasło',
+      forgotPassword: 'Nie pamiętasz hasła?',
+      passwordRule: 'Co najmniej 8 znaków',
+      nextStep: 'Dalej',
+      changeEmail: 'Zmień',
+      resetTitle: 'Reset hasła',
+      resetLead: 'Podaj adres e-mail konta. Wyślemy link do ustawienia nowego hasła.',
+      resetSubmit: 'Wyślij link do resetu hasła',
+      resetSentBadge: 'Wysłano',
+      resetSentTitle: 'Sprawdź pocztę',
+      resetSentMsg: 'Jeśli konto istnieje, wysłaliśmy link do zmiany hasła.',
+      resetSentHint: 'Nie widzisz wiadomości? Sprawdź folder Spam lub spróbuj ponownie za chwilę.',
+      backToLogin: 'Wróć do logowania',
+      verifyEyebrow: 'Potwierdź adres e-mail',
+      verifyTitle: 'Sprawdź skrzynkę',
+      verifySentMsg: 'Wysłaliśmy wiadomość weryfikacyjną.',
+      verifyLead: 'Otwórz link z wiadomości, a następnie potwierdź poniżej. Bez weryfikacji adresu wejście do aplikacji jest zablokowane.',
+      checkVerification: 'Potwierdziłem adres',
+      stillUnverified: 'Adres nie jest jeszcze potwierdzony. Otwórz link z wiadomości i spróbuj ponownie.',
+      resend: 'Wyślij ponownie',
+      resendWait: (s) => `Wyślij ponownie za ${s} s`,
+      logout: 'Wyloguj',
+      errorBadge: 'Błąd',
+      bannerInvalidCreds: 'Nieprawidłowy adres e-mail lub hasło. Sprawdź dane i spróbuj ponownie.',
+      fieldInvalidEmail: 'Wpisz poprawny adres e-mail.',
+      fieldWeakPassword: 'Hasło musi mieć co najmniej 8 znaków.',
+      loadingLogin: 'Logowanie…',
+    };
+
+    const DIR_META = {
+      k1: {
+        code: 'K1',
+        name: 'Scena marki',
+        desc: '<strong>K1 · Scena marki:</strong> górne ~45% ekranu to scena marki (karmazyn → żar, ukośne linie i błyskawica z karty Start, Archivo 40–48 px), formularz w panelu od dołu; na desktopie 2 kolumny: scena | formularz.',
+      },
+      k2: {
+        code: 'K2',
+        name: 'Minimal premium',
+        desc: '<strong>K2 · Minimal premium:</strong> czysta typografia 38–52 px bez kart, „Kontynuuj z Google” jako pierwszy wybór, jeden krok naraz (najpierw e-mail, potem hasło) i dużo powietrza.',
+      },
+      k3: {
+        code: 'K3',
+        name: 'Pokaż, co dostaję',
+        desc: '<strong>K3 · Pokaż, co dostaję:</strong> nad formularzem 3 karty wartości aplikacji (timer rund, obciążenie tygodnia, postęp elementu do poprawy) z subtelnym ruchem; formularz pod spodem.',
+      },
+    };
+
+    /* Inline SVG (brak emoji, ostre i czytelne ikony) */
+    const SVG = {
+      /* Oficjalne logo Google „G” z public/icons/google-g.svg */
+      google: `<svg class="google-g-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`,
+      sun: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
+      moon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/></svg>`,
+      eye: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      eyeOff: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.7 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-2.7 3.7"/><path d="M6.6 6.7C4 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.6-.6 5-1.5"/><path d="m2 2 20 20"/></svg>`,
+      alert: `<svg class="banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v5"/><path d="M12 17h.01"/></svg>`,
+      alertSm: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>`,
+      checkBox: `<svg class="banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><path d="m8 12 3 3 5-6"/></svg>`,
+      checkSm: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>`,
+      dashSm: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/><path d="M8 12h8"/></svg>`,
+      mail: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><path d="m3 7 9 6 9-6"/></svg>`,
+      arrowLeft: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>`,
+      arrowRight: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>`,
+      logout: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" aria-hidden="true"><path d="M9 21H5V3h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>`,
+    };
+
+    /* Autentyczna dekoracja burzy z combat-training-app/src/features/home/components/StormDecoration.tsx */
+    let stormSeq = 0;
+    function renderStormSvg() {
+      stormSeq += 1;
+      const gradId = `storm-grad-${stormSeq}`;
+      return `<svg aria-hidden="true" focusable="false" class="k1-storm" viewBox="0 0 358 340" fill="var(--app-ember)">
+        <defs>
+          <linearGradient id="${gradId}" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--app-ember)" stop-opacity="0.95"/>
+            <stop offset="0.35" stop-color="var(--app-storm-mid)" stop-opacity="0.75"/>
+            <stop offset="0.82" stop-color="var(--app-storm-end)" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#${gradId})" d="M276 0 L228 104 L258 104 L200 214 L226 214 L184 318 L290 168 L258 168 L312 74 L282 74 L340 0 Z"/>
+        <path opacity="0.55" d="M300 0 L262 82 L284 82 L250 150 L318 46 L296 46 L322 0 Z"/>
+        <g fill="none" stroke="var(--app-ember)">
+          <polyline points="258,168 296,196 312,236 340,258" stroke-width="2" opacity="0.7"/>
+          <polyline points="296,196 286,226" stroke-width="1.5" opacity="0.55"/>
+          <polyline points="312,74 336,98 350,134" stroke-width="1.5" opacity="0.6"/>
+          <polyline points="228,104 214,82 196,76" stroke-width="1.5" opacity="0.45"/>
+        </g>
+        <path opacity="0.9" d="M352 120 L336 150 L346 150 L326 196 L358 140 L348 140 L358 120 Z"/>
+        <rect x="240" y="132" width="6" height="6" opacity="0.9" transform="rotate(45 243 135)"/>
+        <rect x="300" y="128" width="4" height="4" opacity="0.7" transform="rotate(45 302 130)"/>
+        <rect x="330" y="56" width="5" height="5" opacity="0.8" transform="rotate(45 332.5 58.5)"/>
+        <rect x="214" y="248" width="5" height="5" opacity="0.6" transform="rotate(45 216.5 250.5)"/>
+        <rect x="268" y="22" width="4" height="4" opacity="0.7" transform="rotate(45 270 24)"/>
+      </svg>`;
+    }
+
+    /* =========================================================================
+       STAN MAKIETY (z obsługą parametrów URL do łatwego testowania)
+       ========================================================================= */
+    const params = new URLSearchParams(window.location.search);
+    const root = document.documentElement;
+    const appMain = document.getElementById('app-main');
+
+    const S = {
+      dir: ['k1', 'k2', 'k3'].includes(params.get('dir')) ? params.get('dir') : 'k1',
+      state: ['login', 'register', 'verify', 'reset', 'reset-sent', 'error', 'loading'].includes(params.get('state'))
+        ? params.get('state')
+        : 'login',
+      theme: params.get('theme') === 'light' ? 'light' : 'dark',
+      vp: ['360', '390', '1280'].includes(params.get('vp')) ? params.get('vp') : '390',
+      k2Step: params.get('step') === '2' ? 2 : 1,
+      email: 'zawodnik@klub.pl',
+      password: '',
+      showPwd: false,
+      unverifiedNotice: false,
+      /* Odliczanie weryfikacji e-mail oparte o deadline zegara (nigdy dekrement 1 s) */
+      resendDeadline: Date.now() + 45000,
+      /* Zegar karty Timer rund w K3 oparty o deadline */
+      roundDurationMs: 180000,
+      roundDeadline: Date.now() + 165000,
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getVerifyRemainingSec() {
+      return Math.max(0, Math.ceil((S.resendDeadline - Date.now()) / 1000));
+    }
+
+    function getRoundRemainingSec() {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) return 165;
+      let rem = Math.ceil((S.roundDeadline - Date.now()) / 1000);
+      if (rem <= 120) {
+        S.roundDeadline = Date.now() + 165000;
+        rem = 165;
+      }
+      return rem;
+    }
+
+    function formatClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    /* =========================================================================
+       KOMPONENTY WSPÓLNE
+       ========================================================================= */
+    function renderThemeBtn() {
+      const isDark = S.theme === 'dark';
+      const label = isDark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw';
+      return `<button type="button" class="theme-btn" data-action="toggle-theme" aria-label="${label}">${isDark ? SVG.sun : SVG.moon}</button>`;
+    }
+
+    function renderBrandLockup() {
+      return `<div class="brand-lockup"><span class="brand-bar" aria-hidden="true"></span><span class="brand-name">${L.brand}</span></div>`;
+    }
+
+    function renderGoogleBtn(disabled = false) {
+      return `<button type="button" class="btn-google" data-action="google-auth" ${disabled ? 'disabled' : ''}>
+        ${SVG.google}
+        <span>${L.continueWithGoogle}</span>
+      </button>`;
+    }
+
+    function renderModeTabs(activeMode, disabled = false) {
+      return `<div class="mode-tabs" role="tablist" aria-label="Tryb dostępu">
+        <button type="button" role="tab" class="mode-tab" data-action="go-state" data-target="login" aria-selected="${activeMode === 'login'}" ${disabled ? 'disabled' : ''}>${L.login}</button>
+        <button type="button" role="tab" class="mode-tab" data-action="go-state" data-target="register" aria-selected="${activeMode === 'register'}" ${disabled ? 'disabled' : ''}>${L.register}</button>
+      </div>`;
+    }
+
+    function renderPasswordRules(pwdValue) {
+      const len = pwdValue.length;
+      const isMet = len >= 8;
+      const filledBars = Math.min(4, Math.ceil(len / 2));
+      return `<div class="pwd-rules ${isMet ? 'is-met' : ''}" id="pwd-rules-hint">
+        <div class="pwd-rule-row">
+          <span class="pwd-rule-main">${isMet ? SVG.checkSm : SVG.dashSm}<span>${L.passwordRule}</span></span>
+          <span class="pwd-rule-count tnum">${isMet ? 'Spełnione' : `${len}/8 znaków`}</span>
+        </div>
+        <div class="pwd-meter" aria-hidden="true">
+          <span class="${filledBars >= 1 ? 'is-on' : ''}"></span>
+          <span class="${filledBars >= 2 ? 'is-on' : ''}"></span>
+          <span class="${filledBars >= 3 ? 'is-on' : ''}"></span>
+          <span class="${filledBars >= 4 ? 'is-on' : ''}"></span>
+        </div>
+      </div>`;
+    }
+
+    function renderErrorBanner(message) {
+      return `<div class="banner is-error" role="alert">
+        ${SVG.alert}
+        <div class="banner-body">
+          <span class="rect-badge is-error">${L.errorBadge}</span>
+          <p>${escapeHtml(message)}</p>
+        </div>
+      </div>`;
+    }
+
+    function renderStatusBanner(message) {
+      return `<div class="banner is-status" role="status">
+        ${SVG.checkBox}
+        <div class="banner-body">
+          <span class="rect-badge is-status">${L.resetSentBadge}</span>
+          <p>${escapeHtml(message)}</p>
+        </div>
+      </div>`;
+    }
+
+    /* Wspólny blok specjalnych stanów (Sprawdź skrzynkę, Reset hasła, Wysłano) */
+    function renderSpecialSubview(isK2 = false) {
+      if (S.state === 'verify') {
+        const waitSec = getVerifyRemainingSec();
+        return `
+          ${isK2 ? '' : `<div class="subview-head">
+            <p class="subview-eyebrow">${L.verifyEyebrow}</p>
+            <h2 class="subview-title">${L.verifyTitle}</h2>
+          </div>`}
+          ${renderStatusBanner(L.verifySentMsg)}
+          <div class="account-pill-box">
+            <div class="account-pill-left">
+              ${SVG.mail}
+              <div class="account-pill-meta">
+                <span class="account-pill-eyebrow">Adres konta</span>
+                <span class="account-pill-email">${escapeHtml(S.email || 'zawodnik@klub.pl')}</span>
+              </div>
+            </div>
+          </div>
+          <p class="state-copy">${L.verifyLead}</p>
+          ${S.unverifiedNotice ? renderErrorBanner(L.stillUnverified) : ''}
+          <div class="form-stack">
+            <button type="button" class="btn-primary" data-action="check-verified">${L.checkVerification}</button>
+            <button type="button" class="btn-secondary tnum" id="resend-verify-btn" data-action="resend-verify" ${waitSec > 0 ? 'disabled' : ''}>
+              ${waitSec > 0 ? L.resendWait(waitSec) : L.resend}
+            </button>
+          </div>
+          <div class="aux-row">
+            <button type="button" class="text-link-btn" data-action="go-state" data-target="login">
+              ${SVG.logout}<span>${L.logout}</span>
+            </button>
+          </div>
+        `;
+      }
+
+      if (S.state === 'reset') {
+        return `
+          ${isK2 ? '' : `<div class="subview-head">
+            <p class="subview-eyebrow">Odzyskiwanie dostępu</p>
+            <h2 class="subview-title">${L.resetTitle}</h2>
+          </div>`}
+          <p class="state-copy">${L.resetLead}</p>
+          <form class="form-stack" data-form="reset" novalidate>
+            <div class="field">
+              <label class="field-label" for="auth-email-input">${L.email}</label>
+              <input class="text-input" id="auth-email-input" name="email" type="email" autocomplete="email"
+                value="${escapeHtml(S.email)}" placeholder="${L.emailPlaceholder}" required>
+            </div>
+            <button type="submit" class="btn-primary">${L.resetSubmit}</button>
+          </form>
+          <div class="aux-row">
+            <button type="button" class="text-link-btn" data-action="go-state" data-target="login">
+              ${SVG.arrowLeft}<span>${L.backToLogin}</span>
+            </button>
+          </div>
+        `;
+      }
+
+      if (S.state === 'reset-sent') {
+        return `
+          ${isK2 ? '' : `<div class="subview-head">
+            <p class="subview-eyebrow">${L.resetTitle}</p>
+            <h2 class="subview-title">${L.resetSentTitle}</h2>
+          </div>`}
+          ${renderStatusBanner(L.resetSentMsg)}
+          <div class="account-pill-box">
+            <div class="account-pill-left">
+              ${SVG.mail}
+              <div class="account-pill-meta">
+                <span class="account-pill-eyebrow">Wysłano dla adresu</span>
+                <span class="account-pill-email">${escapeHtml(S.email || 'zawodnik@klub.pl')}</span>
+              </div>
+            </div>
+          </div>
+          <p class="state-copy">${L.resetSentHint}</p>
+          <div class="form-stack">
+            <button type="button" class="btn-primary" data-action="go-state" data-target="login">${L.backToLogin}</button>
+            <button type="button" class="btn-secondary" data-action="go-state" data-target="reset">Wyślij na inny adres</button>
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    /* Wspólny formularz pełny dla K1 i K3 (Logowanie, Rejestracja, Błąd, Ładowanie) */
+    function renderStandardAuthPanel(headingTag = 'h2') {
+      if (['verify', 'reset', 'reset-sent'].includes(S.state)) {
+        return renderSpecialSubview(false);
+      }
+
+      const isRegister = S.state === 'register';
+      const isError = S.state === 'error';
+      const isLoading = S.state === 'loading';
+      const activeMode = isRegister ? 'register' : 'login';
+
+      const emailVal = isError ? 'zawodnik@klub.pl' : S.email;
+      const pwdVal = isError ? 'krótkie' : (isLoading ? '••••••••••' : S.password);
+      const pwdErrorId = isError ? 'pwd-field-err' : (isRegister ? 'pwd-rules-hint' : '');
+
+      return `
+        <${headingTag} class="sr-only">${isRegister ? L.register : L.login}</${headingTag}>
+        ${renderModeTabs(activeMode, isLoading)}
+        ${isError ? renderErrorBanner(L.bannerInvalidCreds) : ''}
+        ${renderGoogleBtn(isLoading)}
+        <div class="divider-or"><span>${L.or}</span></div>
+        <form class="form-stack" data-form="${activeMode}" novalidate>
+          <div class="field">
+            <label class="field-label" for="auth-email-input">${L.email}</label>
+            <input class="text-input" id="auth-email-input" name="email" type="email" autocomplete="email"
+              value="${escapeHtml(emailVal)}" placeholder="${L.emailPlaceholder}" ${isLoading ? 'disabled' : ''} required>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label class="field-label" for="auth-pwd-input">${L.password}</label>
+            </div>
+            <div class="input-wrap ${isError ? 'is-invalid' : ''} ${isLoading ? 'is-disabled' : ''}">
+              <input class="pwd-bare-input" id="auth-pwd-input" name="password"
+                type="${S.showPwd ? 'text' : 'password'}"
+                autocomplete="${isRegister ? 'new-password' : 'current-password'}"
+                value="${escapeHtml(pwdVal)}" placeholder="${L.passwordPlaceholder}"
+                ${isError ? 'aria-invalid="true"' : ''}
+                ${pwdErrorId ? `aria-describedby="${pwdErrorId}"` : ''}
+                ${isLoading ? 'disabled' : ''} required>
+              <button type="button" class="pwd-toggle" data-action="toggle-pwd"
+                aria-label="${S.showPwd ? 'Ukryj hasło' : 'Pokaż hasło'}" ${isLoading ? 'disabled' : ''}>
+                ${S.showPwd ? SVG.eyeOff : SVG.eye}
+              </button>
+            </div>
+            ${isError ? `<p class="field-error" id="pwd-field-err" role="alert">${SVG.alertSm}<span>${L.fieldWeakPassword}</span></p>` : ''}
+            ${isRegister ? renderPasswordRules(pwdVal) : ''}
+          </div>
+
+          <button type="submit" class="btn-primary" ${isLoading ? 'disabled aria-busy="true"' : ''}>
+            ${isLoading ? `<span class="spinner" aria-hidden="true"></span><span>${L.loadingLogin}</span>` : `<span>${isRegister ? L.register : L.login}</span>`}
+          </button>
+        </form>
+
+        ${!isRegister ? `<div class="aux-row">
+          <button type="button" class="text-link-btn" data-action="go-state" data-target="reset" ${isLoading ? 'disabled' : ''}>
+            <span>${L.forgotPassword}</span>
+          </button>
+        </div>` : ''}
+      `;
+    }
+
+    /* =========================================================================
+       RENDER K1 — „SCENA MARKI”
+       ========================================================================= */
+    function renderK1() {
+      return `
+        <div class="k1-layout stage-enter">
+          <section class="k1-scene" aria-label="Scena marki Combat Training">
+            <div class="k1-stripes" aria-hidden="true"></div>
+            ${renderStormSvg()}
+
+            <div class="k1-scene-top">
+              ${renderBrandLockup()}
+              ${renderThemeBtn()}
+            </div>
+
+            <div class="k1-scene-hero">
+              <span class="k1-eyebrow">Dziennik sportów walki</span>
+              <h1 class="k1-hero-title">Każda runda się liczy.</h1>
+              <p class="k1-hero-sub">Planuj mikrocykl, prowadź rundy stoperem i oceniaj elementy techniczne po zejściu z maty.</p>
+            </div>
+
+            <div class="k1-disciplines" aria-label="Obsługiwane dyscypliny">
+              <span class="k1-disc-chip">Boks</span>
+              <span class="k1-disc-chip">Kickboxing</span>
+              <span class="k1-disc-chip">Muay Thai</span>
+              <span class="k1-disc-chip">K-1</span>
+              <span class="k1-disc-chip">MMA stójka</span>
+            </div>
+          </section>
+
+          <section class="k1-sheet" aria-label="Panel autoryzacji">
+            <div class="k1-desktop-bar">${renderThemeBtn()}</div>
+            <div class="k1-sheet-inner">
+              ${renderStandardAuthPanel('h2')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       RENDER K2 — „MINIMAL PREMIUM” (jeden krok naraz, Google jako #1 wybór)
+       ========================================================================= */
+    function renderK2() {
+      const isSpecial = ['verify', 'reset', 'reset-sent'].includes(S.state);
+      const isRegister = S.state === 'register';
+      const isError = S.state === 'error';
+      const isLoading = S.state === 'loading';
+
+      /* W stanach Rejestracja / Błąd / Ładowanie pokazujemy od razu Krok 2 (z możliwością przełączenia na Krok 1),
+         żeby wymagania hasła, błąd pola i ładowanie były widoczne od razu po wybraniu stanu na pasku. */
+      const step = S.k2Step;
+
+      let eyebrow = 'Wejście do dziennika';
+      let title = L.login;
+      let lead = step === 1
+        ? 'Wybierz konto Google albo podaj adres e-mail, aby przejść dalej.'
+        : 'Wpisz hasło do swojego konta treningowego.';
+
+      if (isRegister) {
+        eyebrow = 'Nowe konto zawodnika';
+        title = L.register;
+        lead = step === 1
+          ? 'Zacznij jednym stuknięciem przez Google albo wpisz swój adres e-mail.'
+          : 'Ustaw hasło. Po utworzeniu konta potwierdzisz adres e-mail.';
+      } else if (S.state === 'verify') {
+        eyebrow = L.verifyEyebrow;
+        title = L.verifyTitle;
+        lead = '';
+      } else if (S.state === 'reset') {
+        eyebrow = 'Odzyskiwanie dostępu';
+        title = L.resetTitle;
+        lead = '';
+      } else if (S.state === 'reset-sent') {
+        eyebrow = L.resetTitle;
+        title = L.resetSentTitle;
+        lead = '';
+      } else if (isError) {
+        eyebrow = 'Sprawdź dane wejścia';
+        title = L.login;
+        lead = '';
+      } else if (isLoading) {
+        eyebrow = 'Weryfikacja poświadczeń';
+        title = L.login;
+        lead = '';
+      }
+
+      let bodyHtml = '';
+      if (isSpecial) {
+        bodyHtml = renderSpecialSubview(true);
+      } else {
+        const emailVal = isError && step === 1 ? 'zawodnik@klub' : S.email;
+        const pwdVal = isError ? 'krótkie' : (isLoading ? '••••••••••' : S.password);
+
+        const stepSwitcher = `
+          <div class="k2-step-pills" role="group" aria-label="Kroki formularza">
+            <button type="button" class="k2-step-btn" data-action="k2-step" data-step="1" ${step === 1 ? 'aria-current="step"' : ''} ${isLoading ? 'disabled' : ''}>
+              <span class="tnum">01</span><span>E-mail</span>
+            </button>
+            <button type="button" class="k2-step-btn" data-action="k2-step" data-step="2" ${step === 2 ? 'aria-current="step"' : ''} ${isLoading ? 'disabled' : ''}>
+              <span class="tnum">02</span><span>Hasło</span>
+            </button>
+          </div>
+        `;
+
+        if (step === 1) {
+          bodyHtml = `
+            ${isError ? renderErrorBanner(L.bannerInvalidCreds) : ''}
+            ${renderGoogleBtn(isLoading)}
+            <div class="divider-or"><span>lub e-mailem</span></div>
+            ${stepSwitcher}
+            <form class="form-stack" data-form="k2-step1" novalidate>
+              <div class="field">
+                <label class="field-label" for="auth-email-input">${L.email}</label>
+                <input class="text-input" id="auth-email-input" name="email" type="email" autocomplete="email"
+                  value="${escapeHtml(emailVal)}" placeholder="${L.emailPlaceholder}"
+                  ${isError ? 'aria-invalid="true" aria-describedby="email-field-err"' : ''}
+                  ${isLoading ? 'disabled' : ''} required>
+                ${isError ? `<p class="field-error" id="email-field-err" role="alert">${SVG.alertSm}<span>${L.fieldInvalidEmail}</span></p>` : ''}
+              </div>
+              <button type="submit" class="btn-primary" ${isLoading ? 'disabled aria-busy="true"' : ''}>
+                ${isLoading
+                  ? `<span class="spinner" aria-hidden="true"></span><span>${L.loadingLogin}</span>`
+                  : `<span>${L.nextStep}</span>${SVG.arrowRight}`}
+              </button>
+            </form>
+          `;
+        } else {
+          const descId = isError ? 'pwd-field-err' : (isRegister ? 'pwd-rules-hint' : '');
+          bodyHtml = `
+            ${isError ? renderErrorBanner(L.bannerInvalidCreds) : ''}
+            ${renderGoogleBtn(isLoading)}
+            <div class="divider-or"><span>lub hasłem</span></div>
+            ${stepSwitcher}
+            <div class="account-pill-box">
+              <div class="account-pill-left">
+                ${SVG.mail}
+                <div class="account-pill-meta">
+                  <span class="account-pill-eyebrow">Krok 1 · E-mail</span>
+                  <span class="account-pill-email">${escapeHtml(S.email || 'zawodnik@klub.pl')}</span>
+                </div>
+              </div>
+              <button type="button" class="account-change-btn" data-action="k2-step" data-step="1" ${isLoading ? 'disabled' : ''}>${L.changeEmail}</button>
+            </div>
+
+            <form class="form-stack" data-form="${isRegister ? 'register' : 'login'}" novalidate>
+              <div class="field">
+                <label class="field-label" for="auth-pwd-input">${L.password}</label>
+                <div class="input-wrap ${isError ? 'is-invalid' : ''} ${isLoading ? 'is-disabled' : ''}">
+                  <input class="pwd-bare-input" id="auth-pwd-input" name="password"
+                    type="${S.showPwd ? 'text' : 'password'}"
+                    autocomplete="${isRegister ? 'new-password' : 'current-password'}"
+                    value="${escapeHtml(pwdVal)}" placeholder="${L.passwordPlaceholder}"
+                    ${isError ? 'aria-invalid="true"' : ''}
+                    ${descId ? `aria-describedby="${descId}"` : ''}
+                    ${isLoading ? 'disabled' : ''} required>
+                  <button type="button" class="pwd-toggle" data-action="toggle-pwd"
+                    aria-label="${S.showPwd ? 'Ukryj hasło' : 'Pokaż hasło'}" ${isLoading ? 'disabled' : ''}>
+                    ${S.showPwd ? SVG.eyeOff : SVG.eye}
+                  </button>
+                </div>
+                ${isError ? `<p class="field-error" id="pwd-field-err" role="alert">${SVG.alertSm}<span>${L.fieldWeakPassword}</span></p>` : ''}
+                ${isRegister ? renderPasswordRules(pwdVal) : ''}
+              </div>
+
+              <button type="submit" class="btn-primary" ${isLoading ? 'disabled aria-busy="true"' : ''}>
+                ${isLoading
+                  ? `<span class="spinner" aria-hidden="true"></span><span>${L.loadingLogin}</span>`
+                  : `<span>${isRegister ? L.register : L.login}</span>`}
+              </button>
+            </form>
+          `;
+        }
+      }
+
+      const footerLinks = isSpecial ? '' : (isRegister
+        ? `<button type="button" class="text-link-btn" data-action="go-state" data-target="login" ${isLoading ? 'disabled' : ''}>
+             <span>Masz już konto? <strong>${L.login}</strong></span>
+           </button>`
+        : `<button type="button" class="text-link-btn" data-action="go-state" data-target="register" ${isLoading ? 'disabled' : ''}>
+             <span>Nowy zawodnik? <strong>${L.register}</strong></span>
+           </button>
+           <button type="button" class="text-link-btn" data-action="go-state" data-target="reset" ${isLoading ? 'disabled' : ''}>
+             <span>${L.forgotPassword}</span>
+           </button>`);
+
+      return `
+        <div class="k2-layout stage-enter">
+          <header class="k2-topbar">
+            ${renderBrandLockup()}
+            ${renderThemeBtn()}
+          </header>
+
+          <div class="k2-center">
+            <div class="k2-head">
+              <div class="k2-step-meta">
+                <span class="k2-step-tag">${eyebrow}</span>
+              </div>
+              <h1 class="k2-display-title">${title}</h1>
+              ${lead ? `<p class="k2-lead">${lead}</p>` : ''}
+            </div>
+
+            <div class="k2-body">
+              ${bodyHtml}
+            </div>
+          </div>
+
+          <footer class="k2-footer">
+            ${footerLinks || `<span class="state-copy">${L.brand} · PWA</span>`}
+          </footer>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       RENDER K3 — „POKAŻ, CO DOSTAJĘ” (3 karty wartości + formularz pod spodem)
+       ========================================================================= */
+    function renderK3() {
+      const remSec = getRoundRemainingSec();
+      const circumference = 2 * Math.PI * 24; // r = 24 => ~150.8
+      const progress = Math.max(0.15, Math.min(1, remSec / 180));
+      const dashOffset = (circumference * (1 - progress)).toFixed(1);
+
+      return `
+        <div class="k3-layout stage-enter">
+          <header class="k3-topbar">
+            ${renderBrandLockup()}
+            ${renderThemeBtn()}
+          </header>
+
+          <section class="k3-showcase" aria-label="Co zyskujesz w aplikacji">
+            <!-- Karta 1: Timer rund -->
+            <article class="val-card is-wide">
+              <div class="val-timer-row-inner">
+                <div class="timer-widget" role="img" aria-label="Timer rund: pozostało ${formatClock(remSec)} w rundzie 3 z 5">
+                  <svg class="timer-ring-svg" viewBox="0 0 58 58" aria-hidden="true">
+                    <circle class="timer-ring-track" cx="29" cy="29" r="24" fill="none" stroke-width="4"/>
+                    <circle class="timer-ring-prog" id="k3-timer-circle" cx="29" cy="29" r="24" fill="none" stroke-width="4"
+                      stroke-dasharray="${circumference.toFixed(1)}" stroke-dashoffset="${dashOffset}"/>
+                  </svg>
+                  <span class="timer-readout tnum" id="k3-timer-text">${formatClock(remSec)}</span>
+                </div>
+                <div class="val-timer-copy">
+                  <div class="val-head-row">
+                    <span class="val-eyebrow tnum">Runda 3/5 · Boks</span>
+                    <span class="rect-badge is-work">Praca</span>
+                  </div>
+                  <h2 class="val-title">Timer rund i gong</h2>
+                  <p class="val-desc">Odlicza dokładnie z wygaszonym ekranem telefonu.</p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Karta 2: Obciążenie tygodnia -->
+            <article class="val-card">
+              <div class="val-head-row">
+                <span class="val-eyebrow">Tydzień</span>
+                <span class="val-eyebrow tnum">3/4 sesje</span>
+              </div>
+              <div class="mini-bars-row">
+                <span class="mini-metric tnum">270m</span>
+                <div class="mini-bars" role="img" aria-label="Wykres 5 tygodni: bieżący tydzień 270 minut powyżej celu">
+                  <span class="mini-bar" style="height: 55%"></span>
+                  <span class="mini-bar" style="height: 72%"></span>
+                  <span class="mini-bar" style="height: 48%"></span>
+                  <span class="mini-bar" style="height: 80%"></span>
+                  <span class="mini-bar is-now" style="height: 94%"></span>
+                </div>
+              </div>
+              <p class="val-foot-label"><strong>Obciążenie tygodnia</strong></p>
+            </article>
+
+            <!-- Karta 3: Postęp elementu do poprawy -->
+            <article class="val-card">
+              <div class="val-head-row">
+                <span class="val-eyebrow">Do poprawy</span>
+                <span class="rect-badge is-improve tnum">↑ +2</span>
+              </div>
+              <div class="mastery-row">
+                <span class="mini-metric tnum">4/5</span>
+                <div class="mastery-segments" role="img" aria-label="Stopień opanowania: poziom 4 z 5">
+                  <span class="mastery-seg is-filled"></span>
+                  <span class="mastery-seg is-filled"></span>
+                  <span class="mastery-seg is-filled"></span>
+                  <span class="mastery-seg is-peak"></span>
+                  <span class="mastery-seg"></span>
+                </div>
+              </div>
+              <p class="val-foot-label"><strong>Powrót do gardy</strong></p>
+            </article>
+          </section>
+
+          <section class="k3-form-card" aria-label="Formularz logowania">
+            <h1 class="sr-only">${L.brand} — dostęp do konta</h1>
+            ${renderStandardAuthPanel('h2')}
+          </section>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       SYNCHRONIZACJA PASKA LAB I GŁÓWNY RENDER
+       ========================================================================= */
+    function renderContextTools() {
+      const tools = [];
+      if (S.dir === 'k2' && !['verify', 'reset', 'reset-sent'].includes(S.state)) {
+        tools.push(`
+          <button type="button" class="lab-mini-btn" data-action="k2-step" data-step="1" aria-pressed="${S.k2Step === 1}">K2: Krok 1 (E-mail)</button>
+          <button type="button" class="lab-mini-btn" data-action="k2-step" data-step="2" aria-pressed="${S.k2Step === 2}">K2: Krok 2 (Hasło)</button>
+        `);
+      }
+      if (S.state === 'verify') {
+        const waiting = getVerifyRemainingSec() > 0;
+        tools.push(`
+          <button type="button" class="lab-mini-btn" data-action="verify-set-timer" data-sec="45" aria-pressed="${waiting}">Odliczanie (45 s)</button>
+          <button type="button" class="lab-mini-btn" data-action="verify-set-timer" data-sec="0" aria-pressed="${!waiting}">Odliczanie zakończone (0 s)</button>
+        `);
+      }
+      document.getElementById('lab-context-tools').innerHTML = tools.join('');
+    }
+
+    function syncChrome() {
+      root.dataset.dir = S.dir;
+      root.dataset.state = S.state;
+      root.dataset.vp = S.vp;
+
+      document.querySelectorAll('[data-set-dir]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.setDir === S.dir));
+      });
+      document.querySelectorAll('[data-set-state]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.setState === S.state));
+      });
+      document.querySelectorAll('[data-set-theme]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.setTheme === S.theme));
+      });
+      document.querySelectorAll('[data-set-vp]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.setVp === S.vp));
+      });
+
+      const statePl = {
+        login: 'Logowanie',
+        register: 'Rejestracja',
+        verify: 'Sprawdź skrzynkę',
+        reset: 'Reset hasła',
+        'reset-sent': 'Wysłano',
+        error: 'Błąd',
+        loading: 'Ładowanie',
+      };
+      document.getElementById('lab-dir-desc').innerHTML = DIR_META[S.dir].desc;
+      document.getElementById('mobile-summary-label').textContent = `${DIR_META[S.dir].code} · ${statePl[S.state] || S.state}`;
+      renderContextTools();
+    }
+
+    function applyTheme(nextTheme) {
+      S.theme = nextTheme;
+      root.setAttribute('data-theme-changing', '');
+      root.dataset.theme = nextTheme;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.removeAttribute('data-theme-changing');
+        });
+      });
+    }
+
+    function setState(nextState) {
+      S.state = nextState;
+      S.unverifiedNotice = false;
+      if (nextState === 'verify' && getVerifyRemainingSec() === 0) {
+        S.resendDeadline = Date.now() + 45000;
+      }
+      /* W K2 dla rejestracji / błędu / ładowania pokazujemy od razu krok z hasłem,
+         żeby wymagania hasła, błąd i przycisk były natychmiast widoczne */
+      if (S.dir === 'k2') {
+        if (['register', 'error', 'loading'].includes(nextState)) {
+          S.k2Step = 2;
+        } else if (nextState === 'login') {
+          S.k2Step = 1;
+        }
+      }
+      renderAll();
+    }
+
+    function renderAll() {
+      syncChrome();
+      if (S.dir === 'k1') appMain.innerHTML = renderK1();
+      else if (S.dir === 'k2') appMain.innerHTML = renderK2();
+      else appMain.innerHTML = renderK3();
+    }
+
+    /* =========================================================================
+       INTERAKCJE W MAKIECIE I PANELU
+       ========================================================================= */
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('button');
+      if (!target) return;
+
+      if (target.id === 'mobile-chrome-toggle') {
+        const chrome = document.getElementById('lab-chrome');
+        const open = chrome.classList.toggle('is-open');
+        target.setAttribute('aria-expanded', String(open));
+        return;
+      }
+
+      if (target.dataset.setDir) {
+        S.dir = target.dataset.setDir;
+        if (S.dir === 'k2' && ['register', 'error', 'loading'].includes(S.state)) {
+          S.k2Step = 2;
+        }
+        renderAll();
+        return;
+      }
+
+      if (target.dataset.setState) {
+        setState(target.dataset.setState);
+        return;
+      }
+
+      if (target.dataset.setTheme) {
+        applyTheme(target.dataset.setTheme);
+        renderAll();
+        return;
+      }
+
+      if (target.dataset.setVp) {
+        S.vp = target.dataset.setVp;
+        syncChrome();
+        return;
+      }
+
+      const action = target.dataset.action;
+      if (!action) return;
+
+      if (action === 'toggle-theme') {
+        applyTheme(S.theme === 'dark' ? 'light' : 'dark');
+        renderAll();
+      } else if (action === 'toggle-pwd') {
+        S.showPwd = !S.showPwd;
+        renderAll();
+      } else if (action === 'go-state') {
+        setState(target.dataset.target);
+      } else if (action === 'k2-step') {
+        S.k2Step = Number(target.dataset.step);
+        renderAll();
+      } else if (action === 'verify-set-timer') {
+        const sec = Number(target.dataset.sec);
+        S.resendDeadline = Date.now() + sec * 1000;
+        renderAll();
+      } else if (action === 'resend-verify') {
+        S.resendDeadline = Date.now() + 60000;
+        S.unverifiedNotice = false;
+        renderAll();
+      } else if (action === 'check-verified') {
+        S.unverifiedNotice = true;
+        renderAll();
+      } else if (action === 'google-auth') {
+        const prevState = S.state;
+        S.state = 'loading';
+        renderAll();
+        setTimeout(() => {
+          S.state = prevState === 'loading' ? 'login' : prevState;
+          renderAll();
+        }, 700);
+      }
+    });
+
+    /* Live aktualizacja wpisywanego e-maila i hasła (w tym licznika 8 znaków w rejestracji) */
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'auth-email-input') {
+        S.email = e.target.value;
+      } else if (e.target.id === 'auth-pwd-input') {
+        S.password = e.target.value;
+        if (S.state === 'register') {
+          const rulesBox = document.getElementById('pwd-rules-hint');
+          if (rulesBox) {
+            const temp = document.createElement('div');
+            temp.innerHTML = renderPasswordRules(S.password);
+            rulesBox.replaceWith(temp.firstElementChild);
+          }
+        }
+      }
+    });
+
+    /* Obsługa wysyłki formularzy w makiecie */
+    document.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formType = e.target.dataset.form;
+
+      if (formType === 'k2-step1') {
+        const emailTrim = (S.email || '').trim();
+        if (!emailTrim || !emailTrim.includes('@') || !emailTrim.includes('.')) {
+          S.state = 'error';
+          S.k2Step = 1;
+          renderAll();
+          return;
+        }
+        if (S.state === 'error') S.state = 'login';
+        S.k2Step = 2;
+        renderAll();
+        const pwdEl = document.getElementById('auth-pwd-input');
+        if (pwdEl) pwdEl.focus();
+        return;
+      }
+
+      if (formType === 'reset') {
+        S.state = 'loading';
+        renderAll();
+        setTimeout(() => {
+          S.state = 'reset-sent';
+          renderAll();
+        }, 550);
+        return;
+      }
+
+      if (formType === 'register') {
+        if (S.password.length > 0 && S.password.length < 8) {
+          S.state = 'error';
+          renderAll();
+          return;
+        }
+        S.state = 'loading';
+        renderAll();
+        setTimeout(() => {
+          S.resendDeadline = Date.now() + 60000;
+          S.state = 'verify';
+          renderAll();
+        }, 600);
+        return;
+      }
+
+      if (formType === 'login') {
+        S.state = 'loading';
+        renderAll();
+        setTimeout(() => {
+          S.state = 'login';
+          renderAll();
+        }, 650);
+      }
+    });
+
+    /* Zegar 1 Hz dla odliczania ponownej wysyłki e-maila oraz timera rund w K3 */
+    setInterval(() => {
+      if (S.state === 'verify') {
+        const btn = document.getElementById('resend-verify-btn');
+        if (btn) {
+          const waitSec = getVerifyRemainingSec();
+          btn.disabled = waitSec > 0;
+          btn.textContent = waitSec > 0 ? L.resendWait(waitSec) : L.resend;
+          renderContextTools();
+        }
+      }
+      if (S.dir === 'k3') {
+        const txt = document.getElementById('k3-timer-text');
+        const circle = document.getElementById('k3-timer-circle');
+        if (txt && circle && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const remSec = getRoundRemainingSec();
+          const circumference = 2 * Math.PI * 24;
+          const progress = Math.max(0.15, Math.min(1, remSec / 180));
+          txt.textContent = formatClock(remSec);
+          circle.setAttribute('stroke-dashoffset', (circumference * (1 - progress)).toFixed(1));
+        }
+      }
+    }, 1000);
+
+    applyTheme(S.theme);
+    renderAll();
+  </script>
+</body>
+</html>
