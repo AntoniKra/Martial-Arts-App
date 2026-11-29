@@ -88,6 +88,29 @@ test('presents the same seven available-plan day states on Start and Progress', 
   expect(Math.abs(row.center - row.lineCenter)).toBeLessThanOrEqual(1)
 })
 
+test('keeps More tiles equal when a legacy sparring count wraps', { tag: '@more-tile-layout' }, async ({ app, page }) => {
+  await app.open('/progress')
+  await app.seedSession(manualWorkoutSession({ workoutDate: weekStart, category: 'sparring',
+    sparring: [{ blockId: null, intensity: 'hard', rounds: null }] }))
+  const more = page.getByRole('region', { name: 'Więcej', exact: true })
+  const sparring = more.getByRole('button', { name: /^Sparing / })
+  const tiles = more.getByRole('button', { name: /^(Sparing |Obciążenie treningowe )/ })
+  await expect(sparring).toContainText('Brak danych · liczba twardych nieznana')
+  await expect(tiles).toHaveCount(2)
+  await page.evaluate(() => document.fonts.ready)
+  const heights = () => tiles.evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().height))
+  for (const theme of ['dark', 'light'] as const) {
+    await app.setTheme(theme)
+    const [sparringHeight, loadHeight] = await heights()
+    expect(sparringHeight).toBe(loadHeight)
+    await sparring.click()
+    await expect(more.getByRole('region', { name: 'Podsumowanie treningów', exact: true })).toBeVisible()
+    await expect.poll(heights).toEqual([sparringHeight, loadHeight])
+    await sparring.click()
+    await expect(sparring).toHaveAttribute('aria-expanded', 'false')
+  }
+})
+
 test('shows only an open note from an active skill and keeps the More rows expandable', async ({ app, page }) => {
   await app.open('/progress')
   const skill: FocusSkill = { id: 'guard', name: 'Powrót do gardy', criterion: 'Ręka wraca do brody',

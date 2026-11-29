@@ -91,6 +91,20 @@
 .progress-add-skill:not(.primary-action) { background: transparent; }
 .progress-add-skill:not(.primary-action):hover { background: var(--app-elevated); }
 
+.progress-more-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* Equal button heights, with an independent row for each disclosure panel. */
+  grid-auto-rows: 1fr auto;
+}
+
+.progress-more-tile {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
+
+.progress-more-tile:not(:last-child) { margin-bottom: 6px; }
 .progress-more-button { min-height: 68px; }
 
 .progress-more-button > span > span:last-child > span {

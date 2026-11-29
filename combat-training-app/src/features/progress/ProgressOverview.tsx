@@ -34,7 +34,7 @@ function MoreTile({ kind, title, value, hint, children }: {
 }) {
   const [open, setOpen] = useState(false)
   const id = useId()
-  return <div className="min-w-0 rounded-sm border border-bd bg-surface">
+  return <div className="progress-more-tile min-w-0 rounded-sm border border-bd bg-surface">
     <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
       className="progress-more-button motion-press flex w-full items-center gap-2.5 px-3.5 py-3 text-left hover:bg-elevated">
       <ProgressMoreIcon kind={kind} />
@@ -122,7 +122,7 @@ export function ProgressMore() {
   const baseline = lastWellbeing && !profileDataUnavailable(wellbeing) ? wellbeingBaseline(wellbeing.items, lastWellbeing.date, lastWellbeing.questionsVersion) : null
   return <section aria-label={labels.more} className="space-y-2">
     <h2 className="font-display text-base font-extrabold">{labels.more}</h2>
-    <div className="space-y-1.5">
+    <div className="progress-more-list">
       <MoreTile kind="sparring" title={labels.sparring} value={ready ? formatSparringRounds(sparring).inline : labels.noData} hint={ready ? labels.sparringWorkouts(sparring.workoutCount) : labels.historyUnavailable}>
         {sparring.roundsUnknownCount > 0 && <p className="text-sm text-muted">{sparringSummaryLabels.unknownRounds(sparring.roundsUnknownCount)}</p>}
         <WeeklySummary weekStart={currentWeek} showTrends={false} /><ProfileStatistics today={today} recentOnly />
