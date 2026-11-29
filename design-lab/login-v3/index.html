@@ -1,0 +1,3111 @@
+<!doctype html>
+<html lang="pl" data-theme="dark" data-dir="k1" data-state="login" data-vp="390">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logowanie v3 (K1, K4–K6) · Design Lab · Combat Training</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — 1:1 z combat-training-app/src/styles/index.css
+          oraz docs/design-system.md („Karmazyn z żarem”, ADR 0019)
+       ========================================================================= */
+    :root,
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-display: 'Archivo', system-ui, -apple-system, sans-serif;
+
+      --app-bg: #0b0b0d;
+      --app-surface: #171719;
+      --app-elevated: #1d1d20;
+      --app-border: #2a2a2e;
+      --app-border-faint: color-mix(in srgb, var(--app-ink) 9%, transparent);
+      --app-ink: #f4f4f1;
+      --app-muted: #a7a7aa;
+      --app-faint: #85858a;
+      --app-crimson: #c1122f;
+      --app-crimson-hi: #d91535;
+      --app-crimson-ink: #ef5d6e;
+      --app-on-accent: #f4f4f1;
+      --app-input: #1d1d20;
+      --app-focus-ring: #ef5d6e;
+      --app-ember: #f0753a;
+      --app-ember-ink: #f0753a;
+      --app-success: #3fb56b;
+      --app-success-ink: #8fd8a8;
+      --app-missed: #4a4a4f;
+      --app-nav: #111113;
+
+      --app-radius-none: 0px;
+      --app-radius-xs: 2px;
+      --app-radius-sm: 4px;
+      --app-touch-min: 44px;
+
+      --app-storm-line: #ffffff;
+      --app-storm-opacity: 1;
+      --app-storm-border: #34262a;
+      --app-storm-mid: #d4152f;
+      --app-storm-end: #9e0d24;
+
+      --app-grad-primary: linear-gradient(120deg, #b8102a 0%, #d4152f 55%, #c8341a 100%);
+      --app-grad-accent: linear-gradient(90deg, #c1122f 0%, #f0753a 100%);
+
+      /* Powierzchnie scen marki — oparte wyłącznie o tokeny */
+      --scene-bg-base: #0d090b;
+      --scene-wash:
+        radial-gradient(115% 95% at 96% 6%, color-mix(in srgb, var(--app-ember) 34%, transparent) 0%, color-mix(in srgb, var(--app-crimson) 38%, transparent) 38%, transparent 74%),
+        linear-gradient(155deg, color-mix(in srgb, var(--app-crimson) 24%, #0b0b0d) 0%, #0b0b0d 66%);
+      --k4-wash:
+        radial-gradient(120% 80% at 92% 8%, color-mix(in srgb, var(--app-ember) 38%, transparent) 0%, color-mix(in srgb, var(--app-crimson) 42%, transparent) 36%, transparent 72%),
+        linear-gradient(170deg, color-mix(in srgb, var(--app-crimson) 20%, #0b0b0d) 0%, #0b0b0d 58%, #0b0b0d 100%);
+      --k5-poster-wash:
+        linear-gradient(162deg, color-mix(in srgb, var(--app-crimson) 26%, #0b0b0d) 0%, #0b0b0d 56%);
+      --k5-num-stroke: color-mix(in srgb, var(--app-ink) 14%, transparent);
+      --k5-num-fill: color-mix(in srgb, var(--app-crimson) 12%, transparent);
+      --scrim-bg: rgba(5, 5, 7, 0.72);
+
+      --google-btn-bg: #131314;
+      --google-btn-hover: #1d1d20;
+      --google-btn-border: #3c4043;
+      --google-btn-ink: #f4f4f1;
+
+      --alert-bg: color-mix(in srgb, var(--app-crimson) 13%, var(--app-surface));
+      --alert-border: color-mix(in srgb, var(--app-crimson-ink) 48%, var(--app-border));
+      --status-bg: color-mix(in srgb, var(--app-success) 13%, var(--app-surface));
+      --status-border: color-mix(in srgb, var(--app-success) 48%, var(--app-border));
+
+      --motion-fast: 120ms;
+      --motion-med: 240ms;
+      --motion-slow: 360ms;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --app-bg: #f1f1ef;
+      --app-surface: #ffffff;
+      --app-elevated: #e8e8e5;
+      --app-border: #c9c9c5;
+      --app-border-faint: color-mix(in srgb, var(--app-ink) 9%, transparent);
+      --app-ink: #111113;
+      --app-muted: #555559;
+      --app-faint: #626266;
+      --app-crimson: #b5122b;
+      --app-crimson-hi: #c1122f;
+      --app-crimson-ink: #a01027;
+      --app-on-accent: #f4f4f1;
+      --app-input: #ffffff;
+      --app-focus-ring: #b5122b;
+      --app-ember: #f0753a;
+      --app-ember-ink: #9a370e;
+      --app-success: #2f8f53;
+      --app-success-ink: #1e5b35;
+      --app-missed: #4a4a4f;
+      --app-nav: #ffffff;
+
+      --app-storm-line: #111113;
+      --app-storm-opacity: 0.6;
+      --app-storm-border: #c9c9c5;
+      --app-storm-mid: #d4152f;
+      --app-storm-end: #9e0d24;
+
+      --scene-bg-base: #eceae7;
+      --scene-wash:
+        radial-gradient(110% 90% at 96% 4%, color-mix(in srgb, var(--app-ember) 28%, transparent) 0%, color-mix(in srgb, var(--app-crimson) 18%, transparent) 42%, transparent 74%),
+        linear-gradient(155deg, color-mix(in srgb, var(--app-crimson) 10%, #f5f3f0) 0%, #eae8e4 70%);
+      --k4-wash:
+        radial-gradient(115% 80% at 92% 6%, color-mix(in srgb, var(--app-ember) 28%, transparent) 0%, color-mix(in srgb, var(--app-crimson) 18%, transparent) 38%, transparent 72%),
+        linear-gradient(170deg, color-mix(in srgb, var(--app-crimson) 9%, #f6f5f2) 0%, #eceae6 64%, #e7e5e0 100%);
+      --k5-poster-wash:
+        linear-gradient(162deg, color-mix(in srgb, var(--app-crimson) 11%, #f6f4f1) 0%, #ebe9e4 62%);
+      --k5-num-stroke: color-mix(in srgb, var(--app-ink) 15%, transparent);
+      --k5-num-fill: color-mix(in srgb, var(--app-crimson) 9%, transparent);
+      --scrim-bg: rgba(17, 17, 19, 0.52);
+
+      --google-btn-bg: #ffffff;
+      --google-btn-hover: #f4f4f2;
+      --google-btn-border: #747775;
+      --google-btn-ink: #1f1f1f;
+
+      --alert-bg: color-mix(in srgb, var(--app-crimson) 8%, var(--app-surface));
+      --alert-border: color-mix(in srgb, var(--app-crimson-ink) 42%, var(--app-border));
+      --status-bg: color-mix(in srgb, var(--app-success) 10%, var(--app-surface));
+      --status-border: color-mix(in srgb, var(--app-success) 45%, var(--app-border));
+    }
+
+    /* Lab Chrome Palette (stały ciemny pasek narzędziowy ponad makietą) */
+    :root {
+      --lab-canvas: #060608;
+      --lab-bar: #0e0e12;
+      --lab-panel: #15151b;
+      --lab-border: #25252e;
+      --lab-ink: #f4f4f1;
+      --lab-muted: #9e9ea6;
+      --lab-pill: #1a1a22;
+      --preview-w: 390px;
+    }
+    :root[data-vp="360"] { --preview-w: 360px; }
+    :root[data-vp="390"] { --preview-w: 390px; }
+    :root[data-vp="1280"] { --preview-w: 1280px; }
+
+    :root[data-theme-changing] *,
+    :root[data-theme-changing] *::before,
+    :root[data-theme-changing] *::after {
+      transition: none !important;
+    }
+
+    /* =========================================================================
+       2. RESET & BASE ACCESSIBILITY
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [hidden] { display: none !important; }
+
+    html {
+      min-width: 320px;
+      background: var(--lab-canvas);
+      color: var(--app-ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--lab-canvas);
+      color: var(--app-ink);
+      font: 400 14px/1.5 var(--font-sans);
+    }
+
+    h1, h2, h3, h4 { font-family: var(--font-display); }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; }
+    button:disabled { cursor: not-allowed; }
+
+    :focus-visible {
+      outline: 2px solid var(--app-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 200;
+      transform: translateY(-200%);
+      padding: 10px 14px;
+      background: var(--app-surface);
+      color: var(--app-ink);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: 'tnum' 1;
+    }
+
+    /* =========================================================================
+       3. LAB CONTROL PANEL (K1, K4, K5, K6, stany, motyw, szerokość)
+       ========================================================================= */
+    .lab-chrome {
+      background: var(--lab-bar);
+      color: var(--lab-ink);
+      border-bottom: 1px solid var(--lab-border);
+      z-index: 90;
+    }
+    @media (min-width: 900px) {
+      .lab-chrome {
+        position: sticky;
+        top: 0;
+      }
+    }
+
+    .lab-chrome-inner {
+      max-width: 1320px;
+      margin-inline: auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lab-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+    }
+
+    .lab-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font: 800 12.5px/1.2 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lab-ink);
+    }
+    .lab-brand::before {
+      content: "";
+      width: 3px;
+      height: 16px;
+      background: var(--app-grad-accent);
+      flex-shrink: 0;
+    }
+    .lab-tag {
+      padding: 2px 6px;
+      background: color-mix(in srgb, #c1122f 24%, transparent);
+      border: 1px solid color-mix(in srgb, #ef5d6e 45%, transparent);
+      color: #ff8593;
+      font: 800 10px/1.2 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: 0;
+    }
+
+    .lab-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      padding-top: 8px;
+      border-top: 1px solid color-mix(in srgb, var(--lab-ink) 8%, transparent);
+    }
+
+    .lab-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .lab-group-label {
+      font: 700 10.5px/1.2 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lab-muted);
+    }
+
+    .lab-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 2px;
+      background: var(--lab-pill);
+      border: 1px solid var(--lab-border);
+      border-radius: var(--app-radius-sm);
+      max-width: 100%;
+    }
+
+    .lab-pill {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: var(--app-radius-xs);
+      color: var(--lab-muted);
+      font: 600 12px/1.2 var(--font-sans);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+    }
+    .lab-pill b {
+      font: 800 11.5px/1 var(--font-display);
+      color: #f0753a;
+    }
+    .lab-pill:hover {
+      color: var(--lab-ink);
+      background: color-mix(in srgb, var(--lab-ink) 6%, transparent);
+    }
+    .lab-pill[aria-pressed="true"] {
+      background: #c1122f;
+      color: #f4f4f1;
+    }
+    .lab-pill[aria-pressed="true"] b {
+      color: #f4f4f1;
+    }
+
+    .lab-note-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding-top: 6px;
+      border-top: 1px solid color-mix(in srgb, var(--lab-ink) 7%, transparent);
+      font-size: 12px;
+      color: var(--lab-muted);
+    }
+    .lab-note-bar strong {
+      color: var(--lab-ink);
+      font-family: var(--font-display);
+    }
+
+    .lab-sub-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .lab-mini-btn {
+      min-height: 34px;
+      padding: 4px 9px;
+      border: 1px solid var(--lab-border);
+      border-radius: var(--app-radius-xs);
+      background: var(--lab-panel);
+      color: var(--lab-ink);
+      font: 600 11.5px/1.2 var(--font-sans);
+    }
+    .lab-mini-btn:hover {
+      border-color: #ef5d6e;
+    }
+    .lab-mini-btn[aria-pressed="true"] {
+      border-color: #f0753a;
+      background: color-mix(in srgb, #f0753a 18%, var(--lab-panel));
+    }
+
+    .lab-mobile-summary {
+      display: none;
+    }
+    @media (max-width: 600px) {
+      .lab-chrome-inner {
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      .lab-mobile-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+      }
+      .lab-mobile-toggle {
+        min-height: var(--app-touch-min);
+        min-width: var(--app-touch-min);
+        padding: 0 10px;
+        border: 1px solid var(--lab-border);
+        border-radius: var(--app-radius-sm);
+        background: var(--lab-panel);
+        color: var(--lab-ink);
+        font: 700 11.5px/1.2 var(--font-display);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .lab-chrome:not(.is-open) .lab-top-row,
+      .lab-chrome:not(.is-open) .lab-controls-row,
+      .lab-chrome:not(.is-open) .lab-note-bar {
+        display: none;
+      }
+      .lab-pill {
+        min-height: var(--app-touch-min);
+        padding: 6px 8px;
+        font-size: 11.5px;
+      }
+      .lab-mini-btn {
+        min-height: var(--app-touch-min);
+      }
+      .vp-group {
+        display: none;
+      }
+    }
+
+    /* =========================================================================
+       4. STAGE & SIMULATED VIEWPORT FRAME
+       ========================================================================= */
+    .lab-stage {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px 48px;
+      width: 100%;
+    }
+    :root[data-vp="1280"] .lab-stage {
+      padding: 16px 16px 40px;
+    }
+
+    .viewport-frame {
+      width: 100%;
+      max-width: var(--preview-w);
+      min-height: 844px;
+      background: var(--app-bg);
+      color: var(--app-ink);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      container-type: inline-size;
+      container-name: authvp;
+      position: relative;
+    }
+    :root[data-vp="360"] .viewport-frame {
+      min-height: 800px;
+    }
+    :root[data-vp="1280"] .viewport-frame {
+      min-height: 780px;
+    }
+
+    @media (max-width: 600px) {
+      .lab-stage {
+        padding: 0;
+      }
+      .viewport-frame {
+        max-width: 100%;
+        min-height: calc(100dvh - 57px);
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* =========================================================================
+       5. SHARED AUTH BUILDING BLOCKS (100% zgodne z design-system.md)
+       ========================================================================= */
+    .app-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-width: 0;
+      background: var(--app-bg);
+      color: var(--app-ink);
+    }
+
+    .theme-btn {
+      width: var(--app-touch-min);
+      height: var(--app-touch-min);
+      min-width: var(--app-touch-min);
+      min-height: var(--app-touch-min);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      background: color-mix(in srgb, var(--app-surface) 88%, transparent);
+      color: var(--app-ink);
+    }
+    .theme-btn:hover {
+      border-color: var(--app-crimson-ink);
+      color: var(--app-crimson-ink);
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-bar {
+      width: 3px;
+      height: 20px;
+      background: var(--app-grad-accent);
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font: 800 13px/1.1 var(--font-display);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--app-ink);
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px;
+      padding: 2px;
+      background: var(--app-bg);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+    }
+    .mode-tab {
+      min-height: var(--app-touch-min);
+      padding: 6px 10px;
+      border-radius: var(--app-radius-xs);
+      font: 800 12.5px/1.2 var(--font-display);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+    .mode-tab:hover:not([aria-selected="true"]) {
+      color: var(--app-ink);
+    }
+    .mode-tab[aria-selected="true"] {
+      background: var(--app-elevated);
+      color: var(--app-ink);
+      box-shadow: inset 0 -2px 0 var(--app-crimson-ink);
+    }
+
+    /* Oficjalny przycisk Google — oryginalne logo G, sentence-case Inter */
+    .btn-google {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 16px;
+      border: 1px solid var(--google-btn-border);
+      border-radius: var(--app-radius-sm);
+      background: var(--google-btn-bg);
+      color: var(--google-btn-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font: 600 14.5px/1.25 var(--font-sans);
+      letter-spacing: 0.005em;
+      text-align: center;
+    }
+    .btn-google:hover:not(:disabled) {
+      background: var(--google-btn-hover);
+      border-color: var(--app-ink);
+    }
+    .btn-google:disabled {
+      opacity: 0.45;
+    }
+    .google-g-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .divider-or {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--app-muted);
+      font: 600 11.5px/1.2 var(--font-display);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .divider-or::before,
+    .divider-or::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--app-border);
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .field-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .field-label {
+      font: 600 13px/1.35 var(--font-sans);
+      color: var(--app-ink);
+    }
+    .input-wrap {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      background: var(--app-input);
+    }
+    .input-wrap:hover:not(.is-disabled):not(.is-invalid) {
+      border-color: var(--app-muted);
+    }
+    .input-wrap:focus-within {
+      border-color: var(--app-focus-ring);
+      outline: 2px solid var(--app-focus-ring);
+      outline-offset: 1px;
+    }
+    .input-wrap.is-invalid {
+      border: 2px solid var(--app-crimson-ink);
+    }
+    .input-wrap.is-disabled {
+      opacity: 0.6;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      background: var(--app-input);
+      color: var(--app-ink);
+      font: 400 16px/1.35 var(--font-sans);
+    }
+    .pwd-bare-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 46px;
+      padding: 9px 6px 9px 14px;
+      border: 0;
+      border-radius: var(--app-radius-sm) 0 0 var(--app-radius-sm);
+      background: transparent;
+      color: var(--app-ink);
+      font: 400 16px/1.35 var(--font-sans);
+    }
+    .pwd-bare-input:focus-visible {
+      outline: none;
+    }
+    .input-wrap.is-invalid .pwd-bare-input {
+      padding-left: 13px;
+    }
+    .text-input::placeholder,
+    .pwd-bare-input::placeholder {
+      color: var(--app-faint);
+      font-size: 14.5px;
+    }
+    .text-input:hover:not(:disabled):not([aria-invalid="true"]) {
+      border-color: var(--app-muted);
+    }
+    .text-input:focus-visible {
+      border-color: var(--app-focus-ring);
+      outline: 2px solid var(--app-focus-ring);
+      outline-offset: 1px;
+    }
+    .text-input[aria-invalid="true"] {
+      border: 2px solid var(--app-crimson-ink);
+      padding-inline: 13px;
+    }
+    .text-input:disabled,
+    .pwd-bare-input:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .pwd-toggle {
+      width: var(--app-touch-min);
+      min-width: var(--app-touch-min);
+      min-height: 46px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--app-muted);
+      border-radius: 0 var(--app-radius-xs) var(--app-radius-xs) 0;
+    }
+    .pwd-toggle:hover:not(:disabled) {
+      color: var(--app-ink);
+    }
+    .pwd-toggle:focus-visible {
+      outline: 2px solid var(--app-focus-ring);
+      outline-offset: -2px;
+    }
+
+    .field-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      color: var(--app-crimson-ink);
+      font: 600 12.5px/1.4 var(--font-sans);
+    }
+    .field-error svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .pwd-rules {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 11px;
+      border: 1px solid var(--app-border);
+      border-left: 3px solid var(--app-border);
+      border-radius: var(--app-radius-xs);
+      background: var(--app-elevated);
+    }
+    .pwd-rules.is-met {
+      border-left-color: var(--app-success);
+      border-color: color-mix(in srgb, var(--app-success) 40%, var(--app-border));
+    }
+    .pwd-rule-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+    .pwd-rule-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--app-ink);
+    }
+    .pwd-rule-main svg {
+      flex-shrink: 0;
+      color: var(--app-muted);
+    }
+    .pwd-rules.is-met .pwd-rule-main svg {
+      color: var(--app-success-ink);
+    }
+    .pwd-rule-count {
+      font: 700 11px/1.2 var(--font-display);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+    }
+    .pwd-rules.is-met .pwd-rule-count {
+      color: var(--app-success-ink);
+    }
+    .pwd-meter {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      height: 4px;
+    }
+    .pwd-meter span {
+      background: var(--app-border);
+      border-radius: 0;
+    }
+    .pwd-meter span.is-on {
+      background: var(--app-crimson);
+    }
+    .pwd-rules.is-met .pwd-meter span.is-on {
+      background: var(--app-success);
+    }
+
+    .banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--app-radius-sm);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--app-ink);
+    }
+    .banner.is-error {
+      background: var(--alert-bg);
+      border: 1px solid var(--alert-border);
+      border-left: 3px solid var(--app-crimson);
+    }
+    .banner.is-status {
+      background: var(--status-bg);
+      border: 1px solid var(--status-border);
+      border-left: 3px solid var(--app-success);
+    }
+    .banner-icon {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .banner.is-error .banner-icon { color: var(--app-crimson-ink); }
+    .banner.is-status .banner-icon { color: var(--app-success-ink); }
+
+    .banner-body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .rect-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      align-self: flex-start;
+      padding: 2px 6px;
+      border-radius: 0;
+      font: 800 10px/1.25 var(--font-display);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+    .rect-badge.is-error {
+      background: var(--app-crimson);
+      color: var(--app-on-accent);
+    }
+    .rect-badge.is-status {
+      border: 1px solid var(--app-success);
+      background: var(--app-surface);
+      color: var(--app-success-ink);
+    }
+
+    /* GŁÓWNY PRZYCISK AKCJI — JEDYNY element ze ściętym rogiem */
+    .btn-primary {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 0;
+      background: var(--app-grad-primary);
+      color: var(--app-on-accent);
+      font: 800 13.5px/1.25 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    .btn-primary:disabled:not([aria-busy="true"]) {
+      background: var(--app-missed);
+      color: var(--app-on-accent);
+      opacity: 0.65;
+    }
+    .btn-primary[aria-busy="true"] {
+      cursor: wait;
+    }
+    .btn-primary:focus-visible {
+      outline: 2px solid var(--app-on-accent);
+      outline-offset: -4px;
+    }
+    @container authvp (max-width: 370px) {
+      .btn-primary {
+        font-size: 12.5px;
+        letter-spacing: 0.06em;
+        padding-inline: 12px;
+      }
+    }
+
+    /* Przycisk drugorzędny — kanciasty 4 px (BEZ ściętego rogu) */
+    .btn-secondary {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 16px;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      background: var(--app-elevated);
+      color: var(--app-ink);
+      font: 700 13px/1.25 var(--font-display);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--app-muted);
+      background: color-mix(in srgb, var(--app-ink) 6%, var(--app-elevated));
+    }
+    .btn-secondary:disabled {
+      opacity: 0.55;
+    }
+
+    .text-link-btn {
+      min-height: var(--app-touch-min);
+      min-width: var(--app-touch-min);
+      padding: 6px 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--app-muted);
+      font: 600 13px/1.3 var(--font-sans);
+      text-align: left;
+      border-radius: var(--app-radius-xs);
+    }
+    .text-link-btn strong {
+      color: var(--app-crimson-ink);
+      font-weight: 600;
+    }
+    .text-link-btn:hover {
+      color: var(--app-ink);
+    }
+    .text-link-btn:hover strong {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .aux-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin-top: -4px;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 1px;
+      flex-shrink: 0;
+      animation: spin 700ms linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .account-pill-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      background: var(--app-elevated);
+    }
+    .account-pill-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .account-pill-left svg {
+      flex-shrink: 0;
+      color: var(--app-crimson-ink);
+    }
+    .account-pill-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .account-pill-eyebrow {
+      font: 800 10px/1.2 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+    }
+    .account-pill-email {
+      font: 600 14px/1.3 var(--font-sans);
+      color: var(--app-ink);
+      overflow-wrap: anywhere;
+    }
+
+    .state-copy {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--app-muted);
+    }
+
+    .subview-head {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .subview-eyebrow {
+      font: 800 11px/1.3 var(--font-display);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--app-crimson-ink);
+    }
+    .subview-title {
+      font: 800 24px/1.12 var(--font-display);
+      letter-spacing: -0.02em;
+      color: var(--app-ink);
+    }
+
+    /* =========================================================================
+       6. KIERUNEK K1 — „SCENA MARKI” (PUNKT ODNIESIENIA 1:1 Z LOGIN-V2)
+       ========================================================================= */
+    .k1-layout {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      background: var(--scene-bg-base);
+    }
+
+    .k1-scene {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 368px;
+      flex: 0 0 auto;
+      padding: 16px 20px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      background: var(--scene-wash);
+    }
+    @container authvp (max-width: 370px) {
+      .k1-scene {
+        min-height: 344px;
+        padding: 14px 16px 22px;
+      }
+    }
+    .k1-scene::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--app-grad-accent);
+      z-index: 3;
+      pointer-events: none;
+    }
+    .k1-stripes {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      opacity: var(--app-storm-opacity);
+      background: repeating-linear-gradient(
+        115deg,
+        color-mix(in srgb, var(--app-storm-line) 3.4%, transparent) 0 1px,
+        transparent 1px 11px
+      );
+    }
+    .k1-storm {
+      position: absolute;
+      top: -6px;
+      right: -12px;
+      width: 310px;
+      height: 295px;
+      z-index: -1;
+      pointer-events: none;
+      opacity: var(--app-storm-opacity);
+    }
+
+    .k1-scene-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .k1-scene-hero {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 286px;
+    }
+    @container authvp (max-width: 370px) {
+      .k1-scene-hero {
+        max-width: 262px;
+      }
+    }
+    .k1-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 3px 8px;
+      border-radius: 0;
+      background: var(--app-grad-primary);
+      color: var(--app-on-accent);
+      font: 800 10.5px/1.2 var(--font-display);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .k1-hero-title {
+      font: 900 44px/0.98 var(--font-display);
+      letter-spacing: -0.03em;
+      color: var(--app-ink);
+    }
+    @container authvp (max-width: 374px) {
+      .k1-hero-title {
+        font-size: 40px;
+      }
+    }
+    .k1-hero-sub {
+      font: 500 13.5px/1.45 var(--font-sans);
+      color: var(--app-muted);
+      max-width: 30ch;
+    }
+    .k1-disciplines {
+      display: none;
+    }
+
+    .k1-sheet {
+      flex: 1;
+      background: var(--app-surface);
+      border-top: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm) var(--app-radius-sm) 0 0;
+      padding: 20px 20px 24px;
+      position: relative;
+      z-index: 4;
+      margin-top: -6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.28);
+    }
+    .k1-sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 20px;
+      width: 64px;
+      height: 2px;
+      background: var(--app-grad-accent);
+    }
+    @container authvp (max-width: 374px) {
+      .k1-sheet {
+        padding: 18px 16px 22px;
+      }
+      .k1-sheet::before {
+        left: 16px;
+      }
+    }
+
+    .k1-sheet-inner {
+      width: 100%;
+      max-width: 416px;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .k1-desktop-bar {
+      display: none;
+    }
+
+    @container authvp (min-width: 900px) {
+      .k1-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        min-height: 780px;
+      }
+      .k1-scene {
+        min-height: 100%;
+        padding: 36px 48px 40px;
+        border-right: 1px solid var(--app-border);
+      }
+      .k1-storm {
+        top: 12px;
+        right: 8px;
+        width: 420px;
+        height: 400px;
+      }
+      .k1-scene-top .theme-btn {
+        display: none;
+      }
+      .k1-scene-hero {
+        max-width: 470px;
+        gap: 16px;
+        margin-block: auto 28px;
+      }
+      .k1-hero-title {
+        font-size: 48px;
+        line-height: 0.97;
+      }
+      .k1-hero-sub {
+        font-size: 15px;
+        max-width: 38ch;
+      }
+      .k1-disciplines {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 20px;
+        border-top: 1px solid var(--app-border-faint);
+      }
+      .k1-disc-chip {
+        padding: 4px 9px;
+        border: 1px solid var(--app-border);
+        border-radius: 0;
+        background: color-mix(in srgb, var(--app-surface) 75%, transparent);
+        font: 700 10.5px/1.2 var(--font-display);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--app-ink);
+      }
+      .k1-sheet {
+        margin-top: 0;
+        border-top: 0;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 72px 48px 40px;
+        justify-content: center;
+        position: relative;
+      }
+      .k1-sheet::before {
+        display: none;
+      }
+      .k1-desktop-bar {
+        display: flex;
+        position: absolute;
+        top: 28px;
+        right: 36px;
+      }
+    }
+
+    /* =========================================================================
+       7. KIERUNEK K4 — „PEŁNY EKRAN”
+          Mobile: scena marki na cały ekran telefonu z hasłem i dwoma przyciskami
+          („Zaloguj się”, „Utwórz konto”); formularz wysuwa się od dołu jako
+          panel po dotknięciu.
+          Desktop: scena po lewej, panel po prawej.
+       ========================================================================= */
+    .k4-layout {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 844px;
+      position: relative;
+      overflow: hidden;
+      background: var(--scene-bg-base);
+    }
+    :root[data-vp="360"] .k4-layout {
+      min-height: 800px;
+    }
+
+    .k4-stage {
+      flex: 1;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 18px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+      background: var(--k4-wash);
+    }
+    @container authvp (max-width: 374px) {
+      .k4-stage {
+        padding: 16px 16px 24px;
+      }
+    }
+    .k4-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--app-grad-accent);
+      z-index: 3;
+      pointer-events: none;
+    }
+    .k4-storm {
+      position: absolute;
+      top: 10px;
+      right: -18px;
+      width: 358px;
+      height: 340px;
+      z-index: -1;
+      pointer-events: none;
+      opacity: var(--app-storm-opacity);
+    }
+    .k4-horizon-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 44%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--app-crimson) 32%, transparent) 45%, transparent 100%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .k4-stage-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin-top: auto;
+    }
+    .k4-hero-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 320px;
+    }
+    .k4-hero-title {
+      font: 900 46px/0.97 var(--font-display);
+      letter-spacing: -0.032em;
+      color: var(--app-ink);
+    }
+    @container authvp (max-width: 374px) {
+      .k4-hero-title {
+        font-size: 41px;
+      }
+    }
+    .k4-hero-sub {
+      font: 500 14px/1.48 var(--font-sans);
+      color: var(--app-muted);
+      max-width: 32ch;
+    }
+
+    .k4-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding-block: 12px;
+      border-top: 1px solid var(--app-border-faint);
+      border-bottom: 1px solid var(--app-border-faint);
+    }
+    .k4-pillar {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .k4-pillar + .k4-pillar {
+      padding-left: 8px;
+      border-left: 1px solid var(--app-border-faint);
+    }
+    .k4-pillar-num {
+      font: 800 10px/1.2 var(--font-display);
+      letter-spacing: 0.1em;
+      color: var(--app-crimson-ink);
+    }
+    .k4-pillar-txt {
+      font: 700 11.5px/1.25 var(--font-display);
+      color: var(--app-ink);
+    }
+
+    .k4-cta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .k4-cta-stack .btn-primary {
+      min-height: 54px;
+    }
+    .k4-cta-stack .btn-secondary {
+      min-height: 50px;
+      background: color-mix(in srgb, var(--app-surface) 92%, transparent);
+    }
+
+    /* Tło przyciemniające pod wysuwanym panelem (bez blur / bez glassmorphismu!) */
+    .k4-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: var(--scrim-bg);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .k4-layout.is-drawer-open .k4-scrim {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Wysuwany panel od dołu po dotknięciu na telefonie */
+    .k4-drawer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 12;
+      max-height: calc(100% - 44px);
+      overflow-y: auto;
+      background: var(--app-surface);
+      border-top: 2px solid var(--app-crimson);
+      border-radius: var(--app-radius-sm) var(--app-radius-sm) 0 0;
+      padding: 12px 20px 26px;
+      box-shadow: 0 -18px 44px rgba(0, 0, 0, 0.5);
+      transform: translateY(104%);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .k4-layout.is-drawer-open .k4-drawer {
+      transform: translateY(0);
+      visibility: visible;
+      pointer-events: auto;
+    }
+    @container authvp (max-width: 374px) {
+      .k4-drawer {
+        padding: 12px 16px 22px;
+      }
+    }
+
+    .k4-drawer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--app-border-faint);
+    }
+    .k4-drawer-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font: 800 11px/1.2 var(--font-display);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+    }
+    .k4-drawer-title::before {
+      content: "";
+      width: 16px;
+      height: 2px;
+      background: var(--app-grad-accent);
+    }
+    .k4-close-btn {
+      width: var(--app-touch-min);
+      height: var(--app-touch-min);
+      min-width: var(--app-touch-min);
+      min-height: var(--app-touch-min);
+      margin-right: -8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--app-radius-xs);
+      color: var(--app-muted);
+    }
+    .k4-close-btn:hover {
+      color: var(--app-ink);
+      background: var(--app-elevated);
+    }
+
+    .k4-drawer-inner {
+      width: 100%;
+      max-width: 416px;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .k4-desktop-theme {
+      display: none;
+    }
+
+    /* K4 DESKTOP: scena po lewej, panel po prawej */
+    @container authvp (min-width: 900px) {
+      .k4-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+        min-height: 780px;
+      }
+      .k4-stage {
+        padding: 36px 52px 44px;
+        border-right: 1px solid var(--app-border);
+      }
+      .k4-storm {
+        top: 16px;
+        right: 12px;
+        width: 440px;
+        height: 418px;
+      }
+      .k4-scene-top .theme-btn {
+        display: none;
+      }
+      .k4-hero-copy {
+        max-width: 500px;
+        gap: 16px;
+      }
+      .k4-hero-title {
+        font-size: 52px;
+        line-height: 0.96;
+      }
+      .k4-hero-sub {
+        font-size: 15.5px;
+        max-width: 40ch;
+      }
+      .k4-pillars {
+        max-width: 480px;
+        padding-block: 16px;
+        gap: 14px;
+      }
+      .k4-pillar-txt {
+        font-size: 13px;
+      }
+      .k4-cta-stack {
+        display: none;
+      }
+      .k4-scrim,
+      .k4-drawer-bar {
+        display: none;
+      }
+      .k4-drawer {
+        position: relative;
+        inset: auto;
+        max-height: none;
+        overflow: visible;
+        transform: none !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        border-top: 0;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 72px 48px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .k4-desktop-theme {
+        display: flex;
+        position: absolute;
+        top: 28px;
+        right: 36px;
+      }
+    }
+
+    /* =========================================================================
+       8. KIERUNEK K5 — „PLAKAT GALI”
+          Typografia i kompozycja inspirowane plakatem gali sportów walki:
+          bardzo duże litery Archivo 900, ukośne pasy, numery rund jako element
+          graficzny, bez logo i nazw prawdziwych organizacji.
+       ========================================================================= */
+    .k5-layout {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      background: var(--app-bg);
+    }
+
+    .k5-poster {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 366px;
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--k5-poster-wash);
+      border-bottom: 2px solid var(--app-crimson);
+    }
+    .k5-poster::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: var(--app-grad-accent);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Ukośne pasy plakatowe */
+    .k5-diag-bands {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .k5-diag-bands::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: var(--app-storm-opacity);
+      background: repeating-linear-gradient(
+        -24deg,
+        color-mix(in srgb, var(--app-storm-line) 3.8%, transparent) 0 1px,
+        transparent 1px 14px
+      );
+    }
+    .k5-slash {
+      position: absolute;
+      right: -104px;
+      top: -28px;
+      width: 196px;
+      height: 190px;
+      transform: skewX(-24deg);
+      border-left: 7px solid var(--app-crimson);
+      border-right: 3px solid var(--app-ember);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--app-crimson) 24%, transparent), transparent 85%);
+      opacity: 0.85;
+    }
+    .k5-slash-sub {
+      position: absolute;
+      right: 54px;
+      top: 44px;
+      width: 16px;
+      height: 112px;
+      transform: skewX(-24deg);
+      background: var(--app-grad-accent);
+      opacity: 0.55;
+    }
+
+    /* Numery rund jako monumentalny element graficzny plakatu */
+    .k5-round-graphic {
+      position: absolute;
+      right: 8px;
+      bottom: 42px;
+      z-index: -1;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 0.82;
+      user-select: none;
+    }
+    .k5-rnd-label {
+      font: 900 11px/1 var(--font-display);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--app-crimson-ink);
+      opacity: 0.8;
+      margin-bottom: 4px;
+    }
+    .k5-rnd-giant {
+      font: 900 96px/0.82 var(--font-display);
+      letter-spacing: -0.05em;
+      color: var(--k5-num-fill);
+      -webkit-text-stroke: 2px var(--k5-num-stroke);
+    }
+    @container authvp (max-width: 374px) {
+      .k5-rnd-giant {
+        font-size: 84px;
+      }
+    }
+
+    /* Górna belka specyfikacji plakatu */
+    .k5-spec-bar {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--app-border-faint);
+      gap: 10px;
+    }
+    @container authvp (max-width: 374px) {
+      .k5-spec-bar {
+        padding: 10px 16px;
+      }
+    }
+    .k5-spec-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .k5-spec-sub {
+      font: 700 10px/1.2 var(--font-display);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+    }
+    @container authvp (max-width: 374px) {
+      .k5-spec-sub {
+        font-size: 9.2px;
+        letter-spacing: 0.065em;
+      }
+    }
+
+    /* Centralna typografia plakatowa Archivo 900 */
+    .k5-poster-center {
+      position: relative;
+      z-index: 2;
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @container authvp (max-width: 374px) {
+      .k5-poster-center {
+        padding: 14px 16px 14px;
+      }
+    }
+    .k5-bout-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 3px 8px;
+      border-radius: 0;
+      background: var(--app-grad-primary);
+      color: var(--app-on-accent);
+      font: 800 10px/1.2 var(--font-display);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .k5-poster-title {
+      font: 900 50px/0.90 var(--font-display);
+      letter-spacing: -0.035em;
+      text-transform: uppercase;
+      color: var(--app-ink);
+      max-width: 268px;
+    }
+    .k5-poster-title span {
+      display: block;
+      color: var(--app-crimson-ink);
+    }
+    @container authvp (max-width: 374px) {
+      .k5-poster-title {
+        font-size: 44px;
+        max-width: 245px;
+      }
+    }
+    .k5-poster-sub {
+      font: 500 13px/1.42 var(--font-sans);
+      color: var(--app-muted);
+      max-width: 23ch;
+    }
+
+    /* Dolny pas numerów rund R1–R5 */
+    .k5-round-strip {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-top: 1px solid var(--app-border);
+      background: color-mix(in srgb, var(--app-surface) 82%, transparent);
+    }
+    .k5-round-cell {
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      text-align: center;
+      min-width: 0;
+    }
+    .k5-round-cell + .k5-round-cell {
+      border-left: 1px solid var(--app-border);
+    }
+    .k5-round-cell.is-featured {
+      background: color-mix(in srgb, var(--app-crimson) 16%, var(--app-surface));
+    }
+    .k5-r-num {
+      font: 900 11px/1.1 var(--font-display);
+      letter-spacing: 0.06em;
+      color: var(--app-crimson-ink);
+    }
+    .k5-r-lbl {
+      font: 700 9.5px/1.15 var(--font-display);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--app-ink);
+    }
+
+    .k5-sheet {
+      flex: 1;
+      background: var(--app-surface);
+      padding: 20px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+    @container authvp (max-width: 374px) {
+      .k5-sheet {
+        padding: 18px 16px 22px;
+      }
+    }
+    .k5-desktop-bar {
+      display: none;
+    }
+
+    /* K5 DESKTOP: dwie kolumny — plakat gali | formularz */
+    @container authvp (min-width: 900px) {
+      .k5-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        min-height: 780px;
+      }
+      .k5-poster {
+        min-height: 100%;
+        border-bottom: 0;
+        border-right: 2px solid var(--app-crimson);
+      }
+      .k5-spec-bar {
+        padding: 24px 44px;
+      }
+      .k5-spec-bar .theme-btn {
+        display: none;
+      }
+      .k5-slash {
+        width: 270px;
+        height: 290px;
+        right: -50px;
+        top: -28px;
+      }
+      .k5-slash-sub {
+        right: 195px;
+        top: -16px;
+        width: 22px;
+        height: 210px;
+      }
+      .k5-round-graphic {
+        right: 28px;
+        bottom: 84px;
+      }
+      .k5-rnd-giant {
+        font-size: 168px;
+      }
+      .k5-poster-center {
+        padding: 36px 44px;
+        margin-block: auto 12px;
+        gap: 14px;
+      }
+      .k5-poster-title {
+        font-size: 66px;
+        max-width: 460px;
+      }
+      .k5-poster-sub {
+        font-size: 15px;
+        max-width: 38ch;
+      }
+      .k5-round-cell {
+        padding: 12px 8px;
+        gap: 3px;
+      }
+      .k5-r-num {
+        font-size: 13px;
+      }
+      .k5-r-lbl {
+        font-size: 10.5px;
+      }
+      .k5-sheet {
+        padding: 72px 48px 40px;
+      }
+      .k5-desktop-bar {
+        display: flex;
+        position: absolute;
+        top: 28px;
+        right: 36px;
+      }
+    }
+
+    /* =========================================================================
+       9. KIERUNEK K6 — „RUCH”
+          Scena z subtelną animacją na wejściu: błyskawica rysowana kreską,
+          iskry, zmieniające się nazwy dyscyplin (Boks · Kickboxing · Muay Thai
+          · K-1 · MMA), całkowicie wyłączana przez prefers-reduced-motion;
+          formularz jak w K1.
+       ========================================================================= */
+    .k6-storm-svg {
+      position: absolute;
+      top: -6px;
+      right: -10px;
+      width: 316px;
+      height: 300px;
+      z-index: -1;
+      pointer-events: none;
+      opacity: var(--app-storm-opacity);
+    }
+    @container authvp (min-width: 900px) {
+      .k6-storm-svg {
+        top: 12px;
+        right: 8px;
+        width: 426px;
+        height: 404px;
+      }
+    }
+
+    /* Zmieniający się wskaźnik dyscyplin w K6 */
+    .k6-disc-rotator {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-self: flex-start;
+      max-width: 100%;
+    }
+    .k6-active-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+    }
+    .k6-live-badge {
+      padding: 3px 8px;
+      border-radius: 0;
+      background: var(--app-grad-primary);
+      color: var(--app-on-accent);
+      font: 800 10.5px/1.2 var(--font-display);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .k6-active-slot {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 2px 8px;
+      border: 1px solid var(--app-border);
+      border-left: 2px solid var(--app-ember);
+      border-radius: 0;
+      background: color-mix(in srgb, var(--app-surface) 84%, transparent);
+      font: 800 11px/1.2 var(--font-display);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--app-ink);
+    }
+    .k6-rail {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 5px;
+      font: 700 10px/1.3 var(--font-display);
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+      color: var(--app-faint);
+    }
+    @container authvp (max-width: 374px) {
+      .k6-rail {
+        font-size: 9.4px;
+        letter-spacing: 0.04em;
+        gap: 3px 4px;
+      }
+    }
+    .k6-rail-item {
+      padding-bottom: 2px;
+      border-bottom: 2px solid transparent;
+    }
+    .k6-rail-item.is-active {
+      color: var(--app-ink);
+      border-bottom-color: var(--app-ember);
+    }
+    .k6-rail-sep {
+      color: var(--app-faint);
+      opacity: 0.6;
+    }
+
+    /* Domyślny stan statyczny błyskawicy K6 (gdy reduced-motion: reduce) */
+    .k6-bolt-stroke {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+    .k6-bolt-fill {
+      opacity: 0.85;
+    }
+
+    /* =========================================================================
+       10. ANIMACJE & PREFERS-REDUCED-MOTION
+       ========================================================================= */
+    @media (prefers-reduced-motion: no-preference) {
+      .btn-primary,
+      .btn-secondary,
+      .btn-google,
+      .theme-btn,
+      .mode-tab,
+      .k6-rail-item {
+        transition:
+          transform var(--motion-fast) var(--ease-standard),
+          background-color var(--motion-fast) var(--ease-standard),
+          border-color var(--motion-fast) var(--ease-standard),
+          color var(--motion-fast) var(--ease-standard),
+          filter var(--motion-fast) var(--ease-standard);
+      }
+      .btn-primary:not(:disabled):active,
+      .btn-secondary:not(:disabled):active,
+      .btn-google:not(:disabled):active {
+        transform: scale(0.985);
+      }
+
+      .stage-enter {
+        animation: panelFadeUp 220ms var(--ease-out) both;
+      }
+      @keyframes panelFadeUp {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* K4: płynne wysuwanie panelu od dołu */
+      .k4-scrim {
+        transition: opacity 260ms var(--ease-out);
+      }
+      .k4-drawer {
+        transition: transform 320ms var(--ease-out), visibility 320ms;
+      }
+
+      /* K6: błyskawica rysowana kreską + wypełnienie + iskry + zmiana dyscyplin */
+      .k6-bolt-main {
+        stroke-dashoffset: 1;
+        animation: k6DrawBolt 820ms var(--ease-out) 60ms forwards;
+      }
+      .k6-bolt-branch {
+        stroke-dashoffset: 1;
+        animation: k6DrawBolt 560ms var(--ease-out) 380ms forwards;
+      }
+      .k6-bolt-fill {
+        opacity: 0;
+        animation: k6RevealFill 620ms var(--ease-out) 300ms forwards;
+      }
+      .k6-spark-grp {
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .k6-spark-grp.s1 { animation: k6SparkPop 1.8s var(--ease-out) 340ms both; }
+      .k6-spark-grp.s2 { animation: k6SparkPop 1.8s var(--ease-out) 460ms both; }
+      .k6-spark-grp.s3 { animation: k6SparkPop 1.8s var(--ease-out) 580ms both; }
+      .k6-spark-grp.s4 { animation: k6SparkPop 1.8s var(--ease-out) 700ms both; }
+      .k6-spark-grp.s5 { animation: k6SparkPop 1.8s var(--ease-out) 820ms both; }
+
+      .k6-word-swap {
+        animation: k6WordSlide 240ms var(--ease-out) both;
+      }
+
+      @keyframes k6DrawBolt {
+        from { stroke-dashoffset: 1; }
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes k6RevealFill {
+        from { opacity: 0; }
+        to { opacity: 0.82; }
+      }
+      @keyframes k6SparkPop {
+        0% { opacity: 0; transform: scale(0.2); }
+        35% { opacity: 1; transform: scale(1.25); }
+        100% { opacity: 0.75; transform: scale(1) translateY(-3px); }
+      }
+      @keyframes k6WordSlide {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+
+    /* Całkowite wyłączenie ruchu przy prefers-reduced-motion: reduce */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+      .k6-bolt-main,
+      .k6-bolt-branch {
+        stroke-dashoffset: 0 !important;
+      }
+      .k6-bolt-fill {
+        opacity: 0.82 !important;
+      }
+      .k6-spark-grp {
+        opacity: 0.75 !important;
+      }
+      .k6-active-slot {
+        display: none !important;
+      }
+      .k6-rail-item {
+        color: var(--app-ink) !important;
+        border-bottom-color: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#app-main">Przejdź do makiety</a>
+
+  <!-- GÓRNY PANEL LABORATORYJNY -->
+  <header class="lab-chrome" id="lab-chrome">
+    <div class="lab-chrome-inner">
+      <div class="lab-mobile-summary">
+        <span class="lab-brand" id="mobile-summary-label">K1 · Logowanie</span>
+        <button type="button" class="lab-mobile-toggle" id="mobile-chrome-toggle" aria-expanded="false" aria-controls="lab-controls-body">
+          <span>Warianty</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="lab-top-row" id="lab-controls-body">
+        <div class="lab-group">
+          <span class="lab-brand">Combat Training · Design Lab</span>
+          <span class="lab-tag">login-v3</span>
+        </div>
+
+        <div class="lab-group" role="group" aria-label="Kierunek wizualny">
+          <span class="lab-group-label">Kierunek</span>
+          <div class="lab-pills">
+            <button type="button" class="lab-pill" data-set-dir="k1" aria-pressed="true"><b>K1</b> Scena marki</button>
+            <button type="button" class="lab-pill" data-set-dir="k4" aria-pressed="false"><b>K4</b> Pełny ekran</button>
+            <button type="button" class="lab-pill" data-set-dir="k5" aria-pressed="false"><b>K5</b> Plakat gali</button>
+            <button type="button" class="lab-pill" data-set-dir="k6" aria-pressed="false"><b>K6</b> Ruch</button>
+          </div>
+        </div>
+
+        <div class="lab-group" role="group" aria-label="Motyw kolorystyczny">
+          <span class="lab-group-label">Motyw</span>
+          <div class="lab-pills">
+            <button type="button" class="lab-pill" data-set-theme="dark" aria-pressed="true">Ciemny</button>
+            <button type="button" class="lab-pill" data-set-theme="light" aria-pressed="false">Jasny</button>
+          </div>
+        </div>
+
+        <div class="lab-group vp-group" role="group" aria-label="Szerokość podglądu">
+          <span class="lab-group-label">Ekran</span>
+          <div class="lab-pills">
+            <button type="button" class="lab-pill" data-set-vp="360" aria-pressed="false">360 px</button>
+            <button type="button" class="lab-pill" data-set-vp="390" aria-pressed="true">390 px</button>
+            <button type="button" class="lab-pill" data-set-vp="1280" aria-pressed="false">1280 px</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-controls-row">
+        <div class="lab-group" role="group" aria-label="Stan ekranu autoryzacji">
+          <span class="lab-group-label">Stan</span>
+          <div class="lab-pills">
+            <button type="button" class="lab-pill" data-set-state="login" aria-pressed="true">Logowanie</button>
+            <button type="button" class="lab-pill" data-set-state="register" aria-pressed="false">Rejestracja</button>
+            <button type="button" class="lab-pill" data-set-state="verify" aria-pressed="false">Sprawdź skrzynkę</button>
+            <button type="button" class="lab-pill" data-set-state="reset" aria-pressed="false">Reset hasła</button>
+            <button type="button" class="lab-pill" data-set-state="reset-sent" aria-pressed="false">Wysłano</button>
+            <button type="button" class="lab-pill" data-set-state="error" aria-pressed="false">Błąd</button>
+            <button type="button" class="lab-pill" data-set-state="loading" aria-pressed="false">Ładowanie</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-note-bar">
+        <p id="lab-dir-desc"></p>
+        <div class="lab-sub-actions" id="lab-context-tools"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SCENA PODGLĄDU -->
+  <div class="lab-stage">
+    <div class="viewport-frame" id="viewport-frame">
+      <main class="app-main" id="app-main"></main>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* =========================================================================
+       TEKSTY INTERFEJSU (polskie etykiety z authLabels.ts i rzeczywistego zakresu)
+       ========================================================================= */
+    const L = {
+      brand: 'Combat Training',
+      login: 'Zaloguj się',
+      register: 'Utwórz konto',
+      continueWithGoogle: 'Kontynuuj z Google',
+      or: 'lub',
+      email: 'Adres e-mail',
+      emailPlaceholder: 'np. zawodnik@klub.pl',
+      password: 'Hasło',
+      passwordPlaceholder: 'Wpisz hasło',
+      forgotPassword: 'Nie pamiętasz hasła?',
+      passwordRule: 'Co najmniej 8 znaków',
+      resetTitle: 'Reset hasła',
+      resetLead: 'Podaj adres e-mail konta. Wyślemy link do ustawienia nowego hasła.',
+      resetSubmit: 'Wyślij link do resetu hasła',
+      resetSentBadge: 'Wysłano',
+      resetSentTitle: 'Sprawdź pocztę',
+      resetSentMsg: 'Jeśli konto istnieje, wysłaliśmy link do zmiany hasła.',
+      resetSentHint: 'Nie widzisz wiadomości? Sprawdź folder Spam lub spróbuj ponownie za chwilę.',
+      backToLogin: 'Wróć do logowania',
+      verifyEyebrow: 'Potwierdź adres e-mail',
+      verifyTitle: 'Sprawdź skrzynkę',
+      verifySentMsg: 'Wysłaliśmy wiadomość weryfikacyjną.',
+      verifyLead: 'Otwórz link z wiadomości, a następnie potwierdź poniżej. Bez weryfikacji adresu wejście do aplikacji jest zablokowane.',
+      checkVerification: 'Potwierdziłem adres',
+      stillUnverified: 'Adres nie jest jeszcze potwierdzony. Otwórz link z wiadomości i spróbuj ponownie.',
+      resend: 'Wyślij ponownie',
+      resendWait: (s) => `Wyślij ponownie za ${s} s`,
+      logout: 'Wyloguj',
+      errorBadge: 'Błąd',
+      bannerInvalidCreds: 'Nieprawidłowy adres e-mail lub hasło. Sprawdź dane i spróbuj ponownie.',
+      fieldWeakPassword: 'Hasło musi mieć co najmniej 8 znaków.',
+      loadingLogin: 'Logowanie…',
+    };
+
+    const K6_DISCIPLINES = ['Boks', 'Kickboxing', 'Muay Thai', 'K-1', 'MMA'];
+
+    const DIR_META = {
+      k1: {
+        code: 'K1',
+        name: 'Scena marki',
+        desc: '<strong>K1 · Scena marki (odniesienie 1:1):</strong> górne ~45% ekranu to scena marki (karmazyn → żar, ukośne linie i błyskawica z karty Start, Archivo 40–48 px), formularz w panelu od dołu; na desktopie 2 kolumny: scena | formularz.',
+      },
+      k4: {
+        code: 'K4',
+        name: 'Pełny ekran',
+        desc: '<strong>K4 · Pełny ekran:</strong> scena marki na cały ekran telefonu z hasłem i przyciskami „Zaloguj się” i „Utwórz konto”; formularz wysuwa się jako panel od dołu po dotknięciu; na desktopie scena po lewej, panel po prawej.',
+      },
+      k5: {
+        code: 'K5',
+        name: 'Plakat gali',
+        desc: '<strong>K5 · Plakat gali:</strong> kompozycja inspirowana plakatem gali sportów walki (monumentalne litery Archivo 900, ukośne pasy, numery rund jako element graficzny), bez nazw i logotypów prawdziwych organizacji.',
+      },
+      k6: {
+        code: 'K6',
+        name: 'Ruch',
+        desc: '<strong>K6 · Ruch:</strong> scena z subtelną animacją na wejściu (błyskawica rysowana kreską, iskry, zmieniające się dyscypliny: Boks · Kickboxing · Muay Thai · K-1 · MMA), całkowicie wyłączana przy prefers-reduced-motion; formularz jak w K1.',
+      },
+    };
+
+    /* Inline SVG (brak emoji, precyzyjne wektory) */
+    const SVG = {
+      google: `<svg class="google-g-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`,
+      sun: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
+      moon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/></svg>`,
+      eye: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      eyeOff: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.7 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-2.7 3.7"/><path d="M6.6 6.7C4 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.6-.6 5-1.5"/><path d="m2 2 20 20"/></svg>`,
+      alert: `<svg class="banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v5"/><path d="M12 17h.01"/></svg>`,
+      alertSm: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>`,
+      checkBox: `<svg class="banner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><path d="m8 12 3 3 5-6"/></svg>`,
+      checkSm: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>`,
+      dashSm: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/><path d="M8 12h8"/></svg>`,
+      mail: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><path d="m3 7 9 6 9-6"/></svg>`,
+      arrowLeft: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>`,
+      logout: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" aria-hidden="true"><path d="M9 21H5V3h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>`,
+      close: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+    };
+
+    /* Statyczna dekoracja burzy (StormDecoration.tsx) dla K1 i K4 */
+    let stormSeq = 0;
+    function renderStormSvg(cls = 'k1-storm') {
+      stormSeq += 1;
+      const gradId = `storm-grad-${stormSeq}`;
+      return `<svg aria-hidden="true" focusable="false" class="${cls}" viewBox="0 0 358 340" fill="var(--app-ember)">
+        <defs>
+          <linearGradient id="${gradId}" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--app-ember)" stop-opacity="0.95"/>
+            <stop offset="0.35" stop-color="var(--app-storm-mid)" stop-opacity="0.75"/>
+            <stop offset="0.82" stop-color="var(--app-storm-end)" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#${gradId})" d="M276 0 L228 104 L258 104 L200 214 L226 214 L184 318 L290 168 L258 168 L312 74 L282 74 L340 0 Z"/>
+        <path opacity="0.55" d="M300 0 L262 82 L284 82 L250 150 L318 46 L296 46 L322 0 Z"/>
+        <g fill="none" stroke="var(--app-ember)">
+          <polyline points="258,168 296,196 312,236 340,258" stroke-width="2" opacity="0.7"/>
+          <polyline points="296,196 286,226" stroke-width="1.5" opacity="0.55"/>
+          <polyline points="312,74 336,98 350,134" stroke-width="1.5" opacity="0.6"/>
+          <polyline points="228,104 214,82 196,76" stroke-width="1.5" opacity="0.45"/>
+        </g>
+        <path opacity="0.9" d="M352 120 L336 150 L346 150 L326 196 L358 140 L348 140 L358 120 Z"/>
+        <rect x="240" y="132" width="6" height="6" opacity="0.9" transform="rotate(45 243 135)"/>
+        <rect x="300" y="128" width="4" height="4" opacity="0.7" transform="rotate(45 302 130)"/>
+        <rect x="330" y="56" width="5" height="5" opacity="0.8" transform="rotate(45 332.5 58.5)"/>
+        <rect x="214" y="248" width="5" height="5" opacity="0.6" transform="rotate(45 216.5 250.5)"/>
+        <rect x="268" y="22" width="4" height="4" opacity="0.7" transform="rotate(45 270 24)"/>
+      </svg>`;
+    }
+
+    /* Kinetyczna błyskawica rysowana kreską z iskrami dla K6 */
+    function renderKineticStormSvg() {
+      stormSeq += 1;
+      const gradFill = `k6-fill-${stormSeq}`;
+      const gradStroke = `k6-stroke-${stormSeq}`;
+      return `<svg aria-hidden="true" focusable="false" class="k6-storm-svg" viewBox="0 0 358 340" fill="none">
+        <defs>
+          <linearGradient id="${gradFill}" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--app-ember)" stop-opacity="0.9"/>
+            <stop offset="0.38" stop-color="var(--app-storm-mid)" stop-opacity="0.72"/>
+            <stop offset="0.85" stop-color="var(--app-storm-end)" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="${gradStroke}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--app-ember)"/>
+            <stop offset="0.65" stop-color="var(--app-crimson-hi)"/>
+            <stop offset="1" stop-color="var(--app-crimson)" stop-opacity="0.25"/>
+          </linearGradient>
+        </defs>
+        <path class="k6-bolt-fill" fill="url(#${gradFill})"
+          d="M276 0 L228 104 L258 104 L200 214 L226 214 L184 318 L290 168 L258 168 L312 74 L282 74 L340 0 Z"/>
+        <path class="k6-bolt-stroke k6-bolt-main" pathLength="1" stroke="url(#${gradStroke})" stroke-width="2.4" stroke-linejoin="miter"
+          d="M276 0 L228 104 L258 104 L200 214 L226 214 L184 318 L290 168 L258 168 L312 74 L282 74 L340 0 Z"/>
+        <polyline class="k6-bolt-stroke k6-bolt-branch" pathLength="1" points="258,168 296,196 312,236 340,258" stroke="var(--app-ember)" stroke-width="2"/>
+        <polyline class="k6-bolt-stroke k6-bolt-branch" pathLength="1" points="312,74 336,98 350,134" stroke="var(--app-ember)" stroke-width="1.6"/>
+        <polyline class="k6-bolt-stroke k6-bolt-branch" pathLength="1" points="228,104 212,82 194,76" stroke="var(--app-ember)" stroke-width="1.6"/>
+        <g class="k6-spark-grp s1"><rect x="240" y="132" width="7" height="7" fill="var(--app-ember)" transform="rotate(45 243.5 135.5)"/></g>
+        <g class="k6-spark-grp s2"><rect x="300" y="128" width="5" height="5" fill="var(--app-ember)" transform="rotate(45 302.5 130.5)"/></g>
+        <g class="k6-spark-grp s3"><rect x="328" y="54" width="6" height="6" fill="var(--app-crimson-ink)" transform="rotate(45 331 57)"/></g>
+        <g class="k6-spark-grp s4"><rect x="212" y="246" width="6" height="6" fill="var(--app-ember)" transform="rotate(45 215 249)"/></g>
+        <g class="k6-spark-grp s5"><rect x="266" y="24" width="5" height="5" fill="var(--app-ember)" transform="rotate(45 268.5 26.5)"/></g>
+      </svg>`;
+    }
+
+    /* =========================================================================
+       STAN MAKIETY (z obsługą parametrów URL)
+       ========================================================================= */
+    const params = new URLSearchParams(window.location.search);
+    const root = document.documentElement;
+    const appMain = document.getElementById('app-main');
+
+    const initialDir = ['k1', 'k4', 'k5', 'k6'].includes(params.get('dir')) ? params.get('dir') : 'k1';
+    const initialState = ['login', 'register', 'verify', 'reset', 'reset-sent', 'error', 'loading'].includes(params.get('state'))
+      ? params.get('state')
+      : 'login';
+
+    const S = {
+      dir: initialDir,
+      state: initialState,
+      theme: params.get('theme') === 'light' ? 'light' : 'dark',
+      vp: ['360', '390', '1280'].includes(params.get('vp')) ? params.get('vp') : '390',
+      /* W K4 na telefonie startujemy z pełnoekranowej sceny marki (chyba że wybrano stan inny niż login lub drawer=1) */
+      k4DrawerOpen: params.get('drawer') === '1' || initialState !== 'login',
+      k6Idx: 0,
+      email: 'zawodnik@klub.pl',
+      password: '',
+      showPwd: false,
+      unverifiedNotice: false,
+      resendDeadline: Date.now() + 45000,
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getVerifyRemainingSec() {
+      return Math.max(0, Math.ceil((S.resendDeadline - Date.now()) / 1000));
+    }
+
+    /* =========================================================================
+       KOMPONENTY WSPÓLNE
+       ========================================================================= */
+    function renderThemeBtn() {
+      const isDark = S.theme === 'dark';
+      const label = isDark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw';
+      return `<button type="button" class="theme-btn" data-action="toggle-theme" aria-label="${label}">${isDark ? SVG.sun : SVG.moon}</button>`;
+    }
+
+    function renderBrandLockup() {
+      return `<div class="brand-lockup"><span class="brand-bar" aria-hidden="true"></span><span class="brand-name">${L.brand}</span></div>`;
+    }
+
+    function renderGoogleBtn(disabled = false) {
+      return `<button type="button" class="btn-google" data-action="google-auth" ${disabled ? 'disabled' : ''}>
+        ${SVG.google}
+        <span>${L.continueWithGoogle}</span>
+      </button>`;
+    }
+
+    function renderModeTabs(activeMode, disabled = false) {
+      return `<div class="mode-tabs" role="tablist" aria-label="Tryb dostępu">
+        <button type="button" role="tab" class="mode-tab" data-action="go-state" data-target="login" aria-selected="${activeMode === 'login'}" ${disabled ? 'disabled' : ''}>${L.login}</button>
+        <button type="button" role="tab" class="mode-tab" data-action="go-state" data-target="register" aria-selected="${activeMode === 'register'}" ${disabled ? 'disabled' : ''}>${L.register}</button>
+      </div>`;
+    }
+
+    function renderPasswordRules(pwdValue) {
+      const len = pwdValue.length;
+      const isMet = len >= 8;
+      const filledBars = Math.min(4, Math.ceil(len / 2));
+      return `<div class="pwd-rules ${isMet ? 'is-met' : ''}" id="pwd-rules-hint">
+        <div class="pwd-rule-row">
+          <span class="pwd-rule-main">${isMet ? SVG.checkSm : SVG.dashSm}<span>${L.passwordRule}</span></span>
+          <span class="pwd-rule-count tnum">${isMet ? 'Spełnione' : `${len}/8 znaków`}</span>
+        </div>
+        <div class="pwd-meter" aria-hidden="true">
+          <span class="${filledBars >= 1 ? 'is-on' : ''}"></span>
+          <span class="${filledBars >= 2 ? 'is-on' : ''}"></span>
+          <span class="${filledBars >= 3 ? 'is-on' : ''}"></span>
+          <span class="${filledBars >= 4 ? 'is-on' : ''}"></span>
+        </div>
+      </div>`;
+    }
+
+    function renderErrorBanner(message) {
+      return `<div class="banner is-error" role="alert">
+        ${SVG.alert}
+        <div class="banner-body">
+          <span class="rect-badge is-error">${L.errorBadge}</span>
+          <p>${escapeHtml(message)}</p>
+        </div>
+      </div>`;
+    }
+
+    function renderStatusBanner(message) {
+      return `<div class="banner is-status" role="status">
+        ${SVG.checkBox}
+        <div class="banner-body">
+          <span class="rect-badge is-status">${L.resetSentBadge}</span>
+          <p>${escapeHtml(message)}</p>
+        </div>
+      </div>`;
+    }
+
+    function renderSpecialSubview() {
+      if (S.state === 'verify') {
+        const waitSec = getVerifyRemainingSec();
+        return `
+          <div class="subview-head">
+            <p class="subview-eyebrow">${L.verifyEyebrow}</p>
+            <h2 class="subview-title">${L.verifyTitle}</h2>
+          </div>
+          ${renderStatusBanner(L.verifySentMsg)}
+          <div class="account-pill-box">
+            <div class="account-pill-left">
+              ${SVG.mail}
+              <div class="account-pill-meta">
+                <span class="account-pill-eyebrow">Adres konta</span>
+                <span class="account-pill-email">${escapeHtml(S.email || 'zawodnik@klub.pl')}</span>
+              </div>
+            </div>
+          </div>
+          <p class="state-copy">${L.verifyLead}</p>
+          ${S.unverifiedNotice ? renderErrorBanner(L.stillUnverified) : ''}
+          <div class="form-stack">
+            <button type="button" class="btn-primary" data-action="check-verified">${L.checkVerification}</button>
+            <button type="button" class="btn-secondary tnum" id="resend-verify-btn" data-action="resend-verify" ${waitSec > 0 ? 'disabled' : ''}>
+              ${waitSec > 0 ? L.resendWait(waitSec) : L.resend}
+            </button>
+          </div>
+          <div class="aux-row">
+            <button type="button" class="text-link-btn" data-action="go-state" data-target="login">
+              ${SVG.logout}<span>${L.logout}</span>
+            </button>
+          </div>
+        `;
+      }
+
+      if (S.state === 'reset') {
+        return `
+          <div class="subview-head">
+            <p class="subview-eyebrow">Odzyskiwanie dostępu</p>
+            <h2 class="subview-title">${L.resetTitle}</h2>
+          </div>
+          <p class="state-copy">${L.resetLead}</p>
+          <form class="form-stack" data-form="reset" novalidate>
+            <div class="field">
+              <label class="field-label" for="auth-email-input">${L.email}</label>
+              <input class="text-input" id="auth-email-input" name="email" type="email" autocomplete="email"
+                value="${escapeHtml(S.email)}" placeholder="${L.emailPlaceholder}" required>
+            </div>
+            <button type="submit" class="btn-primary">${L.resetSubmit}</button>
+          </form>
+          <div class="aux-row">
+            <button type="button" class="text-link-btn" data-action="go-state" data-target="login">
+              ${SVG.arrowLeft}<span>${L.backToLogin}</span>
+            </button>
+          </div>
+        `;
+      }
+
+      if (S.state === 'reset-sent') {
+        return `
+          <div class="subview-head">
+            <p class="subview-eyebrow">${L.resetTitle}</p>
+            <h2 class="subview-title">${L.resetSentTitle}</h2>
+          </div>
+          ${renderStatusBanner(L.resetSentMsg)}
+          <div class="account-pill-box">
+            <div class="account-pill-left">
+              ${SVG.mail}
+              <div class="account-pill-meta">
+                <span class="account-pill-eyebrow">Wysłano dla adresu</span>
+                <span class="account-pill-email">${escapeHtml(S.email || 'zawodnik@klub.pl')}</span>
+              </div>
+            </div>
+          </div>
+          <p class="state-copy">${L.resetSentHint}</p>
+          <div class="form-stack">
+            <button type="button" class="btn-primary" data-action="go-state" data-target="login">${L.backToLogin}</button>
+            <button type="button" class="btn-secondary" data-action="go-state" data-target="reset">Wyślij na inny adres</button>
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    /* Wspólny jednoetapowy formularz (dla K1, K4, K5, K6) */
+    function renderStandardAuthPanel(headingTag = 'h2') {
+      if (['verify', 'reset', 'reset-sent'].includes(S.state)) {
+        return renderSpecialSubview();
+      }
+
+      const isRegister = S.state === 'register';
+      const isError = S.state === 'error';
+      const isLoading = S.state === 'loading';
+      const activeMode = isRegister ? 'register' : 'login';
+
+      const emailVal = isError ? 'zawodnik@klub.pl' : S.email;
+      const pwdVal = isError ? 'krótkie' : (isLoading ? '••••••••••' : S.password);
+      const pwdErrorId = isError ? 'pwd-field-err' : (isRegister ? 'pwd-rules-hint' : '');
+
+      return `
+        <${headingTag} class="sr-only">${isRegister ? L.register : L.login}</${headingTag}>
+        ${renderModeTabs(activeMode, isLoading)}
+        ${isError ? renderErrorBanner(L.bannerInvalidCreds) : ''}
+        ${renderGoogleBtn(isLoading)}
+        <div class="divider-or"><span>${L.or}</span></div>
+        <form class="form-stack" data-form="${activeMode}" novalidate>
+          <div class="field">
+            <label class="field-label" for="auth-email-input">${L.email}</label>
+            <input class="text-input" id="auth-email-input" name="email" type="email" autocomplete="email"
+              value="${escapeHtml(emailVal)}" placeholder="${L.emailPlaceholder}" ${isLoading ? 'disabled' : ''} required>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label class="field-label" for="auth-pwd-input">${L.password}</label>
+            </div>
+            <div class="input-wrap ${isError ? 'is-invalid' : ''} ${isLoading ? 'is-disabled' : ''}">
+              <input class="pwd-bare-input" id="auth-pwd-input" name="password"
+                type="${S.showPwd ? 'text' : 'password'}"
+                autocomplete="${isRegister ? 'new-password' : 'current-password'}"
+                value="${escapeHtml(pwdVal)}" placeholder="${L.passwordPlaceholder}"
+                ${isError ? 'aria-invalid="true"' : ''}
+                ${pwdErrorId ? `aria-describedby="${pwdErrorId}"` : ''}
+                ${isLoading ? 'disabled' : ''} required>
+              <button type="button" class="pwd-toggle" data-action="toggle-pwd"
+                aria-label="${S.showPwd ? 'Ukryj hasło' : 'Pokaż hasło'}" ${isLoading ? 'disabled' : ''}>
+                ${S.showPwd ? SVG.eyeOff : SVG.eye}
+              </button>
+            </div>
+            ${isError ? `<p class="field-error" id="pwd-field-err" role="alert">${SVG.alertSm}<span>${L.fieldWeakPassword}</span></p>` : ''}
+            ${isRegister ? renderPasswordRules(pwdVal) : ''}
+          </div>
+
+          <button type="submit" class="btn-primary" ${isLoading ? 'disabled aria-busy="true"' : ''}>
+            ${isLoading ? `<span class="spinner" aria-hidden="true"></span><span>${L.loadingLogin}</span>` : `<span>${isRegister ? L.register : L.login}</span>`}
+          </button>
+        </form>
+
+        ${!isRegister ? `<div class="aux-row">
+          <button type="button" class="text-link-btn" data-action="go-state" data-target="reset" ${isLoading ? 'disabled' : ''}>
+            <span>${L.forgotPassword}</span>
+          </button>
+        </div>` : ''}
+      `;
+    }
+
+    /* =========================================================================
+       RENDER K1 — „SCENA MARKI” (ODNIESIENIE 1:1 Z LOGIN-V2)
+       ========================================================================= */
+    function renderK1() {
+      return `
+        <div class="k1-layout stage-enter">
+          <section class="k1-scene" aria-label="Scena marki Combat Training">
+            <div class="k1-stripes" aria-hidden="true"></div>
+            ${renderStormSvg('k1-storm')}
+
+            <div class="k1-scene-top">
+              ${renderBrandLockup()}
+              ${renderThemeBtn()}
+            </div>
+
+            <div class="k1-scene-hero">
+              <span class="k1-eyebrow">Dziennik sportów walki</span>
+              <h1 class="k1-hero-title">Każda runda się liczy.</h1>
+              <p class="k1-hero-sub">Układaj plan tygodnia, prowadź rundy stoperem i oceniaj elementy do poprawy po treningu.</p>
+            </div>
+
+            <div class="k1-disciplines" aria-label="Obsługiwane dyscypliny">
+              <span class="k1-disc-chip">Boks</span>
+              <span class="k1-disc-chip">Kickboxing</span>
+              <span class="k1-disc-chip">Muay Thai</span>
+              <span class="k1-disc-chip">K-1</span>
+              <span class="k1-disc-chip">MMA stójka</span>
+            </div>
+          </section>
+
+          <section class="k1-sheet" aria-label="Panel autoryzacji">
+            <div class="k1-desktop-bar">${renderThemeBtn()}</div>
+            <div class="k1-sheet-inner">
+              ${renderStandardAuthPanel('h2')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       RENDER K4 — „PEŁNY EKRAN” (scena na cały ekran telefonu + wysuwany panel)
+       ========================================================================= */
+    function renderK4() {
+      const isOpen = S.k4DrawerOpen;
+      /* Na telefonie gdy panel jest schowany, nie renderujemy pól wewnątrz ukrytego panelu jako aktywnych dla tabulacji (visibility: hidden w CSS) */
+      return `
+        <div class="k4-layout stage-enter ${isOpen ? 'is-drawer-open' : ''}" id="k4-root">
+          <section class="k4-stage" aria-label="Scena powitalna Combat Training">
+            <div class="k1-stripes" aria-hidden="true"></div>
+            <div class="k4-horizon-line" aria-hidden="true"></div>
+            ${renderStormSvg('k4-storm')}
+
+            <div class="k1-scene-top k4-scene-top">
+              ${renderBrandLockup()}
+              ${renderThemeBtn()}
+            </div>
+
+            <div class="k4-stage-bottom">
+              <div class="k4-hero-copy">
+                <span class="k1-eyebrow">Plany · Stoper rund · Dziennik</span>
+                <h1 class="k4-hero-title">Trenuj z planem. Licz każdą rundę.</h1>
+                <p class="k4-hero-sub">Układaj plany treningów i plan tygodnia, prowadź rundy stoperem oraz oceniaj elementy do poprawy.</p>
+              </div>
+
+              <div class="k4-pillars" aria-label="Główne funkcje aplikacji">
+                <div class="k4-pillar">
+                  <span class="k4-pillar-num tnum">01</span>
+                  <span class="k4-pillar-txt">Plan tygodnia</span>
+                </div>
+                <div class="k4-pillar">
+                  <span class="k4-pillar-num tnum">02</span>
+                  <span class="k4-pillar-txt">Stoper rund</span>
+                </div>
+                <div class="k4-pillar">
+                  <span class="k4-pillar-num tnum">03</span>
+                  <span class="k4-pillar-txt">Oceny i obciążenie</span>
+                </div>
+              </div>
+
+              <div class="k4-cta-stack">
+                <button type="button" class="btn-primary" data-action="k4-open" data-target="login">${L.login}</button>
+                <button type="button" class="btn-secondary" data-action="k4-open" data-target="register">${L.register}</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="k4-scrim" data-action="k4-close" aria-hidden="true"></div>
+
+          <section class="k4-drawer" id="k4-drawer" aria-label="Panel logowania i rejestracji">
+            <div class="k4-desktop-theme">${renderThemeBtn()}</div>
+            <div class="k4-drawer-bar">
+              <span class="k4-drawer-title">${L.brand}</span>
+              <button type="button" class="k4-close-btn" data-action="k4-close" aria-label="Zamknij panel">
+                ${SVG.close}
+              </button>
+            </div>
+            <div class="k4-drawer-inner">
+              ${renderStandardAuthPanel('h2')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       RENDER K5 — „PLAKAT GALI” (duże Archivo 900, ukośne pasy, numery rund)
+       ========================================================================= */
+    function renderK5() {
+      return `
+        <div class="k5-layout stage-enter">
+          <section class="k5-poster" aria-label="Scena plakatowa Combat Training">
+            <div class="k5-diag-bands" aria-hidden="true">
+              <div class="k5-slash"></div>
+              <div class="k5-slash-sub"></div>
+            </div>
+
+            <div class="k5-round-graphic" aria-hidden="true">
+              <span class="k5-rnd-label">Runda</span>
+              <span class="k5-rnd-giant tnum">05</span>
+            </div>
+
+            <header class="k5-spec-bar">
+              <div class="k5-spec-left">
+                ${renderBrandLockup()}
+                <span class="k5-spec-sub">Boks · Kickboxing · Muay Thai · K-1 · MMA</span>
+              </div>
+              ${renderThemeBtn()}
+            </header>
+
+            <div class="k5-poster-center">
+              <span class="k5-bout-tag">Ewidencja i analiza treningu</span>
+              <h1 class="k5-poster-title">Wejdź<span>w rundę.</span></h1>
+              <p class="k5-poster-sub">Plany treningów, stoper rund, dziennik i oceny do poprawy.</p>
+            </div>
+
+            <div class="k5-round-strip" aria-label="Zakres treningowy w pięciu rundach">
+              <div class="k5-round-cell is-featured">
+                <span class="k5-r-num tnum">R1</span>
+                <span class="k5-r-lbl">Plany</span>
+              </div>
+              <div class="k5-round-cell">
+                <span class="k5-r-num tnum">R2</span>
+                <span class="k5-r-lbl">Stoper</span>
+              </div>
+              <div class="k5-round-cell">
+                <span class="k5-r-num tnum">R3</span>
+                <span class="k5-r-lbl">Dziennik</span>
+              </div>
+              <div class="k5-round-cell">
+                <span class="k5-r-num tnum">R4</span>
+                <span class="k5-r-lbl">Oceny</span>
+              </div>
+              <div class="k5-round-cell">
+                <span class="k5-r-num tnum">R5</span>
+                <span class="k5-r-lbl">Tydzień</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="k5-sheet" aria-label="Panel autoryzacji">
+            <div class="k5-desktop-bar">${renderThemeBtn()}</div>
+            <div class="k1-sheet-inner">
+              ${renderStandardAuthPanel('h2')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       RENDER K6 — „RUCH” (rysowana błyskawica, iskry, rotacja dyscyplin + K1 form)
+       ========================================================================= */
+    function renderK6RailMarkup() {
+      return K6_DISCIPLINES.map((d, idx) => {
+        const sep = idx < K6_DISCIPLINES.length - 1 ? `<span class="k6-rail-sep" aria-hidden="true">·</span>` : '';
+        return `<span class="k6-rail-item ${idx === S.k6Idx ? 'is-active' : ''}" data-k6-idx="${idx}">${d}</span>${sep}`;
+      }).join('');
+    }
+
+    function renderK6() {
+      const currentDisc = K6_DISCIPLINES[S.k6Idx] || K6_DISCIPLINES[0];
+      return `
+        <div class="k1-layout stage-enter" id="k6-root">
+          <section class="k1-scene" aria-label="Scena marki z animacją wejścia">
+            <div class="k1-stripes" aria-hidden="true"></div>
+            ${renderKineticStormSvg()}
+
+            <div class="k1-scene-top">
+              ${renderBrandLockup()}
+              ${renderThemeBtn()}
+            </div>
+
+            <div class="k1-scene-hero">
+              <div class="k6-disc-rotator" aria-label="Obsługiwane dyscypliny: Boks, Kickboxing, Muay Thai, K-1, MMA">
+                <div class="k6-active-row">
+                  <span class="k6-live-badge">Dyscyplina</span>
+                  <span class="k6-active-slot" id="k6-active-word" aria-hidden="true"><span class="k6-word-swap">${currentDisc}</span></span>
+                </div>
+                <div class="k6-rail" id="k6-rail">
+                  ${renderK6RailMarkup()}
+                </div>
+              </div>
+              <h1 class="k1-hero-title">Złap rytm każdej rundy.</h1>
+              <p class="k1-hero-sub">Plan tygodnia, stoper rund, dziennik treningów, oceny elementów do poprawy i obciążenie tygodnia.</p>
+            </div>
+
+            <div class="k1-disciplines" aria-hidden="true">
+              <span class="k1-disc-chip">Plany treningów</span>
+              <span class="k1-disc-chip">Plan tygodnia</span>
+              <span class="k1-disc-chip">Stoper rund</span>
+              <span class="k1-disc-chip">Oceny do poprawy</span>
+            </div>
+          </section>
+
+          <section class="k1-sheet" aria-label="Panel autoryzacji">
+            <div class="k1-desktop-bar">${renderThemeBtn()}</div>
+            <div class="k1-sheet-inner">
+              ${renderStandardAuthPanel('h2')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       SYNCHRONIZACJA PASKA LAB I GŁÓWNY RENDER
+       ========================================================================= */
+    function renderContextTools() {
+      const tools = [];
+      if (S.dir === 'k4' && S.vp !== '1280') {
+        tools.push(`
+          <button type="button" class="lab-mini-btn" data-action="k4-toggle-drawer" data-open="0" aria-pressed="${!S.k4DrawerOpen}">K4: Scena pełnoekranowa</button>
+          <button type="button" class="lab-mini-btn" data-action="k4-toggle-drawer" data-open="1" aria-pressed="${S.k4DrawerOpen}">K4: Wysunięty panel</button>
+        `);
+      }
+      if (S.dir === 'k6') {
+        tools.push(`
+          <button type="button" class="lab-mini-btn" data-action="k6-replay">Odtwórz animację wejścia</button>
+        `);
+      }
+      if (S.state === 'verify') {
+        const waiting = getVerifyRemainingSec() > 0;
+        tools.push(`
+          <button type="button" class="lab-mini-btn" data-action="verify-set-timer" data-sec="45" aria-pressed="${waiting}">Odliczanie (45 s)</button>
+          <button type="button" class="lab-mini-btn" data-action="verify-set-timer" data-sec="0" aria-pressed="${!waiting}">Odliczanie zakończone (0 s)</button>
+        `);
+      }
+      document.getElementById('lab-context-tools').innerHTML = tools.join('');
+    }
+
+    function syncChrome() {
+      root.dataset.dir = S.dir;
+      root.dataset.state = S.state;
+      root.dataset.vp = S.vp;
+
+      document.querySelectorAll('[data-set-dir]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.setDir === S.dir));
+      });
+      document.querySelectorAll('[data-set-state]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.setState === S.state));
+      });
+      document.querySelectorAll('[data-set-theme]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.setTheme === S.theme));
+      });
+      document.querySelectorAll('[data-set-vp]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.setVp === S.vp));
+      });
+
+      const statePl = {
+        login: 'Logowanie',
+        register: 'Rejestracja',
+        verify: 'Sprawdź skrzynkę',
+        reset: 'Reset hasła',
+        'reset-sent': 'Wysłano',
+        error: 'Błąd',
+        loading: 'Ładowanie',
+      };
+      document.getElementById('lab-dir-desc').innerHTML = DIR_META[S.dir].desc;
+      document.getElementById('mobile-summary-label').textContent = `${DIR_META[S.dir].code} · ${statePl[S.state] || S.state}`;
+      renderContextTools();
+    }
+
+    function applyTheme(nextTheme) {
+      S.theme = nextTheme;
+      root.setAttribute('data-theme-changing', '');
+      root.dataset.theme = nextTheme;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.removeAttribute('data-theme-changing');
+        });
+      });
+    }
+
+    function setState(nextState, openK4Drawer = true) {
+      S.state = nextState;
+      S.unverifiedNotice = false;
+      if (nextState === 'verify' && getVerifyRemainingSec() === 0) {
+        S.resendDeadline = Date.now() + 45000;
+      }
+      if (S.dir === 'k4' && openK4Drawer) {
+        S.k4DrawerOpen = true;
+      }
+      renderAll();
+    }
+
+    function renderAll() {
+      syncChrome();
+      if (S.dir === 'k1') appMain.innerHTML = renderK1();
+      else if (S.dir === 'k4') appMain.innerHTML = renderK4();
+      else if (S.dir === 'k5') appMain.innerHTML = renderK5();
+      else appMain.innerHTML = renderK6();
+    }
+
+    /* =========================================================================
+       INTERAKCJE W MAKIECIE I PANELU
+       ========================================================================= */
+    document.addEventListener('click', (e) => {
+      const scrim = e.target.closest('[data-action="k4-close"]');
+      if (scrim && !e.target.closest('button')) {
+        S.k4DrawerOpen = false;
+        const k4Root = document.getElementById('k4-root');
+        if (k4Root) k4Root.classList.remove('is-drawer-open');
+        renderContextTools();
+        return;
+      }
+
+      const target = e.target.closest('button');
+      if (!target) return;
+
+      if (target.id === 'mobile-chrome-toggle') {
+        const chrome = document.getElementById('lab-chrome');
+        const open = chrome.classList.toggle('is-open');
+        target.setAttribute('aria-expanded', String(open));
+        return;
+      }
+
+      if (target.dataset.setDir) {
+        S.dir = target.dataset.setDir;
+        /* Po przełączeniu na K4 pokazujemy najpierw pełnoekranową scenę marki (gdy stan = login),
+           natomiast w pozostałych stanach otwieramy panel, żeby stan był od razu widoczny */
+        if (S.dir === 'k4') {
+          S.k4DrawerOpen = S.state !== 'login';
+        }
+        if (S.dir === 'k6') {
+          S.k6Idx = 0;
+        }
+        renderAll();
+        return;
+      }
+
+      if (target.dataset.setState) {
+        setState(target.dataset.setState, true);
+        return;
+      }
+
+      if (target.dataset.setTheme) {
+        applyTheme(target.dataset.setTheme);
+        renderAll();
+        return;
+      }
+
+      if (target.dataset.setVp) {
+        S.vp = target.dataset.setVp;
+        syncChrome();
+        return;
+      }
+
+      const action = target.dataset.action;
+      if (!action) return;
+
+      if (action === 'toggle-theme') {
+        applyTheme(S.theme === 'dark' ? 'light' : 'dark');
+        renderAll();
+      } else if (action === 'toggle-pwd') {
+        S.showPwd = !S.showPwd;
+        renderAll();
+      } else if (action === 'go-state') {
+        setState(target.dataset.target, true);
+      } else if (action === 'k4-open') {
+        S.state = target.dataset.target;
+        S.k4DrawerOpen = true;
+        renderAll();
+        requestAnimationFrame(() => {
+          const emailEl = document.getElementById('auth-email-input');
+          if (emailEl) emailEl.focus();
+        });
+      } else if (action === 'k4-close') {
+        S.k4DrawerOpen = false;
+        const k4Root = document.getElementById('k4-root');
+        if (k4Root) k4Root.classList.remove('is-drawer-open');
+        renderContextTools();
+      } else if (action === 'k4-toggle-drawer') {
+        S.k4DrawerOpen = target.dataset.open === '1';
+        renderAll();
+      } else if (action === 'k6-replay') {
+        S.k6Idx = 0;
+        renderAll();
+      } else if (action === 'verify-set-timer') {
+        const sec = Number(target.dataset.sec);
+        S.resendDeadline = Date.now() + sec * 1000;
+        renderAll();
+      } else if (action === 'resend-verify') {
+        S.resendDeadline = Date.now() + 60000;
+        S.unverifiedNotice = false;
+        renderAll();
+      } else if (action === 'check-verified') {
+        S.unverifiedNotice = true;
+        renderAll();
+      } else if (action === 'google-auth') {
+        const prevState = S.state;
+        S.state = 'loading';
+        renderAll();
+        setTimeout(() => {
+          S.state = prevState === 'loading' ? 'login' : prevState;
+          renderAll();
+        }, 700);
+      }
+    });
+
+    /* Zamknięcie wysuniętego panelu K4 klawiszem Escape */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && S.dir === 'k4' && S.k4DrawerOpen) {
+        S.k4DrawerOpen = false;
+        renderAll();
+      }
+    });
+
+    /* Live aktualizacja pól formularza */
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'auth-email-input') {
+        S.email = e.target.value;
+      } else if (e.target.id === 'auth-pwd-input') {
+        S.password = e.target.value;
+        if (S.state === 'register') {
+          const rulesBox = document.getElementById('pwd-rules-hint');
+          if (rulesBox) {
+            const temp = document.createElement('div');
+            temp.innerHTML = renderPasswordRules(S.password);
+            rulesBox.replaceWith(temp.firstElementChild);
+          }
+        }
+      }
+    });
+
+    /* Obsługa wysyłki formularzy */
+    document.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formType = e.target.dataset.form;
+
+      if (formType === 'reset') {
+        S.state = 'loading';
+        renderAll();
+        setTimeout(() => {
+          S.state = 'reset-sent';
+          renderAll();
+        }, 550);
+        return;
+      }
+
+      if (formType === 'register') {
+        if (S.password.length > 0 && S.password.length < 8) {
+          S.state = 'error';
+          renderAll();
+          return;
+        }
+        S.state = 'loading';
+        renderAll();
+        setTimeout(() => {
+          S.resendDeadline = Date.now() + 60000;
+          S.state = 'verify';
+          renderAll();
+        }, 600);
+        return;
+      }
+
+      if (formType === 'login') {
+        S.state = 'loading';
+        renderAll();
+        setTimeout(() => {
+          S.state = 'login';
+          renderAll();
+        }, 650);
+      }
+    });
+
+    /* Zegar odliczania weryfikacji e-mail (1 Hz) */
+    setInterval(() => {
+      if (S.state === 'verify') {
+        const btn = document.getElementById('resend-verify-btn');
+        if (btn) {
+          const waitSec = getVerifyRemainingSec();
+          btn.disabled = waitSec > 0;
+          btn.textContent = waitSec > 0 ? L.resendWait(waitSec) : L.resend;
+          renderContextTools();
+        }
+      }
+    }, 1000);
+
+    /* Rotacja nazw dyscyplin w K6 — zatrzymywana całkowicie przez prefers-reduced-motion */
+    setInterval(() => {
+      if (S.dir !== 'k6') return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      S.k6Idx = (S.k6Idx + 1) % K6_DISCIPLINES.length;
+      const slot = document.getElementById('k6-active-word');
+      const rail = document.getElementById('k6-rail');
+      if (slot) {
+        slot.innerHTML = `<span class="k6-word-swap">${K6_DISCIPLINES[S.k6Idx]}</span>`;
+      }
+      if (rail) {
+        rail.innerHTML = renderK6RailMarkup();
+      }
+    }, 2200);
+
+    applyTheme(S.theme);
+    renderAll();
+  </script>
+</body>
+</html>
