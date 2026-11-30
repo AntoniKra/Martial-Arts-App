@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react'
 import { RouteScreenHeader } from '@/components/ScreenHeader'
 import { useWorkoutData } from '@/application/workoutDataContext'
 import { workoutDataLabels } from '@/application/workoutDataLabels'
+import { getExerciseRatingSummaries } from '@/application/exercise/getExerciseRatingSummaries'
 import { routes } from '@/app/routes'
 import { Button } from '@/components/ui/Button'
 import { ChoiceTile } from '@/components/ui/ChoiceTile'
@@ -10,7 +11,6 @@ import { SearchIcon } from '@/components/ui/SearchIcon'
 import type { DisciplineKey } from '@/domain/discipline/discipline.types'
 import { DISCIPLINE_LABELS_PL } from '@/domain/discipline/disciplineLabels'
 import { exerciseIsReferenced, selectExerciseSections, type PersonalExercise } from '@/domain/exercise/exercise'
-import { summarizeExerciseRatings } from '@/domain/exercise/exerciseRatingSummary'
 import { ExerciseDeleteDialog } from '@/features/exercises/ExerciseDeleteDialog'
 import { ExerciseForm } from '@/features/exercises/ExerciseForm'
 import { MyExerciseCard } from '@/features/exercises/MyExerciseCard'
@@ -39,8 +39,7 @@ export function Component() {
   const actionsDisabled = !ready || busy
   const referencesReady = plans.status === 'ready' && sessions.status === 'ready' && focusSkills.status === 'ready'
     && plans.invalidDocumentIds.length === 0 && sessions.invalidDocumentIds.length === 0 && focusSkills.invalidDocumentIds.length === 0
-  const historyReady = sessions.status === 'ready' && sessions.complete && sessions.invalidDocumentIds.length === 0
-  const ratings = useMemo(() => historyReady ? summarizeExerciseRatings(sessions.items) : undefined, [historyReady, sessions.items])
+  const ratings = useMemo(() => getExerciseRatingSummaries(sessions), [sessions])
   const filtered = filterMyExercises(exercises.items, query, discipline)
   const { all: active } = selectExerciseSections(filtered)
   const activeCount = exercises.items.filter((exercise) => exercise.archivedAt === null).length

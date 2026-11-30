@@ -1,6 +1,8 @@
 import { useWorkoutData } from '@/application/workoutDataContext'
+import type { ExerciseRatingSummary } from '@/domain/exercise/exerciseRatingSummary'
 import type { WorkoutBlock } from '@/domain/workout/workout.types'
 import { getWorkoutBlockLabelPl } from '@/domain/workout/workoutBlockLabels'
+import { exerciseLabels, formatExerciseRatingAverage } from '@/features/exercises/exerciseLabels'
 import { focusSkillLabels } from '@/features/focus-skills/focusSkillLabels'
 import {
   TimelineBlockHeader,
@@ -19,13 +21,14 @@ import './workoutTimeline.css'
 
 interface ReadOnlyWorkoutTimelineProps {
   blocks: readonly WorkoutBlock[]
+  ratings?: ReadonlyMap<string, ExerciseRatingSummary>
 }
 
 /**
  * The builder timeline without menus or add buttons, for plan details and preview.
  * Instructions are shown in the rows because there is no actions panel to hold them.
  */
-export function ReadOnlyWorkoutTimeline({ blocks }: ReadOnlyWorkoutTimelineProps) {
+export function ReadOnlyWorkoutTimeline({ blocks, ratings }: ReadOnlyWorkoutTimelineProps) {
   const { focusSkills } = useWorkoutData()
 
   function focusSkillName(focusSkillId: string | null): string | undefined {
@@ -46,9 +49,25 @@ export function ReadOnlyWorkoutTimeline({ blocks }: ReadOnlyWorkoutTimelineProps
       )
     }
 
+    const rating = item.combinationId === null ? undefined : ratings?.get(item.combinationId)
+    const average = rating && rating.average !== null ? formatExerciseRatingAverage(rating.average) : undefined
+    const ratingLabel = rating && average !== undefined
+      ? exerciseLabels.ratingAverageLabel(item.exerciseNameSnapshot, average, rating.count)
+      : undefined
+
     return (
-      <li key={item.id} className="wb-row">
-        <TimelineExerciseMain exercise={item} focusSkillName={focusSkillName(item.focusSkillId)} showInstruction />
+      <li key={item.id} className="wb-row" aria-label={ratingLabel}>
+        <TimelineExerciseMain
+          exercise={item}
+          focusSkillName={focusSkillName(item.focusSkillId)}
+          showInstruction
+          action={rating && average !== undefined ? (
+            <span aria-hidden="true" className="shrink-0 self-center text-right tabular-nums">
+              <strong className="block font-display text-sm leading-tight text-ink">{average}</strong>
+              <span className="block text-xs leading-tight text-muted">{exerciseLabels.ratingAverageCount(rating.count)}</span>
+            </span>
+          ) : undefined}
+        />
       </li>
     )
   }
