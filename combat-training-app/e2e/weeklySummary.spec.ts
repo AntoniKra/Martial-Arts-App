@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import type { Page, TestInfo } from '@playwright/test'
 import { test, expect, openProfile, expandProfileSection } from './fixtures'
-import { createVerifiedAccount, signIn } from './authEmulator'
+import { expectLoginScreen, createVerifiedAccount, signIn } from './authEmulator'
 import { selectRpe } from './rpeSlider'
 import { block, continuousExercise, workoutPlan } from '../src/test/workoutBuilders'
 import { sessionStep, workoutSession } from '../src/test/workoutSessionBuilders'
@@ -257,7 +257,7 @@ test('updates RPE and load locally offline, confirms after reconnect, and clears
   await expect(totals(page).nth(4)).toHaveText('0 j.u.')
   await openProfile(page)
   await page.getByRole('button', { name: 'Wyloguj', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+  await expectLoginScreen(page)
   const second = await createVerifiedAccount(page.request)
   await signIn(page, second)
   // Keep the new account's Firestore connection alive. Progress renders the

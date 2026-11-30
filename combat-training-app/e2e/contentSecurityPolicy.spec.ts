@@ -1,3 +1,4 @@
+import { expectLoginScreen } from './authEmulator'
 import { test, expect } from './fixtures'
 import { previewContentSecurityPolicy } from '../config/contentSecurityPolicy'
 
@@ -29,7 +30,7 @@ test('enforces CSP without violations during sign-in, a workout save and offline
 
   const response = await page.goto('/login')
   expect(response?.headers()['content-security-policy']).toBe(previewContentSecurityPolicy)
-  await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+  await expectLoginScreen(page)
   await app.createPlan('Plan CSP')
   await app.openPlayer()
   await app.finishWorkout()

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { safeReturnTo } from '@/application/auth/resolveAuthRoute'
 import { Button } from '@/components/ui/Button'
 import { clearCleanupError, deletionNotice, readDeletionNotice, readCleanupError, subscribeCleanup } from '@/infrastructure/storage/accountDeletionNotice'
-import { AuthFrame } from './AuthFrame'
+import { AuthFrame, type AuthEntry } from './AuthFrame'
 import { useAuth } from './authContext'
 import { GoogleMark } from './GoogleMark'
 import { authLabels as labels } from './authLabels'
@@ -28,6 +28,10 @@ export function AuthFormPage({ mode }: { mode: AuthFormMode }) {
   const [resetSent, setResetSent] = useState(false)
   const [googlePending, setGooglePending] = useState(false)
   const title = mode === 'login' ? labels.login : mode === 'register' ? labels.register : labels.resetTitle
+  const incomingOpener = location.state?.authPanelOpener
+  const opener = incomingOpener === 'login' || incomingOpener === 'register' ? incomingOpener : undefined
+  const modeState = { ...location.state, authPanelOpener: opener ?? (mode === 'register' ? 'register' : 'login'), authPanelSlideIn: false }
+  const destination = (screen: AuthFormMode) => ({ pathname: `/${screen}`, search: location.search })
 
   function change(field: keyof AuthFormValues) {
     return (event: ChangeEvent<HTMLInputElement>) => {
@@ -83,19 +87,46 @@ export function AuthFormPage({ mode }: { mode: AuthFormMode }) {
   }
 
   const shownError = formError ?? (mode === 'forgot-password' ? null : auth.redirectError)
+  const cleanupPending = auth.state.status === 'ready' && auth.state.cacheCleanupPending
+
+  function openEntry(entry: AuthEntry) {
+    if (entry !== 'verify') void navigate(destination(entry), { state: { ...location.state, authPanelOpener: entry, authPanelSlideIn: true } })
+  }
 
   return (
-    <AuthFrame title={title}>
-      {cleanupError && <p role="alert" className="mb-4 text-sm text-crimson-ink">{labels.cleanupError}</p>}
-      {auth.state.status === 'ready' && auth.state.cacheCleanupPending && <p role="alert" className="mb-4 text-sm text-crimson-ink">{labels.logoutCleanupPending}</p>}
-      {accountDeleted && <p role="status" className="mb-4 text-sm">{labels.accountDeleted}</p>}
+    <AuthFrame title={resetSent ? labels.resetSentTitle : title}
+      panel={{ entry: mode === 'forgot-password' ? undefined : mode, opener, onEntry: openEntry,
+        slideIn: location.state?.authPanelSlideIn === true,
+        initiallyOpen: mode !== 'login' || Boolean(opener || cleanupError || cleanupPending || accountDeleted || shownError) }}>
+      {mode !== 'forgot-password' && <nav aria-label={labels.accessMode} className="auth-modes">
+        {mode === 'login' ? <span aria-current="page">{labels.login}</span>
+          : <Link to={destination('login')} state={modeState}>{labels.login}</Link>}
+        {mode === 'register' ? <span aria-current="page">{labels.register}</span>
+          : <Link to={destination('register')} state={modeState}>{labels.register}</Link>}
+      </nav>}
+      {cleanupError && <p role="alert" className="auth-notice">{labels.cleanupError}</p>}
+      {cleanupPending && <p role="alert" className="auth-notice">{labels.logoutCleanupPending}</p>}
+      {accountDeleted && <p role="status" className="auth-notice">{labels.accountDeleted}</p>}
+      {shownError && <p role="alert" className="auth-notice">{shownError}</p>}
+      {resetSent && <p role="status" className="auth-notice">{labels.resetSent}</p>}
+      {mode === 'forgot-password' ? !resetSent && <p className="text-sm text-muted">{labels.resetInfo}</p> : <>
+        <Button variant="secondary" className="auth-google w-full" loading={googlePending} disabled={auth.busy} onClick={continueWithGoogle}>
+          <GoogleMark />
+          <span>{labels.continueWithGoogle}</span>
+        </Button>
+        <div className="flex items-center gap-3 text-sm text-muted">
+          <span aria-hidden="true" className="h-px flex-1 bg-bd" />
+          {labels.alternativeSignIn}
+          <span aria-hidden="true" className="h-px flex-1 bg-bd" />
+        </div>
+      </>}
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
         <div>
           <label htmlFor="auth-email" className="mb-2 block text-sm">{labels.email}</label>
           <input ref={emailRef} id="auth-email" name="email" type="email" autoComplete="email" required
             value={values.email} onChange={change('email')}
             aria-invalid={errors.email ? true : undefined} aria-describedby={errors.email ? 'email-error' : undefined}
-            className="min-h-touch w-full border border-bd bg-input px-3 text-ink" />
+            className="auth-field" />
           {errors.email && <p id="email-error" className="mt-2 text-sm text-crimson-ink" role="alert">{errors.email}</p>}
         </div>
         {mode !== 'forgot-password' && <div>
@@ -106,31 +137,18 @@ export function AuthFormPage({ mode }: { mode: AuthFormMode }) {
             value={values.password} onChange={change('password')}
             aria-invalid={errors.password ? true : undefined}
             aria-describedby={errors.password ? 'password-error' : mode === 'register' ? 'password-hint' : undefined}
-            className="min-h-touch w-full border border-bd bg-input px-3 text-ink" />
+            className="auth-field" />
           {mode === 'register' && <p id="password-hint" className="mt-2 text-sm text-muted">{labels.passwordHint}</p>}
           {errors.password && <p id="password-error" className="mt-2 text-sm text-crimson-ink" role="alert">{errors.password}</p>}
         </div>}
-        {shownError && <p role="alert" className="text-sm text-crimson-ink">{shownError}</p>}
-        {resetSent && <p role="status" className="text-sm">{labels.resetSent}</p>}
-        <Button type="submit" loading={auth.busy && !googlePending} disabled={googlePending}>{mode === 'forgot-password' ? labels.reset : title}</Button>
-      </form>
-      {mode !== 'forgot-password' && <>
-        <div className="my-4 flex items-center gap-3 text-sm text-muted">
-          <span aria-hidden="true" className="h-px flex-1 bg-bd" />
-          {labels.alternativeSignIn}
-          <span aria-hidden="true" className="h-px flex-1 bg-bd" />
-        </div>
-        <Button variant="secondary" className="w-full" loading={googlePending} disabled={auth.busy} onClick={continueWithGoogle}>
-          <span className="inline-flex items-center gap-3"><GoogleMark />{labels.continueWithGoogle}</span>
+        {mode === 'login' && <Link className="flex min-h-touch w-fit items-center self-end text-sm text-crimson-ink"
+          to={destination('forgot-password')} state={modeState}>{labels.forgotPassword}</Link>}
+        <Button className="auth-primary" type="submit" loading={auth.busy && !googlePending} disabled={googlePending}>
+          {mode === 'forgot-password' ? labels.reset : title}
         </Button>
-      </>}
-      <nav aria-label={labels.login} className="mt-4 flex flex-col items-start">
-        {mode !== 'login' && <Link className="flex min-h-touch items-center text-sm" to={{ pathname: '/login', search: location.search }} state={location.state}>{labels.login}</Link>}
-        {mode === 'login' && <>
-          <Link className="flex min-h-touch items-center text-sm" to={{ pathname: '/register', search: location.search }} state={location.state}>{labels.register}</Link>
-          <Link className="flex min-h-touch items-center text-sm" to={{ pathname: '/forgot-password', search: location.search }} state={location.state}>{labels.forgotPassword}</Link>
-        </>}
-      </nav>
+      </form>
+      {mode === 'forgot-password' && <Link className="flex min-h-touch w-fit items-center text-sm text-crimson-ink"
+        to={destination('login')} state={modeState}>{labels.login}</Link>}
     </AuthFrame>
   )
 }

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, type APIRequestContext, type Page } from '@playwright/test'
+import { authLabels as labels } from '../src/features/auth/authLabels'
 
 const emulator = 'http://127.0.0.1:9099'
 const identity = `${emulator}/identitytoolkit.googleapis.com/v1`
@@ -25,10 +26,33 @@ export async function verifyAccountEmail(request: APIRequestContext, uid: string
   expect(verified.ok()).toBe(true)
 }
 
+export function loginOpener(page: Page) {
+  return page.getByRole('button', { name: labels.login, exact: true })
+    .and(page.locator('[aria-haspopup="dialog"]:not([inert] *)'))
+}
+
+export function authPanel(page: Page, title: string) {
+  const options = { name: title, exact: true }
+  return page.getByRole('dialog', options).or(page.getByRole('region', options))
+}
+
+export function expectLoginScreen(page: Page) {
+  return expect(authPanel(page, labels.login).or(loginOpener(page))).toBeVisible()
+}
+
+export async function openLoginPanel(page: Page) {
+  const panel = authPanel(page, labels.login)
+  await expectLoginScreen(page)
+  if (!await panel.isVisible()) await loginOpener(page).click()
+  await expect(panel).toBeVisible()
+  return panel
+}
+
 export async function signIn(page: Page, account: { email: string; password: string }) {
-  await page.getByRole('textbox', { name: 'Adres e-mail', exact: true }).fill(account.email)
-  await page.getByLabel('Hasło', { exact: true }).fill(account.password)
-  await page.getByRole('button', { name: 'Zaloguj się', exact: true }).click()
+  const panel = await openLoginPanel(page)
+  await panel.getByRole('textbox', { name: labels.email, exact: true }).fill(account.email)
+  await panel.getByLabel(labels.password, { exact: true }).fill(account.password)
+  await panel.getByRole('button', { name: labels.login, exact: true }).click()
 }
 
 export async function accountsWithEmail(request: APIRequestContext, email: string) {

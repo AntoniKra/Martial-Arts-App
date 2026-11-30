@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { test, expect, openProfile } from './fixtures'
-import { createVerifiedAccount, signIn } from './authEmulator'
+import { expectLoginScreen, createVerifiedAccount, signIn } from './authEmulator'
 import { block, continuousExercise, workoutPlan } from '../src/test/workoutBuilders'
 import { workoutSession } from '../src/test/workoutSessionBuilders'
 import { manualWorkoutSession } from '../src/test/manualWorkoutBuilder'
@@ -128,7 +128,7 @@ test('saves migration offline, warns on logout, confirms after reconnect and iso
   await expect.poll(async () => (await app.readWeekPlans())[0]?.schedule?.length).toBe(2)
   await expect(pending).toHaveCount(0)
   await openProfile(page); await page.getByRole('button', { name: 'Wyloguj', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+  await expectLoginScreen(page)
   await signIn(page, await createVerifiedAccount(page.request))
   await expect(page.getByRole('link', { name: 'Profil', exact: true })).toBeVisible()
   await page.goto(`/progress/week/${weekStart}`)

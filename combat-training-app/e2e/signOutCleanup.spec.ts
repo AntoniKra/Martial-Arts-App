@@ -1,5 +1,5 @@
 import { test, expect, openProfile } from './fixtures'
-import { createVerifiedAccount, signIn } from './authEmulator'
+import { expectLoginScreen, createVerifiedAccount, signIn } from './authEmulator'
 
 test('signs out with a cache warning, clears unreadable copies and retries on reload', async ({ page, request }) => {
   await page.addInitScript(() => {
@@ -31,7 +31,7 @@ test('signs out with a cache warning, clears unreadable copies and retries on re
   expect(await page.evaluate(([own, other]) => [localStorage.getItem(own), localStorage.getItem(other)], [ownCopy, otherCopy])).toEqual([null, '{'])
 
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+  await expectLoginScreen(page)
   await expect(page.getByRole('alert')).toHaveCount(0)
   expect(await page.evaluate(() => sessionStorage.getItem('firestore-cleanup-attempts'))).toBe('2')
 })

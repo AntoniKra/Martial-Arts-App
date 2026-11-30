@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect, openProfile, expandProfileSection } from './fixtures'
-import { createVerifiedAccount, signIn, signInWithFakeGoogle, testPassword, uniqueEmail } from './authEmulator'
+import { openLoginPanel, createVerifiedAccount, signIn, signInWithFakeGoogle, testPassword, uniqueEmail } from './authEmulator'
 import { workoutSession } from '../src/test/workoutSessionBuilders'
 
 for (const theme of ['dark', 'light'] as const) {
@@ -110,6 +110,7 @@ test('keeps weight details collapsed and draws a chart only from the second meas
 test('shows Google as the sign-in method and omits password changes for a Google-only account', async ({ page }) => {
   await page.goto('/login')
   const opened = page.waitForEvent('popup')
+  await openLoginPanel(page)
   await page.getByRole('button', { name: 'Kontynuuj z Google', exact: true }).click()
   await signInWithFakeGoogle(await opened, uniqueEmail())
   await openProfile(page)

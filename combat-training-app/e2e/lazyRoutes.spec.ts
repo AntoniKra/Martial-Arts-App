@@ -1,3 +1,4 @@
+import { expectLoginScreen } from './authEmulator'
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect } from './fixtures'
 import { authLabels } from '../src/features/auth/authLabels'
@@ -37,7 +38,7 @@ test('loads both Firestore chunks after sign-in', async ({ app, page }) => {
   const firestore = /\/assets\/(createFirestoreRepositories|firestore-re2js)-.*\.js$/
 
   await page.goto('/login')
-  await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+  await expectLoginScreen(page)
   expect(requested.filter((url) => firestore.test(url))).toEqual([])
 
   await app.open('/workouts')
