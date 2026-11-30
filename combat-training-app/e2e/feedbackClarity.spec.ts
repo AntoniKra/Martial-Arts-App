@@ -320,8 +320,8 @@ test('saves a manual error and cue with the existing problem/fix fields', async 
   await app.open('/workout-sessions/new')
   await expect(page.getByRole('heading', { name: 'Trening spoza aplikacji', exact: true })).toBeVisible()
   await page.getByRole('radio', { name: 'Boks', exact: true }).check()
-  await page.getByRole('group', { name: 'Części zajęć', exact: true }).getByRole('checkbox', { name: /^Tarcze/ }).check()
-  await page.getByRole('radio', { name: '60 min', exact: true }).check()
+  await page.getByRole('group', { name: 'Co było na treningu?', exact: true }).getByRole('checkbox', { name: /^Tarcze/ }).check()
+  await page.getByRole('button', { name: '60 min', exact: true }).click()
   await selectRpe(page, 5)
   await page.getByRole('checkbox', { name: skill.name, exact: true }).check()
   const card = page.getByRole('article', { name: skill.name, exact: true })
@@ -330,7 +330,7 @@ test('saves a manual error and cue with the existing problem/fix fields', async 
   await card.getByRole('button', { name: 'Dodaj notatkę: błąd i wskazówka', exact: true }).click()
   await card.getByRole('textbox', { name: 'Błąd', exact: true }).fill('Garda opada.')
   await card.getByRole('textbox', { name: 'Wskazówka', exact: true }).fill('Ręka do brody.')
-  await page.getByRole('button', { name: 'Zapisz', exact: true }).click()
+  await page.getByRole('button', { name: 'Zapisz trening', exact: true }).click()
   await expect(page).toHaveURL('/progress?tab=history')
   await expect.poll(async () => (await app.readSessions()).filter((entry) => entry.source === 'manual')[0]?.focusRatings[0]).toMatchObject({
     assessment: 3, previousCorrectionCheck: 'same', correction: { problem: 'Garda opada.', fix: 'Ręka do brody.' },

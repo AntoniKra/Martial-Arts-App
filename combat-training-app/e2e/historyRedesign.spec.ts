@@ -133,5 +133,6 @@ test('offers the manual entry on an empty journal and displays an empty calendar
   await expectTouchTarget(add)
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   await add.click()
-  await expect(page.getByRole('form', { name: 'Trening spoza aplikacji', exact: true })).toBeVisible()
+  const entry = page.getByRole('form', { name: 'Trening spoza aplikacji', exact: true })
+  await expect(entry.getByRole('radio', { name: 'Dziś', exact: true })).toBeChecked()
 })

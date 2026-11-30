@@ -149,7 +149,9 @@ test('uses checked state and different border widths for manual workout choices 
     await expect(bag).toHaveAttribute('aria-checked', 'true')
     await expect(chip).toHaveCSS('border-top-width', '2px')
     await expect(chip.getByText('Worek', { exact: true })).toBeVisible()
-    await expect(chip.locator('.multi-chip-mark')).toBeHidden()
+    const mark = chip.locator('.multi-chip-mark')
+    await expect(mark).toBeVisible()
+    expect(await mark.evaluate((element) => getComputedStyle(element, '::before').content)).toContain('✓')
     await audit(page)
   }
 })
