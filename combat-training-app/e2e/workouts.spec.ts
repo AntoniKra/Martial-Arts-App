@@ -1,5 +1,6 @@
 import { test, expect } from './fixtures'
 import { block, continuousExercise, workoutPlan } from '../src/test/workoutBuilders'
+import { sessionStep, workoutSession } from '../src/test/workoutSessionBuilders'
 
 test('creates a plan in the builder and persists it on the list', async ({ app, page }) => {
   const planUrl = await app.createPlan('Plan z kreatora')
@@ -9,6 +10,49 @@ test('creates a plan in the builder and persists it on the list', async ({ app, 
   await plan.getByRole('link', { name: 'Zobacz plan', exact: true }).click()
   await expect(page).toHaveURL(planUrl)
   await expect(page.getByRole('heading', { name: 'Plan z kreatora', exact: true })).toBeVisible()
+})
+
+test('shows a plan exercise rating average only from three ratings', async ({ app, page }, info) => {
+  const jab = { ...continuousExercise('jab', 60), combinationId: 'library-jab', exerciseNameSnapshot: 'Lewy prosty i odejście' }
+  const dodge = { ...continuousExercise('dodge', 60), combinationId: 'library-dodge', exerciseNameSnapshot: 'Uniki z zejściem z linii' }
+  const plan = { ...workoutPlan([block('block-1', [jab, dodge])]), nameSnapshot: 'Boks · Technika i obrona' }
+
+  await app.open('/workouts')
+  await app.seedPlan(plan)
+  await page.getByRole('link', { name: 'Zobacz plan', exact: true }).click()
+  const rows = page.getByRole('region', { name: 'Blok 1 · Technika', exact: true }).getByRole('listitem')
+  const jabRow = rows.filter({ has: page.getByRole('heading', { name: jab.exerciseNameSnapshot, exact: true }) })
+  const dodgeRow = rows.filter({ has: page.getByRole('heading', { name: dodge.exerciseNameSnapshot, exact: true }) })
+  await expect(jabRow).toBeVisible()
+  await expect(dodgeRow).toBeVisible()
+
+  for (const [index, rating] of [3, 4, 4].entries()) {
+    const steps = [jab, dodge].map((exercise) => sessionStep({
+      playbackStepId: `previous-step-${exercise.id}`,
+      workoutItemId: `previous-item-${exercise.id}`,
+      combinationId: exercise.combinationId,
+      nameSnapshot: `Previous ${exercise.id}`,
+    }))
+    const ratedSteps = index < 2 ? steps : steps.slice(0, 1)
+    await app.seedSession(workoutSession({
+      id: `rating-session-${index}`,
+      workoutPlanId: 'previous-plan',
+      stepResults: steps,
+      exerciseRatings: ratedSteps.map(({ workoutItemId, nameSnapshot, blockType }) => ({ workoutItemId, nameSnapshot, blockType, rating })),
+    }))
+  }
+
+  await expect(jabRow).toHaveAccessibleName('Lewy prosty i odejście, średnia 3,7 z 3 ocen')
+  await expect(jabRow.getByText('3,7', { exact: true })).toBeVisible()
+  await expect(jabRow.getByText('śr. · 3', { exact: true })).toBeVisible()
+  await expect(dodgeRow.getByText(/śr\.|^3,5$/)).toHaveCount(0)
+  await expect(dodgeRow).not.toHaveAccessibleName(/średnia/)
+
+  if (info.project.name === 'phone' && info.repeatEachIndex === 0) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.evaluate(() => document.fonts.ready)
+    await info.attach('plan-details-ratings-390', { body: await page.screenshot(), contentType: 'image/png' })
+  }
 })
 
 test('renames and deletes a plan while preserving the completed workout', async ({ app, page }) => {

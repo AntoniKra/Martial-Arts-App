@@ -2,6 +2,12 @@ import { actionLabels } from '@/components/ui/actionLabels'
 import { workoutDataLabels } from '@/application/workoutDataLabels'
 import { formatPolishCount } from '@/domain/language/polishPlural'
 
+const averageFormat = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+
+export function formatExerciseRatingAverage(average: number): string {
+  return averageFormat.format(average)
+}
+
 export const exerciseLabels = {
   title: 'Moje ćwiczenia', name: 'Nazwa ćwiczenia', type: 'Typ ćwiczenia',
   types: { combination: 'Kombinacja', drill: 'Zadanie', continuous: 'Ćwiczenie ciągłe' },
@@ -19,6 +25,8 @@ export const exerciseLabels = {
   resultCount: (shown: number, total: number) => shown === total ? String(total) : `${shown} z ${total}`,
   insufficientRatings: (count: number, minimum: number) => `Za mało ocen do średniej (${count} z ${minimum})`,
   ratingSummary: (count: number, latest: number) => `średnio · ${formatPolishCount(count, 'ocena', 'oceny', 'ocen')} · ostatnio ${latest}`,
+  ratingAverageCount: (count: number) => `śr. · ${count}`,
+  ratingAverageLabel: (name: string, average: string, count: number) => `${name}, średnia ${average} z ${count} ocen`,
   error: 'Nie udało się zapisać zmiany. Sprawdź dane i spróbuj ponownie.',
   loadError: workoutDataLabels.exercisesLoadError, loading: 'Ładowanie Moich ćwiczeń…',
   invalid: 'Część ćwiczeń ma niepoprawne dane. Ponów odczyt; zarządzanie tym zbiorem jest zablokowane.',

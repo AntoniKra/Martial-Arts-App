@@ -6,6 +6,7 @@ import { BackIcon } from '@/components/ui/BackButton'
 import { DisciplineBadge } from '@/components/domain/DisciplineBadge'
 import { PlayIcon } from '@/components/icons/PlayIcon'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
+import type { ExerciseRatingSummary } from '@/domain/exercise/exerciseRatingSummary'
 import { calculateWorkoutPlanSummary } from '@/domain/workout/workoutCalculations'
 import type { WorkoutPlan } from '@/domain/workout/workout.types'
 import type { WorkoutPlanDetailsLoadState } from '@/features/workout-details/types/workoutPlanDetails.types'
@@ -22,6 +23,7 @@ import './workoutPlanDetails.css'
 
 interface WorkoutPlanDetailsViewProps {
   correctionNotes?: ReactNode
+  ratings?: ReadonlyMap<string, ExerciseRatingSummary>
   loadState: WorkoutPlanDetailsLoadState
   workoutsListPath: string
   newWorkoutPath: string
@@ -109,6 +111,7 @@ export function WorkoutPlanDetailsNotFoundState({
 
 function WorkoutPlanDetailsSuccessView({
   correctionNotes,
+  ratings,
   plan,
   workoutsListPath,
   workoutActivePath,
@@ -116,6 +119,7 @@ function WorkoutPlanDetailsSuccessView({
   onDelete,
 }: {
   correctionNotes?: ReactNode
+  ratings?: ReadonlyMap<string, ExerciseRatingSummary>
   plan: WorkoutPlan
   workoutsListPath: string
   workoutActivePath: string
@@ -170,7 +174,7 @@ function WorkoutPlanDetailsSuccessView({
           >
             {workoutBuilderLabels.timelineHeading}
           </h2>
-          <ReadOnlyWorkoutTimeline blocks={plan.blocks} />
+          <ReadOnlyWorkoutTimeline blocks={plan.blocks} ratings={ratings} />
         </section>
       </div>
       <div className="workout-plan-start-bar mx-auto w-full max-w-lg border-t border-bd bg-bg px-4 pt-2.5 md:max-w-2xl">
@@ -192,6 +196,7 @@ function WorkoutPlanDetailsSuccessView({
 
 export function WorkoutPlanDetailsView({
   correctionNotes,
+  ratings,
   loadState,
   workoutsListPath,
   newWorkoutPath,
@@ -204,6 +209,7 @@ export function WorkoutPlanDetailsView({
     return (
       <WorkoutPlanDetailsSuccessView
         correctionNotes={correctionNotes}
+        ratings={ratings}
         plan={loadState.plan}
         workoutsListPath={workoutsListPath}
         workoutActivePath={workoutActivePath}

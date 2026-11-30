@@ -3,7 +3,7 @@ import { workoutDataLabels } from '@/application/workoutDataLabels'
 import { DisciplineBadge } from '@/components/domain/DisciplineBadge'
 import type { PersonalExercise } from '@/domain/exercise/exercise'
 import { MIN_EXERCISE_RATINGS_FOR_AVERAGE, type ExerciseRatingSummary } from '@/domain/exercise/exerciseRatingSummary'
-import { exerciseLabels as labels } from './exerciseLabels'
+import { exerciseLabels as labels, formatExerciseRatingAverage } from './exerciseLabels'
 import { formatMyExerciseParameters } from './myExerciseList'
 
 interface ExerciseAction {
@@ -13,7 +13,6 @@ interface ExerciseAction {
   danger?: boolean
 }
 
-const averageFormat = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const ratingBarHeights = ['h-1', 'h-1.5', 'h-2', 'h-2.5', 'h-3'] as const
 
 function ExerciseRatingLine({ average, count, latestRating }: ExerciseRatingSummary) {
@@ -28,7 +27,7 @@ function ExerciseRatingLine({ average, count, latestRating }: ExerciseRatingSumm
         {ratingBarHeights.map((height, index) => <span key={height}
           className={`w-1 ${height} ${index < filledBars ? 'bg-crimson' : 'bg-bd'}`} />)}
       </span>
-      <strong className="font-display text-sm text-ink">{averageFormat.format(average)}</strong>
+      <strong className="font-display text-sm text-ink">{formatExerciseRatingAverage(average)}</strong>
     </span>
     <span>{labels.ratingSummary(count, latestRating)}</span>
   </p>
