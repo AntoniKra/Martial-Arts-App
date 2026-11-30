@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect, openProfile } from './fixtures'
-import { createVerifiedAccount, signIn } from './authEmulator'
+import { expectLoginScreen, createVerifiedAccount, signIn } from './authEmulator'
 
 // Keep Firestore's week query in the playback week. Moving the date across weeks
 // with an already mounted listener can disable sign-out while it resubscribes.
@@ -13,7 +13,7 @@ test('isolates two accounts in the same browser', async ({ app, page }) => {
   await page.getByRole('button', { name: 'Wstecz', exact: true }).click()
   await openProfile(page)
   await page.getByRole('button', { name: 'Wyloguj', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+  await expectLoginScreen(page)
   const second = await createVerifiedAccount(page.request)
   await signIn(page, second)
   await expect(page.getByRole('heading', { name: 'Plan pierwszego konta', exact: true })).toHaveCount(0)

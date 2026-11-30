@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import type { Locator, Page, TestInfo } from '@playwright/test'
 import { expect, test, openProfile } from './fixtures'
-import { createVerifiedAccount, signIn } from './authEmulator'
+import { expectLoginScreen, createVerifiedAccount, signIn } from './authEmulator'
 
 test.use({ serviceWorkers: 'allow' })
 
@@ -185,7 +185,7 @@ test('saves a focus skill offline, warns before sign-out and isolates the next a
   await page.getByRole('button', { name: 'Wyloguj', exact: true }).click()
   // The newly saved plan may still be waiting for server acknowledgement.
   if (await dialog.isVisible()) await dialog.getByRole('button', { name: 'Wyloguj mimo to', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+  await expectLoginScreen(page)
   const second = await createVerifiedAccount(page.request)
   await signIn(page, second)
   await expect(page.getByRole('link', { name: 'Profil', exact: true })).toBeVisible()

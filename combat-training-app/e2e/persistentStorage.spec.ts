@@ -1,3 +1,4 @@
+import { expectLoginScreen } from './authEmulator'
 import { test, expect } from './fixtures'
 
 declare global {
@@ -13,7 +14,7 @@ test('asks the browser to keep site storage once after a verified sign-in, not o
     })
   })
   await page.goto('/login')
-  await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+  await expectLoginScreen(page)
   expect(await page.evaluate(() => window.persistCalls)).toBe(0)
   await app.open('/workouts')
   await expect(page.getByRole('radio', { name: 'Moje plany', exact: true })).toBeChecked()

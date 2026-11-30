@@ -2,6 +2,7 @@ import type { Locator } from '@playwright/test'
 
 import { block, roundsExercise, workoutPlan } from '../src/test/workoutBuilders'
 import { test, expect } from './fixtures'
+import { openLoginPanel } from './authEmulator'
 
 async function typography(locator: Locator) {
   return locator.evaluate((element) => {
@@ -57,7 +58,8 @@ for (const theme of ['dark', 'light'] as const) {
 
     await page.goto('/login')
     await app.setTheme(theme)
-    samples.primary = await typography(page.getByRole('button', { name: 'Zaloguj się', exact: true }))
+    const login = await openLoginPanel(page)
+    samples.primary = await typography(login.getByRole('button', { name: 'Zaloguj się', exact: true }))
     samples.email = await typography(page.getByLabel('Adres e-mail', { exact: true }))
     const loginFocus = await focusOutline(page.getByLabel('Adres e-mail', { exact: true }))
     await capture('login')

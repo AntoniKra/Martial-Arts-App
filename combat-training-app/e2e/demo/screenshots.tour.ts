@@ -2,7 +2,7 @@ import { selectRpe } from '../rpeSlider'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { test, expect } from '@playwright/test'
-import { signIn } from '../authEmulator'
+import { openLoginPanel, signIn } from '../authEmulator'
 import { seedRawAccountDocument, readSessions } from '../firestoreEmulator'
 import { demoInstant, demoPlans, demoProfile, demoSessions, demoWeeks } from './data'
 import { seedDemo } from './seed'
@@ -54,7 +54,7 @@ test('captures the demo athlete journey', async ({ page, context }, info) => {
   const nav = () => page.getByRole('navigation', { name: 'Główna nawigacja' }).filter({ visible: true })
   try {
     await page.goto('/login')
-    await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+    await openLoginPanel(page)
     await capture(22, 'logowanie', 'Logowanie')
     await page.getByRole('link', { name: 'Utwórz konto', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Utwórz konto', exact: true })).toBeVisible()

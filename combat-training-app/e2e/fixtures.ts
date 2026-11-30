@@ -32,7 +32,6 @@ class WorkoutApp {
       const account = await createVerifiedAccount(this.page.request)
       this.uid = account.uid
       await this.page.goto(path)
-      await expect(this.page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
       await signIn(this.page, account)
       // Enabled only after the first snapshots. That is also when Firestore has
       // registered the pagehide handler that releases the primary lease.

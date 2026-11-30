@@ -1,5 +1,6 @@
 import { test, expect, openProfile } from './fixtures'
-import { createVerifiedAccount, signIn, testPassword, uniqueEmail, verificationLink } from './authEmulator'
+import { authPanel, expectLoginScreen, createVerifiedAccount, signIn, testPassword, uniqueEmail, verificationLink } from './authEmulator'
+import { authLabels as labels } from '../src/features/auth/authLabels'
 
 test('shows a retry after session startup stalls and reloads the page', async ({ page }, info) => {
   await page.addInitScript(() => {
@@ -26,7 +27,7 @@ test('shows a retry after session startup stalls and reloads the page', async ({
 
   await page.evaluate(() => sessionStorage.setItem('allow-auth-startup', '1'))
   await Promise.all([page.waitForEvent('domcontentloaded'), retry.click()])
-  await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+  await expectLoginScreen(page)
 })
 
 test('opens Start after the first email verification and includes a local continue URL', async ({ page, request, baseURL }) => {
@@ -34,8 +35,9 @@ test('opens Start after the first email verification and includes a local contin
   await page.goto('/register')
   await page.getByLabel('Adres e-mail', { exact: true }).fill(email)
   await page.getByLabel('Hasło', { exact: true }).fill(testPassword)
-  await page.getByRole('button', { name: 'Utwórz konto', exact: true }).click()
+  await authPanel(page, labels.register).getByRole('button', { name: labels.register, exact: true }).click()
   await expect(page).toHaveURL('/verify-email')
+  await expect(page.getByRole('heading', { name: labels.verifyTitle, exact: true })).toBeVisible()
   await expect(page.getByRole('status')).toHaveText('Wysłaliśmy wiadomość weryfikacyjną.')
   const link = await verificationLink(request, email)
   expect(new URL(link).searchParams.get('continueUrl')).toBe(`${baseURL}/`)
@@ -50,7 +52,7 @@ test('registers, waits for email verification and opens the app after following 
   await page.goto('/register')
   await page.getByLabel('Adres e-mail', { exact: true }).fill(email)
   await page.getByLabel('Hasło', { exact: true }).fill(testPassword)
-  await page.getByRole('button', { name: 'Utwórz konto', exact: true }).click()
+  await authPanel(page, labels.register).getByRole('button', { name: labels.register, exact: true }).click()
   await expect(page).toHaveURL('/verify-email')
   await expect(page.getByRole('button', { name: /Wyślij ponownie za/ })).toBeDisabled()
   await page.getByRole('button', { name: 'Potwierdziłem adres', exact: true }).click()
@@ -80,9 +82,11 @@ test('keeps a failed sign-in message on the login screen only', async ({ page })
   await signIn(page, { email: uniqueEmail(), password: testPassword })
   await expect(page.getByRole('alert')).toHaveText('Nieprawidłowy adres e-mail lub hasło.')
   await page.getByRole('link', { name: 'Utwórz konto', exact: true }).click()
+  await expect(page).toHaveURL('/register')
   await expect(page.getByRole('heading', { name: 'Utwórz konto', exact: true })).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
   await page.getByRole('link', { name: 'Zaloguj się', exact: true }).click()
+  await expect(page).toHaveURL('/login')
   await page.getByRole('link', { name: 'Nie pamiętasz hasła?', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Reset hasła', exact: true })).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
@@ -99,7 +103,7 @@ test('returns to the protected destination after sign in and signs out', async (
   await expect(page).toHaveURL('/login')
   await page.reload()
   await page.goto('/workouts')
-  await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+  await expectLoginScreen(page)
 })
 
 test('returns the same reset acknowledgement for existing and unknown accounts', async ({ page, request }) => {
@@ -108,17 +112,18 @@ test('returns the same reset acknowledgement for existing and unknown accounts',
     await page.goto('/forgot-password')
     await page.getByLabel('Adres e-mail', { exact: true }).fill(email)
     await page.getByRole('button', { name: 'Wyślij link do resetu hasła', exact: true }).click()
-    await expect(page.getByRole('status')).toHaveText('Jeśli konto istnieje, wysłaliśmy link')
+    await expect(page.getByRole('heading', { name: labels.resetSentTitle, exact: true })).toBeVisible()
+    await expect(page.getByRole('status')).toHaveText(labels.resetSent)
   }
 })
 
 test('validates registration fields and enforces an eight character password', async ({ page }) => {
   await page.goto('/register')
-  await page.getByRole('button', { name: 'Utwórz konto', exact: true }).click()
+  await authPanel(page, labels.register).getByRole('button', { name: labels.register, exact: true }).click()
   await expect(page.getByLabel('Adres e-mail', { exact: true })).toHaveAttribute('aria-invalid', 'true')
   await page.getByLabel('Adres e-mail', { exact: true }).fill(uniqueEmail())
   await page.getByLabel('Hasło', { exact: true }).fill('short')
-  await page.getByRole('button', { name: 'Utwórz konto', exact: true }).click()
+  await authPanel(page, labels.register).getByRole('button', { name: labels.register, exact: true }).click()
   await expect(page.getByRole('alert')).toHaveText('Hasło musi mieć co najmniej 8 znaków.')
 })
 
@@ -126,7 +131,7 @@ test('allows resending verification only after sixty seconds', async ({ page }) 
   await page.goto('/register')
   await page.getByLabel('Adres e-mail', { exact: true }).fill(uniqueEmail())
   await page.getByLabel('Hasło', { exact: true }).fill(testPassword)
-  await page.getByRole('button', { name: 'Utwórz konto', exact: true }).click()
+  await authPanel(page, labels.register).getByRole('button', { name: labels.register, exact: true }).click()
   await expect(page.getByRole('button', { name: /Wyślij ponownie za/ })).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Potwierdziłem adres', exact: true })).toBeEnabled()
   await page.clock.install()

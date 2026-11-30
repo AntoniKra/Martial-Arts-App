@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { test, expect, openProfile } from './fixtures'
-import { createVerifiedAccount, signIn } from './authEmulator'
+import { expectLoginScreen, createVerifiedAccount, signIn } from './authEmulator'
 
 const logout = (page: Page) => page.getByRole('button', { name: 'Wyloguj', exact: true })
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Wylogować się?', exact: true })
@@ -56,7 +56,7 @@ test.describe('offline with the PWA cache', () => {
     await context.setOffline(false)
     await expect.poll(async () => (await app.readSessions()).length).toBe(0)
     await openProfile(page); await logout(page).click()
-    await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+    await expectLoginScreen(page)
     expect(await firestoreDatabases(page)).toEqual([])
   })
 
@@ -110,7 +110,7 @@ test.describe('offline with the PWA cache', () => {
 
       await openProfile(page); await logout(page).click()
       await confirm.click()
-      await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+      await expectLoginScreen(page)
       expect(await firestoreDatabases(page)).toEqual([])
       await context.setOffline(false)
       expect(await app.readSessions()).toHaveLength(0)
@@ -128,7 +128,7 @@ test('signs out without a warning after sync and keeps the next account isolated
   await expect(pending(page)).toHaveCount(0)
   expect(await firestoreDatabases(page)).not.toEqual([])
   await openProfile(page); await logout(page).click()
-  await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+  await expectLoginScreen(page)
   expect(await firestoreDatabases(page)).toEqual([])
   expect(await app.readSessions()).toHaveLength(1)
 
@@ -144,7 +144,7 @@ test('signs out without a warning after sync and keeps the next account isolated
   await expect(page.getByRole('heading', { name: 'Brak historii treningów', exact: true })).toBeVisible()
   await expect(page.getByText('Dane poprzedniego konta', { exact: true })).toHaveCount(0)
   await openProfile(page); await logout(page).click()
-  await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+  await expectLoginScreen(page)
   expect(await firestoreDatabases(page)).toEqual([])
 })
 
@@ -190,7 +190,7 @@ test.describe('persisted pending workouts', () => {
     await expect.poll(async () => (await app.readSessions()).length).toBe(1)
     await expect(pending(page)).toHaveCount(0)
     await openProfile(page); await logout(page).click()
-    await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+    await expectLoginScreen(page)
     expect(await firestoreDatabases(page)).toEqual([])
   })
 })

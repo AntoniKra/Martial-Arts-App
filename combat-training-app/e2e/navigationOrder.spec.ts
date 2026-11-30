@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect, openProfile } from './fixtures'
-import { createVerifiedAccount, signIn, signInWithFakeGoogle, uniqueEmail } from './authEmulator'
+import { openLoginPanel, createVerifiedAccount, signIn, signInWithFakeGoogle, uniqueEmail } from './authEmulator'
 import { seedPlan } from './firestoreEmulator'
 import { block, roundsExercise, workoutPlan } from '../src/test/workoutBuilders'
 
@@ -72,6 +72,7 @@ test('returns to an explicit plan link after Google popup login', async ({ page,
   await page.goto(destination)
   await expect(page).toHaveURL('/login')
   const popupOpened = page.waitForEvent('popup')
+  await openLoginPanel(page)
   await page.getByRole('button', { name: 'Kontynuuj z Google', exact: true }).click()
   await signInWithFakeGoogle(await popupOpened, account.email)
   await expect(page).toHaveURL(destination)
@@ -87,6 +88,7 @@ test.describe('Google redirect', () => {
     await openProfile(page)
     await page.getByRole('button', { name: 'Wyloguj', exact: true }).click()
     await expect(page).toHaveURL('/login')
+    await openLoginPanel(page)
     await page.getByRole('button', { name: 'Kontynuuj z Google', exact: true }).click()
     await signInWithFakeGoogle(page, uniqueEmail())
     await expect(page).toHaveURL('/')
@@ -100,6 +102,7 @@ test.describe('Google redirect', () => {
     const destination = `/workouts/${plan.id}?source=google#details`
     await page.goto(destination)
     await expect(page).toHaveURL('/login')
+    await openLoginPanel(page)
     await page.getByRole('button', { name: 'Kontynuuj z Google', exact: true }).click()
     await signInWithFakeGoogle(page, account.email)
     await expect(page).toHaveURL(destination)

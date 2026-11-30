@@ -1,3 +1,4 @@
+import { expectLoginScreen } from './authEmulator'
 import { block, roundsExercise, workoutPlan } from '../src/test/workoutBuilders'
 import { test, expect, openProfile } from './fixtures'
 import AxeBuilder from '@axe-core/playwright'
@@ -218,7 +219,7 @@ test('clears the active snapshot on sign-out', async ({ app, page }) => {
   await page.evaluate(([key, value]) => localStorage.setItem(key, value), saved)
   await openProfile(page)
   await page.getByRole('button', { name: 'Wyloguj', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Zaloguj się', exact: true })).toBeVisible()
+  await expectLoginScreen(page)
   expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('combat-training.activeWorkout.')))).toEqual([])
 })
 
