@@ -80,15 +80,21 @@ test('adjusts the manual workout date, minutes and RPE controls', async ({ app, 
 
   const slider = entry.getByRole('slider', { name: 'RPE od 0 do 10' })
   await slider.evaluate((element) => element.scrollIntoView({ block: 'center' }))
-  const bounds = (await slider.boundingBox())!
-  const positionX = (value: number) => bounds.x + (value + 0.5) * bounds.width / 11
-  const positionY = bounds.y + bounds.height - 10
-  await page.mouse.click(positionX(7), positionY)
+  const pointOnScale = (bounds: { x: number; y: number; width: number; height: number }, value: number) => ({
+    x: bounds.x + (value + 0.5) * bounds.width / 11,
+    y: bounds.y + bounds.height - 10,
+  })
+  const click = pointOnScale((await slider.boundingBox())!, 7)
+  await page.mouse.click(click.x, click.y)
   await expect(slider).toHaveAttribute('aria-valuetext', '7 · Bardzo ciężko')
   await expect(entry.getByText('7/10', { exact: true })).toBeVisible()
-  await page.mouse.move(positionX(7), positionY)
+  const dragBounds = (await slider.boundingBox())!
+  const from = pointOnScale(dragBounds, 7)
+  const to = pointOnScale(dragBounds, 9)
+  await page.mouse.move(from.x, from.y)
   await page.mouse.down()
-  await page.mouse.move(positionX(9), positionY, { steps: 4 })
+  await page.mouse.move(to.x, to.y, { steps: 4 })
+  await expect(slider).toHaveAttribute('aria-valuetext', '9 · Prawie maksymalnie')
   await page.mouse.up()
   await expect(slider).toHaveAttribute('aria-valuetext', '9 · Prawie maksymalnie')
   await slider.press('Home')
