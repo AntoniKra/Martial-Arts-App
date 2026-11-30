@@ -1,6 +1,7 @@
 import type { Locator } from '@playwright/test'
 
 import { block, roundsExercise, workoutPlan } from '../src/test/workoutBuilders'
+import { authLabels } from '../src/features/auth/authLabels'
 import { test, expect } from './fixtures'
 import { openLoginPanel } from './authEmulator'
 
@@ -60,8 +61,9 @@ for (const theme of ['dark', 'light'] as const) {
     await app.setTheme(theme)
     const login = await openLoginPanel(page)
     samples.primary = await typography(login.getByRole('button', { name: 'Zaloguj się', exact: true }))
-    samples.email = await typography(page.getByLabel('Adres e-mail', { exact: true }))
-    const loginFocus = await focusOutline(page.getByLabel('Adres e-mail', { exact: true }))
+    const email = login.getByLabel(authLabels.email, { exact: true })
+    samples.email = await typography(email)
+    const loginFocus = await focusOutline(email)
     await capture('login')
 
     await app.open('/')

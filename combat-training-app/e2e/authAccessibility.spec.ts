@@ -17,7 +17,7 @@ for (const theme of ['dark', 'light'] as const) {
       await page.goto(screen === 'verify-email' ? '/register' : `/${screen}`)
       if (screen === 'login') await openLoginPanel(page)
       if (screen === 'verify-email') {
-        await page.getByLabel('Adres e-mail', { exact: true }).fill(uniqueEmail())
+        await page.getByLabel(labels.email, { exact: true }).fill(uniqueEmail())
         await page.getByLabel('Hasło', { exact: true }).fill(testPassword)
         await authPanel(page, labels.register).getByRole('button', { name: labels.register, exact: true }).click()
         await expect(page).toHaveURL('/verify-email')

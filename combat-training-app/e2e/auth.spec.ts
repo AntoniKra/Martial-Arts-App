@@ -33,7 +33,7 @@ test('shows a retry after session startup stalls and reloads the page', async ({
 test('opens Start after the first email verification and includes a local continue URL', async ({ page, request, baseURL }) => {
   const email = uniqueEmail()
   await page.goto('/register')
-  await page.getByLabel('Adres e-mail', { exact: true }).fill(email)
+  await page.getByLabel(labels.email, { exact: true }).fill(email)
   await page.getByLabel('Hasło', { exact: true }).fill(testPassword)
   await authPanel(page, labels.register).getByRole('button', { name: labels.register, exact: true }).click()
   await expect(page).toHaveURL('/verify-email')
@@ -50,7 +50,7 @@ test('opens Start after the first email verification and includes a local contin
 test('registers, waits for email verification and opens the app after following the emulator link', async ({ page, request }) => {
   const email = uniqueEmail()
   await page.goto('/register')
-  await page.getByLabel('Adres e-mail', { exact: true }).fill(email)
+  await page.getByLabel(labels.email, { exact: true }).fill(email)
   await page.getByLabel('Hasło', { exact: true }).fill(testPassword)
   await authPanel(page, labels.register).getByRole('button', { name: labels.register, exact: true }).click()
   await expect(page).toHaveURL('/verify-email')
@@ -110,7 +110,7 @@ test('returns the same reset acknowledgement for existing and unknown accounts',
   const account = await createVerifiedAccount(request)
   for (const email of [account.email, uniqueEmail()]) {
     await page.goto('/forgot-password')
-    await page.getByLabel('Adres e-mail', { exact: true }).fill(email)
+    await page.getByLabel(labels.email, { exact: true }).fill(email)
     await page.getByRole('button', { name: 'Wyślij link do resetu hasła', exact: true }).click()
     await expect(page.getByRole('heading', { name: labels.resetSentTitle, exact: true })).toBeVisible()
     await expect(page.getByRole('status')).toHaveText(labels.resetSent)
@@ -120,8 +120,8 @@ test('returns the same reset acknowledgement for existing and unknown accounts',
 test('validates registration fields and enforces an eight character password', async ({ page }) => {
   await page.goto('/register')
   await authPanel(page, labels.register).getByRole('button', { name: labels.register, exact: true }).click()
-  await expect(page.getByLabel('Adres e-mail', { exact: true })).toHaveAttribute('aria-invalid', 'true')
-  await page.getByLabel('Adres e-mail', { exact: true }).fill(uniqueEmail())
+  await expect(page.getByLabel(labels.email, { exact: true })).toHaveAttribute('aria-invalid', 'true')
+  await page.getByLabel(labels.email, { exact: true }).fill(uniqueEmail())
   await page.getByLabel('Hasło', { exact: true }).fill('short')
   await authPanel(page, labels.register).getByRole('button', { name: labels.register, exact: true }).click()
   await expect(page.getByRole('alert')).toHaveText('Hasło musi mieć co najmniej 8 znaków.')
@@ -129,7 +129,7 @@ test('validates registration fields and enforces an eight character password', a
 
 test('allows resending verification only after sixty seconds', async ({ page }) => {
   await page.goto('/register')
-  await page.getByLabel('Adres e-mail', { exact: true }).fill(uniqueEmail())
+  await page.getByLabel(labels.email, { exact: true }).fill(uniqueEmail())
   await page.getByLabel('Hasło', { exact: true }).fill(testPassword)
   await authPanel(page, labels.register).getByRole('button', { name: labels.register, exact: true }).click()
   await expect(page.getByRole('button', { name: /Wyślij ponownie za/ })).toBeDisabled()

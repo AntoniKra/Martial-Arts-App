@@ -31,7 +31,7 @@ export const authLabels = {
   logoutPendingWarning: 'Masz dane, które nie zostały jeszcze wysłane. Po wylogowaniu przepadną.',
   logoutAnyway: 'Wyloguj mimo to',
   cancelLogout: actionLabels.cancel,
-  email: 'Adres e-mail',
+  email: 'E-mail',
   password: 'Hasło',
   continueWithGoogle: 'Kontynuuj z Google',
   alternativeSignIn: 'lub',

@@ -210,13 +210,18 @@ html:has(.auth-dialog[open]) { overflow: hidden; }
 .auth-modes a:hover { color: var(--app-ink); }
 
 .auth-frame .auth-google {
+  position: relative;
+  padding-inline: 44px;
   border: 1px solid var(--auth-google-border);
   border-radius: 4px;
   background: var(--auth-google-bg);
   color: var(--auth-google-ink);
-  font: 500 14px/20px 'Google Sans', Roboto, Arial, sans-serif;
+  font-family: 'Google Sans', Roboto, Arial, sans-serif;
   letter-spacing: 0.02em;
 }
+.auth-google img, .auth-google > [aria-hidden='true'] { position: absolute; top: 50%; translate: 0 -50%; }
+.auth-google img { inset-inline-start: 1rem; }
+.auth-google > [aria-hidden='true'] { inset-inline-end: 1rem; }
 .auth-google:not(:disabled):hover { background: color-mix(in srgb, var(--auth-google-ink) 8%, var(--auth-google-bg)); }
 
 .auth-field {

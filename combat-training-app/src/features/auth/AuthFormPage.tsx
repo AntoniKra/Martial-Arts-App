@@ -111,7 +111,8 @@ export function AuthFormPage({ mode }: { mode: AuthFormMode }) {
       {resetSent && <p role="status" className="auth-notice">{labels.resetSent}</p>}
       {mode === 'forgot-password' ? !resetSent && <p className="text-sm text-muted">{labels.resetInfo}</p> : <>
         <Button variant="secondary" className="auth-google w-full" loading={googlePending} disabled={auth.busy} onClick={continueWithGoogle}>
-          <span className="inline-flex items-center gap-3"><GoogleMark />{labels.continueWithGoogle}</span>
+          <GoogleMark />
+          <span>{labels.continueWithGoogle}</span>
         </Button>
         <div className="flex items-center gap-3 text-sm text-muted">
           <span aria-hidden="true" className="h-px flex-1 bg-bd" />

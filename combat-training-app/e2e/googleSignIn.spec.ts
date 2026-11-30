@@ -1,28 +1,45 @@
 import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { test, expect, openProfile } from './fixtures'
-import { openLoginPanel, accountsWithEmail, createVerifiedAccount, signIn, signInWithFakeGoogle, uniqueEmail } from './authEmulator'
+import { accountsWithEmail, authPanel, createVerifiedAccount, openLoginPanel, signIn, signInWithFakeGoogle, uniqueEmail } from './authEmulator'
+import { authLabels as labels } from '../src/features/auth/authLabels'
 
 // A touch-first screen selects the redirect flow, the same one an installed PWA uses.
 test.use({ hasTouch: true })
 
-const googleButton = { name: 'Kontynuuj z Google', exact: true } as const
+const googleButton = { name: labels.continueWithGoogle, exact: true } as const
 
 for (const theme of ['dark', 'light'] as const) {
-  test(`offers Google on login and registration with a 44 px target in ${theme}`, async ({ page }, info) => {
+  test(`aligns the wide Google button on login and registration in ${theme}`, async ({ page }, info) => {
     await page.emulateMedia({ colorScheme: theme })
     for (const screen of ['login', 'register'] as const) {
       await page.goto(`/${screen}`)
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
       if (screen === 'login') await openLoginPanel(page)
-      const box = await page.getByRole('button', googleButton).boundingBox()
-      expect(box?.height).toBeGreaterThanOrEqual(44)
-      expect(box?.width).toBeGreaterThanOrEqual(44)
+      const panel = authPanel(page, labels[screen])
+      const google = panel.getByRole('button', googleButton)
+      const submit = panel.getByRole('button', { name: labels[screen], exact: true })
+      const logo = google.locator('img')
+      const text = google.getByText(labels.continueWithGoogle, { exact: true })
+      await expect(logo).toHaveAttribute('src', '/icons/google-g.svg')
+      await expect(submit).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      const [googleBox, submitBox, logoBox, textBox] = await Promise.all([google, submit, logo, text].map((item) => item.boundingBox()))
+      expect(googleBox!.height).toBeGreaterThanOrEqual(44)
+      expect(googleBox!.height).toBe(submitBox!.height)
+      expect(googleBox!.width).toBe(submitBox!.width)
+      expect(logoBox!.x - googleBox!.x).toBeCloseTo(17, 0)
+      expect(textBox!.x + textBox!.width / 2).toBeCloseTo(googleBox!.x + googleBox!.width / 2, 0)
+      const { fontSize, fontWeight } = await submit.evaluate((button) => {
+        const style = getComputedStyle(button)
+        return { fontSize: style.fontSize, fontWeight: style.fontWeight }
+      })
+      await expect(google).toHaveCSS('font-size', fontSize)
+      await expect(google).toHaveCSS('font-weight', fontWeight)
       if (process.env.CAPTURE_SCREENSHOTS === '1' && info.project.name === 'phone') {
         const folder = path.resolve('docs/screenshots/issue-93')
         await mkdir(folder, { recursive: true })
         const file = path.join(folder, `${screen}-${theme}-360x800.png`)
-        await page.evaluate(() => document.fonts.ready)
         await page.screenshot({ path: file, fullPage: true })
         await info.attach(`${screen}-${theme}`, { path: file, contentType: 'image/png' })
       }

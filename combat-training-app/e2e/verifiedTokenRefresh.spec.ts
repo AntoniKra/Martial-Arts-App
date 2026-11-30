@@ -10,7 +10,7 @@ async function registerForPlans(page: Page) {
   const login = await openLoginPanel(page)
   await login.getByRole('link', { name: 'Utwórz konto', exact: true }).click()
   const form = authPanel(page, labels.register)
-  await form.getByLabel('Adres e-mail', { exact: true }).fill(email)
+  await form.getByLabel(labels.email, { exact: true }).fill(email)
   await form.getByLabel('Hasło', { exact: true }).fill(testPassword)
   await form.getByRole('button', { name: 'Utwórz konto', exact: true }).click()
   await expect(page).toHaveURL('/verify-email')
