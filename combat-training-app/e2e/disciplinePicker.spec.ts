@@ -63,7 +63,7 @@ test('dims only the unchecked disciplines in a locked plan', async ({ app, page 
 
 test('focuses the first discipline on manual entry validation and preserves native keyboard selection', async ({ app, page }) => {
   await app.open('/workout-sessions/new')
-  await page.getByRole('button', { name: 'Zapisz', exact: true }).click()
+  await page.getByRole('button', { name: 'Zapisz trening', exact: true }).click()
   const error = page.getByRole('alert').filter({ hasText: 'Wybierz dyscyplinę.' })
   await expect(error).toBeVisible()
   await expect(boxing(page)).toBeFocused()

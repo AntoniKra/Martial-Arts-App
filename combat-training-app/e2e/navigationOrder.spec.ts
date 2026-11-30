@@ -130,6 +130,10 @@ test('opens all sections, sheet destinations and legacy addresses', async ({ app
     await sheet.getByRole('link', { name: new RegExp(`^${label}`) }).click()
     await expect(page).toHaveURL(path)
     await expect(nav.getByRole('button', { name: 'Trening', exact: true })).toHaveAttribute('aria-current', 'page')
+    if (path === '/workout-sessions/new') {
+      const entry = page.getByRole('form', { name: label, exact: true })
+      await expect(entry.getByRole('radio', { name: 'Dziś', exact: true })).toBeChecked()
+    }
   }
   for (const suffix of ['', '?tab=plans', '?tab=plans&source=old#list']) {
     await app.open(`/workouts${suffix}`)

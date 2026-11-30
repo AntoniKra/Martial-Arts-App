@@ -9,7 +9,7 @@ import { MANUAL_WORKOUT_PARTS, type ManualWorkoutSession, type WorkoutSession } 
 import { manualDraftParts } from '@/domain/workout-session/manualWorkoutParts'
 import { MAX_MANUAL_SPARRING_ROUNDS } from '@/domain/workout-session/workoutSessionLimits'
 import { changeManualParts, changeManualSparringRounds, countManualSparringRounds, createManualWorkoutDraft, findManualWorkoutDuplicate, latestManualWorkout,
-  previousWorkoutNotes, applyPreviousManualWorkout, manualFocusPlace, validateManualWorkout, MANUAL_SPARRING_INTENSITIES,
+  applyPreviousManualWorkout, manualFocusPlace, validateManualWorkout, MANUAL_SPARRING_INTENSITIES,
   type ManualWorkoutDraft, type ManualWorkoutErrors, type ManualWorkoutValues } from '@/domain/workout-session/manualWorkoutEntry'
 import { calculateWorkoutDate } from '@/domain/workout-session/workoutSessionDefinitions'
 import { calendarDaysBetween } from '@/domain/workout-session/rpeRecall'
@@ -18,7 +18,7 @@ import { DISCIPLINE_LABELS_PL } from '@/domain/discipline/disciplineLabels'
 import { Button } from '@/components/ui/Button'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
 import { UnsavedPlanChangesGuard } from '@/features/workout-builder/components/UnsavedPlanChangesGuard'
-import { RpeScale } from '@/features/workout-feedback/RpeScale'
+import { FeedbackIcon } from '@/features/workout-feedback/FeedbackIcon'
 import { FocusCard } from '@/features/workout-feedback/FocusCard'
 import { findPreviousAssessment } from '@/domain/focus-skill/previousAssessment'
 import { workoutFeedbackLabels } from '@/features/workout-feedback/workoutFeedbackLabels'
@@ -29,11 +29,21 @@ import { LazyWellbeingWorkoutLine } from '@/features/wellbeing/LazyWellbeingWork
 import { hasPerformanceObserver, reportPerformanceEvent } from '@/application/performance/performanceEvents'
 import type { ClubWorkoutPrefill } from '@/domain/week-plan/clubWorkoutPrefill'
 import { AddFocusSkill } from '@/features/focus-skills/AddFocusSkill'
+import { ManualRpeScale } from './ManualRpeScale'
+import './manualWorkoutForm.css'
 
 const inputClass = 'mt-2 block min-h-touch w-full border border-bd bg-input p-3 text-base text-ink'
-const groupClass = 'min-w-0 space-y-3'
-const legendClass = 'mb-2 font-display text-base font-semibold text-ink'
-const roundButtonClass = 'grid size-11 place-items-center border border-bd bg-input text-lg font-semibold text-ink disabled:opacity-40'
+const groupClass = 'min-w-0 space-y-3 border-b border-bd pb-5'
+const legendClass = 'mb-2 font-display text-base font-extrabold text-ink'
+const durationPresets = [45, 60, 75, 90, 120]
+const minMinutes = 1
+const maxMinutes = 480
+const noteLimit = 1000
+const shortDate = new Intl.DateTimeFormat('pl-PL', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
+
+function reportSaveClick() {
+  if (hasPerformanceObserver()) reportPerformanceEvent({ type: 'save-click', at: performance.now() })
+}
 
 function FieldError({ message, id }: { message?: string; id: string }) {
   return message ? <p id={id} role="alert" className="mt-2 text-sm text-crimson-ink">{message}</p> : null
@@ -67,6 +77,8 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
   const navigate = useNavigate()
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const today = calculateWorkoutDate(new Date().toISOString(), timezone)
+  const yesterday = shiftCalendarDate(today, -1)
+  const oldestDate = shiftCalendarDate(today, -7)
   const [initial] = useState(() => {
     const latest = [...sessions].sort((a, b) => b.workoutDate.localeCompare(a.workoutDate)
       || (b.source === 'manual' ? b.createdAt : b.startedAt).localeCompare(a.source === 'manual' ? a.createdAt : a.startedAt))[0]
@@ -74,14 +86,13 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
     return !original && prefill ? changeManualParts({ ...draft, workoutDate: prefill.workoutDate, disciplineKey: prefill.disciplineKey, durationMinutes: prefill.durationMinutes }, prefill.parts) : draft
   })
   const [draft, setDraft] = useState(initial)
-  const [customDuration, setCustomDuration] = useState(!['', '60', '90', '120'].includes(initial.durationMinutes))
+  const [customDate, setCustomDate] = useState(false)
   const [errors, setErrors] = useState<ManualWorkoutErrors>({})
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState(false)
   const [duplicate, setDuplicate] = useState<WorkoutSession | null>(null)
   const [copied, setCopied] = useState<Partial<Record<'disciplineKey' | 'durationMinutes' | 'parts', boolean>>>({})
   const [sparringAnnouncement, setSparringAnnouncement] = useState('')
-  const minutesInput = useRef<HTMLInputElement>(null)
   const sparringSection = useRef<HTMLElement>(null)
   const form = useRef<HTMLFormElement>(null)
   const allowLeave = useRef(false)
@@ -90,8 +101,9 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
   const activeSkills = skills.filter((skill) => skill.archivedAt === null)
   const listedSkills = [...activeSkills, ...skills.filter((skill) => skill.archivedAt !== null && draft.focusRatings.some((rating) => rating.focusSkillId === skill.id))]
   const daysAgo = calendarDaysBetween(draft.workoutDate, today)
+  const isOtherDate = customDate || (draft.workoutDate !== today && draft.workoutDate !== yesterday)
   const previous = latestManualWorkout(sessions)
-  const notes = previousWorkoutNotes(sessions, original?.id)
+  const minutes = draft.durationMinutes === '' ? null : Number(draft.durationMinutes)
   const totalSparringRounds = countManualSparringRounds(draft.sparringRounds)
   const hasUnknownSparringRounds = Object.values(draft.sparringRounds).includes(null)
   function set<K extends keyof ManualWorkoutDraft>(key: K, value: ManualWorkoutDraft[K]) {
@@ -102,10 +114,14 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
   const copiedLabel = (key: keyof typeof copied) => copied[key] ? <span className="ml-2 text-xs font-normal text-muted">{labels.copied}</span> : null
   const errorId = (key: string) => `${id}-${key}-error`
   const invalidProps = (key: keyof ManualWorkoutDraft) => ({ 'aria-invalid': !!errors[key], 'aria-describedby': errors[key] ? errorId(key) : undefined })
+  function stepDuration(step: -5 | 5) {
+    const next = minutes === null ? 60 : Math.min(maxMinutes, Math.max(minMinutes, minutes + step))
+    set('durationMinutes', String(next))
+  }
 
   async function save(confirmDuplicate = false) {
     if (busy.current) return
-    if (!original && hasPerformanceObserver()) reportPerformanceEvent({ type: 'save-click', at: performance.now() })
+    if (!original) reportSaveClick()
     const available = skillsStatus === 'ready'
     const result = validateManualWorkout({ ...draft, focusRatings: available ? draft.focusRatings : original?.focusRatings ?? [] },
       calculateWorkoutDate(new Date().toISOString(), timezone), original?.workoutDate, original)
@@ -113,7 +129,9 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
       setErrors(result.errors)
       requestAnimationFrame(() => {
         const invalid = form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
-        ;(invalid?.querySelector<HTMLElement>('input, select, textarea, [role="slider"]') ?? invalid)?.focus()
+        const control = invalid?.querySelector<HTMLElement>('input[type="date"]')
+          ?? invalid?.querySelector<HTMLElement>('input, select, textarea, [role="slider"]')
+        ;(control ?? invalid)?.focus()
       })
       return
     }
@@ -131,12 +149,12 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
     <div className="mx-auto w-full max-w-xl space-y-6 px-4 py-5">
       <RouteScreenHeader title={original ? labels.editTitle : labels.title} fallback={returnTo} disabled={saving} />
       <form ref={form} onSubmit={submit} noValidate aria-label={labels.title} className="space-y-6">
-        <fieldset disabled={saving} className="min-w-0 space-y-8">
-          {!original && previous && <div className="space-y-2 border border-bd bg-surface p-3 text-sm">
-            <div className="flex items-center gap-3"><p className="min-w-0 flex-1">{labels.previous} {DISCIPLINE_LABELS_PL[previous.disciplineKey]} · {previous.durationSeconds / 60} min · {previous.parts ? manualPartsLabel(previous.parts).toLocaleLowerCase('pl') : categoryLabel(previous.category)}</p>
+        <fieldset disabled={saving} className="min-w-0 space-y-5">
+          {!original && previous && <div className="manual-control-card space-y-2 text-sm">
+            <div className="flex items-center gap-3"><div className="min-w-0 flex-1"><p className="font-display text-xs font-extrabold tracking-wide text-ember-ink uppercase">{labels.previous}</p>
+              <p className="mt-1">{DISCIPLINE_LABELS_PL[previous.disciplineKey]} · {previous.durationSeconds / 60} {labels.minuteUnit} · {previous.parts ? manualPartsLabel(previous.parts).toLocaleLowerCase('pl') : categoryLabel(previous.category)}</p></div>
             <Button variant="secondary" onClick={() => {
               setDraft((current) => applyPreviousManualWorkout(current, previous))
-              setCustomDuration(!['60', '90', '120'].includes(String(previous.durationSeconds / 60)))
               setCopied({ disciplineKey: true, durationMinutes: true, parts: manualDraftParts(previous).length > 0 }); setErrors({})
               const hasSparring = manualDraftParts(previous).includes('sparring')
               setSparringAnnouncement(hasSparring ? labels.sparringOpened : '')
@@ -144,27 +162,37 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
             }}>{labels.usePrevious}</Button></div>
             {!previous.parts && previous.category === 'mixed' && <p className="text-muted">{labels.legacyPartsHint}</p>}
           </div>}
-          <div>
-            <label className="block font-semibold text-ink" htmlFor={`${id}-date`}>{labels.date}</label>
-            <div className="mt-2 flex min-w-0 items-center gap-2">
-              <input id={`${id}-date`} type="date" min={original && original.workoutDate < shiftCalendarDate(today, -7) ? original.workoutDate : shiftCalendarDate(today, -7)} max={today} value={draft.workoutDate}
-                {...invalidProps('workoutDate')} onChange={(event) => set('workoutDate', event.target.value)} className="h-11 min-w-0 flex-1 border border-bd bg-input p-2 text-base text-ink" />
-              <Button variant="secondary" size="sm" onClick={() => set('workoutDate', today)}>{labels.today}</Button>
-              <Button variant="secondary" size="sm" onClick={() => set('workoutDate', shiftCalendarDate(today, -1))}>{labels.yesterday}</Button>
+          <fieldset className={groupClass} {...invalidProps('workoutDate')}>
+            <legend className={legendClass}>{labels.date}</legend>
+            <div role="radiogroup" aria-label={labels.chooseDate} className="grid grid-cols-3 gap-2">
+              {[[today, labels.today], [yesterday, labels.yesterday]].map(([date, label]) => <ChoiceTile key={date} name={`${id}-date-mode`} value={date}
+                checked={!isOtherDate && draft.workoutDate === date} ariaLabel={label} className="manual-date-tile"
+                onChange={() => { setCustomDate(false); set('workoutDate', date) }}>
+                <span>{label}</span><span aria-hidden="true" className="font-sans text-[11px] font-medium tabular-nums text-muted normal-case">{shortDate.format(new Date(date))}</span>
+              </ChoiceTile>)}
+              <ChoiceTile name={`${id}-date-mode`} value="other" checked={isOtherDate} className="manual-date-tile" onChange={() => setCustomDate(true)}>
+                {labels.otherDate}
+              </ChoiceTile>
             </div>
-            <p className="mt-2 text-xs text-muted">{labels.dateHint}</p><FieldError message={errors.workoutDate} id={errorId('workoutDate')} />
-          </div>
-          <fieldset className="min-w-0 space-y-2" {...invalidProps('disciplineKey')} tabIndex={errors.disciplineKey ? -1 : undefined}>
+            {isOtherDate && <label className="manual-control-card flex items-center gap-3 text-sm font-semibold">
+              {labels.date}<input type="date" min={original && original.workoutDate < oldestDate ? original.workoutDate : oldestDate} max={today} value={draft.workoutDate}
+                {...invalidProps('workoutDate')} onChange={(event) => set('workoutDate', event.target.value)} className="min-h-touch min-w-0 flex-1 border border-bd bg-input px-2 text-base font-normal text-ink" />
+            </label>}
+            <FieldError message={errors.workoutDate} id={errorId('workoutDate')} />
+          </fieldset>
+          <fieldset className={groupClass} {...invalidProps('disciplineKey')} tabIndex={errors.disciplineKey ? -1 : undefined}>
             <legend className={legendClass}>{labels.discipline}{copiedLabel('disciplineKey')}</legend>
             <DisciplinePicker label={labels.discipline} value={draft.disciplineKey || null} onChange={(value) => set('disciplineKey', value)} />
             <FieldError message={errors.disciplineKey} id={errorId('disciplineKey')} />
           </fieldset>
           <fieldset aria-label={labels.category} className={groupClass} {...invalidProps('parts')} tabIndex={errors.parts ? -1 : undefined}>
             <legend className={legendClass}>{labels.category}{copiedLabel('parts')}</legend>
-            <p className="text-sm text-muted">{labels.partsHint}</p>
+            <div className="flex items-start justify-between gap-2"><p className="text-sm text-muted">{labels.partsHint}</p>
+              {draft.parts.length > 0 && <span className="manual-badge shrink-0">{labels.selectedParts(draft.parts.length)}</span>}
+            </div>
             {original && !original.parts && original.category === 'mixed' && <p className="text-sm text-muted">{labels.legacyPartsHint}</p>}
-            <div className="grid grid-cols-2 gap-2">{MANUAL_WORKOUT_PARTS.map((part) => <MultiChoiceChip key={part} checked={draft.parts.includes(part)} aria-controls={part === 'sparring' ? `${id}-sparring` : undefined}
-                aria-expanded={part === 'sparring' ? draft.parts.includes(part) : undefined} onChange={() => {
+            <div className="grid grid-cols-2 gap-2">{MANUAL_WORKOUT_PARTS.map((part) => <MultiChoiceChip key={part} checked={draft.parts.includes(part)} className="manual-part-tile" aria-controls={part === 'sparring' ? `${id}-sparring` : undefined}
+                onChange={() => {
                   const selected = !draft.parts.includes(part)
                   setDraft((current) => changeManualParts(current, selected ? [...current.parts, part] : current.parts.filter((value) => value !== part), original))
                   setCopied((current) => ({ ...current, parts: false })); setErrors({})
@@ -173,76 +201,56 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
                     if (selected) requestAnimationFrame(() => sparringSection.current?.focus())
                   }
                 }}>
-              <span><span className="block text-sm font-semibold">{manualPartLabel(part)}</span><span className="mt-1 block text-xs leading-relaxed text-muted">{manualCategoryDescriptions[part]}</span></span>
+              <span className="manual-part-name">{manualPartLabel(part)}</span><span className="manual-part-description">{manualCategoryDescriptions[part]}</span>
             </MultiChoiceChip>)}</div><FieldError message={errors.parts} id={errorId('parts')} />
           </fieldset>
           <fieldset className={groupClass} {...invalidProps('durationMinutes')} tabIndex={errors.durationMinutes ? -1 : undefined}>
             <legend className={legendClass}>{labels.duration}{copiedLabel('durationMinutes')}</legend>
-            <div className="grid grid-cols-4 items-center gap-1">{['60', '90', '120', 'other'].map((value) => value === 'other' && customDuration
-              ? <div key={value} className="relative min-w-0">
-                <input ref={minutesInput} type="number" min={1} max={480} step={1} inputMode="numeric" aria-label={labels.minutes}
-                  value={draft.durationMinutes}
-                  onChange={(event) => set('durationMinutes', event.target.value)} {...invalidProps('durationMinutes')}
-                  className="min-h-[52px] w-full min-w-0 appearance-textfield border border-crimson bg-input py-2 pl-0 pr-8 text-center text-base font-semibold tabular-nums text-ink [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
-                <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 flex items-center text-base tabular-nums text-muted"
-                  style={{ transform: draft.durationMinutes ? `translateX(calc(${draft.durationMinutes.length / 2}ch - 0.75rem))` : 'translateX(-50%)' }}>min</span>
+            <div className="manual-control-card space-y-3">
+              <div className="grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 sm:grid-cols-[56px_minmax(0,1fr)_56px]">
+                <button type="button" aria-label={labels.decreaseDuration} disabled={minutes !== null && minutes <= minMinutes}
+                  className="manual-step-button motion-press" onClick={() => stepDuration(-5)}>−5</button>
+                <div className="min-w-0 text-center">
+                  <div className="inline-flex items-baseline gap-1 border-b-2 border-ember px-1">
+                    <input type="number" min={minMinutes} max={maxMinutes} step={1} inputMode="numeric" aria-label={labels.minutes} placeholder="—"
+                      value={draft.durationMinutes} onChange={(event) => set('durationMinutes', event.target.value)} {...invalidProps('durationMinutes')} className="manual-duration-input" />
+                    <span aria-hidden="true" className="font-display text-xs font-extrabold tracking-wide text-muted uppercase">{labels.minuteUnit}</span>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-tight text-muted">{labels.durationHint}</p>
+                </div>
+                <button type="button" aria-label={labels.increaseDuration} disabled={minutes !== null && minutes >= maxMinutes}
+                  className="manual-step-button motion-press" onClick={() => stepDuration(5)}>+5</button>
               </div>
-              : <ChoiceTile key={value} value={value} className="compact-choice duration-choice" name={`${id}-duration`} checked={value === 'other' ? customDuration : !customDuration && draft.durationMinutes === value}
-                onChange={() => { setCustomDuration(value === 'other'); set('durationMinutes', value === 'other' ? '' : value)
-                  if (value === 'other') requestAnimationFrame(() => minutesInput.current?.focus()) }}>
-              {value === 'other' ? labels.customDuration : `${value} min`}
-            </ChoiceTile>)}
+              <div role="group" aria-label={labels.durationPresets} className="grid grid-cols-5 gap-1.5">
+                {durationPresets.map((preset) => <button key={preset} type="button" aria-label={labels.durationPreset(preset)} aria-pressed={minutes === preset}
+                  className="manual-duration-preset motion-press" onClick={() => set('durationMinutes', String(preset))}>
+                  <span>{preset}</span>{' '}<span className="font-sans text-[10px] font-medium text-muted">{labels.minuteUnit}</span>
+                </button>)}
+              </div>
             </div>
             <FieldError message={errors.durationMinutes} id={errorId('durationMinutes')} />
           </fieldset>
           <fieldset className={groupClass} {...invalidProps('rpe')} tabIndex={errors.rpe ? -1 : undefined}>
-            <legend className={legendClass}>{labels.rpe}</legend><p className="text-sm text-muted">{labels.rpeHint}</p>
-            <RpeScale compact value={draft.rpe} onChange={(value) => set('rpe', value)} disabled={saving} />
+            <legend className={legendClass}>{labels.rpe}</legend><div className="flex items-start justify-between gap-2"><p className="text-sm text-muted">{labels.rpeHint}</p><span className="shrink-0 text-xs text-muted">{labels.rpeRange}</span></div>
+            <ManualRpeScale value={draft.rpe} onChange={(value) => set('rpe', value)} disabled={saving} />
             <LazyWellbeingWorkoutLine date={draft.workoutDate} />
-            {daysAgo >= 3 && <p className="text-sm leading-relaxed text-muted">{labels.recall(daysAgo)}</p>}
+            {daysAgo >= 3 && <div role="note" className="manual-control-card manual-recall flex items-start gap-2.5">
+              <FeedbackIcon kind="clock" className="mt-0.5 shrink-0 text-ember-ink" />
+              <div><p className="font-display text-sm font-extrabold text-ember-ink">{labels.recallTitle(daysAgo)}</p><p className="mt-1 text-xs leading-relaxed text-muted">{labels.recall(daysAgo)}</p></div>
+            </div>}
             <FieldError message={errors.rpe} id={errorId('rpe')} />
           </fieldset>
           <p className="sr-only" role="status">{sparringAnnouncement}</p>
-          <section id={`${id}-sparring`} ref={sparringSection} tabIndex={-1} hidden={!draft.parts.includes('sparring')} aria-label={labels.sparring} className="space-y-3">
-            {draft.parts.includes('sparring') && <>
-              <h2 id={`${id}-sparring-title`} className={legendClass}>{labels.sparring}</h2>
-              <div role="group" aria-labelledby={`${id}-sparring-title`} {...invalidProps('sparringRounds')}
-                tabIndex={errors.sparringRounds ? -1 : undefined} className="divide-y divide-bd border border-bd bg-surface px-3">
-                {MANUAL_SPARRING_INTENSITIES.map((intensity) => {
-                  const rounds = draft.sparringRounds[intensity]
-                  const name = labels.sparringIntensities[intensity]
-                  const count = rounds === null ? labels.unknownRounds : labels.sparringRoundCount(rounds)
-                  const { description } = workoutFeedbackLabels.sparringOptions[intensity]
-                  return <div key={intensity} className="flex items-center justify-between gap-2 py-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-ink">{name}</p>
-                      <p className="mt-1 text-xs leading-relaxed text-muted first-letter:uppercase">{description}.</p>
-                      {rounds === null && <p className="mt-1 text-xs text-muted">{labels.unknownRounds}</p>}
-                    </div>
-                    <div className="flex shrink-0 items-center">
-                      <button type="button" aria-label={labels.removeSparringRound(name, count)} className={roundButtonClass}
-                        disabled={rounds === null || rounds === 0} onClick={() => set('sparringRounds', changeManualSparringRounds(draft.sparringRounds, intensity, -1))}>−</button>
-                      <span className="w-8 text-center font-display font-semibold tabular-nums">{rounds ?? '—'}</span>
-                      <button type="button" aria-label={labels.addSparringRound(name, count)} className={roundButtonClass}
-                        disabled={rounds === MAX_MANUAL_SPARRING_ROUNDS} onClick={() => set('sparringRounds', changeManualSparringRounds(draft.sparringRounds, intensity, 1))}>+</button>
-                    </div>
-                  </div>
-                })}
-              </div>
-              <p role="status" className="text-sm font-semibold tabular-nums text-ink">{labels.totalSparringRounds(hasUnknownSparringRounds ? null : totalSparringRounds)}</p>
-              <FieldError message={errors.sparringRounds} id={errorId('sparringRounds')} />
-            </>}
-          </section>
-          <section aria-labelledby={`${id}-focus`} className="space-y-3">
-            <h2 id={`${id}-focus`} className={legendClass}>{labels.focus}</h2><p className="text-sm text-muted">{labels.focusHint}</p>
+          <section aria-labelledby={`${id}-focus`} className={groupClass}>
+            <div className="flex items-baseline justify-between gap-2"><h2 id={`${id}-focus`} className={legendClass}>{labels.focus}</h2><span className="text-xs text-muted">{labels.optional}</span></div>
+            <p className="text-sm text-muted">{labels.focusHint}</p>
             {skillsStatus === 'loading' ? <p role="status" className="text-sm text-muted">{labels.skillsLoading}</p>
               : skillsStatus === 'error' ? <div className="space-y-2"><p role="alert" className="text-sm text-muted">{labels.skillsError}</p><Button variant="secondary" onClick={onRetrySkills}>{labels.retry}</Button></div>
                 : <>
-                  <AddFocusSkill manual />
                   {!listedSkills.length && !draft.focusRatings.length && <p className="text-sm text-muted">{labels.noSkills}</p>}
                   {listedSkills.map((skill) => {
                     const selected = draft.focusRatings.some((rating) => rating.focusSkillId === skill.id)
-                    return <MultiChoiceChip key={skill.id} checked={selected} disabled={!selected && draft.focusRatings.length >= 3}
+                    return <MultiChoiceChip key={skill.id} checked={selected} disabled={!selected && draft.focusRatings.length >= 3} className="manual-skill-tile"
                         onChange={() => set('focusRatings', selected ? draft.focusRatings.filter((rating) => rating.focusSkillId !== skill.id)
                           : [...draft.focusRatings, { workoutItemId: null, focusSkillId: skill.id, skillNameSnapshot: skill.name,
                             criterionSnapshot: skill.criterion, blockType: manualFocusPlace(draft.category), assessment: null, correction: null, previousCorrectionCheck: null }])}>{skill.name}</MultiChoiceChip>
@@ -267,18 +275,57 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
                       {!error?.startsWith('Błąd') && <FieldError message={error} id={errorId(rating.focusSkillId)} />}
                     </div>
                   })}
+                  <div className="flex justify-center"><AddFocusSkill label={labels.addFocus} /></div>
                 </>}
             <FieldError message={errors.focusRatings} id={errorId('focusRatings')} />
           </section>
-          <label className="block text-sm font-semibold">{workoutFeedbackLabels.noteHeading}
-            <textarea rows={3} maxLength={1000} value={draft.note} placeholder={labels.notePlaceholder} {...invalidProps('note')}
-              onChange={(event) => set('note', event.target.value)} className={`${inputClass} resize-none font-normal`} />
-          </label><FieldError message={errors.note} id={errorId('note')} />
-          {notes.length > 0 && <div role="group" aria-label={labels.notes} className="space-y-2">
-            <p className="text-sm text-muted">{labels.notes}</p>
-            {notes.map((note) => <button key={note} type="button" onClick={() => set('note', note)}
-              className="block min-h-touch w-full break-words border border-bd p-3 text-left text-sm text-ink hover:bg-elevated">{note}</button>)}
-          </div>}
+          <section id={`${id}-sparring`} ref={sparringSection} tabIndex={-1} hidden={!draft.parts.includes('sparring')} aria-label={labels.sparring} className={groupClass}>
+            {draft.parts.includes('sparring') && <>
+              <div role="group" aria-labelledby={`${id}-sparring-title`} {...invalidProps('sparringRounds')}
+                tabIndex={errors.sparringRounds ? -1 : undefined} className="manual-control-card space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 id={`${id}-sparring-title`} aria-label={labels.sparring} className="font-display text-xs font-extrabold tracking-wide text-crimson-ink uppercase">{labels.sparringTitle}</h2>
+                  {!hasUnknownSparringRounds && <span className={`manual-badge tabular-nums ${totalSparringRounds > 0 ? 'manual-badge-accent' : ''}`}>
+                    {totalSparringRounds > 0 ? labels.rounds(totalSparringRounds) : labels.sparringMinimum}
+                  </span>}
+                </div>
+                <div className="space-y-2">{MANUAL_SPARRING_INTENSITIES.map((intensity) => {
+                  const rounds = draft.sparringRounds[intensity]
+                  const name = labels.sparringIntensities[intensity]
+                  const count = rounds === null ? labels.unknownRounds : labels.sparringRoundCount(rounds)
+                  const { description } = workoutFeedbackLabels.sparringOptions[intensity]
+                  return <div key={intensity} className={`manual-sparring-row${rounds && rounds > 0 ? ' is-active' : ''}`}>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5"><p className="font-display text-xs font-extrabold tracking-wide text-ink uppercase">{name}</p>
+                        {rounds !== null && rounds > 0 && <span className="manual-badge manual-badge-ember tabular-nums">{labels.rounds(rounds)}</span>}
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-muted first-letter:uppercase">{description}.</p>
+                      {rounds === null && <p className="mt-1 text-xs text-muted">{labels.unknownRounds}</p>}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button type="button" aria-label={labels.removeSparringRound(name, count)} className="manual-step-button motion-press size-11"
+                        disabled={rounds === null || rounds === 0} onClick={() => set('sparringRounds', changeManualSparringRounds(draft.sparringRounds, intensity, -1))}>−</button>
+                      <span className="w-7 text-center font-display text-xl font-extrabold tabular-nums">{rounds ?? '—'}</span>
+                      <button type="button" aria-label={labels.addSparringRound(name, count)} className="manual-step-button motion-press size-11"
+                        disabled={rounds === MAX_MANUAL_SPARRING_ROUNDS} onClick={() => set('sparringRounds', changeManualSparringRounds(draft.sparringRounds, intensity, 1))}>+</button>
+                    </div>
+                  </div>
+                })}</div>
+                <div className="space-y-1 border-t border-[var(--app-border-faint)] pt-2 text-xs">
+                  <p role="status" className="font-semibold tabular-nums">{labels.totalSparringRounds(hasUnknownSparringRounds ? null : totalSparringRounds)}</p>
+                  {!hasUnknownSparringRounds && totalSparringRounds === 0 && <p className="text-muted">{labels.sparringHint}</p>}
+                </div>
+              </div>
+              <FieldError message={errors.sparringRounds} id={errorId('sparringRounds')} />
+            </>}
+          </section>
+          <div>
+            <div className="flex items-baseline justify-between gap-2"><label htmlFor={`${id}-note`} className={legendClass}>{labels.note}</label><span className="text-xs text-muted">{labels.optional}</span></div>
+            <textarea id={`${id}-note`} rows={3} maxLength={noteLimit} value={draft.note} placeholder={labels.notePlaceholder}
+              {...invalidProps('note')} onChange={(event) => set('note', event.target.value)} className={`${inputClass} mt-0 resize-y rounded-sm font-normal placeholder:text-muted`} />
+            <div className="mt-2 flex justify-between gap-2 text-xs text-muted"><span>{labels.notePrivacy}</span><span className="shrink-0 tabular-nums">{draft.note.length} / {noteLimit}</span></div>
+            <FieldError message={errors.note} id={errorId('note')} />
+          </div>
         </fieldset>
         {saveError && <p role="alert" className="text-sm text-crimson-ink">{labels.saveError}</p>}
         <Button type="submit" loading={saving} size="lg" className="w-full">{labels.save}</Button>

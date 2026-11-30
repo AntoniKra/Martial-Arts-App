@@ -63,7 +63,7 @@ test('adds reusable improvement elements from progress and the manual entry with
   await expect(page.getByRole('link', { name: /Powrót ręki/ })).toBeVisible()
   await expect.poll(() => app.readFocusSkills()).toMatchObject([{ name: 'Powrót ręki' }])
   await app.open('/workout-sessions/new')
-  await page.getByRole('button', { name: '+ Dodaj element do poprawy', exact: true }).click()
+  await page.getByRole('button', { name: 'Dodaj nowy element', exact: true }).click()
   await dialog.getByRole('textbox', { name: 'Nazwa', exact: true }).fill('Garda po kopnięciu')
   await dialog.getByRole('textbox', { name: 'Cel', exact: true }).fill('Łokieć przy żebrach')
   await dialog.getByRole('button', { name: 'Zapisz ćwiczenie', exact: true }).click()

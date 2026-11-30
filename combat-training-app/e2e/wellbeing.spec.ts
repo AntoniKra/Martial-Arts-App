@@ -330,7 +330,9 @@ test('shows personal norms and wellbeing in history and manual entry only', asyn
   const manual: ManualWorkoutSession = { id: 'wellbeing-manual', source: 'manual', status: 'completed', disciplineKey: 'boxing', category: 'bag', workoutDate: today, timezone: 'Europe/Warsaw', durationSeconds: 600,
     workSeconds: null, sparringSeconds: null, completion: null, note: null, rpe: 8, rpeRecordedAt: instant, sparring: [], focusRatings: [], createdAt: instant, updatedAt: instant }
   await app.seedSession(manual); await app.open(`/workout-sessions/${manual.id}/edit`)
-  await expect(page.getByText('Dziś rano: sen gorzej niż zwykle', { exact: true })).toBeVisible()
+  const effort = page.getByRole('group', { name: 'Wysiłek (RPE)', exact: true })
+  await expect(effort.getByRole('slider')).toHaveAttribute('aria-valuenow', '8')
+  await expect(effort.getByText('Dziś rano: sen gorzej niż zwykle', { exact: true })).toBeVisible()
   const history = await app.openHistory()
   await expect(history.getByText('Dziś rano: sen gorzej niż zwykle', { exact: true })).toHaveCount(3)
   await expect(history.getByText('Dziś rano: typowo dla Ciebie', { exact: true })).toBeVisible()
