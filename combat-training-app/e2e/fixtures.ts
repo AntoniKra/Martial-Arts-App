@@ -151,6 +151,12 @@ class WorkoutApp {
     await expect(this.page.getByRole('button', { name: 'Rozpocznij trening', exact: true })).toBeVisible()
   }
 
+  async editPlan() {
+    await this.page.getByRole('button', { name: 'Więcej opcji planu', exact: true }).click()
+    await this.page.getByRole('menuitem', { name: 'Edytuj plan', exact: true }).click()
+    await expect(this.page.getByRole('heading', { name: 'Edycja planu', exact: true })).toBeVisible()
+  }
+
   async freezeClock() {
     const time = new Date('2026-11-03T09:00:00Z')
     await this.page.clock.install({ time })

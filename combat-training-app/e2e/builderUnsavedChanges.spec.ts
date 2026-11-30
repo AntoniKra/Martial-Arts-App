@@ -17,11 +17,6 @@ const saveChanges = (page: Page) => page.getByRole('button', { name: 'Zapisz zmi
 const startLink = (page: Page) =>
   page.getByRole('navigation', { name: 'Główna nawigacja' }).getByRole('link', { name: 'Start', exact: true })
 
-async function openEdit(page: Page) {
-  await page.getByRole('link', { name: 'Edytuj plan', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Edycja planu', exact: true })).toBeVisible()
-}
-
 /** The name lives on the "Dane planu" subscreen; its close button returns to the timeline. */
 async function renamePlan(page: Page, name: string) {
   await planCard(page).click()
@@ -44,7 +39,7 @@ const restValue = (page: Page) => page.getByRole('button', { name: /^Przerwa: / 
 
 test('keeps a changed plan when the discard dialog is cancelled', async ({ app, page }, testInfo) => {
   await app.createPlan('Plan przed zmiana')
-  await openEdit(page)
+  await app.editPlan()
   await renamePlan(page, 'Plan zmieniony')
   await closeButton(page).click()
   const dialog = discardDialog(page)
@@ -91,7 +86,7 @@ test('leaves a clean builder and still warns the browser before unload', async (
   await expect(page.getByRole('radio', { name: 'Moje plany', exact: true })).toBeChecked()
 
   await app.createPlan('Plan bez zmian')
-  await openEdit(page)
+  await app.editPlan()
   let reloadInterrupted = false
   const onCleanReloadDialog = async (dialog: Dialog) => {
     reloadInterrupted = true
@@ -106,7 +101,7 @@ test('leaves a clean builder and still warns the browser before unload', async (
   await expect(discardDialog(page)).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Plan bez zmian', exact: true })).toBeVisible()
 
-  await openEdit(page)
+  await app.editPlan()
   await renamePlan(page, 'Plan niezatwierdzony')
   const beforeUnload = new Promise<string>((resolve) => {
     page.once('dialog', (dialog) => {
@@ -121,7 +116,7 @@ test('leaves a clean builder and still warns the browser before unload', async (
 
 test('asks from the start tab, then saves an edit without the preview', async ({ app, page }) => {
   await app.createPlan('Plan do zapisu')
-  await openEdit(page)
+  await app.editPlan()
   await expect(saveChanges(page)).toBeDisabled()
   const editUrl = page.url()
   await renamePlan(page, 'Plan zapisany od razu')
@@ -150,7 +145,7 @@ test('asks from the start tab, then saves an edit without the preview', async ({
 
 test('focuses the validation summary when saving an incomplete edit', async ({ app, page }) => {
   await app.createPlan('Plan niepelny')
-  await openEdit(page)
+  await app.editPlan()
   await page.getByRole('button', {
     name: 'Akcje ćwiczenia Walka z cieniem, element 2 w bloku 1 — Technika',
     exact: true,

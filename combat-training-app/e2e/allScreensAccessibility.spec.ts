@@ -237,7 +237,7 @@ for (const theme of ['dark', 'light'] as const) {
     await page.getByRole('navigation', { name: 'Główna nawigacja', exact: true }).getByRole('link', { name: 'Plan', exact: true }).click()
     await page.getByRole('radio', { name: 'Moje plany', exact: true }).check()
     await page.getByRole('link', { name: 'Zobacz plan', exact: true }).click()
-    await page.getByRole('link', { name: 'Edytuj plan', exact: true }).click()
+    await app.editPlan()
     await app.setTheme(theme)
     await page.getByRole('button', { name: /^Dane planu: / }).click()
     await page.getByRole('textbox', { name: 'Nazwa planu' }).fill('Plan zmieniony offline')
