@@ -1,0 +1,2321 @@
+<!doctype html>
+<html lang="pl" data-theme="dark" data-view="all" data-style="flat" data-safe="0">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sygnet marki v1 · Laboratorium designu · Combat Training</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       1. TOKENY SYSTEMU WIZUALNEGO (1:1 z manual-v2/index.html i design-system.md)
+          Kierunek: „Karmazyn z żarem” (ADR 0019)
+       ========================================================================= */
+    :root {
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-display: 'Archivo', system-ui, -apple-system, sans-serif;
+      --app-radius-none: 0px;
+      --app-radius-xs: 2px;
+      --app-radius-sm: 4px;
+      --app-touch-min: 44px;
+      --motion-fast: 100ms;
+      --motion-med: 240ms;
+      --motion-slow: 360ms;
+      --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    :root,
+    :root[data-theme='dark'] {
+      color-scheme: dark;
+      --app-bg: #0b0b0d;
+      --app-surface: #171719;
+      --app-elevated: #1d1d20;
+      --app-input: #1d1d20;
+      --app-border: #2a2a2e;
+      --app-border-faint: color-mix(in srgb, var(--app-ink) 8%, transparent);
+      --app-ink: #f4f4f1;
+      --app-muted: #a7a7aa;
+      --app-faint: #85858a;
+      --app-crimson: #c1122f;
+      --app-crimson-hi: #d91535;
+      --app-crimson-ink: #ef5d6e;
+      --app-on-accent: #f4f4f1;
+      --app-focus-ring: #ef5d6e;
+      --app-ember: #f0753a;
+      --app-ember-ink: #f0753a;
+      --app-success: #3fb56b;
+      --app-success-ink: #8fd8a8;
+      --app-missed: #4a4a4f;
+      --app-nav: #111113;
+
+      --app-grad-primary: linear-gradient(120deg, #b8102a 0%, #d4152f 55%, #c8341a 100%);
+      --app-grad-accent: linear-gradient(90deg, #c1122f 0%, #f0753a 100%);
+      --app-grad-bar-current: linear-gradient(180deg, #f0753a 0%, #d4152f 16%, #9e0d24 100%);
+
+      /* K4 scena powitalna (wzór 1:1 z design-lab/login-v3/) */
+      --app-storm-line: #ffffff;
+      --app-storm-opacity: 0.72;
+      --app-storm-mid: #d4152f;
+      --app-storm-end: #9e0d24;
+      --scene-bg-base: #0d090b;
+      --k4-wash:
+        radial-gradient(120% 80% at 92% 8%, color-mix(in srgb, var(--app-ember) 36%, transparent) 0%, color-mix(in srgb, var(--app-crimson) 40%, transparent) 36%, transparent 72%),
+        linear-gradient(170deg, color-mix(in srgb, var(--app-crimson) 20%, #0b0b0d) 0%, #0b0b0d 58%, #0b0b0d 100%);
+
+      /* Chrome przeglądarki (makieta karty) */
+      --browser-bar: #151518;
+      --browser-tab-active: #232328;
+      --browser-tab-idle: #111114;
+      --browser-addr: #1b1b20;
+      --browser-border: #2c2c32;
+
+      /* Tapeta makiety iPhone'a (stonowany grafitowy horyzont — bez neonu) */
+      --ios-wallpaper:
+        radial-gradient(120% 70% at 85% 10%, rgba(193, 18, 47, 0.22) 0%, transparent 55%),
+        linear-gradient(168deg, #1b1e26 0%, #121318 52%, #0c0d10 100%);
+      --ios-frame-bg: #08080a;
+      --ios-frame-border: #323238;
+      --ios-label: #f4f4f1;
+    }
+
+    :root[data-theme='light'] {
+      color-scheme: light;
+      --app-bg: #f1f1ef;
+      --app-surface: #ffffff;
+      --app-elevated: #e8e8e5;
+      --app-input: #ffffff;
+      --app-border: #c9c9c5;
+      --app-border-faint: color-mix(in srgb, var(--app-ink) 8%, transparent);
+      --app-ink: #111113;
+      --app-muted: #555559;
+      --app-faint: #626266;
+      --app-crimson: #b5122b;
+      --app-crimson-hi: #c1122f;
+      --app-crimson-ink: #a01027;
+      --app-on-accent: #f4f4f1;
+      --app-focus-ring: #b5122b;
+      --app-ember: #f0753a;
+      --app-ember-ink: #9a370e;
+      --app-success: #2f8f53;
+      --app-success-ink: #1e5b35;
+      --app-missed: #4a4a4f;
+      --app-nav: #ffffff;
+
+      --app-grad-primary: linear-gradient(120deg, #b8102a 0%, #d4152f 55%, #c8341a 100%);
+      --app-grad-accent: linear-gradient(90deg, #c1122f 0%, #f0753a 100%);
+      --app-grad-bar-current: linear-gradient(180deg, #f0753a 0%, #d4152f 16%, #9e0d24 100%);
+
+      --app-storm-line: #111113;
+      --app-storm-opacity: 0.58;
+      --app-storm-mid: #d4152f;
+      --app-storm-end: #9e0d24;
+      --scene-bg-base: #eceae7;
+      --k4-wash:
+        radial-gradient(115% 80% at 92% 6%, color-mix(in srgb, var(--app-ember) 26%, transparent) 0%, color-mix(in srgb, var(--app-crimson) 16%, transparent) 38%, transparent 72%),
+        linear-gradient(170deg, color-mix(in srgb, var(--app-crimson) 8%, #f6f5f2) 0%, #eceae6 64%, #e7e5e0 100%);
+
+      --browser-bar: #dfdfd9;
+      --browser-tab-active: #ffffff;
+      --browser-tab-idle: #d4d4ce;
+      --browser-addr: #f4f4f1;
+      --browser-border: #c2c2bc;
+
+      --ios-wallpaper:
+        radial-gradient(110% 65% at 85% 8%, rgba(240, 117, 58, 0.24) 0%, transparent 55%),
+        linear-gradient(168deg, #3c4352 0%, #2b303b 52%, #1d2028 100%);
+      --ios-frame-bg: #17171a;
+      --ios-frame-border: #55555d;
+      --ios-label: #f4f4f1;
+    }
+
+    /* Lab Chrome (stały ciemny pasek kontrolny) */
+    :root {
+      --lab-bg: #060608;
+      --lab-bar: #0f0f13;
+      --lab-panel: #141418;
+      --lab-pill-bg: #17171d;
+      --lab-border: #23232a;
+      --lab-border-soft: #202028;
+      --lab-ink: #f4f4f1;
+      --lab-muted: #a7a7aa;
+      --lab-faint: #8c8c94;
+      --lab-accent: #b8102a;
+      --lab-accent-ink: #ff6b81;
+      --lab-ember: #f0753a;
+    }
+
+    :root[data-theme-changing] *,
+    :root[data-theme-changing] *::before,
+    :root[data-theme-changing] *::after {
+      transition: none !important;
+    }
+
+    /* =========================================================================
+       2. BAZA I DOSTĘPNOŚĆ
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      min-width: 320px;
+      background: var(--app-bg);
+      color: var(--app-ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background: var(--app-bg);
+      color: var(--app-ink);
+      font: 400 14px/1.5 var(--font-sans);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, h4 { font-family: var(--font-display); }
+    button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+    [hidden] { display: none !important; }
+
+    :focus-visible {
+      outline: 2px solid var(--app-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: 'tnum' 1;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      z-index: 300;
+      padding: 10px 14px;
+      background: var(--app-surface);
+      color: var(--app-ink);
+      border: 2px solid var(--app-focus-ring);
+      border-radius: var(--app-radius-sm);
+      font: 700 12px/1.2 var(--font-display);
+      text-decoration: none;
+    }
+    .skip-link:focus { left: 12px; }
+
+    /* =========================================================================
+       3. PASEK STEROWANIA LABU (zgodny z manual-v2 / login-v3)
+       ========================================================================= */
+    .lab-header {
+      background: var(--lab-bar);
+      color: var(--lab-ink);
+      border-bottom: 1px solid var(--lab-border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .lab-header-inner {
+      max-width: 1260px;
+      margin-inline: auto;
+      padding: 8px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lab-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+    .lab-row + .lab-row {
+      padding-top: 6px;
+      border-top: 1px solid var(--lab-border-soft);
+      justify-content: space-between;
+    }
+
+    .lab-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lab-brand::before {
+      content: '';
+      width: 3px;
+      height: 18px;
+      background: var(--app-grad-accent);
+      flex-shrink: 0;
+    }
+    .lab-title {
+      font: 800 15px/1.2 var(--font-display);
+      letter-spacing: -0.01em;
+      color: var(--lab-ink);
+    }
+    .lab-badge {
+      font: 800 10px/1.2 var(--font-display);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 7px;
+      background: color-mix(in srgb, var(--lab-accent) 24%, transparent);
+      border: 1px solid color-mix(in srgb, var(--lab-accent) 55%, transparent);
+      color: var(--lab-accent-ink);
+      border-radius: 0;
+    }
+
+    .lab-grp {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .lab-grp-label {
+      font: 700 10.5px/1.2 var(--font-display);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--lab-muted);
+    }
+    .lab-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 2px;
+      background: var(--lab-pill-bg);
+      border: 1px solid var(--lab-border);
+      border-radius: var(--app-radius-sm);
+    }
+    .lab-pill {
+      min-height: var(--app-touch-min);
+      padding: 6px 10px;
+      border-radius: var(--app-radius-xs);
+      color: var(--lab-muted);
+      font: 600 12px/1.2 var(--font-sans);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+    }
+    .lab-pill b {
+      font: 800 11px/1 var(--font-display);
+      color: var(--lab-ember);
+    }
+    .lab-pill:hover {
+      color: var(--lab-ink);
+      background: color-mix(in srgb, var(--lab-ink) 6%, transparent);
+    }
+    .lab-pill[aria-pressed='true'] {
+      background: #c1122f;
+      color: #f4f4f1;
+    }
+    .lab-pill[aria-pressed='true'] b {
+      color: #f4f4f1;
+    }
+
+    .lab-action-btn {
+      min-height: var(--app-touch-min);
+      padding: 6px 12px;
+      border: 1px solid var(--lab-border);
+      border-radius: var(--app-radius-sm);
+      background: var(--lab-panel);
+      color: var(--lab-ink);
+      font: 700 12px/1.2 var(--font-display);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: border-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+    }
+    .lab-action-btn:hover {
+      border-color: var(--lab-ember);
+    }
+    .lab-action-btn:active {
+      transform: scale(0.98);
+    }
+    .lab-action-btn[aria-pressed='true'] {
+      border-color: var(--lab-ember);
+      background: color-mix(in srgb, var(--lab-ember) 18%, var(--lab-panel));
+    }
+
+    .lab-mobile-bar {
+      display: none;
+    }
+    @media (max-width: 680px) {
+      .lab-header {
+        position: relative;
+      }
+      .lab-header-inner {
+        padding: 8px 12px;
+      }
+      .lab-mobile-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .lab-mobile-toggle {
+        min-height: var(--app-touch-min);
+        min-width: var(--app-touch-min);
+        padding: 0 12px;
+        border: 1px solid var(--lab-border);
+        border-radius: var(--app-radius-sm);
+        background: var(--lab-panel);
+        color: var(--lab-ink);
+        font: 800 11px/1.2 var(--font-display);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .lab-header:not(.is-open) .lab-desktop-rows {
+        display: none;
+      }
+      .lab-desktop-rows {
+        padding-top: 8px;
+        border-top: 1px solid var(--lab-border-soft);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .lab-pill {
+        padding: 6px 9px;
+        font-size: 11.5px;
+      }
+    }
+
+    /* =========================================================================
+       4. GŁÓWNY KONTENER I PASEK PORÓWNAWCZY (Z TŁEM DLA „LT”)
+       ========================================================================= */
+    .stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1260px;
+      margin-inline: auto;
+      padding: 16px 14px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+    @media (min-width: 960px) {
+      .stage {
+        padding: 18px 20px 48px;
+        gap: 20px;
+      }
+    }
+
+    /* Kompaktowa sekcja wprowadzająca + porównanie w małych skalach */
+    .overview-strip {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    @media (min-width: 1080px) {
+      .overview-strip {
+        padding: 14px 18px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+      }
+    }
+    .overview-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-width: 440px;
+      min-width: 0;
+    }
+    .overview-eyebrow {
+      font: 800 10.5px/1.2 var(--font-display);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--app-crimson-ink);
+    }
+    .overview-h1 {
+      font: 900 21px/1.1 var(--font-display);
+      letter-spacing: -0.02em;
+      color: var(--app-ink);
+    }
+    .overview-sub {
+      font-size: 12.5px;
+      color: var(--app-muted);
+      line-height: 1.42;
+    }
+
+    .compare-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 6px;
+      min-width: 0;
+    }
+    @media (min-width: 1080px) {
+      .compare-bar {
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+      }
+    }
+    .compare-chip {
+      min-height: var(--app-touch-min);
+      padding: 6px 9px;
+      background: var(--app-bg);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-xs);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      transition: border-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+    }
+    button.compare-chip:hover {
+      border-color: var(--app-crimson-ink);
+    }
+    button.compare-chip:active {
+      transform: scale(0.98);
+    }
+    .compare-chip.is-old {
+      border-style: dashed;
+      opacity: 0.84;
+    }
+    .compare-chip-icon {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: var(--app-radius-xs);
+      overflow: hidden;
+    }
+    .compare-chip-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .compare-chip-code {
+      font: 800 11px/1.1 var(--font-display);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--app-ink);
+    }
+    .compare-chip.is-old .compare-chip-code {
+      color: var(--app-muted);
+    }
+    .compare-chip-name {
+      font: 500 11px/1.2 var(--font-sans);
+      color: var(--app-muted);
+    }
+
+    /* =========================================================================
+       5. PLANSZA PROPOZYCJI (JEDNA SPÓJNA PLANSZA NA KAŻDY SYGNET)
+       ========================================================================= */
+    .boards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .board {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      overflow: hidden;
+      position: relative;
+    }
+    .board::before {
+      content: '';
+      display: block;
+      height: 3px;
+      background: var(--app-grad-accent);
+    }
+
+    /* Nagłówek planszy + 2 zdania uzasadnienia */
+    .board-head {
+      padding: 16px 16px 14px;
+      border-bottom: 1px solid var(--app-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 960px) {
+      .board-head {
+        padding: 18px 22px 16px;
+      }
+    }
+    .board-head-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+    .board-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .board-code {
+      padding: 4px 8px;
+      border-radius: 0;
+      background: var(--app-grad-primary);
+      color: var(--app-on-accent);
+      font: 900 12px/1 var(--font-display);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+    .board-title {
+      font: 900 22px/1.1 var(--font-display);
+      letter-spacing: -0.02em;
+      color: var(--app-ink);
+    }
+    .board-dir-tag {
+      padding: 3px 8px;
+      border: 1px solid var(--app-border);
+      border-radius: 0;
+      background: var(--app-elevated);
+      color: var(--app-muted);
+      font: 700 10.5px/1.2 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .board-anim-btn {
+      min-height: var(--app-touch-min);
+      padding: 8px 14px;
+      border: 2px solid var(--app-ember);
+      border-radius: var(--app-radius-sm);
+      background: transparent;
+      color: var(--app-ink);
+      font: 800 12px/1.2 var(--font-display);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+    }
+    .board-anim-btn:hover {
+      background: color-mix(in srgb, var(--app-ember) 14%, transparent);
+    }
+    .board-anim-btn:active {
+      transform: scale(0.98);
+    }
+    .board-anim-btn svg {
+      color: var(--app-ember-ink);
+      flex-shrink: 0;
+    }
+
+    .board-rationale {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 11px 13px;
+      background: var(--app-bg);
+      border: 1px solid var(--app-border);
+      border-left: 3px solid var(--app-crimson);
+      border-radius: var(--app-radius-xs);
+    }
+    @media (min-width: 900px) {
+      .board-rationale {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+    }
+    .rationale-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .rationale-kicker {
+      font: 800 10px/1.2 var(--font-display);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--app-crimson-ink);
+    }
+    .rationale-item:nth-child(2) .rationale-kicker {
+      color: var(--app-ember-ink);
+    }
+    .rationale-text {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--app-ink);
+    }
+
+    /* Siatka 5 ekspozycji na jednej planszy */
+    .board-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1px;
+      background: var(--app-border);
+    }
+    @media (min-width: 960px) {
+      .board-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+      .cell-hero { grid-column: span 5; }
+      .cell-wordmark-fav { grid-column: span 7; }
+      .cell-ios { grid-column: span 6; }
+      .cell-k4 { grid-column: span 6; }
+    }
+
+    .cell {
+      background: var(--app-surface);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    @media (min-width: 960px) {
+      .cell {
+        padding: 18px 20px;
+      }
+    }
+    .cell-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cell-label {
+      font: 800 11px/1.2 var(--font-display);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+    }
+    .cell-meta {
+      font: 600 11px/1.2 var(--font-sans);
+      color: var(--app-faint);
+    }
+
+    /* =========================================================================
+       6. KOMÓRKA A — DUŻY ZNAK + PROBY TŁA (CIEMNE / JASNE / MONO)
+       ========================================================================= */
+    .hero-mark-stage {
+      flex: 1;
+      min-height: 186px;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-xs);
+      background: #0b0b0d;
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      overflow: hidden;
+    }
+    :root[data-theme='light'] .hero-mark-stage {
+      background: #ffffff;
+    }
+
+    /* Subtelne znaczniki osi technicznej 1 px (czysta geometria) */
+    .hero-mark-stage::before,
+    .hero-mark-stage::after {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+      background: color-mix(in srgb, var(--app-ink) 7%, transparent);
+    }
+    .hero-mark-stage::before {
+      left: 0; right: 0; top: 50%; height: 1px;
+    }
+    .hero-mark-stage::after {
+      top: 0; bottom: 0; left: 50%; width: 1px;
+    }
+
+    .hero-mark-trigger {
+      position: relative;
+      z-index: 2;
+      width: 156px;
+      height: 156px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--app-radius-sm);
+      transition: transform var(--motion-fast) var(--ease-standard);
+    }
+    .hero-mark-trigger:active {
+      transform: scale(0.98);
+    }
+    .hero-mark-svg {
+      width: 148px;
+      height: 148px;
+      display: block;
+    }
+
+    /* Bezpieczne koło 80% (maskable guide) */
+    .safe-guide-ring {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1.5px dashed var(--app-ember);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 4;
+    }
+    :root[data-safe='1'] .safe-guide-ring {
+      opacity: 0.9;
+    }
+    .hero-mark-stage .safe-guide-ring {
+      width: 152px;
+      height: 152px;
+    }
+
+    .swatch-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .swatch-card {
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-xs);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .swatch-box {
+      height: 62px;
+      display: grid;
+      place-items: center;
+    }
+    .swatch-box.is-dark { background: #0b0b0d; }
+    .swatch-box.is-light { background: #f1f1ef; }
+    .swatch-box.is-mono { background: var(--app-elevated); }
+    .swatch-box svg {
+      width: 38px;
+      height: 38px;
+      display: block;
+    }
+    .swatch-cap {
+      padding: 5px 6px;
+      border-top: 1px solid var(--app-border);
+      background: var(--app-surface);
+      font: 700 10px/1.2 var(--font-display);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--app-muted);
+    }
+
+    /* =========================================================================
+       7. KOMÓRKA B — LOCKUP „COMBAT TRAINING” + FAVICON 16/32 PX NA KARCIE
+       ========================================================================= */
+    .cell-wordmark-fav {
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .sub-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sub-divider {
+      height: 1px;
+      background: var(--app-border-faint);
+    }
+
+    /* Lockup poziomy i kompaktowy */
+    .lockup-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .lockup-box {
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-xs);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: var(--app-bg);
+    }
+    .lockup-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .lockup-main svg {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .lockup-wordmark {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .lockup-title {
+      font: 900 22px/0.96 var(--font-display);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--app-ink);
+    }
+    @media (max-width: 420px) {
+      .lockup-title {
+        font-size: 18px;
+        letter-spacing: 0.055em;
+      }
+    }
+    .lockup-sub {
+      font: 700 10px/1.2 var(--font-display);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+    }
+
+    .lockup-compact-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 580px) {
+      .lockup-compact-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .lockup-mini {
+      padding: 10px 12px;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-xs);
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .lockup-mini.is-dark {
+      background: #0b0b0d;
+      color: #f4f4f1;
+    }
+    .lockup-mini.is-light {
+      background: #ffffff;
+      color: #111113;
+    }
+    .lockup-mini svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .lockup-mini span {
+      font: 800 12.5px/1 var(--font-display);
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+
+    /* Makieta karty przeglądarki + dokładna skala 16 px i 32 px */
+    .browser-mock {
+      border: 1px solid var(--browser-border);
+      border-radius: var(--app-radius-sm);
+      overflow: hidden;
+      background: var(--browser-bar);
+    }
+    .browser-tabs {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      padding: 8px 8px 0;
+      background: var(--browser-bar);
+      overflow: hidden;
+    }
+    .browser-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 8px 9px 4px;
+      flex-shrink: 0;
+    }
+    .browser-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--app-muted) 42%, transparent);
+    }
+    .browser-tab {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 4px 4px 0 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      max-width: 215px;
+      font: 600 12px/1 var(--font-sans);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .browser-tab.is-active {
+      background: var(--browser-tab-active);
+      color: var(--app-ink);
+      border: 1px solid var(--browser-border);
+      border-bottom: 0;
+      flex: 1 1 165px;
+    }
+    .browser-tab.is-idle {
+      background: var(--browser-tab-idle);
+      color: var(--app-muted);
+      flex: 0 1 130px;
+    }
+    @media (max-width: 460px) {
+      .browser-tab.is-idle {
+        display: none;
+      }
+    }
+    .browser-tab-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .browser-tab-x {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--app-faint);
+      flex-shrink: 0;
+    }
+    .browser-fav-16 {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: block;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .browser-url-bar {
+      padding: 7px 10px;
+      background: var(--browser-tab-active);
+      border-top: 1px solid var(--browser-border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .browser-addr {
+      flex: 1;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: var(--app-radius-xs);
+      background: var(--browser-addr);
+      border: 1px solid var(--browser-border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font: 500 11.5px/1 var(--font-sans);
+      color: var(--app-muted);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .favicon-scale-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 580px) {
+      .favicon-scale-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .fav-scale-card {
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-xs);
+      padding: 9px 10px;
+      background: var(--app-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .fav-scale-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fav-bg-chip {
+      padding: 5px;
+      border-radius: var(--app-radius-xs);
+      border: 1px solid var(--app-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fav-bg-chip.is-dark { background: #141417; }
+    .fav-bg-chip.is-light { background: #f1f1ef; }
+    .fav-scale-label {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1px;
+    }
+    .fav-px {
+      font: 800 12px/1.1 var(--font-display);
+      color: var(--app-ink);
+    }
+    .fav-role {
+      font: 500 10.5px/1.2 var(--font-sans);
+      color: var(--app-muted);
+    }
+
+    /* =========================================================================
+       8. KOMÓRKA C — IKONA 180 PX + MAKIETA EKRANU POCZĄTKOWEGO IPHONE'A
+       ========================================================================= */
+    .ios-showcase {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    @media (min-width: 560px) {
+      .ios-showcase {
+        grid-template-columns: 196px minmax(0, 1fr);
+        gap: 16px;
+      }
+    }
+
+    /* Ekspozycja dokładna 180×180 px (iOS zaokrągla rogi ~22.37%) */
+    .icon-180-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-180-frame {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      border-radius: 40px;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, #ffffff 12%, transparent);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+      flex-shrink: 0;
+    }
+    .icon-180-frame svg {
+      width: 180px;
+      height: 180px;
+      display: block;
+    }
+    .icon-180-frame .safe-guide-ring {
+      width: 144px; /* dokładnie 80% ze 180 px */
+      height: 144px;
+    }
+    .icon-180-meta {
+      text-align: center;
+      font: 600 11px/1.35 var(--font-sans);
+      color: var(--app-muted);
+    }
+    .icon-180-meta strong {
+      font-family: var(--font-display);
+      color: var(--app-ink);
+      font-weight: 800;
+    }
+
+    /* Makieta ekranu początkowego iPhone'a */
+    .iphone-mock {
+      border: 2px solid var(--ios-frame-border);
+      border-radius: 26px;
+      background: var(--ios-wallpaper);
+      padding: 10px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      color: var(--ios-label);
+      position: relative;
+      overflow: hidden;
+    }
+    .iphone-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font: 700 11px/1 var(--font-sans);
+      color: #f4f4f1;
+      padding-inline: 4px;
+    }
+    .iphone-island {
+      width: 68px;
+      height: 18px;
+      border-radius: 9px;
+      background: #050507;
+    }
+    .iphone-signal {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .iphone-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px 8px;
+    }
+    .ios-app {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .ios-app-tile {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px; /* ~22.37% iOS squircle */
+      overflow: hidden;
+      display: block;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+      position: relative;
+    }
+    @media (max-width: 420px) {
+      .iphone-mock {
+        padding: 10px 10px 12px;
+      }
+      .iphone-grid {
+        gap: 10px 6px;
+      }
+      .ios-app-tile {
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+      }
+    }
+    .ios-app-tile svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .ios-app.is-featured .ios-app-tile {
+      outline: 1.5px solid color-mix(in srgb, var(--app-ember) 75%, transparent);
+      outline-offset: 2px;
+    }
+    .ios-app-name {
+      font: 500 10px/1.15 var(--font-sans);
+      color: #f4f4f1;
+      text-align: center;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+    .ios-app.is-featured .ios-app-name {
+      font-weight: 700;
+    }
+    .iphone-dock-indicator {
+      width: 84px;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(244, 244, 241, 0.32);
+      margin: 2px auto 0;
+    }
+
+    /* =========================================================================
+       9. KOMÓRKA D — NAGŁÓWEK SCENY POWITALNEJ K4 (WZÓR: design-lab/login-v3/)
+       ========================================================================= */
+    .k4-preview {
+      flex: 1;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-xs);
+      background: var(--k4-wash);
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 16px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 292px;
+    }
+    .k4-preview::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--app-grad-accent);
+      z-index: 3;
+      pointer-events: none;
+    }
+    .k4-stripes {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      opacity: var(--app-storm-opacity);
+      background: repeating-linear-gradient(
+        115deg,
+        color-mix(in srgb, var(--app-storm-line) 3.4%, transparent) 0 1px,
+        transparent 1px 11px
+      );
+    }
+    .k4-storm {
+      position: absolute;
+      top: 4px;
+      right: -18px;
+      width: 248px;
+      height: 236px;
+      z-index: -1;
+      pointer-events: none;
+      opacity: var(--app-storm-opacity);
+    }
+    .k4-horizon {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 48%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--app-crimson) 32%, transparent) 45%, transparent 100%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .k4-top-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .k4-brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .k4-brand-mark {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .k4-brand-name {
+      font: 800 13px/1.1 var(--font-display);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--app-ink);
+    }
+    .k4-theme-btn {
+      width: var(--app-touch-min);
+      height: var(--app-touch-min);
+      min-width: var(--app-touch-min);
+      min-height: var(--app-touch-min);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      background: color-mix(in srgb, var(--app-surface) 88%, transparent);
+      color: var(--app-ink);
+      transition: border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+    }
+    .k4-theme-btn:hover {
+      border-color: var(--app-crimson-ink);
+      color: var(--app-crimson-ink);
+    }
+
+    .k4-copy {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 340px;
+    }
+    .k4-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      padding: 3px 8px;
+      border-radius: 0;
+      background: var(--app-grad-primary);
+      color: var(--app-on-accent);
+      font: 800 10px/1.2 var(--font-display);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .k4-title {
+      font: 900 32px/0.98 var(--font-display);
+      letter-spacing: -0.03em;
+      color: var(--app-ink);
+    }
+    @media (max-width: 400px) {
+      .k4-title {
+        font-size: 28px;
+      }
+    }
+    .k4-sub {
+      font: 500 13px/1.45 var(--font-sans);
+      color: var(--app-muted);
+      max-width: 34ch;
+    }
+
+    .k4-pillars {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--app-border-faint);
+    }
+    .k4-pillar {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .k4-pillar + .k4-pillar {
+      padding-left: 8px;
+      border-left: 1px solid var(--app-border-faint);
+    }
+    .k4-pillar-num {
+      font: 800 10px/1.1 var(--font-display);
+      letter-spacing: 0.1em;
+      color: var(--app-crimson-ink);
+    }
+    .k4-pillar-txt {
+      font: 700 11px/1.2 var(--font-display);
+      color: var(--app-ink);
+    }
+
+    /* =========================================================================
+       10. ANIMACJA POWITALNA — JEDNO CIĘCIE ŚWIATŁA (BEZ MIGANIA)
+           Wyłącznie transform + opacity, raz po wyzwoleniu, respektuje reduced-motion
+       ========================================================================= */
+    .brand-slash-beam {
+      opacity: 0;
+      transform: translateX(-115px);
+      pointer-events: none;
+    }
+    .is-slashing .brand-slash-beam {
+      animation: brandLightSlash 440ms var(--ease-out) 1 forwards;
+    }
+    @keyframes brandLightSlash {
+      0%   { opacity: 0; transform: translateX(-115px); }
+      18%  { opacity: 0.92; }
+      78%  { opacity: 0.84; }
+      100% { opacity: 0; transform: translateX(125px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .is-slashing .brand-slash-beam,
+      .brand-slash-beam {
+        animation: none !important;
+        opacity: 0 !important;
+        display: none;
+      }
+      .lab-action-btn:active,
+      .board-anim-btn:active,
+      .compare-chip:active,
+      .hero-mark-trigger:active {
+        transform: none !important;
+      }
+    }
+
+    /* Stopka techniczna */
+    .lab-footer {
+      border-top: 1px solid var(--app-border);
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--app-faint);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Przejdź do propozycji sygnetu</a>
+
+  <header class="lab-header" id="lab-header">
+    <div class="lab-header-inner">
+      <div class="lab-mobile-bar">
+        <div class="lab-brand">
+          <span class="lab-title">Sygnet marki v1</span>
+          <span class="lab-badge" id="mobile-active-tag">Wszystkie 4</span>
+        </div>
+        <button type="button" class="lab-mobile-toggle" id="lab-mobile-toggle" aria-expanded="false" aria-controls="lab-desktop-rows">
+          <span>Opcje</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="lab-desktop-rows" id="lab-desktop-rows">
+        <div class="lab-row">
+          <div class="lab-brand">
+            <span class="lab-title">Sygnet marki v1 · Combat Training</span>
+            <span class="lab-badge">Karmazyn z żarem · SVG</span>
+          </div>
+
+          <div class="lab-grp">
+            <span class="lab-grp-label">Motyw</span>
+            <div class="lab-pills" role="group" aria-label="Motyw kolorystyczny">
+              <button type="button" class="lab-pill" data-set-theme="dark" aria-pressed="true">Ciemny</button>
+              <button type="button" class="lab-pill" data-set-theme="light" aria-pressed="false">Jasny</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-row">
+          <div class="lab-grp">
+            <span class="lab-grp-label">Plansza</span>
+            <div class="lab-pills" role="group" aria-label="Wybór propozycji sygnetu">
+              <button type="button" class="lab-pill" data-set-view="all" aria-pressed="true">Wszystkie 4</button>
+              <button type="button" class="lab-pill" data-set-view="m1" aria-pressed="false"><b>M1</b> Stoper</button>
+              <button type="button" class="lab-pill" data-set-view="m2" aria-pressed="false"><b>M2</b> CT</button>
+              <button type="button" class="lab-pill" data-set-view="m3" aria-pressed="false"><b>M3</b> Rękawica</button>
+              <button type="button" class="lab-pill" data-set-view="m4" aria-pressed="false"><b>M4</b> Narożnik</button>
+            </div>
+          </div>
+
+          <div class="lab-grp">
+            <span class="lab-grp-label">Znak</span>
+            <div class="lab-pills" role="group" aria-label="Wariant wypełnienia znaku">
+              <button type="button" class="lab-pill" data-set-style="flat" aria-pressed="true">Płaski</button>
+              <button type="button" class="lab-pill" data-set-style="premium" aria-pressed="false">Premium (żar)</button>
+            </div>
+          </div>
+
+          <div class="lab-grp">
+            <button type="button" class="lab-action-btn" id="btn-toggle-safe" aria-pressed="false">
+              <span>Koło 80%</span>
+            </button>
+            <button type="button" class="lab-action-btn" id="btn-play-all">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2 13L13 2M8 2h5v5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+              </svg>
+              <span>Cięcie światła</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage" id="main-content">
+    <section class="overview-strip" aria-label="Podsumowanie i szybki wybór propozycji">
+      <div class="overview-copy">
+        <span class="overview-eyebrow">Zastąpienie znaku tymczasowego („LT”)</span>
+        <h1 class="overview-h1">4 propozycje sygnetu Combat Training</h1>
+        <p class="overview-sub">Czyste wektory SVG w palecie grafit · złamana biel · karmazyn · żar. Każdy sygnet mieści się w bezpiecznym kole 80% ikony maskowalnej i zachowuje czytelność od 16 px do 180 px.</p>
+      </div>
+      <div class="compare-bar" id="compare-bar" aria-label="Porównanie z obecnym znakiem tymczasowym"></div>
+    </section>
+
+    <div class="boards-stack" id="boards-stack"></div>
+  </main>
+
+  <footer class="lab-footer">
+    Laboratorium designu · <code>design-lab/brand-mark-v1/index.html</code> · Wektory SVG bez obrazów rastrowych · Tokeny z <code>docs/design-system.md</code>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. DEFINICJA 4 PROPOZYCJI SYGNETU (CZYSTE WEKTORY SVG, SIATKA 100×100)
+            Bezpieczne koło maskable 80% = środek (50, 50), promień r = 40.
+            Każdy wierzchołek wszystkich 4 sygnetów spełnia r <= 37.6 < 40.
+         ======================================================================= */
+      const PROPOSALS = [
+        {
+          id: 'm1',
+          code: 'M1',
+          title: 'Cięty Stoper',
+          shortTitle: 'Stoper',
+          direction: 'Kierunek 1 · Pierścień stopera',
+          meaning: 'Przecięty pierścień stopera z górną koronką od razu kojarzy się z dyscypliną rund treningowych i momentem przejścia między pracą a przerwą.',
+          animation: 'Na ekranie powitalnym pojedyncze ukośne cięcie światła przebiega raz wzdłuż szczeliny od dołu do czubka wskazówki żaru (440 ms, bez migania).',
+          shapes: ({ ink, crimson, ember, mono }) => {
+            const cInk = ink;
+            const cCrim = mono ? ink : crimson;
+            const cEmb = mono ? ink : ember;
+            return `
+              <!-- Górna koronka stopera + górno-lewy łuk pierścienia -->
+              <path fill="${cInk}" d="M39 14.5 H61 V21 H54.5 V27.5 H45.5 V21 H39 Z"/>
+              <path fill="${cInk}" d="M28.2 72.6 A28 28 0 0 1 67.6 33.2 L59.4 41.4 A16.5 16.5 0 0 0 36.4 64.4 Z"/>
+              <!-- Dolno-prawy aktywny łuk rundy (przesunięty cięciem) -->
+              <path fill="${cCrim}" d="M74.4 40.0 A28 28 0 0 1 35.0 79.4 L43.3 71.2 A16.5 16.5 0 0 0 66.2 48.3 Z"/>
+              <!-- Wskazówka / ostrze cięcia żaru wycentrowane w kanale cięcia -->
+              <path fill="${cEmb}" d="M47.3 58.3 L73.2 30.0 L79.0 28.5 L77.5 34.3 L51.6 62.6 Z"/>
+            `;
+          },
+          clipPaths: `
+            <path d="M39 14.5 H61 V21 H54.5 V27.5 H45.5 V21 H39 Z"/>
+            <path d="M28.2 72.6 A28 28 0 0 1 67.6 33.2 L59.4 41.4 A16.5 16.5 0 0 0 36.4 64.4 Z"/>
+            <path d="M74.4 40.0 A28 28 0 0 1 35.0 79.4 L43.3 71.2 A16.5 16.5 0 0 0 66.2 48.3 Z"/>
+            <path d="M47.3 58.3 L73.2 30.0 L79.0 28.5 L77.5 34.3 L51.6 62.6 Z"/>
+          `,
+        },
+        {
+          id: 'm2',
+          code: 'M2',
+          title: 'Monogram CT',
+          shortTitle: 'Monogram CT',
+          direction: 'Kierunek 2 · Kanciaste C i T',
+          meaning: 'Kanciaste, rozdzielone ukośnym szwem litery C i T jednoznacznie budują inicjał „Combat Training” i usuwają błąd odczytu „LT” z obecnego znaku tymczasowego.',
+          animation: 'Na ekranie powitalnym jedno ukośne cięcie światła przechodzi raz przez ukośną szczelinę między literami oraz krawędź żaru w ramieniu T (440 ms, bez migania).',
+          shapes: ({ ink, crimson, ember, mono }) => {
+            const cInk = ink;
+            const cCrim = mono ? ink : crimson;
+            const cEmb = mono ? ink : ember;
+            return `
+              <!-- Litera C: jednolita, zamknięta u góry i u dołu, ze ściętymi narożnikami 45° -->
+              <path fill="${cInk}" d="M28 25 H47 L43.5 35.5 H29.5 V64.5 H48 L44.5 75 H28 L19 66 V34 Z"/>
+              <!-- Litera T: trzon i lewa belka w karmazynie (czysty styk ze szwem żaru) -->
+              <path fill="${cCrim}" d="M52 25 H72 L68.5 35.5 V75 H58 V35.5 H48.5 Z"/>
+              <!-- Prawa skośna krawędź uderzeniowa litery T w żarze -->
+              <path fill="${cEmb}" d="M72 25 H79 L75.5 35.5 H68.5 Z"/>
+            `;
+          },
+          clipPaths: `
+            <path d="M28 25 H47 L43.5 35.5 H29.5 V64.5 H48 L44.5 75 H28 L19 66 V34 Z"/>
+            <path d="M52 25 H79 L75.5 35.5 H68.5 V75 H58 V35.5 H48.5 Z"/>
+          `,
+        },
+        {
+          id: 'm3',
+          code: 'M3',
+          title: 'Geometryczna Rękawica',
+          shortTitle: 'Rękawica',
+          direction: 'Kierunek 3 · Rękawica i owijka',
+          meaning: 'Płaszczyznowa rękawica z wyraźnym kciukiem i zapięciem owijki natychmiast komunikuje sporty walki w stójce bez klisz siłowni i bez kreskówkowej ilustracji.',
+          animation: 'Na ekranie powitalnym jedno ukośne cięcie światła omiata raz górną krawędź uderzeniową pięści i klamrę owijki w kolorze żaru (440 ms, bez migania).',
+          shapes: ({ ink, crimson, ember, mono }) => {
+            const cInk = ink;
+            const cCrim = mono ? ink : crimson;
+            const cEmb = mono ? ink : ember;
+            return `
+              <!-- Główna bryła pięści / korona knykci (karmazyn) -->
+              <path fill="${cCrim}" d="M36 17 H65 L78 29 V48 L67 60 H44 V42 L35 34 H28 V25 Z"/>
+              <!-- Schowany kciuk oddzielony jednolitym kanałem 5 u -->
+              <path fill="${cInk}" d="M21 41 L28 37 L39 44 V60 H28 L21 52 Z"/>
+              <!-- Owijka nadgarstka -->
+              <path fill="${cInk}" d="M31 65 H55 L49 80 H31 Z"/>
+              <!-- Skośna klamra rzepu w żarze -->
+              <path fill="${cEmb}" d="M60 65 H68 V80 H54 Z"/>
+            `;
+          },
+          clipPaths: `
+            <path d="M36 17 H65 L78 29 V48 L67 60 H44 V42 L35 34 H28 V25 Z"/>
+            <path d="M21 41 L28 37 L39 44 V60 H28 L21 52 Z"/>
+            <path d="M31 65 H55 L49 80 H31 Z"/>
+            <path d="M60 65 H68 V80 H54 Z"/>
+          `,
+        },
+        {
+          id: 'm4',
+          code: 'M4',
+          title: 'Narożnik Ringu',
+          shortTitle: 'Narożnik',
+          direction: 'Kierunek 4 · Narożnik i liny',
+          meaning: 'Słupek czerwonego narożnika ze zbiegającymi się w perspektywie linami oddaje perspektywę zawodnika wracającego między rundami po plan i korektę techniki.',
+          animation: 'Na ekranie powitalnym pojedyncze ukośne cięcie światła zbiega raz wzdłuż lin ku górnej krawędzi słupka żaru (440 ms, jedno przejście bez pulsowania).',
+          shapes: ({ ink, crimson, ember, mono }) => {
+            const cInk = ink;
+            const cCrim = mono ? ink : crimson;
+            const cEmb = mono ? ink : ember;
+            return `
+              <!-- Górna korona słupka narożnika w perspektywie dwupunktowej (żar) -->
+              <path fill="${cEmb}" d="M55.5 20 L61.5 17 L67.5 20.5 V25.5 L61.5 22.5 L55.5 25 Z"/>
+              <!-- Pionowa poduszka czerwonego narożnika z kątem perspektywy -->
+              <path fill="${cCrim}" d="M55.5 28.5 L61.5 26 L67.5 29 V78.5 L61.5 82 L55.5 78.5 Z"/>
+              <!-- Liny lewej ściany zbiegające się w perspektywie -->
+              <path fill="${cInk}" d="M19 37 L51.5 27.5 V36 L19 46.5 Z"/>
+              <path fill="${cInk}" d="M19 57.5 L51.5 47.5 V56 L19 67.5 Z"/>
+              <!-- Liny prawej ściany załamujące się pod kątem 90° -->
+              <path fill="${cInk}" d="M71.5 28 L82.5 35 V44 L71.5 36.5 Z"/>
+              <path fill="${cInk}" d="M71.5 48 L82.5 55 V64 L71.5 56.5 Z"/>
+            `;
+          },
+          clipPaths: `
+            <path d="M55.5 20 L61.5 17 L67.5 20.5 V25.5 L61.5 22.5 L55.5 25 Z"/>
+            <path d="M55.5 28.5 L61.5 26 L67.5 29 V78.5 L61.5 82 L55.5 78.5 Z"/>
+            <path d="M19 37 L51.5 27.5 V36 L19 46.5 Z"/>
+            <path d="M19 57.5 L51.5 47.5 V56 L19 67.5 Z"/>
+            <path d="M71.5 28 L82.5 35 V44 L71.5 36.5 Z"/>
+            <path d="M71.5 48 L82.5 55 V64 L71.5 56.5 Z"/>
+          `,
+        },
+      ];
+
+      /* Obecny znak tymczasowy (z public/icons/temporary-mark.svg) — wyłącznie do paska kontekstu */
+      const TEMP_MARK_SVG = `
+        <svg viewBox="0 0 512 512" aria-hidden="true">
+          <path fill="#0B0B0D" d="M0 0h512v512H0z"/>
+          <path fill="#C1122F" d="M128 140h256v52H128z"/>
+          <path fill="#F4F4F1" d="M128 216h52v104h52v52H128zm104 0h152v52h-50v104h-52V268h-50z"/>
+        </svg>
+      `;
+
+      /* =======================================================================
+         2. GENERATOR CZYSTYCH SVG SYGNETU (PŁASKI BAZOWY + OPCJONALNY PREMIUM)
+         ======================================================================= */
+      let uidSeq = 0;
+
+      function buildMarkSvg(prop, opts = {}) {
+        uidSeq += 1;
+        const uid = `mk-${prop.id}-${uidSeq}`;
+        const surface = opts.surface || 'dark';       // 'dark' | 'light'
+        const framed = Boolean(opts.framed);           // true = pełny kafel 0..100 (ikona 180 / favicon)
+        const mono = Boolean(opts.mono);               // true = jednokolorowy test sylwetki
+        const premium = opts.premium && !mono;         // wariant premium z gradientem żaru do animacji
+        const animatable = Boolean(opts.animatable);   // warstwa pojedynczego cięcia światła
+        const cls = opts.className || '';
+        const sizeAttr = opts.size ? `width="${opts.size}" height="${opts.size}"` : '';
+
+        const palette = surface === 'light'
+          ? { bg: '#ffffff', ink: '#111113', crimson: '#b5122b', ember: '#f0753a' }
+          : { bg: '#0b0b0d', ink: '#f4f4f1', crimson: '#c1122f', ember: '#f0753a' };
+
+        const crimsonFill = premium ? `url(#${uid}-grad)` : palette.crimson;
+        const viewBox = framed ? '0 0 100 100' : '11 11 78 78';
+
+        const defsParts = [];
+        if (premium) {
+          defsParts.push(`
+            <linearGradient id="${uid}-grad" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#9e0d24"/>
+              <stop offset="58%" stop-color="#d4152f"/>
+              <stop offset="100%" stop-color="#f0753a"/>
+            </linearGradient>
+          `);
+        }
+        if (animatable) {
+          defsParts.push(`
+            <clipPath id="${uid}-clip">
+              ${prop.clipPaths}
+            </clipPath>
+            <linearGradient id="${uid}-slash" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset="35%" stop-color="#f0753a" stop-opacity="0.48"/>
+              <stop offset="52%" stop-color="#ffffff" stop-opacity="0.96"/>
+              <stop offset="68%" stop-color="#f0753a" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+          `);
+        }
+
+        const defsMarkup = defsParts.length ? `<defs>${defsParts.join('')}</defs>` : '';
+        const bgMarkup = framed ? `<rect width="100" height="100" fill="${palette.bg}"/>` : '';
+        const slashMarkup = animatable
+          ? `<g clip-path="url(#${uid}-clip)" aria-hidden="true">
+               <g class="brand-slash-beam">
+                 <rect x="28" y="-30" width="32" height="160" fill="url(#${uid}-slash)" transform="rotate(24 50 50)"/>
+               </g>
+             </g>`
+          : '';
+
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" ${sizeAttr} class="${cls}" aria-hidden="true" focusable="false">
+          ${defsMarkup}
+          ${bgMarkup}
+          ${prop.shapes({
+            ink: palette.ink,
+            crimson: crimsonFill,
+            ember: palette.ember,
+            mono,
+          })}
+          ${slashMarkup}
+        </svg>`;
+      }
+
+      /* =======================================================================
+         3. WEKTOROWE ZWYKŁE IKONY IPHONE'A (DO MAKIETY EKRANU POCZĄTKOWEGO)
+            Zero obrazów rastrowych, zero emoji — wyłącznie czyste SVG.
+         ======================================================================= */
+      const IOS_NEIGHBORS = [
+        {
+          name: 'Kalendarz',
+          svg: `<svg viewBox="0 0 60 60" aria-hidden="true">
+            <rect width="60" height="60" fill="#f7f7f5"/>
+            <rect width="60" height="16" fill="#d93829"/>
+            <text x="30" y="11.5" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="7.5" font-weight="700" letter-spacing="0.6">WT</text>
+            <text x="30" y="45" text-anchor="middle" fill="#18181b" font-family="Inter, sans-serif" font-size="25" font-weight="600">8</text>
+          </svg>`,
+        },
+        {
+          name: 'Pogoda',
+          svg: `<svg viewBox="0 0 60 60" aria-hidden="true">
+            <rect width="60" height="60" fill="#2c6eb5"/>
+            <circle cx="24" cy="24" r="9" fill="#f7c948"/>
+            <path fill="#f2f6fb" d="M21 43h22a8 8 0 0 0 1-15.9A11 11 0 0 0 22.8 29a7 7 0 0 0-1.8 14Z"/>
+          </svg>`,
+        },
+        {
+          name: 'Notatki',
+          svg: `<svg viewBox="0 0 60 60" aria-hidden="true">
+            <rect width="60" height="60" fill="#fbfaf6"/>
+            <rect width="60" height="15" fill="#e5b324"/>
+            <rect x="10" y="25" width="40" height="2.2" fill="#d4d2c8"/>
+            <rect x="10" y="34" width="40" height="2.2" fill="#d4d2c8"/>
+            <rect x="10" y="43" width="28" height="2.2" fill="#d4d2c8"/>
+          </svg>`,
+        },
+        {
+          name: 'Zegar',
+          svg: `<svg viewBox="0 0 60 60" aria-hidden="true">
+            <rect width="60" height="60" fill="#16161a"/>
+            <circle cx="30" cy="30" r="22" fill="#f4f4f1"/>
+            <line x1="30" y1="30" x2="30" y2="17" stroke="#16161a" stroke-width="2.6" stroke-linecap="round"/>
+            <line x1="30" y1="30" x2="40" y2="34" stroke="#16161a" stroke-width="2.6" stroke-linecap="round"/>
+            <line x1="30" y1="30" x2="21" y2="41" stroke="#e07a24" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="30" cy="30" r="2.2" fill="#e07a24"/>
+          </svg>`,
+        },
+        {
+          name: 'Mapy',
+          svg: `<svg viewBox="0 0 60 60" aria-hidden="true">
+            <rect width="60" height="60" fill="#e4eadc"/>
+            <path d="M0 18 L60 18 L60 28 L0 28 Z" fill="#ffffff"/>
+            <path d="M22 0 L32 0 L32 60 L22 60 Z" fill="#f6cf5d"/>
+            <rect x="35" y="31" width="25" height="29" fill="#9bc78e"/>
+            <circle cx="27" cy="23" r="6" fill="#2e7de1"/>
+            <circle cx="27" cy="23" r="2.6" fill="#ffffff"/>
+          </svg>`,
+        },
+        {
+          name: 'Wiadomości',
+          svg: `<svg viewBox="0 0 60 60" aria-hidden="true">
+            <rect width="60" height="60" fill="#35b853"/>
+            <path fill="#ffffff" d="M30 15c-10.5 0-19 6.6-19 14.8 0 4.5 2.6 8.6 6.8 11.3L15.5 47l7.9-2.8c2.1.5 4.3.8 6.6.8 10.5 0 19-6.6 19-14.8S40.5 15 30 15Z"/>
+          </svg>`,
+        },
+        {
+          name: 'Ustawienia',
+          svg: `<svg viewBox="0 0 60 60" aria-hidden="true">
+            <rect width="60" height="60" fill="#7c828a"/>
+            <circle cx="30" cy="30" r="16" fill="none" stroke="#e4e6e9" stroke-width="5" stroke-dasharray="6 4.05"/>
+            <circle cx="30" cy="30" r="10" fill="none" stroke="#2f3237" stroke-width="3.2"/>
+            <circle cx="30" cy="30" r="4.5" fill="#e4e6e9"/>
+          </svg>`,
+        },
+      ];
+
+      /* Dekoracja burzy SVG 1:1 ze sceny K4 w design-lab/login-v3/ */
+      let stormSeq = 0;
+      function renderK4StormSvg() {
+        stormSeq += 1;
+        const gradId = `k4-storm-g-${stormSeq}`;
+        return `<svg aria-hidden="true" focusable="false" class="k4-storm" viewBox="0 0 358 340" fill="var(--app-ember)">
+          <defs>
+            <linearGradient id="${gradId}" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="var(--app-ember)" stop-opacity="0.9"/>
+              <stop offset="0.38" stop-color="var(--app-storm-mid)" stop-opacity="0.72"/>
+              <stop offset="0.82" stop-color="var(--app-storm-end)" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#${gradId})" d="M276 0 L228 104 L258 104 L200 214 L226 214 L184 318 L290 168 L258 168 L312 74 L282 74 L340 0 Z"/>
+          <path opacity="0.55" d="M300 0 L262 82 L284 82 L250 150 L318 46 L296 46 L322 0 Z"/>
+          <g fill="none" stroke="var(--app-ember)">
+            <polyline points="258,168 296,196 312,236 340,258" stroke-width="2" opacity="0.7"/>
+            <polyline points="296,196 286,226" stroke-width="1.5" opacity="0.55"/>
+            <polyline points="312,74 336,98 350,134" stroke-width="1.5" opacity="0.6"/>
+          </g>
+          <rect x="240" y="132" width="6" height="6" opacity="0.9" transform="rotate(45 243 135)"/>
+          <rect x="300" y="128" width="4" height="4" opacity="0.7" transform="rotate(45 302 130)"/>
+          <rect x="330" y="56" width="5" height="5" opacity="0.8" transform="rotate(45 332.5 58.5)"/>
+        </svg>`;
+      }
+
+      const ICON_SUN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
+      const ICON_MOON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>`;
+      const ICON_LOCK = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>`;
+
+      /* =======================================================================
+         4. STAN I PARAMETRY URL (?mark=all|m1|m2|m3|m4 &theme=dark|light &style=flat|premium &safe=0|1)
+         ======================================================================= */
+      const params = new URLSearchParams(window.location.search);
+      const root = document.documentElement;
+      const validViews = ['all', 'm1', 'm2', 'm3', 'm4'];
+
+      const S = {
+        theme: params.get('theme') === 'light' ? 'light' : 'dark',
+        view: validViews.includes(params.get('mark')) ? params.get('mark') : 'all',
+        style: params.get('style') === 'premium' ? 'premium' : 'flat',
+        safe: params.get('safe') === '1',
+      };
+
+      function renderCompareBar() {
+        const container = document.getElementById('compare-bar');
+        const isPremium = S.style === 'premium';
+
+        const oldChip = `
+          <div class="compare-chip is-old" title="Obecny znak tymczasowy (public/icons/temporary-mark.svg)">
+            <span class="compare-chip-icon">${TEMP_MARK_SVG}</span>
+            <span class="compare-chip-meta">
+              <span class="compare-chip-code">Obecny</span>
+              <span class="compare-chip-name">Znak „LT”</span>
+            </span>
+          </div>
+        `;
+
+        const propChips = PROPOSALS.map((p) => `
+          <button type="button" class="compare-chip" data-jump-view="${p.id}">
+            <span class="compare-chip-icon">${buildMarkSvg(p, { surface: 'dark', framed: true, premium: isPremium })}</span>
+            <span class="compare-chip-meta">
+              <span class="compare-chip-code">${p.code}</span>
+              <span class="compare-chip-name">${p.shortTitle}</span>
+            </span>
+          </button>
+        `).join('');
+
+        container.innerHTML = oldChip + propChips;
+      }
+
+      function renderBoard(prop) {
+        const isDark = S.theme === 'dark';
+        const isPremium = S.style === 'premium';
+        const activeSurface = isDark ? 'dark' : 'light';
+        const themeToggleLabel = isDark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw';
+
+        /* Układ 8 ikon na ekranie początkowym iPhone'a — Combat Training na 5. pozycji obok 7 codziennych ikon */
+        const iosApps = [
+          IOS_NEIGHBORS[0],
+          IOS_NEIGHBORS[1],
+          IOS_NEIGHBORS[2],
+          IOS_NEIGHBORS[3],
+          {
+            name: 'Combat Training',
+            featured: true,
+            svg: buildMarkSvg(prop, { surface: 'dark', framed: true, premium: isPremium }),
+          },
+          IOS_NEIGHBORS[4],
+          IOS_NEIGHBORS[5],
+          IOS_NEIGHBORS[6],
+        ];
+
+        return `
+          <article class="board" id="board-${prop.id}" data-board="${prop.id}" aria-labelledby="heading-${prop.id}">
+            <header class="board-head">
+              <div class="board-head-top">
+                <div class="board-title-group">
+                  <span class="board-code">${prop.code}</span>
+                  <h2 class="board-title" id="heading-${prop.id}">${prop.title}</h2>
+                  <span class="board-dir-tag">${prop.direction}</span>
+                </div>
+                <button type="button" class="board-anim-btn" data-slash-board="${prop.id}">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M2 13L13 2M8 2h5v5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+                  </svg>
+                  <span>Odtwórz cięcie światła</span>
+                </button>
+              </div>
+
+              <div class="board-rationale">
+                <div class="rationale-item">
+                  <span class="rationale-kicker">Co znak mówi o aplikacji</span>
+                  <p class="rationale-text">${prop.meaning}</p>
+                </div>
+                <div class="rationale-item">
+                  <span class="rationale-kicker">Animacja powitalna · 1 cięcie światła</span>
+                  <p class="rationale-text">${prop.animation}</p>
+                </div>
+              </div>
+            </header>
+
+            <div class="board-grid">
+              <!-- A: DUŻY ZNAK + DOWÓD NA CIEMNYM / JASNYM / MONO -->
+              <section class="cell cell-hero" aria-label="Duży sygnet i testy tła — ${prop.title}">
+                <div class="cell-head">
+                  <span class="cell-label">1. Duży znak · ${isPremium ? 'wariant premium (żar)' : 'wektor płaski'}</span>
+                  <span class="cell-meta">Kliknij znak, aby zobaczyć cięcie</span>
+                </div>
+
+                <div class="hero-mark-stage">
+                  <span class="safe-guide-ring" aria-hidden="true"></span>
+                  <button type="button" class="hero-mark-trigger" data-slash-board="${prop.id}" aria-label="Odtwórz animację cięcia światła na dużym znaku ${prop.title}">
+                    ${buildMarkSvg(prop, {
+                      surface: activeSurface,
+                      framed: false,
+                      premium: isPremium,
+                      animatable: true,
+                      className: 'hero-mark-svg',
+                    })}
+                  </button>
+                </div>
+
+                <div class="swatch-strip" aria-label="Wersje na różnych tłach">
+                  <div class="swatch-card">
+                    <div class="swatch-box is-dark">
+                      ${buildMarkSvg(prop, { surface: 'dark', framed: false, premium: isPremium })}
+                    </div>
+                    <span class="swatch-cap">Ciemne tło</span>
+                  </div>
+                  <div class="swatch-card">
+                    <div class="swatch-box is-light">
+                      ${buildMarkSvg(prop, { surface: 'light', framed: false, premium: isPremium })}
+                    </div>
+                    <span class="swatch-cap">Jasne tło</span>
+                  </div>
+                  <div class="swatch-card">
+                    <div class="swatch-box is-mono">
+                      ${buildMarkSvg(prop, { surface: activeSurface, framed: false, mono: true })}
+                    </div>
+                    <span class="swatch-cap">Monochrom</span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- B: LOCKUP ARCHIVO + FAVICON 16 PX I 32 PX NA KARCIE PRZEGLĄDARKI -->
+              <section class="cell cell-wordmark-fav" aria-label="Znak z napisem i favicon — ${prop.title}">
+                <div class="sub-block">
+                  <div class="cell-head">
+                    <span class="cell-label">2. Znak z napisem „COMBAT TRAINING”</span>
+                    <span class="cell-meta">Archivo 900 / 800</span>
+                  </div>
+
+                  <div class="lockup-grid">
+                    <div class="lockup-box">
+                      <div class="lockup-main">
+                        ${buildMarkSvg(prop, { surface: activeSurface, framed: false, premium: isPremium })}
+                        <div class="lockup-wordmark">
+                          <span class="lockup-title">COMBAT TRAINING</span>
+                          <span class="lockup-sub">Ewidencja i analiza treningu</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="lockup-compact-row">
+                      <div class="lockup-mini is-dark">
+                        ${buildMarkSvg(prop, { surface: 'dark', framed: false, premium: isPremium })}
+                        <span>COMBAT TRAINING</span>
+                      </div>
+                      <div class="lockup-mini is-light">
+                        ${buildMarkSvg(prop, { surface: 'light', framed: false, premium: isPremium })}
+                        <span>COMBAT TRAINING</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sub-divider" aria-hidden="true"></div>
+
+                <div class="sub-block">
+                  <div class="cell-head">
+                    <span class="cell-label">3. Favicon 16 px i 32 px na karcie przeglądarki</span>
+                    <span class="cell-meta tnum">1:1 · 16×16 / 32×32 px</span>
+                  </div>
+
+                  <div class="browser-mock" aria-label="Podgląd karty przeglądarki z faviconem 16 px">
+                    <div class="browser-tabs">
+                      <span class="browser-dots" aria-hidden="true">
+                        <span class="browser-dot"></span>
+                        <span class="browser-dot"></span>
+                        <span class="browser-dot"></span>
+                      </span>
+                      <div class="browser-tab is-active">
+                        <span class="browser-fav-16">
+                          ${buildMarkSvg(prop, { surface: 'dark', framed: true, premium: isPremium, size: 16 })}
+                        </span>
+                        <span class="browser-tab-title">Combat Training · Start</span>
+                        <span class="browser-tab-x" aria-hidden="true">×</span>
+                      </div>
+                      <div class="browser-tab is-idle" aria-hidden="true">
+                        <span class="browser-fav-16">
+                          ${buildMarkSvg(prop, { surface: 'dark', framed: true, premium: isPremium, size: 16 })}
+                        </span>
+                        <span class="browser-tab-title">Plan tygodnia</span>
+                      </div>
+                    </div>
+                    <div class="browser-url-bar">
+                      <div class="browser-addr">
+                        ${ICON_LOCK}
+                        <span>combattraining.app/start</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="favicon-scale-row">
+                    <div class="fav-scale-card">
+                      <div class="fav-scale-pair">
+                        <span class="fav-bg-chip is-dark" title="16 px na ciemnej karcie">
+                          ${buildMarkSvg(prop, { surface: 'dark', framed: true, premium: isPremium, size: 16 })}
+                        </span>
+                        <span class="fav-bg-chip is-light" title="16 px na jasnej karcie">
+                          ${buildMarkSvg(prop, { surface: 'dark', framed: true, premium: isPremium, size: 16 })}
+                        </span>
+                      </div>
+                      <div class="fav-scale-label">
+                        <span class="fav-px tnum">16 × 16 px</span>
+                        <span class="fav-role">Karta przeglądarki</span>
+                      </div>
+                    </div>
+
+                    <div class="fav-scale-card">
+                      <div class="fav-scale-pair">
+                        <span class="fav-bg-chip is-dark" title="32 px na ciemnym pasku">
+                          ${buildMarkSvg(prop, { surface: 'dark', framed: true, premium: isPremium, size: 32 })}
+                        </span>
+                        <span class="fav-bg-chip is-light" title="32 px na jasnym pasku">
+                          ${buildMarkSvg(prop, { surface: 'dark', framed: true, premium: isPremium, size: 32 })}
+                        </span>
+                      </div>
+                      <div class="fav-scale-label">
+                        <span class="fav-px tnum">32 × 32 px</span>
+                        <span class="fav-role">Zakładki / Retina</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- C: IKONA APLIKACJI 180 PX + MAKIETA EKRANU POCZĄTKOWEGO IPHONE'A -->
+              <section class="cell cell-ios" aria-label="Ikona aplikacji 180 px na ekranie iPhone'a — ${prop.title}">
+                <div class="cell-head">
+                  <span class="cell-label">4. Ikona aplikacji 180 px i ekran iPhone’a</span>
+                  <span class="cell-meta tnum">apple-touch-icon · koło 80%</span>
+                </div>
+
+                <div class="ios-showcase">
+                  <div class="icon-180-col">
+                    <div class="icon-180-frame" title="Ikona 180×180 px z zaokrągleniem iOS">
+                      ${buildMarkSvg(prop, { surface: 'dark', framed: true, premium: isPremium, size: 180 })}
+                      <span class="safe-guide-ring" aria-hidden="true"></span>
+                    </div>
+                    <p class="icon-180-meta tnum"><strong>180 × 180 px</strong> · maska iOS<br>Sygnet w kole bezpiecznym 80%</p>
+                  </div>
+
+                  <div class="iphone-mock" aria-label="Makieta ekranu początkowego iPhone'a z ikoną Combat Training obok codziennych aplikacji">
+                    <div class="iphone-status">
+                      <span class="tnum">9:41</span>
+                      <span class="iphone-island" aria-hidden="true"></span>
+                      <span class="iphone-signal" aria-hidden="true">
+                        <svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor">
+                          <rect x="0" y="6" width="2.2" height="4"/>
+                          <rect x="3.5" y="4" width="2.2" height="6"/>
+                          <rect x="7" y="2" width="2.2" height="8"/>
+                          <rect x="10.5" y="0" width="2.2" height="10"/>
+                        </svg>
+                        <svg width="18" height="10" viewBox="0 0 18 10" fill="none">
+                          <rect x="0.7" y="1" width="14.2" height="8" rx="1.6" stroke="currentColor" stroke-width="1.2"/>
+                          <rect x="2.4" y="2.6" width="10.6" height="4.8" rx="0.6" fill="currentColor"/>
+                          <rect x="15.8" y="3.2" width="1.5" height="3.6" rx="0.5" fill="currentColor"/>
+                        </svg>
+                      </span>
+                    </div>
+
+                    <div class="iphone-grid">
+                      ${iosApps.map((app) => `
+                        <div class="ios-app ${app.featured ? 'is-featured' : ''}">
+                          <span class="ios-app-tile">${app.svg}</span>
+                          <span class="ios-app-name">${app.name}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+
+                    <div class="iphone-dock-indicator" aria-hidden="true"></div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- D: NAGŁÓWEK SCENY POWITALNEJ K4 (WZÓR: design-lab/login-v3/) -->
+              <section class="cell cell-k4" aria-label="Nagłówek sceny powitalnej K4 — ${prop.title}">
+                <div class="cell-head">
+                  <span class="cell-label">5. Nagłówek sceny powitalnej K4</span>
+                  <span class="cell-meta">Wzór: design-lab/login-v3/</span>
+                </div>
+
+                <div class="k4-preview">
+                  <div class="k4-stripes" aria-hidden="true"></div>
+                  <div class="k4-horizon" aria-hidden="true"></div>
+                  ${renderK4StormSvg()}
+
+                  <div class="k4-top-bar">
+                    <div class="k4-brand-lockup">
+                      ${buildMarkSvg(prop, {
+                        surface: activeSurface,
+                        framed: false,
+                        premium: isPremium,
+                        animatable: true,
+                        className: 'k4-brand-mark',
+                      })}
+                      <span class="k4-brand-name">COMBAT TRAINING</span>
+                    </div>
+                    <button type="button" class="k4-theme-btn" data-toggle-theme aria-label="${themeToggleLabel}">
+                      ${isDark ? ICON_SUN : ICON_MOON}
+                    </button>
+                  </div>
+
+                  <div class="k4-copy">
+                    <span class="k4-eyebrow">Plany · Stoper rund · Dziennik</span>
+                    <p class="k4-title">Trenuj z planem. Licz każdą rundę.</p>
+                    <p class="k4-sub">Układaj plany treningów i plan tygodnia, prowadź rundy stoperem oraz oceniaj elementy do poprawy.</p>
+                  </div>
+
+                  <div class="k4-pillars" aria-hidden="true">
+                    <div class="k4-pillar">
+                      <span class="k4-pillar-num tnum">01</span>
+                      <span class="k4-pillar-txt">Plan tygodnia</span>
+                    </div>
+                    <div class="k4-pillar">
+                      <span class="k4-pillar-num tnum">02</span>
+                      <span class="k4-pillar-txt">Stoper rund</span>
+                    </div>
+                    <div class="k4-pillar">
+                      <span class="k4-pillar-num tnum">03</span>
+                      <span class="k4-pillar-txt">Oceny i obciążenie</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </article>
+        `;
+      }
+
+      function triggerLightSlash(boardId) {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          return;
+        }
+        const selector = boardId ? `#board-${boardId}` : '.board';
+        document.querySelectorAll(selector).forEach((el) => {
+          el.classList.remove('is-slashing');
+          void el.offsetWidth;
+          el.classList.add('is-slashing');
+        });
+      }
+
+      function syncControls() {
+        root.dataset.theme = S.theme;
+        root.dataset.view = S.view;
+        root.dataset.style = S.style;
+        root.dataset.safe = S.safe ? '1' : '0';
+
+        document.querySelectorAll('[data-set-theme]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.setTheme === S.theme));
+        });
+        document.querySelectorAll('[data-set-view]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.setView === S.view));
+        });
+        document.querySelectorAll('[data-set-style]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.setStyle === S.style));
+        });
+
+        const safeBtn = document.getElementById('btn-toggle-safe');
+        safeBtn.setAttribute('aria-pressed', String(S.safe));
+
+        const mobileTag = document.getElementById('mobile-active-tag');
+        const activeProp = PROPOSALS.find((p) => p.id === S.view);
+        mobileTag.textContent = activeProp ? `${activeProp.code} · ${activeProp.id === 'm2' ? 'CT' : activeProp.shortTitle}` : 'Wszystkie 4';
+      }
+
+      function renderAll() {
+        syncControls();
+        renderCompareBar();
+
+        const list = S.view === 'all'
+          ? PROPOSALS
+          : PROPOSALS.filter((p) => p.id === S.view);
+
+        document.getElementById('boards-stack').innerHTML = list.map(renderBoard).join('');
+      }
+
+      function switchTheme(nextTheme) {
+        if (S.theme === nextTheme) return;
+        root.setAttribute('data-theme-changing', '');
+        S.theme = nextTheme;
+        renderAll();
+        requestAnimationFrame(() => {
+          root.removeAttribute('data-theme-changing');
+        });
+      }
+
+      /* Zdarzenia */
+      document.addEventListener('click', (event) => {
+        const themeBtn = event.target.closest('[data-set-theme]');
+        if (themeBtn) {
+          switchTheme(themeBtn.dataset.setTheme);
+          return;
+        }
+
+        const k4ThemeBtn = event.target.closest('[data-toggle-theme]');
+        if (k4ThemeBtn) {
+          switchTheme(S.theme === 'dark' ? 'light' : 'dark');
+          return;
+        }
+
+        const viewBtn = event.target.closest('[data-set-view]');
+        if (viewBtn) {
+          S.view = viewBtn.dataset.setView;
+          renderAll();
+          return;
+        }
+
+        const jumpBtn = event.target.closest('[data-jump-view]');
+        if (jumpBtn) {
+          const targetId = jumpBtn.dataset.jumpView;
+          if (S.view === 'all') {
+            const target = document.getElementById(`board-${targetId}`);
+            if (target) target.scrollIntoView({ behavior: 'auto', block: 'start' });
+          } else {
+            S.view = targetId;
+            renderAll();
+          }
+          return;
+        }
+
+        const styleBtn = event.target.closest('[data-set-style]');
+        if (styleBtn) {
+          S.style = styleBtn.dataset.setStyle;
+          renderAll();
+          return;
+        }
+
+        if (event.target.closest('#btn-toggle-safe')) {
+          S.safe = !S.safe;
+          syncControls();
+          return;
+        }
+
+        if (event.target.closest('#btn-play-all')) {
+          triggerLightSlash(null);
+          return;
+        }
+
+        const slashBtn = event.target.closest('[data-slash-board]');
+        if (slashBtn) {
+          triggerLightSlash(slashBtn.dataset.slashBoard);
+          return;
+        }
+
+        const mobileToggle = event.target.closest('#lab-mobile-toggle');
+        if (mobileToggle) {
+          const header = document.getElementById('lab-header');
+          const open = header.classList.toggle('is-open');
+          mobileToggle.setAttribute('aria-expanded', String(open));
+        }
+      });
+
+      /* Inicjalizacja */
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
