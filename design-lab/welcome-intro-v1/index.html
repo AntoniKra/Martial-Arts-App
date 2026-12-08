@@ -91,6 +91,21 @@
       --bar-track: #1f1f24;
       --card-bg: #141417;
 
+      /* Wariant A2 — Runda zero (ciemny) */
+      --a2-dial-bg: #121216;
+      --a2-dial-border: #2a2a30;
+      --a2-tick: rgba(244, 244, 241, 0.22);
+      --a2-tick-major: rgba(244, 244, 241, 0.48);
+      --a2-seg-track: #232329;
+      --a2-seg-start: #f0753a;
+      --a2-seg-mid: #d91535;
+      --a2-seg-end: #b5122b;
+      --a2-slash-edge: rgba(217, 21, 53, 0.72);
+      --a2-slash-core: rgba(240, 117, 58, 0.95);
+      --a2-badge-bg: color-mix(in srgb, var(--app-crimson) 22%, var(--app-surface));
+      --a2-badge-border: color-mix(in srgb, var(--app-crimson-ink) 55%, var(--app-border));
+      --a2-halo: radial-gradient(circle, rgba(217, 21, 53, 0.34) 0%, rgba(240, 117, 58, 0.16) 44%, transparent 72%);
+
       /* Wariant B — Kino (ciemny) */
       --cinema-base: #08080a;
       --cinema-ember-glow: radial-gradient(circle at 50% 50%, rgba(240, 117, 58, 0.56) 0%, rgba(212, 21, 47, 0.42) 34%, rgba(11, 11, 13, 0) 70%);
@@ -151,6 +166,21 @@
       --bar-past: #c5c5c0;
       --bar-track: #e9e9e5;
       --card-bg: #ffffff;
+
+      /* Wariant A2 — Runda zero (jasny: wyraźny kontrast pierścienia i skośnego błysku) */
+      --a2-dial-bg: #ffffff;
+      --a2-dial-border: #bdbcb6;
+      --a2-tick: rgba(17, 17, 19, 0.30);
+      --a2-tick-major: rgba(17, 17, 19, 0.68);
+      --a2-seg-track: #d4d3cd;
+      --a2-seg-start: #c84414;
+      --a2-seg-mid: #c1122f;
+      --a2-seg-end: #960d23;
+      --a2-slash-edge: rgba(181, 18, 43, 0.88);
+      --a2-slash-core: rgba(216, 62, 16, 0.96);
+      --a2-badge-bg: #fae6e9;
+      --a2-badge-border: #b5122b;
+      --a2-halo: radial-gradient(circle, rgba(181, 18, 43, 0.24) 0%, rgba(216, 62, 16, 0.14) 44%, transparent 72%);
 
       /* Wariant B — Kino (jasny) */
       --cinema-base: #e7e4de;
@@ -1648,6 +1678,461 @@
     }
 
     /* =========================================================================
+       8B. WARIANT A2 — „RUNDA ZERO” (1,75 s: 0–0,3 s złożenie segmentów,
+           0,3–1,2 s odliczanie 0:03→0:00 „RUNDA 1”, ok. 1,2 s jeden skośny
+           karmazynowy błysk, 1,2–1,75 s wygaszenie do stanu końcowego)
+           Bez pustej klatki. Wyłącznie transform i opacity.
+       ========================================================================= */
+    .stage-a2 {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .a2-ring-wrap {
+      position: relative;
+      width: 244px;
+      height: 244px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .a2-halo {
+      position: absolute;
+      inset: -26px;
+      border-radius: 50%;
+      background: var(--a2-halo);
+      pointer-events: none;
+      opacity: 0.36;
+      transform: scale(1);
+    }
+
+    .a2-dial-disc {
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      background: var(--a2-dial-bg);
+      border: 1.5px solid var(--a2-dial-border);
+      pointer-events: none;
+    }
+
+    .a2-ring-svg {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .a2-seg,
+    .a2-sweep-r,
+    .a2-sweep-l,
+    .a2-sweep-dot,
+    .a2-top-mark {
+      transform-origin: 120px 120px;
+    }
+
+    /* Stan spoczynkowy segmentów pierścienia (zawsze widoczny jako znak sceny) */
+    .a2-seg {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Wewnętrzny łuk odliczania 0:03→0:00 (po 1,2 s znika, zostaje pełny pierścień) */
+    .a2-sweep-r,
+    .a2-sweep-l,
+    .a2-sweep-dot {
+      opacity: 0;
+    }
+
+    /* Romb na godzinie 12 w stanie końcowym */
+    .a2-top-mark {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .a2-center {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .a2-round-badge {
+      padding: 2px 8px;
+      border-radius: 0;
+      background: var(--a2-badge-bg);
+      border: 1.5px solid var(--a2-badge-border);
+      color: var(--app-crimson-ink);
+      font: 800 10.5px/1.2 var(--font-display);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .a2-digits {
+      font: 900 58px/0.98 var(--font-display);
+      letter-spacing: -0.03em;
+      color: var(--app-ink);
+    }
+
+    .a2-sub {
+      font: 700 10px/1.2 var(--font-display);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+    }
+
+    /* Jeden skośny karmazynowy błysk przecinający pierścień przy 0:00 */
+    .a2-slash-mask {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      overflow: hidden;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .a2-slash-beam {
+      position: absolute;
+      top: -45%;
+      left: 20%;
+      width: 58%;
+      height: 190%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--a2-slash-edge) 32%,
+        var(--a2-slash-core) 50%,
+        var(--a2-slash-edge) 68%,
+        transparent 100%
+      );
+      opacity: 0;
+      transform: translate3d(-150%, 24%, 0) rotate(-32deg);
+    }
+
+    /* Karty planu i postępu — ukryte na telefonie, widoczne obok pierścienia na 1440×900 */
+    .a2-desktop-cards {
+      display: none;
+    }
+
+    /* Keyframes A2 — WYŁĄCZNIE transform i opacity, łączny czas 1750 ms (1,75 s) */
+    @keyframes a2SegAssemble {
+      0% { opacity: 0.35; transform: translate3d(var(--ox), var(--oy), 0) scale(1.06); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes a2CenterSettle {
+      0% { opacity: 0.65; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes a2SweepRight {
+      0% { transform: rotate(0deg); opacity: 1; }
+      99% { transform: rotate(180deg); opacity: 1; }
+      100% { transform: rotate(180deg); opacity: 0; }
+    }
+    @keyframes a2SweepLeft {
+      0% { transform: rotate(0deg); opacity: 1; }
+      99% { transform: rotate(180deg); opacity: 1; }
+      100% { transform: rotate(180deg); opacity: 0; }
+    }
+    @keyframes a2SweepDot {
+      0% { transform: rotate(0deg); opacity: 1; }
+      96% { transform: rotate(356deg); opacity: 1; }
+      100% { transform: rotate(360deg); opacity: 0; }
+    }
+    @keyframes a2SlashPass {
+      0% { opacity: 0; transform: translate3d(-130%, 22%, 0) rotate(-32deg); }
+      22% { opacity: 0.96; }
+      50% { opacity: 1; transform: translate3d(0%, 0%, 0) rotate(-32deg); }
+      78% { opacity: 0.92; }
+      100% { opacity: 0; transform: translate3d(130%, -22%, 0) rotate(-32deg); }
+    }
+    @keyframes a2HaloSettle {
+      0% { opacity: 0.28; transform: scale(0.96); }
+      68% { opacity: 0.42; transform: scale(1.02); }
+      74% { opacity: 0.82; transform: scale(1.09); }
+      100% { opacity: 0.36; transform: scale(1); }
+    }
+    @keyframes a2TopMarkLock {
+      0% { opacity: 0; transform: scale(0.5); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes a2CardSlide {
+      0% { opacity: 0; transform: translate3d(14px, 0, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* Aktywne odtwarzanie A2: dokładnie 1750 ms (1,75 s) */
+    .stage-a2.is-playing .a2-seg {
+      animation: a2SegAssemble 300ms var(--ease-out) 0ms both;
+    }
+    .stage-a2.is-playing .a2-center {
+      animation: a2CenterSettle 280ms var(--ease-out) 0ms both;
+    }
+    .stage-a2.is-playing .a2-sweep-r {
+      animation: a2SweepRight 450ms linear 300ms forwards;
+    }
+    .stage-a2.is-playing .a2-sweep-l {
+      animation: a2SweepLeft 450ms linear 750ms forwards;
+    }
+    .stage-a2.is-playing .a2-sweep-dot {
+      animation: a2SweepDot 900ms linear 300ms forwards;
+    }
+    .stage-a2.is-playing .a2-slash-beam {
+      animation: a2SlashPass 400ms cubic-bezier(0.25, 0.1, 0.25, 1) 1160ms forwards;
+    }
+    .stage-a2.is-playing .a2-halo {
+      animation: a2HaloSettle 1720ms var(--ease-out) 0ms forwards;
+    }
+    .stage-a2.is-playing .a2-top-mark {
+      animation: a2TopMarkLock 400ms var(--ease-out) 1280ms both;
+    }
+    .a2-digits.is-ticking {
+      animation: aDigitTick 160ms var(--ease-out);
+    }
+
+    /* Statyczny stan końcowy A2 (Kolejne wejście / prefers-reduced-motion) */
+    .stage-a2.is-static .a2-seg,
+    .stage-a2.is-static .a2-center,
+    .stage-a2.is-static .a2-top-mark {
+      opacity: 1;
+      transform: none;
+    }
+    .stage-a2.is-static .a2-sweep-r,
+    .stage-a2.is-static .a2-sweep-l,
+    .stage-a2.is-static .a2-sweep-dot,
+    .stage-a2.is-static .a2-slash-beam {
+      opacity: 0;
+    }
+
+    @container welcomevp (min-width: 960px) {
+      .welcome-scene.is-var-a2 .welcome-grid {
+        grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+        gap: 44px;
+      }
+      .stage-a2 {
+        display: grid;
+        grid-template-columns: 276px minmax(280px, 1fr);
+        align-items: center;
+        gap: 24px;
+      }
+      .a2-ring-wrap {
+        width: 276px;
+        height: 276px;
+      }
+      .a2-digits {
+        font-size: 66px;
+      }
+      .a2-desktop-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+      }
+      .a2-desktop-cards .a-card,
+      .a2-desktop-cards .a-chart-card {
+        opacity: 1;
+        transform: none;
+      }
+      .a2-desktop-cards .a-block {
+        opacity: 1;
+        transform: none;
+        padding: 9px 12px;
+      }
+      .a2-desktop-cards .a-bars-wrap {
+        height: 82px;
+        gap: 12px;
+      }
+      .a2-desktop-cards .a-target-line {
+        top: 26px;
+      }
+      .a2-desktop-cards .a-bar-track {
+        max-width: 28px;
+      }
+      .stage-a2.is-playing .a2-desktop-cards .a-card {
+        animation: a2CardSlide 440ms var(--ease-out) 1200ms both;
+      }
+      .stage-a2.is-playing .a2-desktop-cards .a-chart-card {
+        animation: a2CardSlide 440ms var(--ease-out) 1260ms both;
+      }
+      .stage-a2.is-playing .a2-desktop-cards .a-bar-fill {
+        animation: aBarGrow 400ms var(--ease-out) var(--a2-bar-delay, 1300ms) both;
+      }
+      .stage-a2.is-static .a2-desktop-cards .a-bar-fill {
+        opacity: 1;
+        transform: scaleY(1);
+      }
+    }
+
+    /* =========================================================================
+       8C. WARIANT C2 — „TELEFON”
+           Mobile 390×844: bez przechylania, duża makieta wychodząca zza dolnej
+           krawędzi sceny (dół przycięty), ekrany wjeżdżają od dołu:
+           Start → Stoper → Postęp → stop na Stoperze (4,07 s).
+           Desktop 1440×900: przechylanie za kursorem jak w C.
+           Wyłącznie transform i opacity.
+       ========================================================================= */
+    .stage-c2 {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 7px;
+    }
+
+    .c2-phone-frame {
+      position: relative;
+      width: 266px;
+      aspect-ratio: 390 / 844;
+      padding: 7px;
+      border-radius: 28px;
+      background: var(--phone-shell);
+      border: 1.5px solid var(--phone-shell-edge);
+      box-shadow: var(--phone-shadow);
+      flex-shrink: 0;
+      transform: none;
+    }
+
+    .c2-phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      background: var(--app-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Slajdy wjeżdżające od dołu — WYŁĄCZNIE transform i opacity */
+    .c2-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      opacity: 0;
+      transform: translate3d(0, 100%, 0);
+      pointer-events: none;
+      user-select: none;
+      will-change: transform, opacity;
+    }
+    .c2-slide.is-anim {
+      transition: transform 420ms var(--ease-out), opacity 420ms var(--ease-out);
+    }
+    .c2-slide.is-current {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    .c2-slide.is-under {
+      opacity: 0.38;
+      transform: scale(0.965);
+    }
+
+    /* Na telefonie 390×844: tekst i CTA nieruchome na górze, duży telefon wychodzi zza dolnej krawędzi */
+    @container welcomevp (max-width: 959px) {
+      .welcome-scene.is-var-c2 .welcome-top {
+        padding: 12px 20px 0;
+      }
+      .welcome-scene.is-var-c2 .welcome-grid {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 9px;
+        padding: 6px 20px 0;
+        overflow: hidden;
+      }
+      .welcome-scene.is-var-c2 .welcome-content {
+        order: 1;
+        gap: 10px;
+      }
+      .welcome-scene.is-var-c2 .welcome-visual {
+        order: 2;
+        flex: 1 1 auto;
+        min-height: 0;
+        align-items: flex-start;
+        overflow: visible;
+      }
+      .welcome-scene.is-var-c2 .welcome-copy {
+        gap: 8px;
+      }
+      .welcome-scene.is-var-c2 .welcome-title {
+        font-size: 36px;
+        line-height: 0.96;
+      }
+      .welcome-scene.is-var-c2 .welcome-desc {
+        font-size: 13.5px;
+        line-height: 1.42;
+      }
+      .welcome-scene.is-var-c2 .welcome-cta {
+        gap: 8px;
+      }
+      .welcome-scene.is-var-c2 .btn-primary {
+        min-height: 48px;
+        padding: 10px 16px;
+      }
+      .welcome-scene.is-var-c2 .btn-secondary {
+        min-height: 46px;
+        padding: 9px 16px;
+      }
+      .welcome-scene.is-var-c2 .phone-dots {
+        order: 1;
+      }
+      .welcome-scene.is-var-c2 .c2-perspective {
+        order: 2;
+        perspective: none;
+      }
+      .welcome-scene.is-var-c2 .c2-phone-frame {
+        transform: none !important;
+      }
+      .welcome-scene.is-var-c2 .phone-sheen {
+        display: none;
+      }
+    }
+
+    /* Na komputerze 1440×900: jak w C — przechylanie 3D za kursorem */
+    @container welcomevp (min-width: 960px) {
+      .stage-c2 {
+        justify-content: center;
+        gap: 18px;
+      }
+      .c2-perspective {
+        position: relative;
+        z-index: 2;
+        perspective: 1100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .c2-phone-frame {
+        width: 304px;
+        padding: 10px;
+        border-radius: 34px;
+        transform-style: preserve-3d;
+        transform: rotateY(-8deg) rotateX(3deg);
+        transition: transform 240ms var(--ease-out);
+        will-change: transform;
+      }
+      .c2-phone-screen {
+        border-radius: 25px;
+      }
+    }
+
+    /* =========================================================================
        9. LEKKI PANEL K4 (OTWIERANY DOPIERO PO KLIKNIĘCIU „ZALOGUJ SIĘ” / „UTWÓRZ KONTO”)
        ========================================================================= */
     .k4-scrim {
@@ -1772,6 +2257,27 @@
       .phone-3d {
         transform: rotateY(-6deg) rotateX(2deg) !important;
       }
+      .stage-a2 .a2-seg,
+      .stage-a2 .a2-center,
+      .stage-a2 .a2-top-mark,
+      .stage-a2 .a2-desktop-cards .a-card,
+      .stage-a2 .a2-desktop-cards .a-chart-card {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .stage-a2 .a2-desktop-cards .a-bar-fill {
+        opacity: 1 !important;
+        transform: scaleY(1) !important;
+      }
+      .stage-a2 .a2-sweep-r,
+      .stage-a2 .a2-sweep-l,
+      .stage-a2 .a2-sweep-dot,
+      .stage-a2 .a2-slash-beam {
+        opacity: 0 !important;
+      }
+      .c2-phone-frame {
+        transform: none !important;
+      }
     }
 
     /* Symulacja prefers-reduced-motion w pasku labu */
@@ -1799,6 +2305,27 @@
     :root[data-reduced="1"] .phone-3d {
       transform: rotateY(-6deg) rotateX(2deg) !important;
     }
+    :root[data-reduced="1"] .stage-a2 .a2-seg,
+    :root[data-reduced="1"] .stage-a2 .a2-center,
+    :root[data-reduced="1"] .stage-a2 .a2-top-mark,
+    :root[data-reduced="1"] .stage-a2 .a2-desktop-cards .a-card,
+    :root[data-reduced="1"] .stage-a2 .a2-desktop-cards .a-chart-card {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    :root[data-reduced="1"] .stage-a2 .a2-desktop-cards .a-bar-fill {
+      opacity: 1 !important;
+      transform: scaleY(1) !important;
+    }
+    :root[data-reduced="1"] .stage-a2 .a2-sweep-r,
+    :root[data-reduced="1"] .stage-a2 .a2-sweep-l,
+    :root[data-reduced="1"] .stage-a2 .a2-sweep-dot,
+    :root[data-reduced="1"] .stage-a2 .a2-slash-beam {
+      opacity: 0 !important;
+    }
+    :root[data-reduced="1"] .c2-phone-frame {
+      transform: none !important;
+    }
   </style>
 </head>
 <body>
@@ -1819,6 +2346,16 @@
             <button type="button" class="lab-pill" data-set-var="a" aria-pressed="true"><b>A</b> Żywy stoper</button>
             <button type="button" class="lab-pill" data-set-var="b" aria-pressed="false"><b>B</b> Kino</button>
             <button type="button" class="lab-pill" data-set-var="c" aria-pressed="false"><b>C</b> Telefon 3D</button>
+            <button type="button" class="lab-pill" data-set-var="a2" aria-pressed="false"><b>A2</b> Runda zero</button>
+            <button type="button" class="lab-pill" data-set-var="c2" aria-pressed="false"><b>C2</b> Telefon</button>
+          </div>
+        </div>
+
+        <div class="lab-group" role="group" aria-label="Tryb wejścia na ekran">
+          <span class="lab-group-label">Wejście</span>
+          <div class="lab-pills">
+            <button type="button" class="lab-pill" data-set-visit="first" aria-pressed="true">Pierwsze wejście</button>
+            <button type="button" class="lab-pill" data-set-visit="repeat" aria-pressed="false">Kolejne wejście</button>
           </div>
         </div>
 
@@ -1881,6 +2418,8 @@
       a: '<strong>A · Żywy stoper:</strong> pierścień SVG odlicza 0:05→0:00 (transform + opacity), przy 0:00 karmazynowy błysk i iskry żaru, potem 3 bloki planu i słupki postępu. Zatrzymuje się po 4,85 s.',
       b: '<strong>B · Kino:</strong> tło z przygotowanym &lt;video muted playsinline loop poster&gt; (obecnie placeholder: animowany gradient z ziarnem i światłem), przyciemnienie AA i przycisk pauzy. Auto-pauza po 5 s.',
       c: '<strong>C · Telefon 3D:</strong> prawdziwe ekrany 390×844 z trybu demo (Start, Stoper w rundzie, Postęp) przenikają co 1,5 s przez 1 cykl (3,45 s), telefon lekko przechyla się za kursorem.',
+      a2: '<strong>A2 · Runda zero:</strong> 1,72 s bez pustej klatki — 0–0,3 s złożenie segmentów, 0,3–1,2 s odliczanie 0:03→0:00 (RUNDA 1), jeden skośny błysk i spokojny znak pierścienia (na 1440×900 obok wchodzą karty planu i postępu).',
+      c2: '<strong>C2 · Telefon:</strong> na 390×844 bez przechylania — duża makieta zza dolnej krawędzi z czytelnymi zrzutami wjeżdżającymi od dołu (Start → Stoper → Postęp → stop na Stoperze, 4,07 s); na 1440×900 przechył za kursorem.',
     };
 
     const SVG = {
@@ -1907,13 +2446,15 @@
     const reducedMediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const S = {
-      variant: ['a', 'b', 'c'].includes(params.get('v')) ? params.get('v') : 'a',
+      variant: ['a', 'b', 'c', 'a2', 'c2'].includes(params.get('v')) ? params.get('v') : 'a',
       theme: params.get('theme') === 'light' ? 'light' : 'dark',
       vp: ['390', '1440'].includes(params.get('vp')) ? params.get('vp') : '390',
+      visit: params.get('visit') === 'repeat' ? 'repeat' : 'first',
       reducedSim: params.get('reduced') === '1',
       forceFinal: params.get('frame') === 'final',
       cinemaPaused: false,
       phoneIdx: 0,
+      c2Idx: 0,
       drawerMode: null,
     };
 
@@ -1923,9 +2464,14 @@
 
     let activeTimers = [];
     let tiltCleanup = null;
+    let c2SlideZ = 2;
 
     function isReducedMotion() {
       return S.reducedSim || reducedMediaQuery.matches;
+    }
+
+    function isInstantFinalState() {
+      return isReducedMotion() || S.forceFinal || S.visit === 'repeat';
     }
 
     function clearAllTimers() {
@@ -2016,7 +2562,7 @@
     }
 
     function renderVariantAVisual() {
-      const staticMode = isReducedMotion() || S.forceFinal;
+      const staticMode = isInstantFinalState();
       const sparks = [
         { mid: '-58px,-68px', end: '-92px,-106px', d: '2500ms', cls: '' },
         { mid: '66px,-56px', end: '104px,-88px', d: '2520ms', cls: '' },
@@ -2112,7 +2658,7 @@
 
     function renderVariantBBackground() {
       const posterSrc = S.theme === 'light' ? './cinema-poster-light.svg' : './cinema-poster.svg';
-      const paused = S.cinemaPaused || isReducedMotion() || S.forceFinal;
+      const paused = S.cinemaPaused || isInstantFinalState();
       return `
         <div class="cinema-media ${paused ? 'is-paused' : 'is-playing'}" id="cinema-media" aria-hidden="true">
           <!--
@@ -2194,6 +2740,208 @@
       `;
     }
 
+    /* =========================================================================
+       WARIANT A2 — „RUNDA ZERO” (SVG 4 segmenty + odliczanie 0:03→0:00 + skośny błysk)
+       ========================================================================= */
+    function buildA2RingSvg() {
+      svgUid += 1;
+      const gSeg = `a2-seg-grad-${svgUid}`;
+      const gSweep = `a2-sweep-grad-${svgUid}`;
+      const crId = `a2-clip-r-${svgUid}`;
+      const clId = `a2-clip-l-${svgUid}`;
+
+      const ticks = [];
+      for (let i = 0; i < 60; i++) {
+        const deg = i * 6;
+        const isMajor = i % 5 === 0;
+        const y1 = isMajor ? 5 : 9;
+        const y2 = 16;
+        const stroke = isMajor ? 'var(--a2-tick-major)' : 'var(--a2-tick)';
+        const sw = isMajor ? 2.2 : 1.2;
+        ticks.push(`<line x1="120" y1="${y1}" x2="120" y2="${y2}" stroke="${stroke}" stroke-width="${sw}" transform="rotate(${deg} 120 120)"/>`);
+      }
+
+      return `
+        <svg class="a2-ring-svg" viewBox="0 0 240 240" fill="none" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="${gSeg}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="var(--a2-seg-start)"/>
+              <stop offset="50%" stop-color="var(--a2-seg-mid)"/>
+              <stop offset="100%" stop-color="var(--a2-seg-end)"/>
+            </linearGradient>
+            <linearGradient id="${gSweep}" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--a2-seg-start)"/>
+              <stop offset="100%" stop-color="var(--a2-seg-mid)"/>
+            </linearGradient>
+            <clipPath id="${crId}">
+              <rect x="120" y="0" width="120" height="240"/>
+            </clipPath>
+            <clipPath id="${clId}">
+              <rect x="0" y="0" width="120" height="240"/>
+            </clipPath>
+          </defs>
+
+          <!-- Podziałka chronografu -->
+          <g>${ticks.join('')}</g>
+
+          <!-- Subtelny tor wewnętrzny -->
+          <circle cx="120" cy="120" r="81" stroke="var(--a2-seg-track)" stroke-width="3.5"/>
+
+          <!-- 4 segmenty głównego pierścienia (składają się w 0–0,3 s i zostają jako znak sceny) -->
+          <path class="a2-seg" style="--ox:11px;--oy:-11px;" d="M 124.8 28.1 A 92 92 0 0 1 211.9 115.2" stroke="url(#${gSeg})" stroke-width="10" stroke-linecap="butt"/>
+          <path class="a2-seg" style="--ox:11px;--oy:11px;" d="M 211.9 124.8 A 92 92 0 0 1 124.8 211.9" stroke="url(#${gSeg})" stroke-width="10" stroke-linecap="butt"/>
+          <path class="a2-seg" style="--ox:-11px;--oy:11px;" d="M 115.2 211.9 A 92 92 0 0 1 28.1 124.8" stroke="url(#${gSeg})" stroke-width="10" stroke-linecap="butt"/>
+          <path class="a2-seg" style="--ox:-11px;--oy:-11px;" d="M 28.1 115.2 A 92 92 0 0 1 115.2 28.1" stroke="url(#${gSeg})" stroke-width="10" stroke-linecap="butt"/>
+
+          <!-- Wewnętrzny łuk odliczania 0:03→0:00 (wyłącznie transform: rotate + opacity) -->
+          <g clip-path="url(#${crId})">
+            <path class="a2-sweep-r" d="M 120 39 A 81 81 0 0 1 120 201" stroke="url(#${gSweep})" stroke-width="4.5" stroke-linecap="butt"/>
+          </g>
+          <g clip-path="url(#${clId})">
+            <path class="a2-sweep-l" d="M 120 201 A 81 81 0 0 1 120 39" stroke="url(#${gSweep})" stroke-width="4.5" stroke-linecap="butt"/>
+          </g>
+          <g class="a2-sweep-dot">
+            <rect x="116" y="35" width="8" height="8" fill="var(--a2-seg-start)" transform="rotate(45 120 39)"/>
+          </g>
+
+          <!-- Znak żaru na godzinie 12 w stanie spoczynkowym -->
+          <g class="a2-top-mark">
+            <rect x="115" y="23" width="10" height="10" fill="var(--a2-seg-start)" transform="rotate(45 120 28)"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function renderVariantA2Visual() {
+      const staticMode = isInstantFinalState();
+      return `
+        <div class="stage-a2 ${staticMode ? 'is-static' : 'is-playing'}" id="stage-a2" aria-hidden="true">
+          <div class="a2-ring-wrap">
+            <div class="a2-halo"></div>
+            <div class="a2-dial-disc"></div>
+            ${buildA2RingSvg()}
+            <div class="a2-center">
+              <span class="a2-round-badge tnum">RUNDA 1</span>
+              <span class="a2-digits tnum" id="a2-digits">${staticMode ? '0:00' : '0:03'}</span>
+              <span class="a2-sub" id="a2-sub">${staticMode ? 'Start rundy' : 'Odliczanie'}</span>
+            </div>
+            <div class="a2-slash-mask">
+              <div class="a2-slash-beam"></div>
+            </div>
+          </div>
+
+          <div class="a2-desktop-cards">
+            <div class="a-card">
+              <div class="a-card-head">
+                <span class="a-card-title">Plan treningu · 3 bloki</span>
+                <span class="a-card-meta tnum">38 min</span>
+              </div>
+              <div class="a-blocks">
+                <div class="a-block is-warmup">
+                  <span class="a-block-num tnum">01</span>
+                  <span class="a-block-name">Rozgrzewka</span>
+                  <span class="a-block-spec tnum">8 min · ciągłe</span>
+                </div>
+                <div class="a-block">
+                  <span class="a-block-num tnum">02</span>
+                  <span class="a-block-name">Tarcze</span>
+                  <span class="a-block-spec tnum">5 × 3:00 / 1:00</span>
+                </div>
+                <div class="a-block is-sparring">
+                  <span class="a-block-num tnum">03</span>
+                  <span class="a-block-name">Sparing</span>
+                  <span class="a-block-spec tnum">3 × 3:00 / 1:00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="a-chart-card">
+              <div class="a-card-head">
+                <span class="a-card-title">Postęp · Ostatnie 5 tyg.</span>
+                <span class="a-status-badge">${SVG.check}<span class="tnum">4 / 4 cel</span></span>
+              </div>
+              <div class="a-bars-wrap">
+                <div class="a-bar-col">
+                  <div class="a-bar-track"><div class="a-bar-fill" style="--bar-h:62%;--a2-bar-delay:1260ms;"></div></div>
+                  <span class="a-bar-lbl">T1</span>
+                </div>
+                <div class="a-bar-col">
+                  <div class="a-bar-track"><div class="a-bar-fill" style="--bar-h:78%;--a2-bar-delay:1280ms;"></div></div>
+                  <span class="a-bar-lbl">T2</span>
+                </div>
+                <div class="a-bar-col">
+                  <div class="a-bar-track"><div class="a-bar-fill" style="--bar-h:52%;--a2-bar-delay:1300ms;"></div></div>
+                  <span class="a-bar-lbl">T3</span>
+                </div>
+                <div class="a-bar-col">
+                  <div class="a-bar-track"><div class="a-bar-fill" style="--bar-h:84%;--a2-bar-delay:1320ms;"></div></div>
+                  <span class="a-bar-lbl">T4</span>
+                </div>
+                <div class="a-bar-col is-current">
+                  <div class="a-bar-track"><div class="a-bar-fill" style="--bar-h:96%;--a2-bar-delay:1320ms;"></div></div>
+                  <span class="a-bar-lbl">Ten</span>
+                </div>
+                <div class="a-target-line"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       WARIANT C2 — „TELEFON” (duży kadr na 390×844 bez przechyłu, wjazd od dołu,
+       stop na ekranie stopera; 1440×900 z przechyłem za kursorem)
+       ========================================================================= */
+    function renderVariantC2Visual() {
+      const themeKey = S.theme === 'light' ? 'light' : 'dark';
+      const startIdx = isInstantFinalState() ? 1 : 0;
+      S.c2Idx = startIdx;
+
+      const slides = PHONE_SCREENS.map((scr, idx) => `
+        <img
+          class="c2-slide ${idx === startIdx ? 'is-current' : ''}"
+          style="z-index:${idx === startIdx ? 2 : 1};"
+          src="${scr[themeKey]}"
+          alt="${scr.alt}"
+          width="390"
+          height="844"
+          data-c2-idx="${idx}"
+        >
+      `).join('');
+
+      const dots = PHONE_SCREENS.map((scr, idx) => `
+        <button
+          type="button"
+          class="phone-dot-btn"
+          data-action="c2-select"
+          data-idx="${idx}"
+          aria-pressed="${idx === startIdx}"
+        >
+          <span class="phone-dot-num tnum">${scr.num}</span>
+          <span>${scr.label}</span>
+        </button>
+      `).join('');
+
+      return `
+        <div class="stage-c2" id="stage-c2">
+          <div class="phone-halo" aria-hidden="true"></div>
+          <div class="c2-perspective">
+            <div class="c2-phone-frame" id="c2-phone">
+              <div class="phone-notch" aria-hidden="true"></div>
+              <div class="c2-phone-screen" role="region" aria-label="Podgląd ekranów aplikacji">
+                ${slides}
+                <div class="phone-sheen" id="c2-sheen" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-dots" role="group" aria-label="Ekrany aplikacji na podglądzie">
+            ${dots}
+          </div>
+        </div>
+      `;
+    }
+
     function renderThemeBtn() {
       const isDark = S.theme === 'dark';
       return `
@@ -2207,7 +2955,7 @@
     }
 
     function renderCinemaPauseBtn() {
-      const paused = S.cinemaPaused || isReducedMotion() || S.forceFinal;
+      const paused = S.cinemaPaused || isInstantFinalState();
       return `
         <button
           type="button"
@@ -2261,9 +3009,13 @@
       let visualMarkup = '';
       if (S.variant === 'a') {
         visualMarkup = renderVariantAVisual();
+      } else if (S.variant === 'a2') {
+        visualMarkup = renderVariantA2Visual();
       } else if (S.variant === 'b') {
         bgExtra = renderVariantBBackground();
         visualMarkup = renderVariantBVisualSlot();
+      } else if (S.variant === 'c2') {
+        visualMarkup = renderVariantC2Visual();
       } else {
         visualMarkup = renderVariantCVisual();
       }
@@ -2311,11 +3063,14 @@
     }
 
     function startVariantBehavior() {
-      const reduced = isReducedMotion() || S.forceFinal;
+      const instant = isInstantFinalState();
+      const instantLabel = isReducedMotion()
+        ? 'Statyczna ostatnia klatka'
+        : (S.visit === 'repeat' ? 'Kolejne wejście — stan końcowy' : 'Statyczna ostatnia klatka');
 
       if (S.variant === 'a') {
-        if (reduced) {
-          setLabStatus('Statyczna ostatnia klatka', false);
+        if (instant) {
+          setLabStatus(instantLabel, false);
           return;
         }
         setLabStatus('Odtwarzanie · 4,85 s', true);
@@ -2344,6 +3099,35 @@
         return;
       }
 
+      if (S.variant === 'a2') {
+        if (instant) {
+          setLabStatus(instantLabel, false);
+          return;
+        }
+        setLabStatus('Odtwarzanie · 1,72 s', true);
+        const digitsEl = document.getElementById('a2-digits');
+        const subEl = document.getElementById('a2-sub');
+        const steps = [
+          { ms: 600, txt: '0:02' },
+          { ms: 900, txt: '0:01' },
+          { ms: 1200, txt: '0:00', sub: 'Start rundy' },
+        ];
+        for (const step of steps) {
+          scheduleTimer(() => {
+            if (!digitsEl) return;
+            digitsEl.textContent = step.txt;
+            digitsEl.classList.remove('is-ticking');
+            void digitsEl.offsetWidth;
+            digitsEl.classList.add('is-ticking');
+            if (step.sub && subEl) subEl.textContent = step.sub;
+          }, step.ms);
+        }
+        scheduleTimer(() => {
+          setLabStatus('Zatrzymano (1,72 s)', false);
+        }, 1720);
+        return;
+      }
+
       if (S.variant === 'b') {
         const media = document.getElementById('cinema-media');
         const video = document.getElementById('cinema-video');
@@ -2353,9 +3137,9 @@
           }, { once: true });
         }
 
-        if (reduced || S.cinemaPaused) {
+        if (instant || S.cinemaPaused) {
           if (video) video.pause();
-          setLabStatus(reduced ? 'Statyczna ostatnia klatka' : 'Wstrzymano (pauza)', false);
+          setLabStatus(instant ? instantLabel : 'Wstrzymano (pauza)', false);
           return;
         }
 
@@ -2374,11 +3158,11 @@
       }
 
       if (S.variant === 'c') {
-        bindPhoneTilt();
-        if (reduced) {
+        bindPhoneTilt('phone-3d', 'phone-sheen', false);
+        if (instant) {
           S.phoneIdx = PHONE_SCREENS.length - 1;
           updatePhoneSlideDom();
-          setLabStatus('Statyczna ostatnia klatka', false);
+          setLabStatus(instantLabel, false);
           return;
         }
         S.phoneIdx = 0;
@@ -2401,7 +3185,93 @@
           if (S.variant !== 'c') return;
           setLabStatus('Zatrzymano po 1 cyklu', false);
         }, 3450);
+        return;
       }
+
+      if (S.variant === 'c2') {
+        c2SlideZ = 2;
+        bindPhoneTilt('c2-phone', 'c2-sheen', true);
+        if (instant) {
+          setC2SlideInstant(1);
+          setLabStatus(`${instantLabel} (Stoper)`, false);
+          return;
+        }
+        setC2SlideInstant(0);
+        setLabStatus('Cykl 1× · 4,07 s', true);
+
+        /* Start (0 s) → Stoper (1,15 s) → Postęp (2,40 s) → stop na Stoperze (3,65 s → 4,07 s) */
+        scheduleTimer(() => {
+          if (S.variant !== 'c2') return;
+          transitionC2Slide(1);
+        }, 1150);
+
+        scheduleTimer(() => {
+          if (S.variant !== 'c2') return;
+          transitionC2Slide(2);
+        }, 2400);
+
+        scheduleTimer(() => {
+          if (S.variant !== 'c2') return;
+          transitionC2Slide(1);
+        }, 3650);
+
+        scheduleTimer(() => {
+          if (S.variant !== 'c2') return;
+          setLabStatus('Zatrzymano na Stoperze (4,07 s)', false);
+        }, 4070);
+      }
+    }
+
+    function setC2SlideInstant(idx) {
+      S.c2Idx = idx;
+      document.querySelectorAll('.c2-slide').forEach((img) => {
+        const isTarget = Number(img.dataset.c2Idx) === idx;
+        img.classList.remove('is-anim', 'is-current', 'is-under');
+        img.style.zIndex = isTarget ? '2' : '1';
+        if (isTarget) img.classList.add('is-current');
+      });
+      document.querySelectorAll('[data-action="c2-select"]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.idx) === idx));
+      });
+    }
+
+    function transitionC2Slide(nextIdx) {
+      if (isReducedMotion()) {
+        setC2SlideInstant(nextIdx);
+        return;
+      }
+      const prevIdx = S.c2Idx;
+      if (prevIdx === nextIdx) return;
+      S.c2Idx = nextIdx;
+
+      const slides = [...document.querySelectorAll('.c2-slide')];
+      const nextEl = slides.find((el) => Number(el.dataset.c2Idx) === nextIdx);
+      const prevEl = slides.find((el) => Number(el.dataset.c2Idx) === prevIdx);
+      if (!nextEl) return;
+
+      /* Ustaw nowy slajd na dole bez przejścia, potem płynny wjazd w górę (transform + opacity) */
+      c2SlideZ += 1;
+      nextEl.classList.remove('is-anim', 'is-current', 'is-under');
+      nextEl.style.zIndex = String(c2SlideZ);
+      void nextEl.offsetWidth;
+
+      if (prevEl) {
+        prevEl.classList.add('is-anim', 'is-under');
+        prevEl.classList.remove('is-current');
+      }
+      nextEl.classList.add('is-anim', 'is-current');
+
+      scheduleTimer(() => {
+        slides.forEach((el) => {
+          if (Number(el.dataset.c2Idx) !== S.c2Idx) {
+            el.classList.remove('is-anim', 'is-current', 'is-under');
+          }
+        });
+      }, 450);
+
+      document.querySelectorAll('[data-action="c2-select"]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.idx) === nextIdx));
+      });
     }
 
     function updateCinemaControls() {
@@ -2438,18 +3308,30 @@
       });
     }
 
-    function bindPhoneTilt() {
+    function bindPhoneTilt(phoneId = 'phone-3d', sheenId = 'phone-sheen', desktopOnly = false) {
       const scene = document.getElementById('welcome-scene');
-      const phone = document.getElementById('phone-3d');
-      const sheen = document.getElementById('phone-sheen');
+      const phone = document.getElementById(phoneId);
+      const sheen = document.getElementById(sheenId);
       if (!scene || !phone) return;
 
       let rafId = null;
       const defaultRotY = -8;
       const defaultRotX = 3;
 
+      function isTiltAllowed(e) {
+        if (isReducedMotion()) return false;
+        if (e && e.pointerType === 'touch') return false;
+        if (desktopOnly && scene.getBoundingClientRect().width < 960) return false;
+        return true;
+      }
+
       function onMove(e) {
-        if (isReducedMotion() || e.pointerType === 'touch') return;
+        if (!isTiltAllowed(e)) {
+          if (desktopOnly && scene.getBoundingClientRect().width < 960) {
+            phone.style.transform = '';
+          }
+          return;
+        }
         const rect = scene.getBoundingClientRect();
         const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
@@ -2467,6 +3349,10 @@
 
       function onLeave() {
         if (rafId) cancelAnimationFrame(rafId);
+        if (desktopOnly && scene.getBoundingClientRect().width < 960) {
+          phone.style.transform = '';
+          return;
+        }
         phone.style.transform = `rotateY(${defaultRotY}deg) rotateX(${defaultRotX}deg)`;
         if (sheen) sheen.style.transform = 'translate3d(0, 0, 0)';
       }
@@ -2486,10 +3372,14 @@
     function syncChrome() {
       root.dataset.var = S.variant;
       root.dataset.vp = S.vp;
+      root.dataset.visit = S.visit;
       root.dataset.reduced = S.reducedSim ? '1' : '0';
 
       document.querySelectorAll('[data-set-var]').forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.setVar === S.variant));
+      });
+      document.querySelectorAll('[data-set-visit]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.setVisit === S.visit));
       });
       document.querySelectorAll('[data-set-theme]').forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.setTheme === S.theme));
@@ -2517,9 +3407,11 @@
     }
 
     function replayCurrentVariant() {
+      S.visit = 'first';
       S.forceFinal = false;
       S.cinemaPaused = false;
       S.phoneIdx = 0;
+      S.c2Idx = 0;
       renderScene();
     }
 
@@ -2540,7 +3432,16 @@
         S.forceFinal = false;
         S.cinemaPaused = false;
         S.phoneIdx = 0;
+        S.c2Idx = 0;
         S.drawerMode = null;
+        renderScene();
+        return;
+      }
+
+      if (btn.dataset.setVisit) {
+        S.visit = btn.dataset.setVisit;
+        S.forceFinal = false;
+        S.cinemaPaused = false;
         renderScene();
         return;
       }
@@ -2554,6 +3455,10 @@
       if (btn.dataset.setVp) {
         S.vp = btn.dataset.setVp;
         syncChrome();
+        if (S.variant === 'c2') {
+          const c2Phone = document.getElementById('c2-phone');
+          if (c2Phone) c2Phone.style.transform = '';
+        }
         return;
       }
 
@@ -2605,10 +3510,16 @@
         }
       } else if (action === 'phone-select') {
         clearAllTimers();
-        bindPhoneTilt();
+        bindPhoneTilt('phone-3d', 'phone-sheen', false);
         S.phoneIdx = Number(btn.dataset.idx);
         updatePhoneSlideDom();
         setLabStatus(`Wybrano: ${PHONE_SCREENS[S.phoneIdx].label}`, false);
+      } else if (action === 'c2-select') {
+        clearAllTimers();
+        bindPhoneTilt('c2-phone', 'c2-sheen', true);
+        const nextIdx = Number(btn.dataset.idx);
+        transitionC2Slide(nextIdx);
+        setLabStatus(`Wybrano: ${PHONE_SCREENS[nextIdx].label}`, false);
       } else if (action === 'open-drawer') {
         S.drawerMode = btn.dataset.mode || 'login';
         const scene = document.getElementById('welcome-scene');
