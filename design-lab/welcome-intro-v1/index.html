@@ -1,0 +1,2648 @@
+<!doctype html>
+<html lang="pl" data-theme="dark" data-var="a" data-vp="390">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ekran powitalny — 3 warianty animacji (A/B/C) · Design Lab · Combat Training</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — 1:1 z design-lab/manual-v2/index.html oraz
+          docs/design-system.md („Karmazyn z żarem”, ADR 0019)
+       ========================================================================= */
+    :root {
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-display: 'Archivo', system-ui, -apple-system, sans-serif;
+      --app-radius-none: 0px;
+      --app-radius-xs: 2px;
+      --app-radius-sm: 4px;
+      --app-touch-min: 44px;
+
+      --motion-fast: 100ms;
+      --motion-med: 250ms;
+      --motion-slow: 300ms;
+      --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+      /* Lab chrome (stały ciemny pasek nad makietą) */
+      --lab-bg: #060608;
+      --lab-bar: #0e0e12;
+      --lab-panel: #15151b;
+      --lab-pill-bg: #1a1a22;
+      --lab-border: #25252e;
+      --lab-ink: #f4f4f1;
+      --lab-muted: #a3a3ab;
+      --lab-accent: #c1122f;
+      --lab-ember: #f0753a;
+
+      --preview-w: 390px;
+      --preview-h: 844px;
+    }
+
+    :root[data-vp="390"] {
+      --preview-w: 390px;
+      --preview-h: 844px;
+    }
+    :root[data-vp="1440"] {
+      --preview-w: 1440px;
+      --preview-h: 900px;
+    }
+
+    :root,
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --app-bg: #0b0b0d;
+      --app-surface: #171719;
+      --app-elevated: #1d1d20;
+      --app-border: #2a2a2e;
+      --app-border-faint: color-mix(in srgb, var(--app-ink) 9%, transparent);
+      --app-ink: #f4f4f1;
+      --app-muted: #b0b0b4;
+      --app-faint: #8e8e94;
+      --app-crimson: #c1122f;
+      --app-crimson-hi: #d91535;
+      --app-crimson-ink: #ef5d6e;
+      --app-on-accent: #f4f4f1;
+      --app-focus-ring: #ef5d6e;
+      --app-ember: #f0753a;
+      --app-ember-ink: #f0753a;
+      --app-success: #3fb56b;
+      --app-success-ink: #8fd8a8;
+      --app-missed: #4a4a4f;
+
+      --app-grad-primary: linear-gradient(120deg, #b8102a 0%, #d4152f 55%, #c8341a 100%);
+      --app-grad-accent: linear-gradient(90deg, #c1122f 0%, #f0753a 100%);
+      --app-grad-bar-current: linear-gradient(180deg, #f0753a 0%, #d4152f 18%, #9e0d24 100%);
+
+      --scene-bg-base: #0b0b0d;
+      --scene-stripe-line: rgba(255, 255, 255, 0.032);
+      --k4-wash:
+        radial-gradient(115% 75% at 88% 12%, color-mix(in srgb, var(--app-ember) 28%, transparent) 0%, color-mix(in srgb, var(--app-crimson) 34%, transparent) 38%, transparent 72%),
+        linear-gradient(170deg, color-mix(in srgb, var(--app-crimson) 18%, #0b0b0d) 0%, #0b0b0d 60%, #0b0b0d 100%);
+      --scrim-drawer: rgba(5, 5, 7, 0.72);
+
+      /* Wariant A — karta i pierścień */
+      --ring-track: #26262b;
+      --ring-tick: rgba(244, 244, 241, 0.16);
+      --ring-tick-major: rgba(244, 244, 241, 0.34);
+      --bar-past: #484852;
+      --bar-track: #1f1f24;
+      --card-bg: #141417;
+
+      /* Wariant B — Kino (ciemny) */
+      --cinema-base: #08080a;
+      --cinema-ember-glow: radial-gradient(circle at 50% 50%, rgba(240, 117, 58, 0.56) 0%, rgba(212, 21, 47, 0.42) 34%, rgba(11, 11, 13, 0) 70%);
+      --cinema-crimson-glow: radial-gradient(circle at 50% 50%, rgba(193, 18, 47, 0.46) 0%, rgba(158, 13, 36, 0.24) 40%, rgba(11, 11, 13, 0) 72%);
+      --cinema-beam-grad: linear-gradient(90deg, transparent 0%, rgba(240, 117, 58, 0.24) 44%, rgba(217, 21, 53, 0.20) 56%, transparent 100%);
+      --cinema-grid-line: rgba(244, 244, 241, 0.05);
+      --cinema-grain-opacity: 0.16;
+      --cinema-scrim-mobile: linear-gradient(180deg, rgba(11, 11, 13, 0.56) 0%, rgba(11, 11, 13, 0.24) 32%, rgba(11, 11, 13, 0.82) 56%, rgba(11, 11, 13, 0.96) 100%);
+      --cinema-scrim-desktop:
+        linear-gradient(90deg, rgba(11, 11, 13, 0.94) 0%, rgba(11, 11, 13, 0.86) 43%, rgba(11, 11, 13, 0.30) 76%, rgba(11, 11, 13, 0.46) 100%),
+        linear-gradient(180deg, rgba(11, 11, 13, 0.52) 0%, rgba(11, 11, 13, 0.04) 38%, rgba(11, 11, 13, 0.58) 100%);
+      --cinema-sub-ink: #c6c6ca;
+
+      /* Wariant C — Telefon 3D */
+      --phone-shell: #18181c;
+      --phone-shell-edge: #383842;
+      --phone-bezel: #09090b;
+      --phone-shadow: 0 28px 54px rgba(0, 0, 0, 0.72), 0 6px 18px rgba(0, 0, 0, 0.48);
+      --phone-halo: radial-gradient(circle at 50% 48%, rgba(240, 117, 58, 0.24) 0%, rgba(193, 18, 47, 0.22) 38%, transparent 72%);
+      --phone-sheen: linear-gradient(125deg, transparent 34%, rgba(255, 255, 255, 0.11) 50%, transparent 66%);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --app-bg: #f1f1ef;
+      --app-surface: #ffffff;
+      --app-elevated: #e8e8e5;
+      --app-border: #c9c9c5;
+      --app-border-faint: color-mix(in srgb, var(--app-ink) 10%, transparent);
+      --app-ink: #111113;
+      --app-muted: #4a4a4f;
+      --app-faint: #5c5c62;
+      --app-crimson: #b5122b;
+      --app-crimson-hi: #c1122f;
+      --app-crimson-ink: #a01027;
+      --app-on-accent: #f4f4f1;
+      --app-focus-ring: #b5122b;
+      --app-ember: #f0753a;
+      --app-ember-ink: #9a370e;
+      --app-success: #2f8f53;
+      --app-success-ink: #1e5b35;
+      --app-missed: #4a4a4f;
+
+      --app-grad-primary: linear-gradient(120deg, #b8102a 0%, #d4152f 55%, #c8341a 100%);
+      --app-grad-accent: linear-gradient(90deg, #c1122f 0%, #f0753a 100%);
+      --app-grad-bar-current: linear-gradient(180deg, #f0753a 0%, #d4152f 18%, #9e0d24 100%);
+
+      --scene-bg-base: #eceae6;
+      --scene-stripe-line: rgba(17, 17, 19, 0.036);
+      --k4-wash:
+        radial-gradient(115% 75% at 88% 10%, color-mix(in srgb, var(--app-ember) 24%, transparent) 0%, color-mix(in srgb, var(--app-crimson) 15%, transparent) 38%, transparent 72%),
+        linear-gradient(170deg, color-mix(in srgb, var(--app-crimson) 8%, #f6f5f2) 0%, #eceae6 62%, #e8e6e1 100%);
+      --scrim-drawer: rgba(17, 17, 19, 0.52);
+
+      --ring-track: #d7d7d2;
+      --ring-tick: rgba(17, 17, 19, 0.16);
+      --ring-tick-major: rgba(17, 17, 19, 0.36);
+      --bar-past: #c5c5c0;
+      --bar-track: #e9e9e5;
+      --card-bg: #ffffff;
+
+      /* Wariant B — Kino (jasny) */
+      --cinema-base: #e7e4de;
+      --cinema-ember-glow: radial-gradient(circle at 50% 50%, rgba(240, 117, 58, 0.34) 0%, rgba(181, 18, 43, 0.18) 40%, rgba(241, 241, 239, 0) 72%);
+      --cinema-crimson-glow: radial-gradient(circle at 50% 50%, rgba(181, 18, 43, 0.22) 0%, rgba(240, 117, 58, 0.12) 42%, rgba(241, 241, 239, 0) 74%);
+      --cinema-beam-grad: linear-gradient(90deg, transparent 0%, rgba(181, 18, 43, 0.12) 45%, rgba(240, 117, 58, 0.14) 56%, transparent 100%);
+      --cinema-grid-line: rgba(17, 17, 19, 0.055);
+      --cinema-grain-opacity: 0.09;
+      --cinema-scrim-mobile: linear-gradient(180deg, rgba(241, 241, 239, 0.68) 0%, rgba(241, 241, 239, 0.34) 32%, rgba(241, 241, 239, 0.88) 58%, rgba(241, 241, 239, 0.96) 100%);
+      --cinema-scrim-desktop:
+        linear-gradient(90deg, rgba(241, 241, 239, 0.95) 0%, rgba(241, 241, 239, 0.88) 44%, rgba(241, 241, 239, 0.36) 78%, rgba(241, 241, 239, 0.52) 100%),
+        linear-gradient(180deg, rgba(241, 241, 239, 0.58) 0%, rgba(241, 241, 239, 0.08) 38%, rgba(241, 241, 239, 0.62) 100%);
+      --cinema-sub-ink: #38383d;
+
+      /* Wariant C — Telefon 3D */
+      --phone-shell: #222227;
+      --phone-shell-edge: #5a5a64;
+      --phone-bezel: #111114;
+      --phone-shadow: 0 24px 48px rgba(17, 17, 19, 0.28), 0 6px 14px rgba(17, 17, 19, 0.14);
+      --phone-halo: radial-gradient(circle at 50% 48%, rgba(240, 117, 58, 0.22) 0%, rgba(181, 18, 43, 0.14) 38%, transparent 72%);
+      --phone-sheen: linear-gradient(125deg, transparent 34%, rgba(255, 255, 255, 0.18) 50%, transparent 66%);
+    }
+
+    /* Natychmiastowa zmiana motywu bez przejściowego spadku kontrastu */
+    :root[data-theme-changing] *,
+    :root[data-theme-changing] *::before,
+    :root[data-theme-changing] *::after {
+      transition: none !important;
+    }
+
+    /* =========================================================================
+       2. RESET & BASE ACCESSIBILITY
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [hidden] { display: none !important; }
+
+    html {
+      min-width: 320px;
+      background: var(--lab-bg);
+      color: var(--app-ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--lab-bg);
+      color: var(--app-ink);
+      font: 400 14px/1.5 var(--font-sans);
+    }
+
+    h1, h2, h3, h4 { font-family: var(--font-display); }
+    button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+    button:disabled { cursor: not-allowed; }
+
+    :focus-visible {
+      outline: 2px solid var(--app-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 200;
+      transform: translateY(-200%);
+      padding: 10px 14px;
+      background: var(--app-surface);
+      color: var(--app-ink);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: 'tnum' 1;
+    }
+
+    /* =========================================================================
+       3. LAB CONTROL PANEL (Przełącznik A/B/C, widok 390/1440, motyw, replay)
+       ========================================================================= */
+    :root[data-chrome="0"] .lab-chrome { display: none; }
+    :root[data-chrome="0"] .lab-stage { padding: 0; }
+    :root[data-chrome="0"] .viewport-frame {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .lab-chrome {
+      background: var(--lab-bar);
+      color: var(--lab-ink);
+      border-bottom: 1px solid var(--lab-border);
+      z-index: 90;
+    }
+    @media (min-width: 960px) {
+      .lab-chrome {
+        position: sticky;
+        top: 0;
+      }
+    }
+
+    .lab-chrome-inner {
+      max-width: 1472px;
+      margin-inline: auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lab-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+    }
+
+    .lab-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .lab-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font: 800 12.5px/1.2 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lab-ink);
+    }
+    .lab-brand::before {
+      content: "";
+      width: 3px;
+      height: 16px;
+      background: var(--app-grad-accent);
+      flex-shrink: 0;
+    }
+
+    .lab-tag {
+      padding: 2px 6px;
+      background: color-mix(in srgb, #c1122f 24%, transparent);
+      border: 1px solid color-mix(in srgb, #ef5d6e 45%, transparent);
+      color: #ff8593;
+      font: 800 10px/1.2 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: 0;
+    }
+
+    .lab-group-label {
+      font: 700 10.5px/1.2 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lab-muted);
+    }
+
+    .lab-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 2px;
+      background: var(--lab-pill-bg);
+      border: 1px solid var(--lab-border);
+      border-radius: var(--app-radius-sm);
+    }
+
+    .lab-pill {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: var(--app-radius-xs);
+      color: var(--lab-muted);
+      font: 600 12px/1.2 var(--font-sans);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .lab-pill b {
+      font: 800 11.5px/1 var(--font-display);
+      color: var(--lab-ember);
+    }
+    .lab-pill:hover {
+      color: var(--lab-ink);
+      background: color-mix(in srgb, var(--lab-ink) 6%, transparent);
+    }
+    .lab-pill[aria-pressed="true"] {
+      background: var(--lab-accent);
+      color: #f4f4f1;
+    }
+    .lab-pill[aria-pressed="true"] b {
+      color: #f4f4f1;
+    }
+
+    .lab-note-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding-top: 6px;
+      border-top: 1px solid color-mix(in srgb, var(--lab-ink) 8%, transparent);
+      font-size: 12px;
+      color: var(--lab-muted);
+    }
+    .lab-note-bar strong {
+      color: var(--lab-ink);
+      font-family: var(--font-display);
+    }
+
+    .lab-sub-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lab-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border: 1px solid var(--lab-border);
+      border-radius: 0;
+      background: var(--lab-panel);
+      color: var(--lab-muted);
+      font: 700 10.5px/1.2 var(--font-display);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .lab-status-chip.is-live {
+      border-color: color-mix(in srgb, #f0753a 55%, var(--lab-border));
+      color: #f7a67d;
+    }
+
+    .lab-mini-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      border: 1px solid var(--lab-border);
+      border-radius: var(--app-radius-xs);
+      background: var(--lab-panel);
+      color: var(--lab-ink);
+      font: 600 11.5px/1.2 var(--font-sans);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .lab-mini-btn:hover { border-color: #ef5d6e; }
+    .lab-mini-btn[aria-pressed="true"] {
+      border-color: var(--lab-ember);
+      background: color-mix(in srgb, var(--lab-ember) 20%, var(--lab-panel));
+    }
+
+    /* =========================================================================
+       4. STAGE & SIMULATED VIEWPORT FRAME (390×844 / 1440×900)
+       ========================================================================= */
+    .lab-stage {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 16px 40px;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .viewport-frame {
+      width: var(--preview-w);
+      height: var(--preview-h);
+      min-width: min(320px, 100%);
+      max-width: 100%;
+      background: var(--app-bg);
+      color: var(--app-ink);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      container-type: inline-size;
+      container-name: welcomevp;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 520px) {
+      .lab-stage { padding: 0; }
+      .viewport-frame {
+        width: 100%;
+        height: auto;
+        min-height: 844px;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .vp-group { display: none; }
+    }
+
+    .app-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      background: var(--scene-bg-base);
+      color: var(--app-ink);
+    }
+
+    /* =========================================================================
+       5. WSPÓLNA SCENA POWITALNA (BAZA K4)
+       ========================================================================= */
+    .welcome-scene {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: var(--k4-wash);
+    }
+
+    /* Górny pasek gradientu 3 px jak w K4 */
+    .welcome-scene::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--app-grad-accent);
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .scene-stripes {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        115deg,
+        var(--scene-stripe-line) 0 1px,
+        transparent 1px 11px
+      );
+    }
+
+    .welcome-top {
+      position: relative;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px 0;
+      flex-shrink: 0;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-bar {
+      width: 3px;
+      height: 20px;
+      background: var(--app-grad-accent);
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font: 800 13px/1.1 var(--font-display);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--app-ink);
+    }
+
+    .top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .theme-btn {
+      width: var(--app-touch-min);
+      height: var(--app-touch-min);
+      min-width: var(--app-touch-min);
+      min-height: var(--app-touch-min);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      background: var(--app-surface);
+      color: var(--app-ink);
+      transition: border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+    }
+    .theme-btn:hover {
+      border-color: var(--app-crimson-ink);
+      color: var(--app-crimson-ink);
+    }
+    .theme-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Siatka treści: na telefonie kolumna (wizual na górze, tekst + CTA na dole),
+       na komputerze (1440×900) 2 kolumny (tekst + CTA po lewej, wizual po prawej) */
+    .welcome-grid {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 20px 26px;
+      gap: 14px;
+    }
+
+    .welcome-visual {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .welcome-content {
+      position: relative;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex-shrink: 0;
+    }
+
+    .welcome-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 342px;
+    }
+
+    /* Linia dyscyplin wzorowana na 390-scena-dark.png (kreska + tekst crimson-ink) */
+    .welcome-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font: 800 10.5px/1.3 var(--font-display);
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--app-crimson-ink);
+    }
+    .welcome-eyebrow::before {
+      content: "";
+      width: 16px;
+      height: 2px;
+      background: var(--app-grad-accent);
+      flex-shrink: 0;
+    }
+
+    .welcome-title {
+      font: 900 42px/0.97 var(--font-display);
+      letter-spacing: -0.032em;
+      color: var(--app-ink);
+    }
+
+    .welcome-desc {
+      font: 500 14px/1.48 var(--font-sans);
+      color: var(--app-muted);
+      max-width: 34ch;
+    }
+
+    .welcome-cta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* GŁÓWNY PRZYCISK — jedyny element ze ściętym prawym górnym rogiem 12 px */
+    .btn-primary {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 0;
+      background: var(--app-grad-primary);
+      color: var(--app-on-accent);
+      font: 800 13.5px/1.25 var(--font-display);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+      transition: transform var(--motion-fast) var(--ease-standard), opacity var(--motion-fast) var(--ease-standard);
+    }
+    .btn-primary:hover {
+      opacity: 0.94;
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+    .btn-primary:focus-visible {
+      outline: 2px solid var(--app-on-accent);
+      outline-offset: -4px;
+    }
+
+    /* Przycisk drugorzędny — kanciasty 4 px, bez ściętego rogu */
+    .btn-secondary {
+      width: 100%;
+      min-height: 50px;
+      padding: 10px 16px;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      background: var(--app-surface);
+      color: var(--app-ink);
+      font: 700 13px/1.25 var(--font-display);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      transition: border-color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+    }
+    .btn-secondary:hover {
+      border-color: var(--app-muted);
+      background: var(--app-elevated);
+    }
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    /* Układ desktop 1440×900 (działa płynnie od 960 px wzwyż) */
+    @container welcomevp (min-width: 960px) {
+      .welcome-top {
+        padding: 32px 64px 0;
+      }
+      .brand-name {
+        font-size: 14px;
+      }
+      .welcome-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+        align-items: center;
+        gap: 56px;
+        padding: 24px 64px 56px;
+      }
+      .welcome-content {
+        order: 1;
+        gap: 32px;
+        max-width: 560px;
+      }
+      .welcome-visual {
+        order: 2;
+        height: 100%;
+      }
+      .welcome-copy {
+        max-width: 540px;
+        gap: 18px;
+      }
+      .welcome-eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.13em;
+      }
+      .welcome-eyebrow::before {
+        width: 24px;
+      }
+      .welcome-title {
+        font-size: 64px;
+        line-height: 0.95;
+      }
+      .welcome-desc {
+        font-size: 16.5px;
+        line-height: 1.55;
+        max-width: 44ch;
+      }
+      .welcome-cta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        max-width: 460px;
+      }
+      .btn-primary,
+      .btn-secondary {
+        min-height: 54px;
+      }
+    }
+
+    /* =========================================================================
+       6. WARIANT A — „ŻYWY STOPER” (SVG 0:05→0:00 → błysk + iskry → 3 bloki + słupki)
+          Całkowity czas ruchu: 4,85 s (strictly ≤ 5 s WCAG 2.2.2)
+          Animowane WYŁĄCZNIE transform i opacity!
+       ========================================================================= */
+    .stage-a {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* --- Akt 1: Pierścień stopera (0.00 s → 3.25 s) --- */
+    .a-timer-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .a-ring-box {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .a-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .a-ring-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .a-round-badge {
+      padding: 2px 7px;
+      border-radius: 0;
+      background: color-mix(in srgb, var(--app-crimson) 22%, var(--app-surface));
+      border: 1px solid color-mix(in srgb, var(--app-crimson-ink) 50%, var(--app-border));
+      color: var(--app-crimson-ink);
+      font: 800 10px/1.2 var(--font-display);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .a-digits {
+      font: 900 54px/1 var(--font-display);
+      letter-spacing: -0.03em;
+      color: var(--app-ink);
+    }
+
+    .a-phase-label {
+      font: 700 10.5px/1.2 var(--font-display);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+    }
+
+    /* Połówki pierścienia obracane wyłącznie przez transform: rotate() */
+    .a-arc-right,
+    .a-arc-left,
+    .a-arc-dot {
+      transform-origin: 120px 120px;
+    }
+
+    /* --- Akt 2: Karmazynowy błysk i iskry w kolorze żaru przy 0:00 (2.50 s) --- */
+    .a-flash-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .a-flash-disc {
+      position: absolute;
+      width: 244px;
+      height: 244px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(240, 117, 58, 0.72) 0%, rgba(217, 21, 53, 0.62) 38%, rgba(193, 18, 47, 0) 72%);
+      opacity: 0;
+      transform: scale(0.5);
+    }
+
+    .a-flash-ring {
+      position: absolute;
+      width: 214px;
+      height: 214px;
+      border-radius: 50%;
+      border: 3px solid var(--app-ember);
+      opacity: 0;
+      transform: scale(0.85);
+    }
+
+    .a-sparks {
+      position: absolute;
+      width: 270px;
+      height: 270px;
+      pointer-events: none;
+    }
+
+    .a-spark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      margin: -5px 0 0 -5px;
+      background: var(--app-ember);
+      opacity: 0;
+      transform: translate3d(0, 0, 0) rotate(45deg) scale(0.3);
+    }
+    .a-spark.is-crimson {
+      background: var(--app-crimson-hi);
+      width: 7px;
+      height: 7px;
+      margin: -3.5px 0 0 -3.5px;
+    }
+
+    /* --- Akt 3: 3 bloki planu + rosnące słupki postępu (klatka końcowa) --- */
+    .a-final-layer {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 350px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      transform: translate3d(0, 8px, 0) scale(0.98);
+    }
+
+    .a-card {
+      background: var(--card-bg);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-xs);
+      padding: 11px 12px;
+      position: relative;
+    }
+    .a-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: var(--app-grad-accent);
+    }
+
+    .a-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .a-card-title {
+      font: 800 10.5px/1.2 var(--font-display);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+    }
+    .a-card-meta {
+      font: 700 11px/1.2 var(--font-display);
+      color: var(--app-ink);
+    }
+    .a-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 0;
+      background: var(--app-grad-primary);
+      color: var(--app-on-accent);
+      font: 800 10px/1.2 var(--font-display);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .a-blocks {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .a-block {
+      display: grid;
+      grid-template-columns: 22px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-left: 3px solid var(--app-crimson);
+      border-radius: var(--app-radius-xs);
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+    }
+    .a-block.is-warmup { border-left-color: var(--app-muted); }
+    .a-block.is-sparring { border-left-color: var(--app-ember); }
+
+    .a-block-num {
+      font: 800 10.5px/1 var(--font-display);
+      color: var(--app-crimson-ink);
+    }
+    .a-block.is-warmup .a-block-num { color: var(--app-muted); }
+    .a-block.is-sparring .a-block-num { color: var(--app-ember-ink); }
+
+    .a-block-name {
+      font: 800 13px/1.2 var(--font-display);
+      color: var(--app-ink);
+    }
+    .a-block-spec {
+      font: 600 11.5px/1.2 var(--font-sans);
+      color: var(--app-muted);
+      white-space: nowrap;
+    }
+
+    /* Słupki postępu w Wariancie A — wzrost WYŁĄCZNIE przez transform: scaleY() */
+    .a-chart-card {
+      background: var(--card-bg);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-xs);
+      padding: 10px 12px;
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+    }
+
+    .a-bars-wrap {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      align-items: end;
+      height: 62px;
+      padding-top: 8px;
+    }
+    .a-target-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 22px;
+      height: 2px;
+      background: var(--app-ember);
+      opacity: 0.75;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .a-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+    }
+    .a-bar-track {
+      position: relative;
+      width: 100%;
+      max-width: 24px;
+      flex: 1;
+      background: var(--bar-track);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .a-bar-fill {
+      width: 100%;
+      height: var(--bar-h, 75%);
+      background: var(--bar-past);
+      transform-origin: bottom center;
+      transform: scaleY(0);
+      opacity: 0;
+    }
+    .a-bar-col.is-current .a-bar-fill {
+      background: var(--app-grad-bar-current);
+    }
+    .a-bar-lbl {
+      font: 700 9.5px/1 var(--font-display);
+      letter-spacing: 0.04em;
+      color: var(--app-muted);
+      text-transform: uppercase;
+    }
+    .a-bar-col.is-current .a-bar-lbl {
+      color: var(--app-ink);
+    }
+
+    /* Keyframes Wariantu A — WYŁĄCZNIE transform i opacity, łączny czas 4,85 s */
+    @keyframes aArcRightSweep {
+      0% { transform: rotate(0deg); opacity: 1; }
+      99.9% { transform: rotate(180deg); opacity: 1; }
+      100% { transform: rotate(180deg); opacity: 0; }
+    }
+    @keyframes aArcLeftSweep {
+      0% { transform: rotate(0deg); opacity: 1; }
+      99.9% { transform: rotate(180deg); opacity: 1; }
+      100% { transform: rotate(180deg); opacity: 0; }
+    }
+    @keyframes aDotOrbit {
+      0% { transform: rotate(0deg); opacity: 1; }
+      96% { transform: rotate(356deg); opacity: 1; }
+      100% { transform: rotate(360deg); opacity: 0; }
+    }
+    @keyframes aTimerExit {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.9); }
+    }
+    @keyframes aDigitTick {
+      0% { transform: scale(1.09); }
+      100% { transform: scale(1); }
+    }
+    @keyframes aFlashDisc {
+      0% { opacity: 0; transform: scale(0.5); }
+      28% { opacity: 0.9; transform: scale(1.12); }
+      100% { opacity: 0; transform: scale(1.55); }
+    }
+    @keyframes aFlashRing {
+      0% { opacity: 0; transform: scale(0.84); }
+      25% { opacity: 0.95; transform: scale(1.06); }
+      100% { opacity: 0; transform: scale(1.48); }
+    }
+    @keyframes aSparkBurst {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(45deg) scale(0.4); }
+      24% { opacity: 1; transform: translate3d(var(--sx-mid), var(--sy-mid), 0) rotate(45deg) scale(1.15); }
+      100% { opacity: 0; transform: translate3d(var(--sx-end), var(--sy-end), 0) rotate(45deg) scale(0.25); }
+    }
+    @keyframes aFinalEnter {
+      0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.97); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes aBlockIn {
+      0% { opacity: 0; transform: translate3d(0, 12px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes aBarGrow {
+      0% { opacity: 0.2; transform: scaleY(0); }
+      100% { opacity: 1; transform: scaleY(1); }
+    }
+
+    /* Aktywne odtwarzanie sekwencji A (łącznie 4850 ms, potem stoi) */
+    .stage-a.is-playing .a-arc-right {
+      animation: aArcRightSweep 1250ms linear 0ms forwards;
+    }
+    .stage-a.is-playing .a-arc-left {
+      animation: aArcLeftSweep 1250ms linear 1250ms forwards;
+    }
+    .stage-a.is-playing .a-arc-dot {
+      animation: aDotOrbit 2500ms linear 0ms forwards;
+    }
+    .stage-a.is-playing .a-timer-layer {
+      animation: aTimerExit 360ms var(--ease-out) 2920ms forwards;
+    }
+    .stage-a.is-playing .a-flash-disc {
+      animation: aFlashDisc 650ms var(--ease-out) 2500ms forwards;
+    }
+    .stage-a.is-playing .a-flash-ring {
+      animation: aFlashRing 620ms var(--ease-out) 2500ms forwards;
+    }
+    .stage-a.is-playing .a-spark {
+      animation: aSparkBurst 680ms var(--ease-out) var(--sd, 2500ms) forwards;
+    }
+    .stage-a.is-playing .a-final-layer {
+      animation: aFinalEnter 420ms var(--ease-out) 3160ms forwards;
+    }
+    .stage-a.is-playing .a-block:nth-child(1) {
+      animation: aBlockIn 360ms var(--ease-out) 3240ms forwards;
+    }
+    .stage-a.is-playing .a-block:nth-child(2) {
+      animation: aBlockIn 360ms var(--ease-out) 3400ms forwards;
+    }
+    .stage-a.is-playing .a-block:nth-child(3) {
+      animation: aBlockIn 360ms var(--ease-out) 3560ms forwards;
+    }
+    .stage-a.is-playing .a-chart-card {
+      animation: aBlockIn 380ms var(--ease-out) 3740ms forwards;
+    }
+    .stage-a.is-playing .a-bar-fill {
+      animation: aBarGrow 540ms var(--ease-out) var(--bar-delay, 3920ms) forwards;
+    }
+
+    .a-digits.is-ticking {
+      animation: aDigitTick 220ms var(--ease-out);
+    }
+
+    /* Statyczna ostatnia klatka (reduced motion lub ?frame=final) */
+    .stage-a.is-static .a-timer-layer,
+    .stage-a.is-static .a-flash-layer {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .stage-a.is-static .a-final-layer,
+    .stage-a.is-static .a-block,
+    .stage-a.is-static .a-chart-card {
+      opacity: 1;
+      transform: none;
+    }
+    .stage-a.is-static .a-bar-fill {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+
+    @container welcomevp (min-width: 960px) {
+      .a-ring-box {
+        width: 356px;
+        height: 356px;
+      }
+      .a-digits {
+        font-size: 82px;
+      }
+      .a-round-badge {
+        font-size: 11.5px;
+        padding: 3px 9px;
+      }
+      .a-phase-label {
+        font-size: 12px;
+      }
+      .a-flash-disc {
+        width: 360px;
+        height: 360px;
+      }
+      .a-flash-ring {
+        width: 330px;
+        height: 330px;
+      }
+      .a-final-layer {
+        max-width: 500px;
+        gap: 16px;
+      }
+      .a-card {
+        padding: 18px 20px;
+      }
+      .a-card-title {
+        font-size: 11.5px;
+      }
+      .a-block {
+        padding: 12px 14px;
+        grid-template-columns: 28px 1fr auto;
+      }
+      .a-block-name {
+        font-size: 15.5px;
+      }
+      .a-block-spec {
+        font-size: 13px;
+      }
+      .a-chart-card {
+        padding: 16px 20px;
+      }
+      .a-bars-wrap {
+        height: 118px;
+        gap: 18px;
+      }
+      .a-target-line {
+        top: 34px;
+      }
+      .a-bar-track {
+        max-width: 36px;
+      }
+      .a-bar-lbl {
+        font-size: 11px;
+      }
+    }
+
+    /* =========================================================================
+       7. WARIANT B — „KINO” (<video muted playsinline loop poster> + placeholder
+          gradient z ziarnem i ruchem światła + przyciemnienie + przycisk pauzy)
+          Animowane WYŁĄCZNIE transform i opacity! Auto-pauza po 5,0 s (WCAG 2.2.2)
+       ========================================================================= */
+    .welcome-scene.is-var-b {
+      background: var(--cinema-base);
+    }
+
+    .cinema-media {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .cinema-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.92;
+    }
+
+    .cinema-placeholder {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--cinema-base);
+      transition: opacity 400ms var(--ease-out);
+    }
+    .cinema-media.has-video .cinema-placeholder {
+      opacity: 0;
+    }
+
+    .cinema-light {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform, opacity;
+    }
+    .cinema-light-ember {
+      width: 135%;
+      height: 115%;
+      top: -42%;
+      right: -38%;
+      background: var(--cinema-ember-glow);
+      transform: translate3d(-4%, 4%, 0) scale(1.04);
+      opacity: 0.95;
+    }
+    .cinema-light-crimson {
+      width: 125%;
+      height: 110%;
+      bottom: -44%;
+      left: -34%;
+      background: var(--cinema-crimson-glow);
+      transform: translate3d(4%, -3%, 0) scale(1.02);
+      opacity: 0.88;
+    }
+    .cinema-beam {
+      position: absolute;
+      top: -35%;
+      left: 18%;
+      width: 52%;
+      height: 175%;
+      background: var(--cinema-beam-grad);
+      transform: translate3d(10%, 0, 0) rotate(-18deg);
+      opacity: 0.78;
+    }
+
+    .cinema-grid {
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(115deg, var(--cinema-grid-line) 0 1px, transparent 1px 14px),
+        linear-gradient(90deg, transparent 65%, var(--cinema-grid-line) 65.1%, transparent 65.3%);
+    }
+
+    /* Ziarno filmowe jako SVG tile — ruch WYŁĄCZNIE przez transform */
+    .cinema-grain {
+      position: absolute;
+      inset: -12%;
+      opacity: var(--cinema-grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 140px 140px;
+      transform: translate3d(0, 0, 0);
+    }
+
+    @keyframes cinemaEmberDrift {
+      0% { transform: translate3d(-12%, -4%, 0) scale(0.96); opacity: 0.75; }
+      50% { transform: translate3d(3%, 7%, 0) scale(1.08); opacity: 1; }
+      100% { transform: translate3d(-4%, 4%, 0) scale(1.04); opacity: 0.95; }
+    }
+    @keyframes cinemaCrimsonDrift {
+      0% { transform: translate3d(-6%, 5%, 0) scale(0.96); opacity: 0.7; }
+      50% { transform: translate3d(8%, -6%, 0) scale(1.06); opacity: 0.95; }
+      100% { transform: translate3d(4%, -3%, 0) scale(1.02); opacity: 0.88; }
+    }
+    @keyframes cinemaBeamSweep {
+      0% { transform: translate3d(-22%, 0, 0) rotate(-18deg); opacity: 0.45; }
+      55% { transform: translate3d(16%, 0, 0) rotate(-18deg); opacity: 0.9; }
+      100% { transform: translate3d(10%, 0, 0) rotate(-18deg); opacity: 0.78; }
+    }
+    @keyframes cinemaGrainShift {
+      0% { transform: translate3d(0, 0, 0); }
+      25% { transform: translate3d(-1.5%, 1%, 0); }
+      50% { transform: translate3d(1.2%, -1.4%, 0); }
+      75% { transform: translate3d(-0.8%, -0.8%, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    /* Ruch tła w Wariancie B: 5000 ms (auto-stop przy 5 s, lub powtarzalny po ręcznym Play) */
+    .cinema-media.is-playing .cinema-light-ember {
+      animation: cinemaEmberDrift 5000ms ease-in-out var(--cinema-iter, 1) forwards;
+    }
+    .cinema-media.is-playing .cinema-light-crimson {
+      animation: cinemaCrimsonDrift 5000ms ease-in-out var(--cinema-iter, 1) forwards;
+    }
+    .cinema-media.is-playing .cinema-beam {
+      animation: cinemaBeamSweep 5000ms ease-in-out var(--cinema-iter, 1) forwards;
+    }
+    .cinema-media.is-playing .cinema-grain {
+      animation: cinemaGrainShift 1200ms steps(4, end) var(--cinema-grain-iter, 4) forwards;
+    }
+
+    .cinema-media.is-paused .cinema-light-ember,
+    .cinema-media.is-paused .cinema-light-crimson,
+    .cinema-media.is-paused .cinema-beam,
+    .cinema-media.is-paused .cinema-grain {
+      animation-play-state: paused;
+    }
+
+    .cinema-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: var(--cinema-scrim-mobile);
+    }
+
+    .welcome-scene.is-var-b .welcome-desc {
+      color: var(--cinema-sub-ink);
+    }
+
+    /* Przycisk pauzy/odtwarzania wideo w Wariancie B — wyraźny, cel ≥ 44×44 px */
+    .cinema-pause-btn {
+      min-height: var(--app-touch-min);
+      min-width: var(--app-touch-min);
+      padding: 0 12px;
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-sm);
+      background: var(--app-surface);
+      color: var(--app-ink);
+      font: 700 11.5px/1 var(--font-display);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+    }
+    .cinema-pause-btn:hover {
+      border-color: var(--app-crimson-ink);
+      color: var(--app-crimson-ink);
+    }
+    .cinema-pause-btn:active {
+      transform: scale(0.97);
+    }
+    .cinema-pause-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--app-ember);
+      flex-shrink: 0;
+    }
+    .cinema-pause-btn[aria-pressed="true"] .cinema-pause-dot {
+      background: var(--app-muted);
+    }
+
+    .cinema-visual-frame {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    @container welcomevp (min-width: 960px) {
+      .cinema-scrim {
+        background: var(--cinema-scrim-desktop);
+      }
+      .welcome-scene.is-var-b .welcome-grid {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      }
+      .cinema-visual-frame {
+        align-items: flex-end;
+        justify-content: flex-end;
+        padding-bottom: 4px;
+      }
+    }
+
+    /* =========================================================================
+       8. WARIANT C — „TELEFON 3D” (prawdziwe ekrany demo 390×844, przenikanie
+          co 1,5 s przez 1 cykl + lekki przechył za kursorem)
+          Animowane WYŁĄCZNIE transform i opacity!
+       ========================================================================= */
+    .stage-c {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .phone-halo {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: var(--phone-halo);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .phone-perspective {
+      position: relative;
+      z-index: 2;
+      perspective: 1100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .phone-3d {
+      position: relative;
+      width: 158px;
+      aspect-ratio: 390 / 844;
+      padding: 6px;
+      border-radius: 22px;
+      background: var(--phone-shell);
+      border: 1.5px solid var(--phone-shell-edge);
+      box-shadow: var(--phone-shadow);
+      transform-style: preserve-3d;
+      transform: rotateY(-8deg) rotateX(3deg);
+      transition: transform 240ms var(--ease-out);
+      will-change: transform;
+    }
+
+    /* Krawędź sprzętowa (głośnik) */
+    .phone-notch {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      width: 44px;
+      height: 5px;
+      transform: translateX(-50%);
+      border-radius: 3px;
+      background: var(--phone-bezel);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--app-bg);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .phone-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      opacity: 0;
+      transform: scale(1.018);
+      transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+      pointer-events: none;
+      user-select: none;
+    }
+    .phone-slide.is-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Subtelny refleks światła reagujący na przechył (wyłącznie transform/opacity) */
+    .phone-sheen {
+      position: absolute;
+      inset: -20%;
+      background: var(--phone-sheen);
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0.7;
+      transform: translate3d(0, 0, 0);
+      transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
+    }
+
+    /* Przełącznik 3 ekranów pod telefonem (status nie tylko kolorem, cele ≥ 44 px wysokości) */
+    .phone-dots {
+      position: relative;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: var(--app-radius-xs);
+    }
+
+    .phone-dot-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 0;
+      font: 700 10.5px/1.2 var(--font-display);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
+    }
+    .phone-dot-btn:hover {
+      color: var(--app-ink);
+    }
+    .phone-dot-btn[aria-pressed="true"] {
+      background: var(--app-crimson);
+      color: var(--app-on-accent);
+    }
+    .phone-dot-num {
+      opacity: 0.78;
+    }
+
+    @container welcomevp (min-width: 960px) {
+      .stage-c {
+        gap: 18px;
+      }
+      .phone-halo {
+        width: 540px;
+        height: 540px;
+      }
+      .phone-3d {
+        width: 304px;
+        padding: 10px;
+        border-radius: 34px;
+      }
+      .phone-notch {
+        top: 15px;
+        width: 68px;
+        height: 6px;
+      }
+      .phone-screen {
+        border-radius: 25px;
+      }
+      .phone-dot-btn {
+        min-height: 44px;
+        padding: 6px 14px;
+        font-size: 11.5px;
+      }
+    }
+
+    /* Na telefonie 390×844 zapewniamy dotykowy obszar 44 px dla przełącznika ekranów */
+    @container welcomevp (max-width: 500px) {
+      .phone-dot-btn {
+        min-height: 44px;
+        padding: 4px 10px;
+      }
+      .welcome-scene.is-var-c .welcome-grid {
+        gap: 10px;
+        padding: 6px 20px 22px;
+      }
+      .welcome-scene.is-var-c .welcome-title {
+        font-size: 38px;
+      }
+      .welcome-scene.is-var-c .welcome-content {
+        gap: 16px;
+      }
+      .welcome-scene.is-var-c .phone-3d {
+        width: 146px;
+      }
+    }
+
+    /* =========================================================================
+       9. LEKKI PANEL K4 (OTWIERANY DOPIERO PO KLIKNIĘCIU „ZALOGUJ SIĘ” / „UTWÓRZ KONTO”)
+       ========================================================================= */
+    .k4-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: var(--scrim-drawer);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 240ms var(--ease-out);
+    }
+    .k4-drawer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 32;
+      background: var(--app-surface);
+      border-top: 2px solid var(--app-crimson);
+      border-radius: var(--app-radius-sm) var(--app-radius-sm) 0 0;
+      padding: 14px 20px 24px;
+      transform: translate3d(0, 104%, 0);
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 280ms var(--ease-out), visibility 280ms;
+    }
+    .welcome-scene.is-drawer-open .k4-scrim {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .welcome-scene.is-drawer-open .k4-drawer {
+      transform: translate3d(0, 0, 0);
+      visibility: visible;
+      pointer-events: auto;
+    }
+    @container welcomevp (min-width: 960px) {
+      .k4-drawer {
+        left: auto;
+        top: 0;
+        bottom: 0;
+        width: 440px;
+        border-top: 0;
+        border-left: 2px solid var(--app-crimson);
+        border-radius: 0;
+        padding: 28px 36px;
+        transform: translate3d(104%, 0, 0);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .welcome-scene.is-drawer-open .k4-drawer {
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--app-border-faint);
+    }
+    .drawer-eyebrow {
+      font: 800 11.5px/1.2 var(--font-display);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--app-crimson-ink);
+    }
+    .drawer-close {
+      width: var(--app-touch-min);
+      height: var(--app-touch-min);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--app-radius-xs);
+      color: var(--app-muted);
+    }
+    .drawer-close:hover {
+      color: var(--app-ink);
+      background: var(--app-elevated);
+    }
+    .drawer-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .drawer-title {
+      font: 800 22px/1.15 var(--font-display);
+      color: var(--app-ink);
+    }
+    .drawer-copy {
+      font: 400 13.5px/1.5 var(--font-sans);
+      color: var(--app-muted);
+    }
+
+    /* =========================================================================
+       10. PREFERS-REDUCED-MOTION (STATYCZNA OSTATNIA KLATKA)
+       ========================================================================= */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+      .stage-a .a-timer-layer,
+      .stage-a .a-flash-layer {
+        opacity: 0 !important;
+        visibility: hidden !important;
+      }
+      .stage-a .a-final-layer,
+      .stage-a .a-block,
+      .stage-a .a-chart-card {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .stage-a .a-bar-fill {
+        opacity: 1 !important;
+        transform: scaleY(1) !important;
+      }
+      .phone-3d {
+        transform: rotateY(-6deg) rotateX(2deg) !important;
+      }
+    }
+
+    /* Symulacja prefers-reduced-motion w pasku labu */
+    :root[data-reduced="1"] *,
+    :root[data-reduced="1"] *::before,
+    :root[data-reduced="1"] *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    :root[data-reduced="1"] .stage-a .a-timer-layer,
+    :root[data-reduced="1"] .stage-a .a-flash-layer {
+      opacity: 0 !important;
+      visibility: hidden !important;
+    }
+    :root[data-reduced="1"] .stage-a .a-final-layer,
+    :root[data-reduced="1"] .stage-a .a-block,
+    :root[data-reduced="1"] .stage-a .a-chart-card {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    :root[data-reduced="1"] .stage-a .a-bar-fill {
+      opacity: 1 !important;
+      transform: scaleY(1) !important;
+    }
+    :root[data-reduced="1"] .phone-3d {
+      transform: rotateY(-6deg) rotateX(2deg) !important;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#app-main">Przejdź do makiety</a>
+
+  <!-- GÓRNY PANEL LABORATORYJNY (Przełącznik A/B/C, 390/1440, motyw, powtórz) -->
+  <header class="lab-chrome" id="lab-chrome">
+    <div class="lab-chrome-inner">
+      <div class="lab-top-row">
+        <div class="lab-group">
+          <span class="lab-brand">Combat Training · Design Lab</span>
+          <span class="lab-tag">welcome-intro-v1</span>
+        </div>
+
+        <div class="lab-group" role="group" aria-label="Wariant animacji">
+          <span class="lab-group-label">Wariant</span>
+          <div class="lab-pills">
+            <button type="button" class="lab-pill" data-set-var="a" aria-pressed="true"><b>A</b> Żywy stoper</button>
+            <button type="button" class="lab-pill" data-set-var="b" aria-pressed="false"><b>B</b> Kino</button>
+            <button type="button" class="lab-pill" data-set-var="c" aria-pressed="false"><b>C</b> Telefon 3D</button>
+          </div>
+        </div>
+
+        <div class="lab-group" role="group" aria-label="Motyw kolorystyczny">
+          <span class="lab-group-label">Motyw</span>
+          <div class="lab-pills">
+            <button type="button" class="lab-pill" data-set-theme="dark" aria-pressed="true">Ciemny</button>
+            <button type="button" class="lab-pill" data-set-theme="light" aria-pressed="false">Jasny</button>
+          </div>
+        </div>
+
+        <div class="lab-group vp-group" role="group" aria-label="Rozmiar ekranu">
+          <span class="lab-group-label">Widok</span>
+          <div class="lab-pills">
+            <button type="button" class="lab-pill" data-set-vp="390" aria-pressed="true">390×844</button>
+            <button type="button" class="lab-pill" data-set-vp="1440" aria-pressed="false">1440×900</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-note-bar">
+        <p id="lab-var-desc"></p>
+        <div class="lab-sub-actions">
+          <span class="lab-status-chip" id="lab-anim-status">Gotowe</span>
+          <button type="button" class="lab-mini-btn" id="lab-replay-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Powtórz animację</span>
+          </button>
+          <button type="button" class="lab-mini-btn" id="lab-reduced-btn" aria-pressed="false">
+            <span>Reduced motion</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SCENA PODGLĄDU -->
+  <div class="lab-stage">
+    <div class="viewport-frame" id="viewport-frame">
+      <main class="app-main" id="app-main"></main>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* =========================================================================
+       TEKSTY INTERFEJSU (100% zgodne z ekranem powitalnym K4 i promptem)
+       ========================================================================= */
+    const COPY = {
+      brand: 'COMBAT TRAINING',
+      disciplines: 'Boks · Kickboxing · Muay Thai · MMA',
+      headline: 'Trening pod kontrolą.',
+      description: 'Układaj plany treningów i plan tygodnia, prowadź rundy stoperem oraz oceniaj elementy do poprawy.',
+      login: 'Zaloguj się',
+      register: 'Utwórz konto',
+    };
+
+    const VAR_META = {
+      a: '<strong>A · Żywy stoper:</strong> pierścień SVG odlicza 0:05→0:00 (transform + opacity), przy 0:00 karmazynowy błysk i iskry żaru, potem 3 bloki planu i słupki postępu. Zatrzymuje się po 4,85 s.',
+      b: '<strong>B · Kino:</strong> tło z przygotowanym &lt;video muted playsinline loop poster&gt; (obecnie placeholder: animowany gradient z ziarnem i światłem), przyciemnienie AA i przycisk pauzy. Auto-pauza po 5 s.',
+      c: '<strong>C · Telefon 3D:</strong> prawdziwe ekrany 390×844 z trybu demo (Start, Stoper w rundzie, Postęp) przenikają co 1,5 s przez 1 cykl (3,45 s), telefon lekko przechyla się za kursorem.',
+    };
+
+    const SVG = {
+      sun: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
+      moon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/></svg>`,
+      pause: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16"/><rect x="14" y="4" width="5" height="16"/></svg>`,
+      play: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>`,
+      check: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>`,
+      close: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+    };
+
+    const PHONE_SCREENS = [
+      { id: 'start', num: '01', label: 'Start', alt: 'Ekran Start w aplikacji Combat Training — aktywny plan treningu i tydzień', dark: './screen-start-dark.png', light: './screen-start-light.png' },
+      { id: 'timer', num: '02', label: 'Stoper', alt: 'Aktywny stoper rund w trakcie rundy sparingu', dark: './screen-timer-dark.png', light: './screen-timer-light.png' },
+      { id: 'progress', num: '03', label: 'Postęp', alt: 'Ekran Postęp — słupki tygodni i oceny elementów do poprawy', dark: './screen-progress-dark.png', light: './screen-progress-light.png' },
+    ];
+
+    /* =========================================================================
+       STAN APLIKACJI I ZARZĄDZANIE TIMERAMI
+       ========================================================================= */
+    const params = new URLSearchParams(window.location.search);
+    const root = document.documentElement;
+    const appMain = document.getElementById('app-main');
+    const reducedMediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const S = {
+      variant: ['a', 'b', 'c'].includes(params.get('v')) ? params.get('v') : 'a',
+      theme: params.get('theme') === 'light' ? 'light' : 'dark',
+      vp: ['390', '1440'].includes(params.get('vp')) ? params.get('vp') : '390',
+      reducedSim: params.get('reduced') === '1',
+      forceFinal: params.get('frame') === 'final',
+      cinemaPaused: false,
+      phoneIdx: 0,
+      drawerMode: null,
+    };
+
+    if (params.get('chrome') === '0') {
+      root.dataset.chrome = '0';
+    }
+
+    let activeTimers = [];
+    let tiltCleanup = null;
+
+    function isReducedMotion() {
+      return S.reducedSim || reducedMediaQuery.matches;
+    }
+
+    function clearAllTimers() {
+      for (const id of activeTimers) clearTimeout(id);
+      activeTimers = [];
+      if (tiltCleanup) {
+        tiltCleanup();
+        tiltCleanup = null;
+      }
+    }
+
+    function scheduleTimer(fn, ms) {
+      const id = setTimeout(fn, ms);
+      activeTimers.push(id);
+      return id;
+    }
+
+    function setLabStatus(text, isLive = false) {
+      const el = document.getElementById('lab-anim-status');
+      if (!el) return;
+      el.textContent = text;
+      el.classList.toggle('is-live', isLive);
+    }
+
+    /* =========================================================================
+       GENERATOR TARCZY SVG DLA WARIANTU A (60 KRESEK + 2 PÓŁOKRĘGI CLIPPATH)
+       ========================================================================= */
+    let svgUid = 0;
+
+    function buildStopwatchSvg() {
+      svgUid += 1;
+      const gId = `ring-grad-${svgUid}`;
+      const crId = `clip-r-${svgUid}`;
+      const clId = `clip-l-${svgUid}`;
+
+      const ticks = [];
+      for (let i = 0; i < 60; i++) {
+        const deg = i * 6;
+        const isMajor = i % 5 === 0;
+        const y1 = isMajor ? 8 : 11;
+        const y2 = 17;
+        const stroke = isMajor ? 'var(--ring-tick-major)' : 'var(--ring-tick)';
+        const sw = isMajor ? 2 : 1.2;
+        ticks.push(`<line x1="120" y1="${y1}" x2="120" y2="${y2}" stroke="${stroke}" stroke-width="${sw}" transform="rotate(${deg} 120 120)"/>`);
+      }
+
+      return `
+        <svg class="a-ring-svg" viewBox="0 0 240 240" fill="none" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="${gId}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="var(--app-ember)"/>
+              <stop offset="52%" stop-color="var(--app-crimson-hi)"/>
+              <stop offset="100%" stop-color="var(--app-crimson)"/>
+            </linearGradient>
+            <clipPath id="${crId}">
+              <rect x="120" y="0" width="120" height="240"/>
+            </clipPath>
+            <clipPath id="${clId}">
+              <rect x="0" y="0" width="120" height="240"/>
+            </clipPath>
+          </defs>
+
+          <!-- Zewnętrzna podziałka chronografu -->
+          <g>${ticks.join('')}</g>
+
+          <!-- Statyczny tor pierścienia -->
+          <circle cx="120" cy="120" r="92" stroke="var(--ring-track)" stroke-width="10"/>
+
+          <!-- Prawa połówka aktywnego łuku (obraca się 0°→180° wyłącznie przez transform) -->
+          <g clip-path="url(#${crId})">
+            <path class="a-arc-right" d="M 120 28 A 92 92 0 0 1 120 212" stroke="url(#${gId})" stroke-width="10" stroke-linecap="butt"/>
+          </g>
+
+          <!-- Lewa połówka aktywnego łuku (obraca się 0°→180° wyłącznie przez transform) -->
+          <g clip-path="url(#${clId})">
+            <path class="a-arc-left" d="M 120 212 A 92 92 0 0 1 120 28" stroke="url(#${gId})" stroke-width="10" stroke-linecap="butt"/>
+          </g>
+
+          <!-- Wewnętrzny subtelny obrys -->
+          <circle cx="120" cy="120" r="78" stroke="var(--app-border-faint)" stroke-width="1"/>
+
+          <!-- Wiodący romb żaru na krawędzi odliczania -->
+          <g class="a-arc-dot">
+            <rect x="115" y="23" width="10" height="10" fill="var(--app-ember)" transform="rotate(45 120 28)"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function renderVariantAVisual() {
+      const staticMode = isReducedMotion() || S.forceFinal;
+      const sparks = [
+        { mid: '-58px,-68px', end: '-92px,-106px', d: '2500ms', cls: '' },
+        { mid: '66px,-56px', end: '104px,-88px', d: '2520ms', cls: '' },
+        { mid: '84px,24px', end: '126px,38px', d: '2510ms', cls: 'is-crimson' },
+        { mid: '46px,78px', end: '74px,118px', d: '2540ms', cls: '' },
+        { mid: '-52px,74px', end: '-84px,112px', d: '2520ms', cls: 'is-crimson' },
+        { mid: '-86px,12px', end: '-128px,20px', d: '2500ms', cls: '' },
+        { mid: '8px,-86px', end: '14px,-126px', d: '2530ms', cls: 'is-crimson' },
+        { mid: '-14px,88px', end: '-20px,126px', d: '2550ms', cls: '' },
+      ].map((s) => {
+        const [mx, my] = s.mid.split(',');
+        const [ex, ey] = s.end.split(',');
+        return `<span class="a-spark ${s.cls}" style="--sx-mid:${mx};--sy-mid:${my};--sx-end:${ex};--sy-end:${ey};--sd:${s.d};"></span>`;
+      }).join('');
+
+      return `
+        <div class="stage-a ${staticMode ? 'is-static' : 'is-playing'}" id="stage-a" aria-hidden="true">
+          <div class="a-timer-layer">
+            <div class="a-ring-box">
+              ${buildStopwatchSvg()}
+              <div class="a-ring-center">
+                <span class="a-round-badge tnum">Runda 3 / 3</span>
+                <span class="a-digits tnum" id="a-digits">0:05</span>
+                <span class="a-phase-label" id="a-phase-label">Praca · Tarcze</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="a-flash-layer">
+            <div class="a-flash-disc"></div>
+            <div class="a-flash-ring"></div>
+            <div class="a-sparks">${sparks}</div>
+          </div>
+
+          <div class="a-final-layer">
+            <div class="a-card">
+              <div class="a-card-head">
+                <span class="a-card-title">Plan treningu · 3 bloki</span>
+                <span class="a-card-meta tnum">38 min</span>
+              </div>
+              <div class="a-blocks">
+                <div class="a-block is-warmup">
+                  <span class="a-block-num tnum">01</span>
+                  <span class="a-block-name">Rozgrzewka</span>
+                  <span class="a-block-spec tnum">8 min · ciągłe</span>
+                </div>
+                <div class="a-block">
+                  <span class="a-block-num tnum">02</span>
+                  <span class="a-block-name">Tarcze</span>
+                  <span class="a-block-spec tnum">5 × 3:00 / 1:00</span>
+                </div>
+                <div class="a-block is-sparring">
+                  <span class="a-block-num tnum">03</span>
+                  <span class="a-block-name">Sparing</span>
+                  <span class="a-block-spec tnum">3 × 3:00 / 1:00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="a-chart-card">
+              <div class="a-card-head">
+                <span class="a-card-title">Postęp · Ostatnie 5 tyg.</span>
+                <span class="a-status-badge">${SVG.check}<span class="tnum">4 / 4 cel</span></span>
+              </div>
+              <div class="a-bars-wrap">
+                <div class="a-bar-col">
+                  <div class="a-bar-track"><div class="a-bar-fill" style="--bar-h:62%;--bar-delay:3900ms;"></div></div>
+                  <span class="a-bar-lbl">T1</span>
+                </div>
+                <div class="a-bar-col">
+                  <div class="a-bar-track"><div class="a-bar-fill" style="--bar-h:78%;--bar-delay:4000ms;"></div></div>
+                  <span class="a-bar-lbl">T2</span>
+                </div>
+                <div class="a-bar-col">
+                  <div class="a-bar-track"><div class="a-bar-fill" style="--bar-h:52%;--bar-delay:4100ms;"></div></div>
+                  <span class="a-bar-lbl">T3</span>
+                </div>
+                <div class="a-bar-col">
+                  <div class="a-bar-track"><div class="a-bar-fill" style="--bar-h:84%;--bar-delay:4200ms;"></div></div>
+                  <span class="a-bar-lbl">T4</span>
+                </div>
+                <div class="a-bar-col is-current">
+                  <div class="a-bar-track"><div class="a-bar-fill" style="--bar-h:96%;--bar-delay:4290ms;"></div></div>
+                  <span class="a-bar-lbl">Ten</span>
+                </div>
+                <div class="a-target-line"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVariantBBackground() {
+      const posterSrc = S.theme === 'light' ? './cinema-poster-light.svg' : './cinema-poster.svg';
+      const paused = S.cinemaPaused || isReducedMotion() || S.forceFinal;
+      return `
+        <div class="cinema-media ${paused ? 'is-paused' : 'is-playing'}" id="cinema-media" aria-hidden="true">
+          <!--
+            Gotowy slot pod klip AI (pętla MP4 / WebM).
+            Po dodaniu <source> placeholder z animowanym gradientem i ziarnem automatycznie znika.
+          -->
+          <video
+            id="cinema-video"
+            class="cinema-video"
+            muted
+            playsinline
+            loop
+            preload="metadata"
+            poster="${posterSrc}"
+          >
+            <!-- <source src="./welcome-loop.webm" type="video/webm"> -->
+            <!-- <source src="./welcome-loop.mp4" type="video/mp4"> -->
+          </video>
+
+          <div class="cinema-placeholder" id="cinema-placeholder">
+            <div class="cinema-light cinema-light-ember"></div>
+            <div class="cinema-light cinema-light-crimson"></div>
+            <div class="cinema-beam"></div>
+            <div class="cinema-grid"></div>
+            <div class="cinema-grain"></div>
+          </div>
+
+          <div class="cinema-scrim"></div>
+        </div>
+      `;
+    }
+
+    function renderVariantBVisualSlot() {
+      return `<div class="cinema-visual-frame" aria-hidden="true"></div>`;
+    }
+
+    function renderVariantCVisual() {
+      const themeKey = S.theme === 'light' ? 'light' : 'dark';
+      const slides = PHONE_SCREENS.map((scr, idx) => `
+        <img
+          class="phone-slide ${idx === S.phoneIdx ? 'is-active' : ''}"
+          src="${scr[themeKey]}"
+          alt="${scr.alt}"
+          width="390"
+          height="844"
+          data-slide-idx="${idx}"
+        >
+      `).join('');
+
+      const dots = PHONE_SCREENS.map((scr, idx) => `
+        <button
+          type="button"
+          class="phone-dot-btn"
+          data-action="phone-select"
+          data-idx="${idx}"
+          aria-pressed="${idx === S.phoneIdx}"
+        >
+          <span class="phone-dot-num tnum">${scr.num}</span>
+          <span>${scr.label}</span>
+        </button>
+      `).join('');
+
+      return `
+        <div class="stage-c" id="stage-c">
+          <div class="phone-halo" aria-hidden="true"></div>
+          <div class="phone-perspective">
+            <div class="phone-3d" id="phone-3d">
+              <div class="phone-notch" aria-hidden="true"></div>
+              <div class="phone-screen" role="region" aria-label="Podgląd ekranów aplikacji">
+                ${slides}
+                <div class="phone-sheen" id="phone-sheen" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-dots" role="group" aria-label="Ekrany aplikacji na podglądzie">
+            ${dots}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderThemeBtn() {
+      const isDark = S.theme === 'dark';
+      return `
+        <button
+          type="button"
+          class="theme-btn"
+          data-action="toggle-theme"
+          aria-label="${isDark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'}"
+        >${isDark ? SVG.sun : SVG.moon}</button>
+      `;
+    }
+
+    function renderCinemaPauseBtn() {
+      const paused = S.cinemaPaused || isReducedMotion() || S.forceFinal;
+      return `
+        <button
+          type="button"
+          class="cinema-pause-btn"
+          id="cinema-pause-btn"
+          data-action="toggle-cinema"
+          aria-pressed="${paused}"
+          aria-label="${paused ? 'Wznów animację tła' : 'Wstrzymaj animację tła'}"
+        >
+          <span class="cinema-pause-dot" aria-hidden="true"></span>
+          ${paused ? SVG.play : SVG.pause}
+          <span>${paused ? 'Odtwórz' : 'Pauza'}</span>
+        </button>
+      `;
+    }
+
+    function renderDrawer() {
+      const isReg = S.drawerMode === 'register';
+      return `
+        <div class="k4-scrim" data-action="close-drawer" aria-hidden="true"></div>
+        <aside class="k4-drawer" aria-label="Podgląd przejścia do logowania">
+          <div class="drawer-head">
+            <span class="drawer-eyebrow">${COPY.brand}</span>
+            <button type="button" class="drawer-close" data-action="close-drawer" aria-label="Zamknij panel">
+              ${SVG.close}
+            </button>
+          </div>
+          <div class="drawer-body">
+            <h2 class="drawer-title">${isReg ? COPY.register : COPY.login}</h2>
+            <p class="drawer-copy">
+              ${isReg
+                ? 'W docelowej aplikacji ten przycisk otwiera panel rejestracji (Google lub e-mail i hasło z potwierdzeniem adresu) zgodnie ze wzorcem K4.'
+                : 'W docelowej aplikacji ten przycisk otwiera panel logowania K4 (Google lub e-mail i hasło).'}
+            </p>
+            <button type="button" class="btn-secondary" data-action="close-drawer">Wróć do sceny powitalnej</button>
+          </div>
+        </aside>
+      `;
+    }
+
+    /* =========================================================================
+       GŁÓWNY RENDER I CHOREOGRAFIA ANIMACJI (≤ 5 s, WCAG 2.2.2)
+       ========================================================================= */
+    function renderScene() {
+      clearAllTimers();
+
+      const varClass = `is-var-${S.variant}`;
+      const drawerClass = S.drawerMode ? 'is-drawer-open' : '';
+
+      let bgExtra = `<div class="scene-stripes" aria-hidden="true"></div>`;
+      let visualMarkup = '';
+      if (S.variant === 'a') {
+        visualMarkup = renderVariantAVisual();
+      } else if (S.variant === 'b') {
+        bgExtra = renderVariantBBackground();
+        visualMarkup = renderVariantBVisualSlot();
+      } else {
+        visualMarkup = renderVariantCVisual();
+      }
+
+      appMain.innerHTML = `
+        <section class="welcome-scene ${varClass} ${drawerClass}" id="welcome-scene" aria-label="Ekran powitalny Combat Training">
+          ${bgExtra}
+
+          <header class="welcome-top">
+            <div class="brand-lockup">
+              <span class="brand-bar" aria-hidden="true"></span>
+              <span class="brand-name">${COPY.brand}</span>
+            </div>
+            <div class="top-actions">
+              ${S.variant === 'b' ? renderCinemaPauseBtn() : ''}
+              ${renderThemeBtn()}
+            </div>
+          </header>
+
+          <div class="welcome-grid">
+            <div class="welcome-visual">
+              ${visualMarkup}
+            </div>
+
+            <div class="welcome-content">
+              <div class="welcome-copy">
+                <p class="welcome-eyebrow">${COPY.disciplines}</p>
+                <h1 class="welcome-title">${COPY.headline}</h1>
+                <p class="welcome-desc">${COPY.description}</p>
+              </div>
+
+              <div class="welcome-cta">
+                <button type="button" class="btn-primary" data-action="open-drawer" data-mode="login">${COPY.login}</button>
+                <button type="button" class="btn-secondary" data-action="open-drawer" data-mode="register">${COPY.register}</button>
+              </div>
+            </div>
+          </div>
+
+          ${renderDrawer()}
+        </section>
+      `;
+
+      syncChrome();
+      startVariantBehavior();
+    }
+
+    function startVariantBehavior() {
+      const reduced = isReducedMotion() || S.forceFinal;
+
+      if (S.variant === 'a') {
+        if (reduced) {
+          setLabStatus('Statyczna ostatnia klatka', false);
+          return;
+        }
+        setLabStatus('Odtwarzanie · 4,85 s', true);
+        const digitsEl = document.getElementById('a-digits');
+        const phaseEl = document.getElementById('a-phase-label');
+        const steps = [
+          { ms: 500, txt: '0:04' },
+          { ms: 1000, txt: '0:03' },
+          { ms: 1500, txt: '0:02' },
+          { ms: 2000, txt: '0:01' },
+          { ms: 2500, txt: '0:00', phase: 'Koniec rundy' },
+        ];
+        for (const step of steps) {
+          scheduleTimer(() => {
+            if (!digitsEl) return;
+            digitsEl.textContent = step.txt;
+            digitsEl.classList.remove('is-ticking');
+            void digitsEl.offsetWidth;
+            digitsEl.classList.add('is-ticking');
+            if (step.phase && phaseEl) phaseEl.textContent = step.phase;
+          }, step.ms);
+        }
+        scheduleTimer(() => {
+          setLabStatus('Zatrzymano (ostatnia klatka)', false);
+        }, 4880);
+        return;
+      }
+
+      if (S.variant === 'b') {
+        const media = document.getElementById('cinema-media');
+        const video = document.getElementById('cinema-video');
+        if (video) {
+          video.addEventListener('loadeddata', () => {
+            if (media) media.classList.add('has-video');
+          }, { once: true });
+        }
+
+        if (reduced || S.cinemaPaused) {
+          if (video) video.pause();
+          setLabStatus(reduced ? 'Statyczna ostatnia klatka' : 'Wstrzymano (pauza)', false);
+          return;
+        }
+
+        setLabStatus('Odtwarzanie tła · 5,0 s', true);
+        if (video && video.querySelector('source')) {
+          video.play().catch(() => {});
+        }
+        /* WCAG 2.2.2: ruch automatyczny zatrzymuje się po 5,0 s */
+        scheduleTimer(() => {
+          if (S.variant !== 'b' || S.cinemaPaused) return;
+          S.cinemaPaused = true;
+          updateCinemaControls();
+          setLabStatus('Auto-pauza po 5,0 s (WCAG)', false);
+        }, 5000);
+        return;
+      }
+
+      if (S.variant === 'c') {
+        bindPhoneTilt();
+        if (reduced) {
+          S.phoneIdx = PHONE_SCREENS.length - 1;
+          updatePhoneSlideDom();
+          setLabStatus('Statyczna ostatnia klatka', false);
+          return;
+        }
+        S.phoneIdx = 0;
+        updatePhoneSlideDom();
+        setLabStatus('Cykl 1× · 3,45 s', true);
+
+        scheduleTimer(() => {
+          if (S.variant !== 'c') return;
+          S.phoneIdx = 1;
+          updatePhoneSlideDom();
+        }, 1500);
+
+        scheduleTimer(() => {
+          if (S.variant !== 'c') return;
+          S.phoneIdx = 2;
+          updatePhoneSlideDom();
+        }, 3000);
+
+        scheduleTimer(() => {
+          if (S.variant !== 'c') return;
+          setLabStatus('Zatrzymano po 1 cyklu', false);
+        }, 3450);
+      }
+    }
+
+    function updateCinemaControls() {
+      const media = document.getElementById('cinema-media');
+      const video = document.getElementById('cinema-video');
+      const btn = document.getElementById('cinema-pause-btn');
+      const tag = document.getElementById('cinema-reel-tag');
+      const paused = S.cinemaPaused || isReducedMotion();
+
+      if (media) {
+        media.classList.toggle('is-paused', paused);
+        media.classList.toggle('is-playing', !paused);
+      }
+      if (video) {
+        if (paused) video.pause();
+        else if (video.querySelector('source')) video.play().catch(() => {});
+      }
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(paused));
+        btn.setAttribute('aria-label', paused ? 'Wznów animację tła' : 'Wstrzymaj animację tła');
+        btn.innerHTML = `<span class="cinema-pause-dot" aria-hidden="true"></span>${paused ? SVG.play : SVG.pause}<span>${paused ? 'Odtwórz' : 'Pauza'}</span>`;
+      }
+      if (tag) {
+        tag.innerHTML = `<span>Scena wideo</span><strong>${paused ? 'Wstrzymano' : 'Ruch tła'}</strong>`;
+      }
+    }
+
+    function updatePhoneSlideDom() {
+      document.querySelectorAll('.phone-slide').forEach((img) => {
+        img.classList.toggle('is-active', Number(img.dataset.slideIdx) === S.phoneIdx);
+      });
+      document.querySelectorAll('[data-action="phone-select"]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.idx) === S.phoneIdx));
+      });
+    }
+
+    function bindPhoneTilt() {
+      const scene = document.getElementById('welcome-scene');
+      const phone = document.getElementById('phone-3d');
+      const sheen = document.getElementById('phone-sheen');
+      if (!scene || !phone) return;
+
+      let rafId = null;
+      const defaultRotY = -8;
+      const defaultRotX = 3;
+
+      function onMove(e) {
+        if (isReducedMotion() || e.pointerType === 'touch') return;
+        const rect = scene.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+        const rotY = Math.max(-13, Math.min(13, nx * 11));
+        const rotX = Math.max(-8, Math.min(8, -ny * 7));
+
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+          phone.style.transform = `rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`;
+          if (sheen) {
+            sheen.style.transform = `translate3d(${(nx * 14).toFixed(1)}%, ${(ny * 8).toFixed(1)}%, 0)`;
+          }
+        });
+      }
+
+      function onLeave() {
+        if (rafId) cancelAnimationFrame(rafId);
+        phone.style.transform = `rotateY(${defaultRotY}deg) rotateX(${defaultRotX}deg)`;
+        if (sheen) sheen.style.transform = 'translate3d(0, 0, 0)';
+      }
+
+      scene.addEventListener('pointermove', onMove, { passive: true });
+      scene.addEventListener('pointerleave', onLeave);
+      tiltCleanup = () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        scene.removeEventListener('pointermove', onMove);
+        scene.removeEventListener('pointerleave', onLeave);
+      };
+    }
+
+    /* =========================================================================
+       SYNCHRONIZACJA PASKA LAB I ZDARZENIA
+       ========================================================================= */
+    function syncChrome() {
+      root.dataset.var = S.variant;
+      root.dataset.vp = S.vp;
+      root.dataset.reduced = S.reducedSim ? '1' : '0';
+
+      document.querySelectorAll('[data-set-var]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.setVar === S.variant));
+      });
+      document.querySelectorAll('[data-set-theme]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.setTheme === S.theme));
+      });
+      document.querySelectorAll('[data-set-vp]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.setVp === S.vp));
+      });
+
+      const redBtn = document.getElementById('lab-reduced-btn');
+      if (redBtn) redBtn.setAttribute('aria-pressed', String(S.reducedSim));
+
+      const desc = document.getElementById('lab-var-desc');
+      if (desc) desc.innerHTML = VAR_META[S.variant];
+    }
+
+    function applyTheme(nextTheme) {
+      S.theme = nextTheme;
+      root.setAttribute('data-theme-changing', '');
+      root.dataset.theme = nextTheme;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.removeAttribute('data-theme-changing');
+        });
+      });
+    }
+
+    function replayCurrentVariant() {
+      S.forceFinal = false;
+      S.cinemaPaused = false;
+      S.phoneIdx = 0;
+      renderScene();
+    }
+
+    document.addEventListener('click', (e) => {
+      const scrim = e.target.closest('.k4-scrim');
+      if (scrim) {
+        S.drawerMode = null;
+        const scene = document.getElementById('welcome-scene');
+        if (scene) scene.classList.remove('is-drawer-open');
+        return;
+      }
+
+      const btn = e.target.closest('button');
+      if (!btn) return;
+
+      if (btn.dataset.setVar) {
+        S.variant = btn.dataset.setVar;
+        S.forceFinal = false;
+        S.cinemaPaused = false;
+        S.phoneIdx = 0;
+        S.drawerMode = null;
+        renderScene();
+        return;
+      }
+
+      if (btn.dataset.setTheme) {
+        applyTheme(btn.dataset.setTheme);
+        renderScene();
+        return;
+      }
+
+      if (btn.dataset.setVp) {
+        S.vp = btn.dataset.setVp;
+        syncChrome();
+        return;
+      }
+
+      if (btn.id === 'lab-replay-btn') {
+        replayCurrentVariant();
+        return;
+      }
+
+      if (btn.id === 'lab-reduced-btn') {
+        S.reducedSim = !S.reducedSim;
+        S.forceFinal = false;
+        renderScene();
+        return;
+      }
+
+      const action = btn.dataset.action;
+      if (!action) return;
+
+      if (action === 'toggle-theme') {
+        applyTheme(S.theme === 'dark' ? 'light' : 'dark');
+        renderScene();
+      } else if (action === 'toggle-cinema') {
+        if (isReducedMotion()) return;
+        const wasPaused = S.cinemaPaused;
+        S.cinemaPaused = !wasPaused;
+        if (!S.cinemaPaused) {
+          /* Po ręcznym kliknięciu Odtwórz restartujemy płynny 5-sekundowy cykl z możliwością pauzy */
+          clearAllTimers();
+          const media = document.getElementById('cinema-media');
+          if (media) {
+            media.classList.remove('is-playing', 'is-paused');
+            void media.offsetWidth;
+            media.style.setProperty('--cinema-iter', '1');
+            media.style.setProperty('--cinema-grain-iter', '4');
+            media.classList.add('is-playing');
+          }
+          updateCinemaControls();
+          setLabStatus('Odtwarzanie tła · 5,0 s', true);
+          scheduleTimer(() => {
+            if (S.variant !== 'b' || S.cinemaPaused) return;
+            S.cinemaPaused = true;
+            updateCinemaControls();
+            setLabStatus('Auto-pauza po 5,0 s (WCAG)', false);
+          }, 5000);
+        } else {
+          clearAllTimers();
+          updateCinemaControls();
+          setLabStatus('Wstrzymano (pauza)', false);
+        }
+      } else if (action === 'phone-select') {
+        clearAllTimers();
+        bindPhoneTilt();
+        S.phoneIdx = Number(btn.dataset.idx);
+        updatePhoneSlideDom();
+        setLabStatus(`Wybrano: ${PHONE_SCREENS[S.phoneIdx].label}`, false);
+      } else if (action === 'open-drawer') {
+        S.drawerMode = btn.dataset.mode || 'login';
+        const scene = document.getElementById('welcome-scene');
+        const title = scene ? scene.querySelector('.drawer-title') : null;
+        const copy = scene ? scene.querySelector('.drawer-copy') : null;
+        if (title) title.textContent = S.drawerMode === 'register' ? COPY.register : COPY.login;
+        if (copy) {
+          copy.textContent = S.drawerMode === 'register'
+            ? 'W docelowej aplikacji ten przycisk otwiera panel rejestracji (Google lub e-mail i hasło z potwierdzeniem adresu) zgodnie ze wzorcem K4.'
+            : 'W docelowej aplikacji ten przycisk otwiera panel logowania K4 (Google lub e-mail i hasło).';
+        }
+        if (scene) scene.classList.add('is-drawer-open');
+      } else if (action === 'close-drawer') {
+        S.drawerMode = null;
+        const scene = document.getElementById('welcome-scene');
+        if (scene) scene.classList.remove('is-drawer-open');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && S.drawerMode) {
+        S.drawerMode = null;
+        const scene = document.getElementById('welcome-scene');
+        if (scene) scene.classList.remove('is-drawer-open');
+      }
+    });
+
+    reducedMediaQuery.addEventListener('change', () => {
+      renderScene();
+    });
+
+    /* Start */
+    applyTheme(S.theme);
+    renderScene();
+  </script>
+</body>
+</html>

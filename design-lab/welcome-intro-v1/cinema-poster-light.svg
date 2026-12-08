@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="g-ember-l" cx="82%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#f0753a" stop-opacity="0.26"/>
+      <stop offset="40%" stop-color="#b5122b" stop-opacity="0.16"/>
+      <stop offset="78%" stop-color="#f1f1ef" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g-crimson-l" cx="18%" cy="82%" r="62%">
+      <stop offset="0%" stop-color="#b5122b" stop-opacity="0.12"/>
+      <stop offset="60%" stop-color="#f1f1ef" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="g-beam-l" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0753a" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#b5122b" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#f0753a" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="grain-l">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.045"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="1440" height="900" fill="#eceae6"/>
+  <rect width="1440" height="900" fill="url(#g-ember-l)"/>
+  <rect width="1440" height="900" fill="url(#g-crimson-l)"/>
+  <polygon points="880,0 1320,0 960,900 520,900" fill="url(#g-beam-l)"/>
+  <g stroke="#111113" stroke-opacity="0.055" stroke-width="1">
+    <line x1="0" y1="300" x2="1440" y2="300"/>
+    <line x1="0" y1="600" x2="1440" y2="600"/>
+    <line x1="960" y1="0" x2="960" y2="900"/>
+  </g>
+  <rect width="1440" height="900" filter="url(#grain-l)"/>
+</svg>
