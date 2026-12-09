@@ -4,7 +4,7 @@ import { WeekDayIndicator } from '@/components/domain/WeekDayIndicator'
 import { weekDayState } from '@/components/domain/weekDayPresentation'
 import type { selectHomeSchedule } from '@/domain/week-plan/homeSchedule'
 import type { calculateWeekPlanProgress } from '@/domain/week-plan/weekPlanProgress'
-import { activityDetail, activityTitle, weekdays } from '@/features/week-plan/scheduleLabels'
+import { activityDetail, activityTitle, trackerSaturdayShort, weekdays } from '@/features/week-plan/scheduleLabels'
 import { selectHomeWeekCards } from '../homeWeekCards'
 import { homeLabels as labels, homeWeekLabel } from '../homeLabels'
 import { homeInlineLink } from './HomeScheduleCards'
@@ -30,7 +30,7 @@ export function HomeWeekCard({ weekStart, schedule, progress, today }: {
       </div>
       <ol aria-label={labels.days} className="grid list-none grid-cols-7 gap-1 text-center">
         {schedule.days.map((day, index) => <li key={day.date}>
-          <WeekDayIndicator variant="home" name={weekdays[index].name} short={index === 5 ? 'So' : weekdays[index].short} today={day.today}
+          <WeekDayIndicator variant="home" name={weekdays[index].name} short={index === 5 ? trackerSaturdayShort : weekdays[index].short} today={day.today}
             state={weekDayState({ done: day.done, planned: day.planned, missed: day.omitted || day.planned && day.date < today })} />
         </li>)}
       </ol>

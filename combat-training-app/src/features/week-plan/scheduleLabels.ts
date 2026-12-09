@@ -17,6 +17,8 @@ export const weekdays = [
   { day: 2, short: 'Śr', name: 'Środa' }, { day: 3, short: 'Cz', name: 'Czwartek' },
   { day: 4, short: 'Pt', name: 'Piątek' }, { day: 5, short: 'Sb', name: 'Sobota' }, { day: 6, short: 'Nd', name: 'Niedziela' },
 ] as const
+/** Saturday abbreviation used by the week trackers on Home and Progress. */
+export const trackerSaturdayShort = 'So'
 
 export const scheduleLabels = {
   recurring: 'Stały tydzień', recurringEmpty: 'Ustaw stały tydzień — zajęcia, które powtarzają się co tydzień',
@@ -43,6 +45,8 @@ export const scheduleLabels = {
   week: 'Tydzień',
   move: 'Przenieś na…', moved: 'Przeniesiono trening w tym tygodniu.', undo: 'Cofnij', undoUnavailable: 'Plan zmienił się po przeniesieniu. Cofnięcie jest niedostępne.',
   omit: 'Nie byłem', restore: 'Przywróć', options: 'Opcje treningu',
+  optionsFor: (title: string) => `Opcje: ${title}`, addOn: (dayName: string) => `Dodaj trening: ${dayName}`,
+  clubEntry: 'Wpisz trening po zajęciach',
   statuses: { done: '✓ Zaliczone', partial: '◐ Częściowo', planned: 'Plan', missed: '– Opuszczone', omitted: '– Nie byłem', rest: 'Odpoczynek' },
   partial: '(częściowo)', extra: 'Poza planem', goal: 'Cel liczby treningów', goalSave: 'Zapisz cel',
   goalProgress: (count: number, goal: number) => `${count} z ${goal} ${workoutCountNoun(goal, 'genitive')}`,

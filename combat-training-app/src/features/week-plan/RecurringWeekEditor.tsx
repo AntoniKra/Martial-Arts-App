@@ -32,7 +32,7 @@ export function RecurringWeekEditor({ onClose }: { onClose: () => void }) {
     {error && <p role="alert" className="text-sm text-crimson-ink">{error}</p>}
     <WeekScheduleList items={current?.items ?? []} recurring weekStart={currentWeek} disabled={!actions.ready || busy} onAdd={(day) => setEditing({ day })} renderEntry={(item) => <div key={item.id}>
       <div className="flex min-h-touch items-center gap-2"><div className="min-w-0 flex-1"><p className="break-words text-[15px] font-bold">{activityTitle(item)}</p><p className="break-words text-[13px] text-muted">{activityDetail(item)}</p></div>
-        <button type="button" aria-label={`Opcje: ${activityTitle(item)}`} aria-expanded={options === item.id} disabled={busy} onClick={() => setOptions(options === item.id ? null : item.id)} className="flex size-11 shrink-0 items-center justify-center text-xl text-muted">⋯</button></div>
+        <button type="button" aria-label={labels.optionsFor(activityTitle(item))} aria-expanded={options === item.id} disabled={busy} onClick={() => setOptions(options === item.id ? null : item.id)} className="flex size-11 shrink-0 items-center justify-center text-xl text-muted">⋯</button></div>
       {options === item.id && <div className="flex flex-wrap gap-2 pb-2">
         {item.kind !== 'rest' && <button type="button" className={getButtonClassName({ variant: 'ghost' })} onClick={() => setEditing({ day: item.day, initial: item })}>{labels.edit}</button>}
         <button type="button" disabled={busy} className={getButtonClassName({ variant: 'ghost' })} onClick={() => { void save(current!.items.filter((entry) => entry.id !== item.id)).catch(() => {}) }}>{labels.remove}</button>
