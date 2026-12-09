@@ -31,6 +31,7 @@
   flex-direction: column;
   gap: 28px;
   padding: calc(18px + env(safe-area-inset-top)) var(--auth-gutter) calc(28px + env(safe-area-inset-bottom));
+  container: auth-stage / inline-size;
   background:
     radial-gradient(120% 80% at 92% 8%, color-mix(in srgb, var(--app-ember) var(--auth-wash-ember), transparent), color-mix(in srgb, var(--app-crimson) var(--auth-wash-crimson), transparent) 36%, transparent 72%),
     linear-gradient(170deg, color-mix(in srgb, var(--app-crimson) 10%, var(--auth-stage-base)), var(--auth-stage-base) 58%);
@@ -93,6 +94,12 @@
   background: var(--app-grad-accent);
 }
 
+/* The CT mark replaces the accent bar in the stage header; the welcome intro lands on it. */
+.auth-brand.has-mark { gap: 10px; }
+.auth-brand.has-mark::before { display: none; }
+.auth-brand-mark { display: inline-flex; width: 27px; height: 22px; flex-shrink: 0; }
+.auth-brand-mark svg { width: 100%; height: 100%; }
+
 .auth-stage-bottom { display: grid; gap: 22px; margin-top: auto; }
 .auth-welcome-copy { display: grid; gap: 14px; max-width: 320px; }
 
@@ -122,18 +129,6 @@
   line-height: 1.48;
 }
 
-.auth-stage-features {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding-block: 12px;
-  border-block: 1px solid var(--app-border-faint);
-  font: 700 12px/1.25 var(--font-display);
-}
-
-.auth-stage-features li { display: grid; align-content: start; gap: 3px; }
-.auth-stage-features li + li { padding-inline-start: 8px; border-inline-start: 1px solid var(--app-border-faint); }
-.auth-stage-features span { color: var(--app-crimson-ink); font-size: 10px; font-variant-numeric: tabular-nums; letter-spacing: 0.1em; }
 .auth-entry-actions { display: grid; gap: 10px; }
 
 .auth-entry {
@@ -257,7 +252,11 @@ html:has(.auth-dialog[open]) { overflow: hidden; }
   .auth-welcome-copy { max-width: 500px; gap: 16px; }
   .auth-welcome-copy h1 { font-size: 52px; }
   .auth-welcome-description { max-width: 40ch; font-size: 15.5px; }
-  .auth-stage-features { max-width: 480px; padding-block: 16px; gap: 14px; font-size: 13px; }
   .auth-pane { padding: 84px clamp(28px, 4vw, 64px) 48px; }
   .auth-desktop-theme { position: absolute; top: 28px; right: 36px; }
+}
+
+/* Wide stage: the welcome intro takes a column on the right, so the copy and buttons stay clear of it. */
+@container auth-stage (min-width: 640px) {
+  .auth-stage-bottom { max-width: calc(100% - 330px); }
 }

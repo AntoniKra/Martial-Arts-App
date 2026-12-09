@@ -1,0 +1,266 @@
+/* Welcome intro "Zapłon → Runda" (ADR 0022). Only transform and opacity move.
+   Narrow stage: ignition, the mark flies into the header, stopwatch 0:03 → 0:00, one flash, plan and progress cards.
+   Wide stage (auth-stage content ≥ 640 px): the same start, then a phone with app screens instead of the cards. */
+
+.welcome-intro {
+  --wi-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --wi-ring-track: #26262b;
+  --wi-ring-tick: rgb(244 244 241 / 16%);
+  --wi-ring-tick-major: rgb(244 244 241 / 34%);
+  --wi-card-bg: #141417;
+  --wi-bar-track: #1f1f24;
+  --wi-bar-past: #484852;
+  --wi-cut-1: #9e0d24;
+  --wi-cut-2: #d4152f;
+  --wi-cut-3: #f0753a;
+  --wi-halo: radial-gradient(circle, rgb(212 21 47 / 36%) 0%, rgb(240 117 58 / 18%) 42%, transparent 72%);
+  --wi-phone-shell: #18181c;
+  --wi-phone-edge: #383842;
+  --wi-phone-shadow: 0 28px 54px rgb(0 0 0 / 72%), 0 6px 18px rgb(0 0 0 / 48%);
+  --wi-island: #050506;
+  --wi-sheen-light: #fff;
+  --wi-timer-screen: #540815;
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  pointer-events: none;
+}
+
+[data-theme='light'] .welcome-intro {
+  --wi-ring-track: #d7d7d2;
+  --wi-ring-tick: rgb(17 17 19 / 16%);
+  --wi-ring-tick-major: rgb(17 17 19 / 36%);
+  --wi-card-bg: #fff;
+  --wi-bar-track: #e9e9e5;
+  --wi-bar-past: #c5c5c0;
+  --wi-cut-1: #8f0c20;
+  --wi-cut-2: #b5122b;
+  --wi-cut-3: #e05a20;
+  --wi-halo: radial-gradient(circle, rgb(181 18 43 / 22%) 0%, rgb(240 117 58 / 14%) 44%, transparent 72%);
+  --wi-phone-shell: #222227;
+  --wi-phone-edge: #5a5a64;
+  --wi-phone-shadow: 0 24px 48px rgb(17 17 19 / 28%), 0 6px 14px rgb(17 17 19 / 14%);
+  --wi-timer-screen: #fae6e9;
+}
+
+.wi-round,
+.wi-ignite,
+.wi-ignite-inner,
+.wi-phone-wrap,
+.wi-timer,
+.wi-flash {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wi-round-inner { position: relative; display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; }
+.is-long .wi-round { opacity: 0; }
+
+/* Ignition: three slanted cuts at the mark's 18.43° angle assemble into the CT mark, one light pass */
+.wi-ignite { z-index: 6; }
+.wi-mark-wrap { position: relative; width: min(200px, calc(var(--wi-h, 360px) * 0.78)); aspect-ratio: 1; }
+.wi-halo { position: absolute; inset: -16%; border-radius: 50%; background: var(--wi-halo); opacity: 0.34; }
+.wi-mark-svg { position: relative; z-index: 2; display: block; width: 100%; height: 100%; overflow: visible; }
+.wi-cut, .wi-part { transform-box: fill-box; transform-origin: center; }
+.wi-cut { opacity: 0; }
+.wi-cut.is-1 { fill: var(--wi-cut-1); }
+.wi-cut.is-2 { fill: var(--wi-cut-2); }
+.wi-cut.is-3 { fill: var(--wi-cut-3); }
+.wi-part.is-c { fill: var(--app-ink); }
+.wi-part.is-ember { fill: var(--app-brand-mark-end); }
+.wi-sheen { opacity: 0; }
+
+.welcome-intro:not(.is-static) .wi-cut.is-1 { animation: wi-cut-1 820ms var(--wi-ease) 0ms both; }
+.welcome-intro:not(.is-static) .wi-cut.is-2 { animation: wi-cut-2 820ms var(--wi-ease) 70ms both; }
+.welcome-intro:not(.is-static) .wi-cut.is-3 { animation: wi-cut-3 820ms var(--wi-ease) 140ms both; }
+.welcome-intro:not(.is-static) .wi-part.is-c { animation: wi-part-c 440ms var(--wi-ease) 480ms both; }
+.welcome-intro:not(.is-static) .wi-part.is-t { animation: wi-part-t 440ms var(--wi-ease) 540ms both; }
+.welcome-intro:not(.is-static) .wi-part.is-ember { animation: wi-part-ember 380ms var(--wi-ease) 620ms both; }
+.welcome-intro:not(.is-static) .wi-sheen { animation: wi-sheen 380ms cubic-bezier(0.25, 0.1, 0.25, 1) 940ms forwards; }
+.welcome-intro:not(.is-static) .wi-halo { animation: wi-halo 1500ms var(--wi-ease) 0ms forwards; }
+
+@keyframes wi-cut-1 {
+  0% { opacity: 0; transform: translate3d(20px, -60px, 0) scaleY(0.72); }
+  38% { opacity: 0.95; transform: translate3d(0, 0, 0) scaleY(1); }
+  68% { opacity: 0.88; transform: translate3d(-1px, 3px, 0) scaleY(1); }
+  100% { opacity: 0; transform: translate3d(-4px, 12px, 0) scaleY(0.84); }
+}
+@keyframes wi-cut-2 {
+  0% { opacity: 0; transform: translate3d(-20px, 60px, 0) scaleY(0.75); }
+  40% { opacity: 1; transform: translate3d(0, 0, 0) scaleY(1); }
+  68% { opacity: 0.92; transform: translate3d(1px, -3px, 0) scaleY(1); }
+  100% { opacity: 0; transform: translate3d(4px, -12px, 0) scaleY(0.86); }
+}
+@keyframes wi-cut-3 {
+  0% { opacity: 0; transform: translate3d(18px, -54px, 0) scaleY(0.72); }
+  42% { opacity: 1; transform: translate3d(0, 0, 0) scaleY(1); }
+  72% { opacity: 0.9; transform: translate3d(0, 0, 0) scaleY(1); }
+  100% { opacity: 0; transform: translate3d(-2px, 6px, 0) scaleY(0.8); }
+}
+@keyframes wi-part-c { 0% { opacity: 0; transform: translate3d(-11px, 9px, 0) scale(0.94); } 100% { opacity: 1; transform: none; } }
+@keyframes wi-part-t { 0% { opacity: 0; transform: translate3d(6px, -18px, 0) scale(0.95); } 100% { opacity: 1; transform: none; } }
+@keyframes wi-part-ember { 0% { opacity: 0; transform: translate3d(9px, -27px, 0); } 100% { opacity: 1; transform: none; } }
+@keyframes wi-sheen {
+  0% { opacity: 0; transform: translate3d(-24px, 34px, 0); }
+  26% { opacity: 0.96; }
+  52% { opacity: 1; transform: translate3d(0, 0, 0); }
+  78% { opacity: 0.88; }
+  100% { opacity: 0; transform: translate3d(22px, -32px, 0); }
+}
+@keyframes wi-halo {
+  0% { opacity: 0.14; transform: scale(0.9); }
+  62% { opacity: 0.48; transform: scale(1.02); }
+  74% { opacity: 0.76; transform: scale(1.08); }
+  100% { opacity: 0.34; transform: scale(1); }
+}
+
+/* Round: stopwatch ring counting 0:03 → 0:00 */
+.wi-ring-box { position: relative; display: flex; width: min(224px, calc(var(--wi-h, 360px) * 0.92)); aspect-ratio: 1; align-items: center; justify-content: center; container-type: inline-size; }
+.wi-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wi-tick { stroke: var(--wi-ring-tick); stroke-width: 1.2; }
+.wi-tick.is-major { stroke: var(--wi-ring-tick-major); stroke-width: 2; }
+.wi-ring-track { stroke: var(--wi-ring-track); }
+.wi-ring-inner { stroke: var(--app-border-faint); }
+.wi-arc, .wi-arc-dot { transform-origin: 120px 120px; }
+.wi-arc-dot rect { fill: var(--app-ember); }
+.wi-ring-center { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.wi-badge {
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--app-crimson-ink) 50%, var(--app-border));
+  background: color-mix(in srgb, var(--app-crimson) 22%, var(--app-surface));
+  color: var(--app-crimson-ink);
+  font: 800 10px/1.2 var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.wi-digits { color: var(--app-ink); font: 900 24cqi/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.wi-phase { color: var(--app-muted); font: 700 10.5px/1.2 var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; }
+.welcome-intro:not(.is-static) .wi-digits { animation: wi-tick 220ms var(--wi-ease); }
+
+/* One crimson flash with ember sparks at 0:00 (WCAG 2.3.1: a single flash) */
+.wi-flash { pointer-events: none; }
+.wi-flash-disc { position: absolute; width: 244px; height: 244px; border-radius: 50%; background: radial-gradient(circle, rgb(240 117 58 / 72%) 0%, rgb(217 21 53 / 62%) 38%, rgb(193 18 47 / 0%) 72%); opacity: 0; transform: scale(0.5); }
+.wi-flash-ring { position: absolute; width: 214px; height: 214px; border: 3px solid var(--app-ember); border-radius: 50%; opacity: 0; transform: scale(0.85); }
+.wi-sparks { position: absolute; width: 270px; height: 270px; }
+.wi-spark { position: absolute; top: 50%; left: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--app-ember); opacity: 0; transform: rotate(45deg) scale(0.3); }
+.wi-spark.is-crimson { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: var(--app-crimson-hi); }
+
+/* Plan and progress cards (final frame on narrow stages) */
+.wi-cards { position: relative; z-index: 4; display: flex; width: 100%; max-width: 340px; flex-direction: column; gap: 12px; opacity: 0; transform: translate3d(0, 8px, 0) scale(0.98); }
+.wi-card { position: relative; padding: 12px 14px; border: 1px solid var(--app-border); border-radius: var(--app-radius-sm); background: var(--wi-card-bg); }
+.wi-blocks { display: grid; gap: 7px; margin-top: 8px; }
+.wi-plan::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: var(--app-grad-accent); }
+.wi-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 1px; }
+.wi-card-head span { color: var(--app-muted); font: 800 11px/1.2 var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; }
+.wi-card-head b { color: var(--app-ink); font: 700 11px/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+.wi-card-head .wi-goal { padding: 2px 6px; background: var(--app-grad-primary); color: var(--app-on-accent); font: 800 10px/1.2 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }
+.wi-block { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; padding: 9px 11px; border: 1px solid var(--app-border); border-left: 3px solid var(--app-crimson); border-radius: var(--app-radius-sm); background: var(--app-surface); opacity: 0; transform: translate3d(0, 10px, 0); }
+.wi-block.is-warmup { border-left-color: var(--app-muted); }
+.wi-block.is-sparring { border-left-color: var(--app-ember); }
+.wi-block-number { color: var(--app-crimson-ink); font: 800 10.5px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.wi-block.is-warmup .wi-block-number { color: var(--app-muted); }
+.wi-block.is-sparring .wi-block-number { color: var(--app-ember-ink); }
+.wi-block-name { color: var(--app-ink); font: 800 14px/1.2 var(--font-display); }
+.wi-block-spec { color: var(--app-muted); font: 600 12.5px/1.2 var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wi-chart { opacity: 0; transform: translate3d(0, 8px, 0); }
+.wi-bars { position: relative; display: grid; height: 70px; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 10px; padding-top: 8px; }
+.wi-target { position: absolute; z-index: 3; top: 22px; right: 0; left: 0; height: 2px; background: var(--app-ember); opacity: 0.75; }
+.wi-bar { display: flex; height: 100%; flex-direction: column; align-items: center; gap: 4px; }
+.wi-bar-track { display: flex; width: 100%; max-width: 24px; flex: 1; align-items: flex-end; overflow: hidden; background: var(--wi-bar-track); }
+.wi-bar-fill { width: 100%; height: var(--wi-bar-height); background: var(--wi-bar-past); opacity: 0; transform: scaleY(0); transform-origin: bottom center; }
+.wi-bar.is-current .wi-bar-fill { background: var(--app-grad-bar-current); }
+.wi-bar span { color: var(--app-muted); font: 700 9.5px/1 var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; }
+.wi-bar.is-current span { color: var(--app-ink); }
+
+/* Long intro: times count from the start of the round (about 1.45 s), with no empty frame */
+.is-long .is-playing .wi-arc.is-right { animation: wi-arc 675ms linear 0ms forwards; }
+.is-long .is-playing .wi-arc.is-left { animation: wi-arc 675ms linear 675ms forwards; }
+.is-long .is-playing .wi-arc-dot { animation: wi-dot 1350ms linear 0ms forwards; }
+.is-long .is-playing .wi-timer { animation: wi-timer-out 360ms var(--wi-ease) 1550ms forwards; }
+.is-long .is-playing .wi-flash-disc { animation: wi-flash-disc 650ms var(--wi-ease) 1350ms forwards; }
+.is-long .is-playing .wi-flash-ring { animation: wi-flash-ring 620ms var(--wi-ease) 1350ms forwards; }
+.is-long .is-playing .wi-spark { animation: wi-spark 680ms var(--wi-ease) calc(1350ms + var(--wi-spark-delay)) forwards; }
+.is-long .is-playing .wi-cards { animation: wi-cards-in 420ms var(--wi-ease) 1600ms forwards; }
+.is-long .is-playing .wi-block:nth-child(1) { animation: wi-rise 360ms var(--wi-ease) 1650ms forwards; }
+.is-long .is-playing .wi-block:nth-child(2) { animation: wi-rise 360ms var(--wi-ease) 1770ms forwards; }
+.is-long .is-playing .wi-block:nth-child(3) { animation: wi-rise 360ms var(--wi-ease) 1890ms forwards; }
+.is-long .is-playing .wi-chart { animation: wi-rise 380ms var(--wi-ease) 2000ms forwards; }
+.is-long .is-playing .wi-bar-fill { animation: wi-bar 540ms var(--wi-ease) calc(2100ms + var(--wi-bar-index) * 98ms) forwards; }
+
+/* Short intro (later visits): plan and progress straight away, no stopwatch */
+.is-short .wi-timer, .is-short .wi-flash, .is-static .wi-timer, .is-static .wi-flash { display: none; }
+.is-short .is-playing .wi-cards { animation: wi-cards-in 380ms var(--wi-ease) 0ms forwards; }
+.is-short .is-playing .wi-block:nth-child(1) { animation: wi-rise 320ms var(--wi-ease) 60ms forwards; }
+.is-short .is-playing .wi-block:nth-child(2) { animation: wi-rise 320ms var(--wi-ease) 140ms forwards; }
+.is-short .is-playing .wi-block:nth-child(3) { animation: wi-rise 320ms var(--wi-ease) 220ms forwards; }
+.is-short .is-playing .wi-chart { animation: wi-rise 340ms var(--wi-ease) 300ms forwards; }
+.is-short .is-playing .wi-bar-fill { animation: wi-bar 420ms var(--wi-ease) calc(340ms + var(--wi-bar-index) * 49ms) forwards; }
+
+/* Final frame: reduced motion and a route change inside the auth area */
+.is-static .wi-cards, .is-static .wi-block, .is-static .wi-chart { opacity: 1; transform: none; }
+.is-static .wi-bar-fill { opacity: 1; transform: scaleY(1); }
+
+@keyframes wi-arc { 0% { opacity: 1; transform: rotate(0deg); } 99.9% { opacity: 1; transform: rotate(180deg); } 100% { opacity: 0; transform: rotate(180deg); } }
+@keyframes wi-dot { 0% { opacity: 1; transform: rotate(0deg); } 96% { opacity: 1; transform: rotate(356deg); } 100% { opacity: 0; transform: rotate(360deg); } }
+@keyframes wi-timer-out { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.9); } }
+@keyframes wi-tick { 0% { transform: scale(1.09); } 100% { transform: scale(1); } }
+@keyframes wi-flash-disc { 0% { opacity: 0; transform: scale(0.5); } 28% { opacity: 0.9; transform: scale(1.12); } 100% { opacity: 0; transform: scale(1.55); } }
+@keyframes wi-flash-ring { 0% { opacity: 0; transform: scale(0.84); } 25% { opacity: 0.95; transform: scale(1.06); } 100% { opacity: 0; transform: scale(1.48); } }
+@keyframes wi-spark {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(45deg) scale(0.4); }
+  24% { opacity: 1; transform: translate3d(var(--wi-spark-mid-x), var(--wi-spark-mid-y), 0) rotate(45deg) scale(1.15); }
+  100% { opacity: 0; transform: translate3d(var(--wi-spark-end-x), var(--wi-spark-end-y), 0) rotate(45deg) scale(0.25); }
+}
+@keyframes wi-cards-in { 0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.97); } 100% { opacity: 1; transform: none; } }
+@keyframes wi-rise { 0% { opacity: 0; transform: translate3d(0, 12px, 0); } 100% { opacity: 1; transform: none; } }
+@keyframes wi-bar { 0% { opacity: 0.2; transform: scaleY(0); } 100% { opacity: 1; transform: scaleY(1); } }
+
+/* Not enough height on short phones (e.g. iPhone SE): drop the chart, then the cards.
+   WelcomeIntro measures its height into --wi-h and data-space (size container queries do not
+   resolve on this flexed item in Chromium). */
+.welcome-intro[data-space='compact'] .wi-chart,
+.welcome-intro[data-space='tight'] .wi-chart,
+.welcome-intro[data-space='tight'] .wi-cards { display: none; }
+
+/* Phone with app screens (wide stage only) */
+.wi-phone-wrap { display: none; z-index: 5; }
+.is-long .wi-phone-wrap, .is-short .wi-phone-wrap { opacity: 0; }
+.wi-phone-tilt { perspective: 1100px; }
+.wi-phone {
+  --wi-screen-w: min(240px, calc((var(--wi-h, 640px) - 40px) / 2.3));
+  padding: 9px;
+  border: 1.5px solid var(--wi-phone-edge);
+  border-radius: 36px;
+  background: var(--wi-phone-shell);
+  box-shadow: var(--wi-phone-shadow);
+  transform: rotateY(var(--wi-tilt-y, -8deg)) rotateX(var(--wi-tilt-x, 3deg));
+  transition: transform 240ms var(--wi-ease);
+}
+.wi-screen { position: relative; width: var(--wi-screen-w); height: calc(var(--wi-screen-w) * 2.1643 + 26px); overflow: hidden; border-radius: 27px; background: var(--app-bg); }
+.wi-island { position: absolute; z-index: 5; top: 6px; left: 50%; width: 70px; height: 19px; margin-left: -35px; border-radius: 11px; background: var(--wi-island); }
+.wi-slide { position: absolute; inset: 0; background: var(--app-bg); opacity: 0; transform: translate3d(0, 100%, 0); }
+.wi-slide.is-timer { background: var(--wi-timer-screen); }
+.wi-slide.is-current { z-index: 2; opacity: 1; transform: none; }
+.wi-slide.is-under { z-index: 1; opacity: 0.38; transform: scale(0.965); }
+.welcome-intro:not(.is-static) .wi-slide { transition: transform 420ms var(--wi-ease), opacity 420ms var(--wi-ease); }
+.wi-status { display: flex; height: 26px; align-items: center; justify-content: space-between; padding: 2px 18px 0 22px; color: var(--app-ink); font: 600 9px/1 var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.wi-status-icons { display: inline-flex; align-items: center; gap: 3.5px; }
+.wi-status-icons svg { display: block; }
+.wi-shot { position: absolute; top: 26px; left: 0; display: block; width: 100%; height: auto; }
+.wi-shot.is-light, [data-theme='light'] .wi-shot.is-dark { display: none; }
+[data-theme='light'] .wi-shot.is-light { display: block; }
+
+@container auth-stage (min-width: 640px) {
+  .welcome-intro { position: absolute; top: 84px; right: 44px; bottom: 36px; width: 300px; flex: none; }
+  .wi-mark-wrap { width: min(240px, calc(var(--wi-h, 640px) * 0.6)); }
+  .wi-ring-box { width: min(260px, calc(var(--wi-h, 640px) * 0.6)); }
+  .wi-cards { display: none; }
+  .wi-phone-wrap { display: flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wi-phone { transition: none; }
+}

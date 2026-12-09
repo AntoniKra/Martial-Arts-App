@@ -82,7 +82,8 @@ for (const theme of ['dark', 'light'] as const) {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/login')
     const scene = page.getByRole('region', { name: labels.welcomeTitle })
-    await expect(scene.getByRole('listitem')).toHaveCount(3)
+    // The welcome intro replaced the three-item feature list; it is decoration hidden from screen readers.
+    await expect(scene.locator('.welcome-intro')).toHaveAttribute('aria-hidden', 'true')
     const opener = loginOpener(page)
     await expect(opener).toBeInViewport({ ratio: 1 })
     await expect(scene.getByRole('button', { name: labels.register })).toBeInViewport({ ratio: 1 })

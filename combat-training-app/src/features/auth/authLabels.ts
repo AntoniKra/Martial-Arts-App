@@ -9,7 +9,6 @@ export const authLabels = {
   welcomeEyebrow: 'Boks · Kickboxing · Muay Thai · MMA',
   welcomeTitle: 'Trening pod kontrolą.',
   welcomeDescription: 'Układaj plany treningów i plan tygodnia, prowadź rundy stoperem oraz oceniaj elementy do poprawy.',
-  welcomeFeatures: ['Plan tygodnia', 'Stoper rund', 'Oceny i obciążenie'],
   closePanel: 'Zamknij panel',
   accessMode: 'Tryb dostępu',
   login: 'Zaloguj się',
