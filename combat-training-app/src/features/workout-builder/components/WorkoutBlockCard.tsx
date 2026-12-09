@@ -52,11 +52,6 @@ interface WorkoutBlockCardProps {
   registerEditExerciseButtonRef: (exerciseId: string) => (element: HTMLButtonElement | null) => void
 }
 
-/** "blok 1 — Technika" for accusative use ("Przenieś blok 1"). */
-function formatBlockDescriptor(position: number, blockLabel: string): string {
-  return `blok ${position} — ${blockLabel}`
-}
-
 /** Expanded-row key of the block menu; item keys are item ids. */
 function blockMenuKey(blockId: string): string {
   return `block:${blockId}`
@@ -85,7 +80,7 @@ export function WorkoutBlockCard({
   const addExerciseHintId = useId()
   const blockMenuId = useId()
   const blockLabel = getWorkoutBlockLabelPl(block.blockType)
-  const blockDescriptor = formatBlockDescriptor(position, blockLabel)
+  const blockDescriptor = labels.blockDescriptor(position, blockLabel)
   const blockDescriptorGenitive = formatBlockDescriptorGenitive(position, blockLabel)
   const canMoveUp = canMoveBlockUp(allBlocks, block.id)
   const canMoveDown = canMoveBlockDown(allBlocks, block.id)
@@ -182,7 +177,7 @@ export function WorkoutBlockCard({
               <button
                 type="button"
                 className="wb-action"
-                aria-label={`Przenieś ${blockDescriptor} w górę`}
+                aria-label={labels.moveBlockUp(blockDescriptor)}
                 disabled={!canMoveUp}
                 onClick={() => dispatch({ type: 'moveBlock', blockId: block.id, direction: 'up' })}
               >
@@ -192,7 +187,7 @@ export function WorkoutBlockCard({
               <button
                 type="button"
                 className="wb-action"
-                aria-label={`Przenieś ${blockDescriptor} w dół`}
+                aria-label={labels.moveBlockDown(blockDescriptor)}
                 disabled={!canMoveDown}
                 onClick={() => dispatch({ type: 'moveBlock', blockId: block.id, direction: 'down' })}
               >
@@ -202,7 +197,7 @@ export function WorkoutBlockCard({
               <button
                 type="button"
                 className="wb-action is-danger"
-                aria-label={`Usuń blok ${position} — ${blockLabel}`}
+                aria-label={labels.removeBlockAction(position, blockLabel)}
                 onClick={handleDelete}
               >
                 <RowActionIcon action="remove" />
@@ -223,7 +218,7 @@ export function WorkoutBlockCard({
                 type="button"
                 size="sm"
                 variant="danger"
-                aria-label={`Usuń ${blockDescriptor}`}
+                aria-label={labels.confirmRemoveBlock(blockDescriptor)}
                 onClick={() => {
                   dispatch({ type: 'removeBlock', blockId: block.id })
                   onCloseInlinePanel({ type: 'addBlock' })
@@ -246,7 +241,7 @@ export function WorkoutBlockCard({
             ref={registerAddExerciseButtonRef}
             type="button"
             disabled={!canAddExercise}
-            aria-label={`Dodaj ćwiczenie do ${blockDescriptorGenitive}`}
+            aria-label={labels.addExerciseTo(blockDescriptorGenitive)}
             aria-describedby={canAddExercise ? undefined : addExerciseHintId}
             onClick={() => onOpenExerciseLibrary(block.id)}
             className="wb-footer-action"
@@ -257,7 +252,7 @@ export function WorkoutBlockCard({
           <button
             ref={registerAddBreakButtonRef}
             type="button"
-            aria-label={`Dodaj przerwę do ${blockDescriptorGenitive}`}
+            aria-label={labels.addBreakTo(blockDescriptorGenitive)}
             aria-haspopup="dialog"
             onClick={() => onOpenInlinePanel({ type: 'addBreak', blockId: block.id })}
             className="wb-footer-action"

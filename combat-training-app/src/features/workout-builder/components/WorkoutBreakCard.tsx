@@ -31,14 +31,6 @@ interface WorkoutBreakCardProps {
   registerEditBreakButtonRef: (element: HTMLButtonElement | null) => void
 }
 
-function formatBreakContext(
-  itemPosition: number,
-  blockPosition: number,
-  blockLabel: string,
-): string {
-  return `element ${itemPosition} w bloku ${blockPosition} — ${blockLabel}`
-}
-
 export function WorkoutBreakCard({
   blockId,
   blockPosition,
@@ -55,7 +47,7 @@ export function WorkoutBreakCard({
   registerEditBreakButtonRef,
 }: WorkoutBreakCardProps) {
   const panelId = useId()
-  const breakContext = formatBreakContext(itemPosition, blockPosition, blockLabel)
+  const breakContext = labels.breakContext(itemPosition, blockPosition, blockLabel)
   const canMoveUp = canMoveItemUp(blockItems, breakItem.id)
   const canMoveDown = canMoveItemDown(blockItems, breakItem.id)
   const addBreakFocusTarget: FocusRestoreTarget = { type: 'addBreak', blockId }
@@ -90,7 +82,7 @@ export function WorkoutBreakCard({
             <button
               type="button"
               className="wb-action"
-              aria-label={`Przenieś przerwę, ${breakContext} w górę`}
+              aria-label={labels.moveBreakUp(breakContext)}
               disabled={!canMoveUp}
               onClick={() => dispatch({ type: 'moveItem', blockId, itemId: breakItem.id, direction: 'up' })}
             >
@@ -100,7 +92,7 @@ export function WorkoutBreakCard({
             <button
               type="button"
               className="wb-action"
-              aria-label={`Przenieś przerwę, ${breakContext} w dół`}
+              aria-label={labels.moveBreakDown(breakContext)}
               disabled={!canMoveDown}
               onClick={() => dispatch({ type: 'moveItem', blockId, itemId: breakItem.id, direction: 'down' })}
             >
@@ -111,7 +103,7 @@ export function WorkoutBreakCard({
               type="button"
               className="wb-action"
               aria-haspopup="dialog"
-              aria-label={`Edytuj przerwę, ${breakContext}`}
+              aria-label={labels.editBreak(breakContext)}
               onClick={() => onOpenInlinePanel({ type: 'editBreak', blockId, itemId: breakItem.id })}
             >
               <RowActionIcon action="edit" />
@@ -120,7 +112,7 @@ export function WorkoutBreakCard({
             <button
               type="button"
               className="wb-action is-danger"
-              aria-label={`Usuń przerwę, ${breakContext}`}
+              aria-label={labels.removeBreak(breakContext)}
               onClick={() => {
                 dispatch({ type: 'removeItem', blockId, itemId: breakItem.id })
                 onScheduleFocusRestore(addBreakFocusTarget)

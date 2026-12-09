@@ -10,6 +10,7 @@ import {
   MAIN_GOAL_MAX_LENGTH,
 } from '@/features/workout-builder/state/workoutBuilder.types'
 import { selectCanEditDiscipline } from '@/features/workout-builder/state/workoutBuilder.selectors'
+import { workoutBuilderLabels as labels } from '@/features/workout-builder/workoutBuilderLabels'
 
 interface WorkoutMetadataFormProps {
   state: WorkoutBuilderState
@@ -21,8 +22,6 @@ const fieldClassName =
 
 const labelClassName =
   'mb-1.5 block font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-faint'
-
-const disciplineLabel = 'Dyscyplina'
 
 function normalizeOptionalText(value: string): string | null {
   const trimmed = value.trim()
@@ -38,26 +37,26 @@ export function WorkoutMetadataForm({ state, dispatch }: WorkoutMetadataFormProp
   return (
     <div className="space-y-6">
       <fieldset className="space-y-2" disabled={!canEditDiscipline}>
-        <legend className={labelClassName}>{disciplineLabel}</legend>
-        <DisciplinePicker label={disciplineLabel} value={draft.disciplineKey}
+        <legend className={labelClassName}>{labels.discipline}</legend>
+        <DisciplinePicker label={labels.discipline} value={draft.disciplineKey}
           onChange={(disciplineKey) => dispatch({ type: 'setDiscipline', disciplineKey })} />
         {!canEditDiscipline ? (
           <p className="text-[13px] leading-relaxed text-muted">
-            Dyscyplina jest zablokowana po dodaniu pierwszego ćwiczenia.
+            {labels.disciplineLocked}
           </p>
         ) : null}
       </fieldset>
 
       <div>
         <label htmlFor={customNameId} className={labelClassName}>
-          Nazwa planu <span className="font-normal normal-case tracking-normal text-faint">(opcjonalnie)</span>
+          {labels.planName} <span className="font-normal normal-case tracking-normal text-faint">{labels.optional}</span>
         </label>
         <input
           id={customNameId}
           type="text"
           value={draft.customName ?? ''}
           maxLength={CUSTOM_NAME_MAX_LENGTH}
-          placeholder="np. Trening techniczny — poniedziałek"
+          placeholder={labels.planNamePlaceholder}
           className={fieldClassName}
           onChange={(event) => {
             const nextValue = event.target.value
@@ -77,14 +76,14 @@ export function WorkoutMetadataForm({ state, dispatch }: WorkoutMetadataFormProp
 
       <div>
         <label htmlFor={mainGoalId} className={labelClassName}>
-          Główny cel <span className="font-normal normal-case tracking-normal text-faint">(opcjonalnie)</span>
+          {labels.mainGoal} <span className="font-normal normal-case tracking-normal text-faint">{labels.optional}</span>
         </label>
         <textarea
           id={mainGoalId}
           value={draft.mainGoal ?? ''}
           maxLength={MAIN_GOAL_MAX_LENGTH}
           rows={3}
-          placeholder="np. Poprawa timingu jab — cross"
+          placeholder={labels.mainGoalPlaceholder}
           className={`${fieldClassName} resize-y`}
           onChange={(event) => {
             const nextValue = event.target.value

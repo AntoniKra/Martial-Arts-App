@@ -6,14 +6,15 @@ import { Button } from '@/components/ui/Button'
 import { DisciplineBadge } from '@/components/domain/DisciplineBadge'
 import { RedAccent } from '@/components/ui/RedAccent'
 import { calculateWorkoutPlanSummary } from '@/domain/workout/workoutCalculations'
+import { blockCountNoun, exerciseCountNoun, roundCountNoun } from '@/domain/workout/workoutCountLabels'
 import { ReadOnlyWorkoutTimeline } from '@/features/workout-builder/components/ReadOnlyWorkoutTimeline'
 import type { WorkoutPlanSaveState } from '@/features/workout-builder/components/workoutBuilderUi.types'
 import type { WorkoutBuilderState } from '@/features/workout-builder/state/workoutBuilder.types'
 import { workoutBuilderLabels } from '@/features/workout-builder/workoutBuilderLabels'
 import { formatEstimatedDuration } from '@/domain/time/formatDuration'
-import { polishPlural } from '@/domain/language/polishPlural'
 import { countFocusExercises } from '@/domain/focus-skill/focusSkillSelectors'
 import { focusSkillLabels } from '@/features/focus-skills/focusSkillLabels'
+import { workoutPlanLabels } from '@/features/workouts/workoutPlanLabels'
 
 interface WorkoutPlanPreviewProps {
   state: WorkoutBuilderState
@@ -60,19 +61,19 @@ export const WorkoutPlanPreview = forwardRef<HTMLHeadingElement, WorkoutPlanPrev
                 id="workout-preview-summary-heading"
                 className="font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-faint"
               >
-                Podsumowanie
+                {workoutPlanLabels.summaryHeading}
               </h2>
               <p className="mt-2 text-[13px] leading-relaxed text-muted">
                 <span className="tabular-nums">{blockCount}</span>{' '}
-                {polishPlural(blockCount, 'blok', 'bloki', 'bloków')}
+                {blockCountNoun(blockCount)}
                 {' · '}
                 <span className="tabular-nums">{summary.exerciseCount}</span>{' '}
-                {polishPlural(summary.exerciseCount, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}
+                {exerciseCountNoun(summary.exerciseCount)}
                 {' · '}
                 <span className="tabular-nums">{summary.plannedRoundCount}</span>{' '}
-                {polishPlural(summary.plannedRoundCount, 'runda', 'rundy', 'rund')}
+                {roundCountNoun(summary.plannedRoundCount)}
                 {' · '}
-                ok. <span className="tabular-nums">{formatEstimatedDuration(summary.estimatedTotalSeconds)}</span>
+                {workoutPlanLabels.approximately} <span className="tabular-nums">{formatEstimatedDuration(summary.estimatedTotalSeconds)}</span>
               </p>
             </section>
 
@@ -92,7 +93,7 @@ export const WorkoutPlanPreview = forwardRef<HTMLHeadingElement, WorkoutPlanPrev
               className="mt-8 space-y-3 pb-2"
             >
               <h2 id="workout-preview-actions-heading" className="sr-only">
-                Działania podglądu planu
+                {workoutBuilderLabels.previewActions}
               </h2>
 
               {saveErrorMessage ? (
