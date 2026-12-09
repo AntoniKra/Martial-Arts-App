@@ -80,7 +80,9 @@ export function Component() {
     <section aria-label={accountLabels.delete} className="space-y-4 border-t border-bd pt-6">
       <h2 className="font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{accountLabels.delete}</h2>
       <p className="text-sm text-muted">{settings.deleteHint}</p>
-      <Link to={routes.deleteAccount} className={getButtonClassName({ variant: 'danger' })}>{accountLabels.delete}</Link>
+      {/* Owner's decision (9.12.2026): a quiet text action at the very bottom, so it is not pressed by accident.
+          The deletion itself still asks for a recent sign-in and a confirmation. */}
+      <Link to={routes.deleteAccount} className="inline-flex min-h-11 items-center font-display text-[12px] font-semibold uppercase tracking-[0.06em] text-crimson-ink hover:underline">{accountLabels.delete}</Link>
     </section>
   </div>
 }
