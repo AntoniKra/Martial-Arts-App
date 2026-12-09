@@ -18,7 +18,7 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(page.getByRole('img')).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Włącz zapisywanie masy ciała', exact: true })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Włącz Samopoczucie', exact: true })).toHaveCount(0)
-    await expect(page.locator('header')).toContainText('Hasło')
+    await expect(page.locator('header')).toContainText('Logowanie: e-mail i hasło')
     await expect(page.locator('header').getByRole('button')).toHaveCount(0)
     await expect(page.getByRole('navigation').getByRole('button', { name: /motyw|Wyloguj/i })).toHaveCount(0)
     const training = page.getByRole('region', { name: 'Trening', exact: true })
