@@ -27,4 +27,6 @@ export const rpeLabels = {
   saved: (value: number) => `Zapisano RPE ${value}`,
   saveError: 'Nie udało się zapisać RPE. Spróbuj ponownie.',
   skipError: 'Nie udało się zapamiętać pominięcia na tym urządzeniu. Spróbuj ponownie.',
+  recallBadge: 'z pamięci',
+  recallBadgeDescription: 'RPE podane co najmniej 3 dni po treningu',
 } as const
