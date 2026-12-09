@@ -24,7 +24,8 @@
     "spike:firestore:build": "vite build --config spikes/firestore-offline/vite.config.ts",
     "spike:firestore:test": "firebase emulators:exec --only firestore --project demo-combat-training --config spikes/firestore-offline/firebase.json --non-interactive \"playwright test --config spikes/firestore-offline/playwright.config.ts\"",
     "test:watch": "vitest",
-    "generate:pwa-icons": "pwa-assets-generator --preset minimal-2023 public/icons/temporary-mark.svg"
+    "generate:pwa-icons": "pwa-assets-generator",
+    "generate:pwa-splash": "pwa-assets-generator -c pwa-assets.splash.config.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.0",
