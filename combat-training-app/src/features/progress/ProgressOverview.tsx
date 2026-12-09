@@ -93,7 +93,7 @@ export function ProgressOverview() {
         <h2 className="font-display text-base font-extrabold">{labels.week}</h2>
         <Link to={routes.weekPlan(currentWeek)} className="inline-flex min-h-touch items-center text-[13px] text-muted hover:text-ink">{labels.weekPlan} ›</Link>
       </div>
-      {selected.status !== 'ready' && <p role="status" className="text-sm text-muted">Plan tygodnia jest niedostępny.</p>}
+      {selected.status !== 'ready' && <p role="status" className="text-sm text-muted">{labels.weekPlanUnavailable}</p>}
       <div className="progress-week-ribbon">{weekdays.map(({ short, name }, index) => {
         const date = shiftCalendarDate(currentWeek, index)
         const trained = sessions.items.some((session) => session.workoutDate === date)
@@ -133,10 +133,10 @@ export function ProgressMore() {
       </MoreTile>
       {consented && <MoreTile kind="wellbeing" title={labels.wellbeing}
         value={profileDataUnavailable(wellbeing) ? labels.noData : `${Math.min(14, baseline?.count ?? 0)}/14`}
-        hint={baseline?.norms.sleep ? 'wpisów · norma dostępna' : 'wpisów do normy · wymagane 21 dni'}><WellbeingProgressCard /></MoreTile>}
+        hint={baseline?.norms.sleep ? labels.wellbeingNormReady : labels.wellbeingNormPending}><WellbeingProgressCard /></MoreTile>}
       {profile.status === 'ready' && athlete && hasValidHealthConsent(athlete) && <MoreTile kind="weight" title={labels.bodyWeight}
         value={!profileDataUnavailable(bodyWeights) && weight.averageKg !== null ? `${weight.averageKg.toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg` : labels.noData}
-        hint="średnia krocząca 7 dni"><BodyWeightSection today={today} profile={athlete} /></MoreTile>}
+        hint={labels.bodyWeightHint}><BodyWeightSection today={today} profile={athlete} /></MoreTile>}
     </div>
   </section>
 }
