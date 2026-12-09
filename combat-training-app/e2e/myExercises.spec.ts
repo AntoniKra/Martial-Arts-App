@@ -434,6 +434,19 @@ for (const operation of ['use', 'favorite'] as const) {
   })
 }
 
+test('shows the full long exercise name on the Exercise screen', async ({ app, page }) => {
+  const longName = 'Jab, prawy prosty, lewy sierpowy na głowę, prawy podbródkowy i kopnięcie okrężne na nogę'
+  await app.open('/workouts/new'); await beginPlan(page, 'Long name')
+  await page.getByRole('radio', { name: 'Własne ćwiczenie', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Nazwa ćwiczenia', exact: true }).fill(longName)
+  await page.getByRole('switch', { name: 'Zapisz w Moich ćwiczeniach', exact: true }).uncheck()
+  await page.getByRole('button', { name: 'Dalej', exact: true }).click()
+  const heading = page.getByRole('heading', { level: 2, name: longName, exact: true })
+  await expect(heading).toBeVisible()
+  await expect(heading).toHaveCSS('-webkit-line-clamp', 'none')
+  expect(await heading.evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true)
+})
+
 test('supports plan-only exercises and creates a new personal exercise from an empty search', async ({ app, page }) => {
   await app.open('/workouts/new'); await beginPlan(page, 'Plan only')
   await page.getByRole('radio', { name: 'Własne ćwiczenie', exact: true }).click()
