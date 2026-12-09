@@ -63,11 +63,28 @@ Ten sam adres e-mail zarejestrowany wcześniej hasłem: aplikacja nie łączy ko
 
 Podgląd PR: logowanie Google nie działa na kanałach `combat-training-830fb--pr-…web.app`, bo tych domen nie ma w Authorized domains, a ich nazwy zmieniają się z każdym kanałem. Nawet po ich dodaniu `authDomain` wskazuje domenę produkcyjną, inną niż domena podglądu, więc przekierowanie w Safari i nowszym Chrome i tak trafi na blokadę danych stron trzecich. Logowanie Google testujemy na emulatorze (`npm run test:e2e`, plik `e2e/googleSignIn.spec.ts`) i po wdrożeniu na produkcję. Logowanie hasłem w podglądzie działa jak dotąd.
 
-## Powrót z e-maili weryfikacji i resetu hasła (issue #148)
+## Powrót z e-maili weryfikacji i resetu hasła
 
-Obie wiadomości dostają `actionCodeSettings.url`: `https://<VITE_FIREBASE_AUTH_DOMAIN>/`. Konfiguracja wskazuje domenę aplikacji, więc strona Firebase po wykonaniu operacji może pokazać przycisk „Kontynuuj” prowadzący na Start. Na emulatorze adresem powrotu jest lokalny origin aplikacji; testy nie otwierają prawdziwego projektu.
+Obie wiadomości dostają `actionCodeSettings.url`: `https://<VITE_FIREBASE_AUTH_DOMAIN>/` (issue #148). Zgodnie z [dokumentacją Firebase](https://firebase.google.com/docs/auth/web/passing-state-in-email-actions) domena adresu powrotu musi należeć do Authorized domains (Firebase Console → Authentication → Settings → Authorized domains); `combat-training-830fb.web.app` jest tam już dla logowania Google. Na emulatorze adresem powrotu jest lokalny origin aplikacji; testy nie otwierają prawdziwego projektu.
 
-Zgodnie z [dokumentacją Firebase](https://firebase.google.com/docs/auth/web/passing-state-in-email-actions) domena adresu powrotu musi należeć do Authorized domains. Dotychczasowa instrukcja logowania Google już wymaga `combat-training-830fb.web.app`. Faktycznej listy produkcyjnej nie odczytujemy w testach. Właściciel przed sprawdzeniem wiadomości: Firebase Console → Authentication → Settings → Authorized domains → sprawdź domenę z `VITE_FIREBASE_AUTH_DOMAIN`, a jeżeli jej brakuje, dodaj ją. Następnie wyślij nową wiadomość weryfikacji i resetu hasła oraz sprawdź przycisk „Kontynuuj”; stare wiadomości nie otrzymają nowego adresu.
+Link z wiadomości otwiera stronę aplikacji `/auth/action` ([ADR 0023](adr/0023-email-action-page.md)). Ustawienia w konsoli zmienia właściciel, **dopiero gdy strona jest już wdrożona na produkcję** — wcześniej nowe linki prowadziłyby na nieistniejący ekran:
+
+1. Project settings → General → Public-facing name: `Combat Training` (to nazwa `%APP_NAME%` w treści maili).
+2. Authentication → Templates → Email address verification → ikona ołówka. Język szablonu: polski (aplikacja prosi Firebase o maile po polsku). Sender name: `Combat Training`. Subject: `Potwierdź adres e-mail w Combat Training`. Zapisz.
+3. W tym samym oknie: Customize action URL → `https://combat-training-830fb.web.app/auth/action` → Zapisz. Ten adres obowiązuje dla wszystkich szablonów.
+4. Password reset → ołówek. Język: polski. Sender name: `Combat Training`. Subject: `Ustaw nowe hasło do Combat Training`. Message:
+
+   ```html
+   <p>Cześć,</p>
+   <p>dostaliśmy prośbę o zmianę hasła do konta <b>%APP_NAME%</b> dla adresu %EMAIL%.</p>
+   <p><a href="%LINK%" style="display:inline-block;padding:13px 22px;background:#c1122f;color:#ffffff;font-weight:700;text-decoration:none;border-radius:3px">Ustaw nowe hasło</a></p>
+   <p>Link działa tylko raz. Jeśli to nie Ty, zignoruj tę wiadomość — hasło się nie zmieni.</p>
+   <p>— %APP_NAME%</p>
+   ```
+
+5. Sprawdzenie: zarejestruj konto testowe i otwórz link z maila (ekran „Konto gotowe do treningu.”), otwórz ten sam link drugi raz („Ten link już nie działa.”), a potem „Nie pamiętasz hasła?” i ustaw nowe hasło. Stare wiadomości nadal prowadzą na stronę Firebase, nowe — na `/auth/action`.
+
+Treści maila z potwierdzeniem adresu Firebase nie pozwala zmienić. Gdyby link po zmianie nie działał, cofnięcie to wyczyszczenie pola z punktu 3: wtedy linki znowu otwierają `/__/auth/action`, którą Hosting nadal obsługuje.
 
 ## Zabezpieczenia
 

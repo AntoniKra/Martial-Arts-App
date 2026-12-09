@@ -1,0 +1,108 @@
+/* The page opened from account emails (/auth/action), as in the approved mock (design lab email-v2, 9.12.2026).
+   It reuses the welcome stage from auth.css: the status ring takes the place of the intro scene. */
+
+.auth-action { grid-template-columns: minmax(0, 1fr); }
+.auth-action .auth-stage { gap: 18px; border-right: 0; }
+
+.auth-action-visual {
+  position: relative; flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+}
+.auth-action-emblem { position: relative; width: min(236px, 64vw, 33dvh); aspect-ratio: 1; }
+.auth-action-emblem svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.ae-halo {
+  position: absolute; inset: -14%; border-radius: 50%; opacity: 0.55;
+  background: radial-gradient(circle, color-mix(in srgb, var(--app-crimson) 30%, transparent) 0%, color-mix(in srgb, var(--app-ember) 14%, transparent) 42%, transparent 70%);
+}
+.auth-action-emblem:not([data-tone='success']) .ae-halo { opacity: 0.28; }
+.ae-tick { stroke: color-mix(in srgb, var(--app-ink) 16%, transparent); stroke-width: 1.2; }
+.ae-tick.is-major { stroke: color-mix(in srgb, var(--app-ink) 34%, transparent); stroke-width: 2; }
+.ae-track { fill: none; stroke: color-mix(in srgb, var(--app-ink) 10%, var(--app-surface)); stroke-width: 7; }
+.ae-arc { fill: none; stroke-width: 7; stroke-linecap: butt; }
+.ae-core { fill: var(--app-surface); stroke: var(--app-border-faint); stroke-width: 1; }
+/* Owner's request (9.12): a green core behind the tick on success; the ring keeps the brand gradient. */
+[data-tone='success'] .ae-core {
+  fill: color-mix(in srgb, var(--app-success) 24%, var(--app-surface));
+  stroke: color-mix(in srgb, var(--app-success) 55%, transparent); stroke-width: 1.5;
+}
+.ae-icon { fill: none; stroke: var(--app-ink); stroke-width: 7; stroke-linecap: square; stroke-linejoin: miter; }
+.ae-icon.is-thin { stroke-width: 5; }
+.ae-icon.is-strike { stroke: var(--app-crimson-ink); }
+.ae-fill { fill: var(--app-ink); }
+[data-tone='danger'] .ae-icon { stroke: var(--app-crimson-ink); }
+[data-tone='danger'] .ae-fill { fill: var(--app-crimson-ink); }
+.ae-dot { fill: var(--app-muted); }
+
+/* Rectangular status badge: icon and text, never colour alone. */
+.auth-status-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 10px 5px 8px;
+  border: 1px solid var(--app-border); border-radius: 2px;
+  background: var(--app-surface); color: var(--app-muted);
+  font: 800 10.5px/1.2 var(--font-display); letter-spacing: 0.11em; text-transform: uppercase;
+}
+.auth-status-badge svg { width: 13px; height: 13px; flex: none; }
+.auth-status-badge[data-tone='success'] {
+  border-color: color-mix(in srgb, var(--app-ember-ink) 55%, var(--app-border));
+  background: color-mix(in srgb, var(--app-ember) 12%, var(--app-surface));
+  color: var(--app-ink);
+}
+.auth-status-badge[data-tone='success'] svg { color: var(--app-ember-ink); }
+.auth-status-badge[data-tone='danger'] {
+  border-color: color-mix(in srgb, var(--app-crimson-ink) 50%, var(--app-border));
+  background: color-mix(in srgb, var(--app-crimson) 16%, var(--app-surface));
+  color: var(--app-crimson-ink);
+}
+
+.auth-action .auth-welcome-copy { max-width: 360px; }
+.auth-action-copy h1:focus { outline: none; }
+.auth-action-copy .auth-welcome-description { max-width: 21em; }
+.auth-action-copy strong { color: var(--app-ink); font-weight: 700; overflow-wrap: anywhere; }
+.auth-action-note {
+  padding: 10px 12px; border: 1px solid var(--app-border); border-inline-start: 3px solid var(--app-ember-ink);
+  background: color-mix(in srgb, var(--app-elevated) 82%, transparent); color: var(--app-ink); font-size: 13.5px; line-height: 1.45;
+}
+
+.auth-action-form { display: grid; gap: 8px; }
+.auth-action-form label { color: var(--app-ink); font: 700 13px/1.2 var(--font-sans); }
+.auth-action-form .auth-entry-actions { margin-top: 6px; }
+.auth-action-field { position: relative; }
+.auth-action-field .auth-field { padding-right: 84px; }
+.auth-action-field button {
+  position: absolute; top: 0; right: 0; height: 100%; min-width: 76px; padding: 0 12px;
+  color: var(--app-muted); font: 700 12px/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+}
+.auth-action-field button:hover { color: var(--app-ink); }
+.auth-action-field button:focus-visible { outline-offset: -3px; }
+.auth-action-hint { display: flex; align-items: center; gap: 7px; min-height: 18px; color: var(--app-muted); font-size: 13px; }
+.auth-action-hint b { font-weight: 600; }
+.auth-action-hint[data-met] b { color: var(--app-ink); font-weight: 700; }
+.auth-action-hint svg { width: 14px; height: 14px; flex: none; color: var(--app-ember-ink); }
+
+@container auth-stage (min-width: 640px) {
+  .auth-action-visual { position: absolute; top: 84px; bottom: 36px; right: clamp(16px, 3.6vw, 96px); width: var(--auth-visual-width); gap: 26px; }
+  .auth-action-emblem { width: min(440px, 31vw, 56cqh, 100%); }
+  .auth-status-badge { padding: 7px 13px 7px 11px; font-size: 12px; }
+  .auth-status-badge svg { width: 15px; height: 15px; }
+  .auth-action .auth-welcome-copy { max-width: clamp(500px, 34vw, 780px); }
+  .auth-action-copy .auth-welcome-description { max-width: 40ch; }
+  .auth-action .auth-stage-bottom { gap: 26px; }
+  .auth-action .auth-entry-actions, .auth-action-form, .auth-action-note { max-width: 420px; }
+}
+
+/* Status motion only (design-system.md, "Ruch"): the ring closes once when the link worked and a segment turns
+   while checking. Text and buttons appear at once, without an entry cascade. Reduced motion shows the end state. */
+@media (prefers-reduced-motion: no-preference) {
+  .auth-action .ae-arc.is-draw { stroke-dashoffset: 0; animation: ae-draw 760ms var(--ease-out) 120ms both; }
+  .auth-action .ae-icon.is-draw { stroke-dasharray: 100; animation: ae-draw 420ms var(--ease-out) 640ms both; }
+  .auth-action [data-tone='success'] .ae-halo { animation: ae-halo 1.2s var(--ease-out) both; }
+  .auth-action .ae-spin { transform-origin: 120px 120px; animation: ae-spin 1.1s linear infinite; }
+  .auth-action .ae-dot { animation: ae-dot 1.2s ease-in-out infinite both; }
+  .auth-action .ae-dot:nth-child(2) { animation-delay: 0.15s; }
+  .auth-action .ae-dot:nth-child(3) { animation-delay: 0.3s; }
+}
+@keyframes ae-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes ae-halo { 0% { opacity: 0.1; transform: scale(0.9); } 60% { opacity: 0.8; transform: scale(1.05); } 100% { opacity: 0.55; transform: scale(1); } }
+@keyframes ae-spin { to { transform: rotate(360deg); } }
+@keyframes ae-dot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }

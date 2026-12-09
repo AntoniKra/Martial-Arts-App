@@ -190,6 +190,8 @@ Postęp przy „Pokaż 12 tygodni” / „Pokaż mniej” używa jednego przejś
 
 Jedyny wyjątek od zakazu animacji przy wejściu to ekran powitalny ([ADR 0022](adr/0022-welcome-intro-animation.md)): „Zapłon → Runda” trwa przy pierwszym wejściu na urządzeniu około 4,5 s, a przy kolejnych około 1,5–1,9 s, nigdy dłużej niż 5 s i z jednym błyskiem. Tekst i przyciski nie czekają na animację. Na wąskiej scenie kończy się kartami planu i postępu (na niskich telefonach bez wykresu albo bez kart), a na szerokiej, od 640 px treści sceny, telefonem z ekranami aplikacji. Kod: `src/features/auth/welcome-intro/`.
 
+Strona linków z e-maili (`/auth/action`, [ADR 0023](adr/0023-email-action-page.md)) używa sceny ekranu powitalnego z pierścieniem stopera zamiast animacji. To ruch statusu, nie wejścia: pierścień domyka się raz (około 0,8 s), gdy link zadziałał, a w czasie sprawdzania kręci się jego odcinek. Tekst i przyciski pojawiają się od razu. Przy sukcesie środek pierścienia jest zielonkawy (`--app-success`), a plakietka i nagłówek mówią to samo słowami.
+
 Przy `prefers-reduced-motion: reduce` nie ma skali wciśnięcia, ruchu znaczników, przesunięcia treści ani obrotu chevronu. Wykres, plakietki i kółka zmieniają się natychmiast. Stan nadal pokazują tekst, geometria i kolory; przejścia kolorów pozostają aktywne. Obsługa klawiatury, fokus i dane pozostają bez zmian.
 
 Sama zmiana motywu jest natychmiastowa: tekst i powierzchnie dostają nową paletę razem, bez przejściowego spadku kontrastu. Następne interakcje kontrolek nadal korzystają z przejść kolorów.

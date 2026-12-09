@@ -5,6 +5,7 @@ import { AppRoot } from '@/app/AppRoot'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { HomePage } from '@/pages/HomePage'
 import { LegacyWorkoutsRedirect } from '@/pages/LegacyWorkoutsRedirect'
+import { emailActionPath } from '@/application/auth/resolveAuthRoute'
 import { AuthGate } from '@/features/auth/AuthGate'
 import { AuthFormPage } from '@/features/auth/AuthFormPage'
 import { VerifyEmailPage } from '@/features/auth/VerifyEmailPage'
@@ -20,6 +21,8 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorScreen />,
     hydrateFallbackElement: <AuthLoadingScreen />,
     children: [
+      // Email links work in any session state, so the page sits outside the gate.
+      { path: emailActionPath, lazy: () => import('@/pages/EmailActionPage') },
       {
         element: <AuthGate />,
         children: [
