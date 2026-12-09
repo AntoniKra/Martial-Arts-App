@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 
 import { Button } from '@/components/ui/Button'
+import { pwaLabels } from './pwaLabels'
 import { shouldShowUpdatePrompt } from './shouldShowUpdatePrompt'
 
 export function PwaUpdatePrompt() {
@@ -31,9 +32,9 @@ export function PwaUpdatePrompt() {
   }
 
   return (
-    <aside aria-label="Aktualizacja aplikacji" className="fixed inset-x-4 top-4 z-50 mx-auto flex max-w-lg flex-wrap items-center justify-between gap-3 border border-bd bg-surface p-4 text-ink">
-      <p role="status">Dostępna nowa wersja</p>
-      <Button onClick={refresh}>Odśwież</Button>
+    <aside aria-label={pwaLabels.updatePrompt} className="fixed inset-x-4 top-4 z-50 mx-auto flex max-w-lg flex-wrap items-center justify-between gap-3 border border-bd bg-surface p-4 text-ink">
+      <p role="status">{pwaLabels.updateAvailable}</p>
+      <Button onClick={refresh}>{pwaLabels.refresh}</Button>
     </aside>
   )
 }
