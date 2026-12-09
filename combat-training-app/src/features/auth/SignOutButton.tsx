@@ -4,10 +4,12 @@ import { useAuth } from './authContext'
 import { authLabels } from './authLabels'
 
 /** Reports the sign-out result to the screen, which shows the error next to its own content. */
-export function SignOutButton({ hasPendingWrites = false, disabled = false, onError }: {
+export function SignOutButton({ hasPendingWrites = false, disabled = false, onError, prominent = false }: {
   hasPendingWrites?: boolean
   disabled?: boolean
   onError: (message: string | null) => void
+  /** In Profile the button is the account section's main action, not a quiet link. */
+  prominent?: boolean
 }) {
   const auth = useAuth()
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -49,7 +51,8 @@ export function SignOutButton({ hasPendingWrites = false, disabled = false, onEr
 
   return <>
     <button ref={triggerRef} type="button" disabled={busy}
-      className={getButtonClassName({ variant: 'ghost', size: 'sm', disabled: busy })}
+      className={prominent ? getButtonClassName({ variant: 'secondary', size: 'md', disabled: busy, className: 'w-full' })
+        : getButtonClassName({ variant: 'ghost', size: 'sm', disabled: busy })}
       onClick={() => void requestSignOut()}>{authLabels.logout}</button>
     <dialog ref={dialogRef} aria-labelledby={titleId} aria-describedby={descriptionId}
       onCancel={(event) => { event.preventDefault(); closeDialog() }}

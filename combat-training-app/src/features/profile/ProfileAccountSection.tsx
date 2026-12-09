@@ -17,7 +17,7 @@ export function ProfileAccountSection({ service, error }: { service?: AccountSer
     {service?.providers.includes('password') ? <PasswordChangeForm service={service} />
       : service?.providers.includes('google.com') ? <p className="text-sm text-muted">{labels.googleSignIn}</p> : null}
     {error && <p role="alert" className="text-sm text-crimson-ink">{accountLabels.unavailable}</p>}
-    <SignOutButton hasPendingWrites={sources.some((source) => source.hasPendingWrites)}
+    <SignOutButton prominent hasPendingWrites={sources.some((source) => source.hasPendingWrites)}
       disabled={sources.some((source) => source.status === 'loading')} onError={setSignOutError} />
     {signOutError && <p role="alert" className="text-sm text-crimson-ink">{signOutError}</p>}
   </ProfileSettingsSection>
