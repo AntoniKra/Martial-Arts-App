@@ -106,6 +106,12 @@
       --a2-badge-border: color-mix(in srgb, var(--app-crimson-ink) 55%, var(--app-border));
       --a2-halo: radial-gradient(circle, rgba(217, 21, 53, 0.34) 0%, rgba(240, 117, 58, 0.16) 44%, transparent 72%);
 
+      /* Wariant D — Zapłon (ciemny) */
+      --d-halo: radial-gradient(circle, rgba(212, 21, 47, 0.36) 0%, rgba(240, 117, 58, 0.18) 42%, transparent 72%);
+      --d-slash-1: #9e0d24;
+      --d-slash-2: #d4152f;
+      --d-slash-3: #f0753a;
+
       /* Wariant B — Kino (ciemny) */
       --cinema-base: #08080a;
       --cinema-ember-glow: radial-gradient(circle at 50% 50%, rgba(240, 117, 58, 0.56) 0%, rgba(212, 21, 47, 0.42) 34%, rgba(11, 11, 13, 0) 70%);
@@ -181,6 +187,12 @@
       --a2-badge-bg: #fae6e9;
       --a2-badge-border: #b5122b;
       --a2-halo: radial-gradient(circle, rgba(181, 18, 43, 0.24) 0%, rgba(216, 62, 16, 0.14) 44%, transparent 72%);
+
+      /* Wariant D — Zapłon (jasny: wyraźny kontrast cięć i znaku CT) */
+      --d-halo: radial-gradient(circle, rgba(181, 18, 43, 0.22) 0%, rgba(240, 117, 58, 0.14) 44%, transparent 72%);
+      --d-slash-1: #8f0c20;
+      --d-slash-2: #b5122b;
+      --d-slash-3: #e05a20;
 
       /* Wariant B — Kino (jasny) */
       --cinema-base: #e7e4de;
@@ -2133,6 +2145,176 @@
     }
 
     /* =========================================================================
+       8D. WARIANT D — „ZAPŁON” (1,50 s: 0–0,5 s 3 skośne cięcia pod kątem 18,43°,
+           0,5–1,0 s złożenie w duży znak M2 „CT” premium, ok. 1,1 s jedno przejście
+           światła wzdłuż skośnej krawędzi T, 1,1–1,5 s spokojne wygaszenie)
+           Wyłącznie transform i opacity.
+       ========================================================================= */
+    .stage-d {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .d-mark-wrap {
+      position: relative;
+      width: 248px;
+      height: 248px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
+
+    .d-halo {
+      position: absolute;
+      inset: -32px;
+      border-radius: 50%;
+      background: var(--d-halo);
+      pointer-events: none;
+      opacity: 0.34;
+      transform: scale(1);
+    }
+
+    .d-mark-svg {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Skośne cięcia konstrukcyjne (ukryte w stanie końcowym) */
+    .d-cut {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    /* 3 elementy znaku M2 „CT” premium — w stanie końcowym w pełni widoczne */
+    .d-part-c,
+    .d-part-t,
+    .d-part-ember {
+      opacity: 1;
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Pojedyncze przejście światła wzdłuż skośnej krawędzi T (ukryte w stanie końcowym) */
+    .d-t-sheen {
+      opacity: 0;
+      transform: translate3d(-44px, 44px, 0);
+      pointer-events: none;
+    }
+
+    /* Keyframes Wariantu D — WYŁĄCZNIE transform i opacity, łącznie 1500 ms (1,50 s) */
+    @keyframes dCutEnter1 {
+      0%   { opacity: 0; transform: translate3d(20px, -60px, 0) scaleY(0.72); }
+      38%  { opacity: 0.95; transform: translate3d(0, 0, 0) scaleY(1); }
+      68%  { opacity: 0.88; transform: translate3d(-1px, 3px, 0) scaleY(1); }
+      100% { opacity: 0; transform: translate3d(-4px, 12px, 0) scaleY(0.84); }
+    }
+    @keyframes dCutEnter2 {
+      0%   { opacity: 0; transform: translate3d(-20px, 60px, 0) scaleY(0.75); }
+      40%  { opacity: 1; transform: translate3d(0, 0, 0) scaleY(1); }
+      68%  { opacity: 0.92; transform: translate3d(1px, -3px, 0) scaleY(1); }
+      100% { opacity: 0; transform: translate3d(4px, -12px, 0) scaleY(0.86); }
+    }
+    @keyframes dCutEnter3 {
+      0%   { opacity: 0; transform: translate3d(18px, -54px, 0) scaleY(0.72); }
+      42%  { opacity: 1; transform: translate3d(0, 0, 0) scaleY(1); }
+      72%  { opacity: 0.9; transform: translate3d(0, 0, 0) scaleY(1); }
+      100% { opacity: 0; transform: translate3d(-2px, 6px, 0) scaleY(0.8); }
+    }
+
+    @keyframes dPartCIn {
+      0%   { opacity: 0; transform: translate3d(-11px, 9px, 0) scale(0.94); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes dPartTIn {
+      0%   { opacity: 0; transform: translate3d(6px, -18px, 0) scale(0.95); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes dPartEmberIn {
+      0%   { opacity: 0; transform: translate3d(9px, -27px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* Jedno przejście światła wzdłuż skośnej krawędzi T (szczyt ok. 1,10–1,14 s) */
+    @keyframes dTSheenPass {
+      0%   { opacity: 0; transform: translate3d(-24px, 34px, 0); }
+      26%  { opacity: 0.96; }
+      52%  { opacity: 1; transform: translate3d(0, 0, 0); }
+      78%  { opacity: 0.88; }
+      100% { opacity: 0; transform: translate3d(22px, -32px, 0); }
+    }
+
+    @keyframes dHaloIgnite {
+      0%   { opacity: 0.14; transform: scale(0.9); }
+      62%  { opacity: 0.48; transform: scale(1.02); }
+      74%  { opacity: 0.76; transform: scale(1.08); }
+      100% { opacity: 0.34; transform: scale(1); }
+    }
+
+    /* Aktywne odtwarzanie D „Zapłon”: dokładnie 1500 ms (1,50 s) */
+    .stage-d.is-playing .d-cut-1 {
+      animation: dCutEnter1 820ms var(--ease-out) 0ms both;
+    }
+    .stage-d.is-playing .d-cut-2 {
+      animation: dCutEnter2 820ms var(--ease-out) 70ms both;
+    }
+    .stage-d.is-playing .d-cut-3 {
+      animation: dCutEnter3 820ms var(--ease-out) 140ms both;
+    }
+    .stage-d.is-playing .d-part-c {
+      animation: dPartCIn 440ms var(--ease-out) 480ms both;
+    }
+    .stage-d.is-playing .d-part-t {
+      animation: dPartTIn 440ms var(--ease-out) 540ms both;
+    }
+    .stage-d.is-playing .d-part-ember {
+      animation: dPartEmberIn 380ms var(--ease-out) 620ms both;
+    }
+    .stage-d.is-playing .d-t-sheen {
+      animation: dTSheenPass 380ms cubic-bezier(0.25, 0.1, 0.25, 1) 940ms forwards;
+    }
+    .stage-d.is-playing .d-halo {
+      animation: dHaloIgnite 1500ms var(--ease-out) 0ms forwards;
+    }
+
+    /* Statyczny stan końcowy D (Kolejne wejście / prefers-reduced-motion) */
+    .stage-d.is-static .d-cut,
+    .stage-d.is-static .d-t-sheen {
+      opacity: 0;
+    }
+    .stage-d.is-static .d-part-c,
+    .stage-d.is-static .d-part-t,
+    .stage-d.is-static .d-part-ember {
+      opacity: 1;
+      transform: none;
+    }
+    .stage-d.is-static .d-halo {
+      opacity: 0.34;
+      transform: none;
+    }
+
+    @container welcomevp (min-width: 960px) {
+      .d-mark-wrap {
+        width: 396px;
+        height: 396px;
+      }
+      .d-halo {
+        inset: -52px;
+      }
+    }
+
+    /* =========================================================================
        9. LEKKI PANEL K4 (OTWIERANY DOPIERO PO KLIKNIĘCIU „ZALOGUJ SIĘ” / „UTWÓRZ KONTO”)
        ========================================================================= */
     .k4-scrim {
@@ -2278,6 +2460,20 @@
       .c2-phone-frame {
         transform: none !important;
       }
+      .stage-d .d-cut,
+      .stage-d .d-t-sheen {
+        opacity: 0 !important;
+      }
+      .stage-d .d-part-c,
+      .stage-d .d-part-t,
+      .stage-d .d-part-ember {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .stage-d .d-halo {
+        opacity: 0.34 !important;
+        transform: none !important;
+      }
     }
 
     /* Symulacja prefers-reduced-motion w pasku labu */
@@ -2326,6 +2522,20 @@
     :root[data-reduced="1"] .c2-phone-frame {
       transform: none !important;
     }
+    :root[data-reduced="1"] .stage-d .d-cut,
+    :root[data-reduced="1"] .stage-d .d-t-sheen {
+      opacity: 0 !important;
+    }
+    :root[data-reduced="1"] .stage-d .d-part-c,
+    :root[data-reduced="1"] .stage-d .d-part-t,
+    :root[data-reduced="1"] .stage-d .d-part-ember {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    :root[data-reduced="1"] .stage-d .d-halo {
+      opacity: 0.34 !important;
+      transform: none !important;
+    }
   </style>
 </head>
 <body>
@@ -2348,6 +2558,7 @@
             <button type="button" class="lab-pill" data-set-var="c" aria-pressed="false"><b>C</b> Telefon 3D</button>
             <button type="button" class="lab-pill" data-set-var="a2" aria-pressed="false"><b>A2</b> Runda zero</button>
             <button type="button" class="lab-pill" data-set-var="c2" aria-pressed="false"><b>C2</b> Telefon</button>
+            <button type="button" class="lab-pill" data-set-var="d" aria-pressed="false"><b>D</b> Zapłon</button>
           </div>
         </div>
 
@@ -2420,6 +2631,7 @@
       c: '<strong>C · Telefon 3D:</strong> prawdziwe ekrany 390×844 z trybu demo (Start, Stoper w rundzie, Postęp) przenikają co 1,5 s przez 1 cykl (3,45 s), telefon lekko przechyla się za kursorem.',
       a2: '<strong>A2 · Runda zero:</strong> 1,72 s bez pustej klatki — 0–0,3 s złożenie segmentów, 0,3–1,2 s odliczanie 0:03→0:00 (RUNDA 1), jeden skośny błysk i spokojny znak pierścienia (na 1440×900 obok wchodzą karty planu i postępu).',
       c2: '<strong>C2 · Telefon:</strong> na 390×844 bez przechylania — duża makieta zza dolnej krawędzi z czytelnymi zrzutami wjeżdżającymi od dołu (Start → Stoper → Postęp → stop na Stoperze, 4,07 s); na 1440×900 przechył za kursorem.',
+      d: '<strong>D · Zapłon:</strong> 1,50 s — 0–0,5 s trzy skośne cięcia pod kątem 18,43°, 0,5–1,0 s złożenie w sygnet M2 „CT” (premium karmazyn→żar), ok. 1,1 s jedno przejście światła wzdłuż krawędzi T i wygaszenie do czystego znaku CT.',
     };
 
     const SVG = {
@@ -2446,7 +2658,7 @@
     const reducedMediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const S = {
-      variant: ['a', 'b', 'c', 'a2', 'c2'].includes(params.get('v')) ? params.get('v') : 'a',
+      variant: ['a', 'b', 'c', 'a2', 'c2', 'd'].includes(params.get('v')) ? params.get('v') : 'a',
       theme: params.get('theme') === 'light' ? 'light' : 'dark',
       vp: ['390', '1440'].includes(params.get('vp')) ? params.get('vp') : '390',
       visit: params.get('visit') === 'repeat' ? 'repeat' : 'first',
@@ -2942,6 +3154,64 @@
       `;
     }
 
+    /* =========================================================================
+       WARIANT D — „ZAPŁON” (dokładny SVG M2 „CT” premium z brand-mark-v1/index.html)
+       ========================================================================= */
+    function renderVariantDVisual() {
+      svgUid += 1;
+      const uid = `d-m2-${svgUid}`;
+      const staticMode = isInstantFinalState();
+      const ink = S.theme === 'light' ? '#111113' : '#f4f4f1';
+
+      return `
+        <div class="stage-d ${staticMode ? 'is-static' : 'is-playing'}" id="stage-d" aria-hidden="true">
+          <div class="d-mark-wrap">
+            <div class="d-halo"></div>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="11 11 78 78" class="d-mark-svg" aria-hidden="true" focusable="false">
+              <defs>
+                <!-- Dokładny gradient premium M2 „CT” (karmazyn → żar) z brand-mark-v1/index.html -->
+                <linearGradient id="${uid}-grad" x1="0" y1="1" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#9e0d24"/>
+                  <stop offset="58%" stop-color="#d4152f"/>
+                  <stop offset="100%" stop-color="#f0753a"/>
+                </linearGradient>
+                <clipPath id="${uid}-t-clip">
+                  <path d="M52 25 H79 L75.5 35.5 H68.5 V75 H58 V35.5 H48.5 Z"/>
+                </clipPath>
+                <linearGradient id="${uid}-sheen" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+                  <stop offset="32%" stop-color="#f0753a" stop-opacity="0.58"/>
+                  <stop offset="50%" stop-color="#ffffff" stop-opacity="0.96"/>
+                  <stop offset="68%" stop-color="#f0753a" stop-opacity="0.46"/>
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+
+              <!-- 0–0,5 s: 3 skośne cięcia pod kątem znaku (18,43°), składające się w CT -->
+              <path class="d-cut d-cut-1" fill="var(--d-slash-1)" d="M48.3 14 H53.1 L29.1 86 H24.3 Z"/>
+              <path class="d-cut d-cut-2" fill="var(--d-slash-2)" d="M55.7 14 H61.9 L37.9 86 H31.7 Z"/>
+              <path class="d-cut d-cut-3" fill="var(--d-slash-3)" d="M75.7 14 H82.7 L58.7 86 H51.7 Z"/>
+
+              <!-- Dokładny wektor M2 „CT” w wersji premium (z design-lab/brand-mark-v1/index.html) -->
+              <!-- Litera C: jednolita, zamknięta u góry i u dołu, ze ściętymi narożnikami 45° -->
+              <path class="d-part-c" fill="${ink}" d="M28 25 H47 L43.5 35.5 H29.5 V64.5 H48 L44.5 75 H28 L19 66 V34 Z"/>
+              <!-- Litera T: trzon i lewa belka w karmazynie → żar (premium) -->
+              <path class="d-part-t" fill="url(#${uid}-grad)" d="M52 25 H72 L68.5 35.5 V75 H58 V35.5 H48.5 Z"/>
+              <!-- Prawa skośna krawędź uderzeniowa litery T w żarze -->
+              <path class="d-part-ember" fill="#f0753a" d="M72 25 H79 L75.5 35.5 H68.5 Z"/>
+
+              <!-- ok. 1,1 s: dokładnie jedno przejście światła wzdłuż skośnej krawędzi T -->
+              <g clip-path="url(#${uid}-t-clip)" aria-hidden="true">
+                <g class="d-t-sheen">
+                  <rect x="64" y="-8" width="15" height="116" fill="url(#${uid}-sheen)" transform="rotate(18.43 71 42)"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
     function renderThemeBtn() {
       const isDark = S.theme === 'dark';
       return `
@@ -3016,6 +3286,8 @@
         visualMarkup = renderVariantBVisualSlot();
       } else if (S.variant === 'c2') {
         visualMarkup = renderVariantC2Visual();
+      } else if (S.variant === 'd') {
+        visualMarkup = renderVariantDVisual();
       } else {
         visualMarkup = renderVariantCVisual();
       }
@@ -3219,6 +3491,19 @@
           if (S.variant !== 'c2') return;
           setLabStatus('Zatrzymano na Stoperze (4,07 s)', false);
         }, 4070);
+        return;
+      }
+
+      if (S.variant === 'd') {
+        if (instant) {
+          setLabStatus(instantLabel, false);
+          return;
+        }
+        setLabStatus('Odtwarzanie · 1,50 s', true);
+        scheduleTimer(() => {
+          if (S.variant !== 'd') return;
+          setLabStatus('Zatrzymano (1,50 s)', false);
+        }, 1500);
       }
     }
 
