@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { WorkoutsFilterState } from '@/features/workouts/types/workoutsView.types'
 import { countActiveWorkoutsFilters, WORKOUTS_DISCIPLINE_FILTER_OPTIONS, WORKOUTS_SORT_OPTIONS } from '@/features/workouts/utils/workoutsFilters'
 import { workoutsFilterLabels as labels } from '../workoutsFilterLabels'
@@ -18,12 +18,6 @@ export function WorkoutsFilters({ filters, onChange, idPrefix, addAction, histor
   const panelId = `${idPrefix}-filters`
   const sortId = `${idPrefix}-sort`
   const activeCount = countActiveWorkoutsFilters(filters)
-  const strip = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!expanded || !strip.current) return
-    const selected = strip.current.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (selected) strip.current.scrollTo({ left: selected.offsetLeft - 4, behavior: 'instant' })
-  }, [expanded, filters.discipline])
 
   const search = <label className={history ? 'history-search-label' : 'flex h-11 min-w-0 flex-1 items-center gap-2 rounded-[2px] border border-bd bg-input px-3 text-muted'}>
     <svg aria-hidden="true" width={history ? 16 : 18} height={history ? 16 : 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
@@ -49,10 +43,11 @@ export function WorkoutsFilters({ filters, onChange, idPrefix, addAction, histor
     <div id={panelId} hidden={!expanded} className={history ? 'history-filter-panel' : 'min-w-0 space-y-3 border border-bd bg-surface p-3'}>
       <div role="group" aria-label={labels.discipline} className="min-w-0 space-y-2">
         <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">{labels.discipline}</p>
-        <div ref={strip} className="relative flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-px-1 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {/* The chips wrap instead of scrolling: a hidden scrollbar left „MMA stójka” cut off on phones (review 9.12.2026). */}
+        <div className="flex flex-wrap gap-2 p-1">
           {WORKOUTS_DISCIPLINE_FILTER_OPTIONS.map((option) => <button key={option.value} type="button"
             aria-pressed={filters.discipline === option.value} onClick={() => onChange({ ...filters, discipline: option.value })}
-            className={history ? 'history-filter-chip snap-start' : `min-h-touch shrink-0 snap-start whitespace-nowrap rounded-[2px] px-3 text-[13px] ${filters.discipline === option.value ? 'border-2 border-crimson bg-elevated font-semibold text-ink' : 'border border-bd bg-surface text-muted'}`}>
+            className={history ? 'history-filter-chip' : `min-h-touch shrink-0 whitespace-nowrap rounded-[2px] px-3 text-[13px] ${filters.discipline === option.value ? 'border-2 border-crimson bg-elevated font-semibold text-ink' : 'border border-bd bg-surface text-muted'}`}>
             {option.labelPl}
           </button>)}
         </div>

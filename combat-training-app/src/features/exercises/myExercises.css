@@ -2,14 +2,14 @@
   display: none;
 }
 
+/* The discipline chips wrap instead of scrolling: the thin scrollbar looked like a layout error (review 9.12.2026). */
 .my-exercise-filter-strip {
   display: flex;
+  flex-wrap: wrap;
   min-width: 0;
   gap: 6px;
-  overflow-x: auto;
   margin-inline: -4px;
   padding: 4px;
-  scrollbar-width: thin;
 }
 
 .my-exercise-filter-strip .choice-option {
