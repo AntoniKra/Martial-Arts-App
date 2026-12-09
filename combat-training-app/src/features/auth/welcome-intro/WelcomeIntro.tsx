@@ -33,6 +33,7 @@ export function WelcomeIntro({ mode, headerMark }: WelcomeIntroProps) {
       if (!element) return
       const height = element.clientHeight
       element.style.setProperty('--wi-h', `${height}px`)
+      element.style.setProperty('--wi-hn', String(height))
       element.dataset.space = height < 165 ? 'tight' : height < 290 ? 'compact' : 'roomy'
     }
     measure()

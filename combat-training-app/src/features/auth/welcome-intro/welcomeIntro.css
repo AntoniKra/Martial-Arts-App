@@ -230,33 +230,43 @@
 .is-long .wi-phone-wrap, .is-short .wi-phone-wrap { opacity: 0; }
 .wi-phone-tilt { perspective: 1100px; }
 .wi-phone {
-  --wi-screen-w: min(240px, calc((var(--wi-h, 640px) - 40px) / 2.3));
-  padding: 9px;
+  padding: calc(9px * var(--wi-k, 1));
   border: 1.5px solid var(--wi-phone-edge);
-  border-radius: 36px;
+  border-radius: calc(36px * var(--wi-k, 1));
   background: var(--wi-phone-shell);
   box-shadow: var(--wi-phone-shadow);
   transform: rotateY(var(--wi-tilt-y, -8deg)) rotateX(var(--wi-tilt-x, 3deg));
   transition: transform 240ms var(--wi-ease);
 }
-.wi-screen { position: relative; width: var(--wi-screen-w); height: calc(var(--wi-screen-w) * 2.1643 + 26px); overflow: hidden; border-radius: 27px; background: var(--app-bg); }
-.wi-island { position: absolute; z-index: 5; top: 6px; left: 50%; width: 70px; height: 19px; margin-left: -35px; border-radius: 11px; background: var(--wi-island); }
+.wi-screen { --wi-status-h: calc(26px * var(--wi-k, 1)); position: relative; width: calc(240px * var(--wi-k, 1)); height: calc(240px * var(--wi-k, 1) * 2.1643 + var(--wi-status-h)); overflow: hidden; border-radius: calc(27px * var(--wi-k, 1)); background: var(--app-bg); }
+.wi-island { position: absolute; z-index: 5; top: calc(6px * var(--wi-k, 1)); left: 50%; width: calc(70px * var(--wi-k, 1)); height: calc(19px * var(--wi-k, 1)); border-radius: calc(11px * var(--wi-k, 1)); background: var(--wi-island); translate: -50% 0; }
 .wi-slide { position: absolute; inset: 0; background: var(--app-bg); opacity: 0; transform: translate3d(0, 100%, 0); }
 .wi-slide.is-timer { background: var(--wi-timer-screen); }
 .wi-slide.is-current { z-index: 2; opacity: 1; transform: none; }
 .wi-slide.is-under { z-index: 1; opacity: 0.38; transform: scale(0.965); }
 .welcome-intro:not(.is-static) .wi-slide { transition: transform 420ms var(--wi-ease), opacity 420ms var(--wi-ease); }
-.wi-status { display: flex; height: 26px; align-items: center; justify-content: space-between; padding: 2px 18px 0 22px; color: var(--app-ink); font: 600 9px/1 var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
-.wi-status-icons { display: inline-flex; align-items: center; gap: 3.5px; }
+.wi-status { display: flex; height: var(--wi-status-h); align-items: center; justify-content: space-between; padding: 2px calc(18px * var(--wi-k, 1)) 0 calc(22px * var(--wi-k, 1)); color: var(--app-ink); font: 600 calc(9px * var(--wi-k, 1))/1 var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.wi-status-icons { display: inline-flex; align-items: center; gap: 3.5px; scale: var(--wi-k, 1); transform-origin: right center; }
 .wi-status-icons svg { display: block; }
-.wi-shot { position: absolute; top: 26px; left: 0; display: block; width: 100%; height: auto; }
+.wi-shot { position: absolute; top: var(--wi-status-h); left: 0; display: block; width: 100%; height: auto; }
 .wi-shot.is-light, [data-theme='light'] .wi-shot.is-dark { display: none; }
 [data-theme='light'] .wi-shot.is-light { display: block; }
 
+/* Wide stage: the visual takes the area right of the copy and grows with the screen height,
+   so the phone fills a 27-inch screen as it fills a laptop (k = 1 at about 700 px of free height). */
 @container auth-stage (min-width: 640px) {
-  .welcome-intro { position: absolute; top: 84px; right: 44px; bottom: 36px; width: 300px; flex: none; }
-  .wi-mark-wrap { width: min(240px, calc(var(--wi-h, 640px) * 0.6)); }
-  .wi-ring-box { width: min(260px, calc(var(--wi-h, 640px) * 0.6)); }
+  .welcome-intro {
+    --wi-k: clamp(0.92, calc((var(--wi-hn, 780) - 120) / 588), 1.83);
+    position: absolute;
+    top: 84px;
+    right: clamp(16px, 3.6vw, 96px);
+    bottom: 36px;
+    width: var(--auth-visual-width);
+    flex: none;
+  }
+  .wi-mark-wrap { width: 220px; scale: var(--wi-k); }
+  .wi-ring-box { width: 240px; }
+  .wi-timer, .wi-flash { scale: var(--wi-k); }
   .wi-cards { display: none; }
   .wi-phone-wrap { display: flex; }
 }
