@@ -296,3 +296,9 @@ html:has(.auth-dialog[open]) { overflow: hidden; }
 @container auth-stage (min-width: 640px) {
   .auth-stage-bottom { max-width: calc(100cqi - var(--auth-visual-width) - 32px); }
 }
+
+/* Owner's decision (9.12.2026): on a phone the scene keeps the disciplines, the title and the intro;
+   the description only shows next to the wide scene. */
+@container auth-stage (max-width: 639.98px) {
+  .auth-welcome-description.is-wide-only { display: none; }
+}

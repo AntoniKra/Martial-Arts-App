@@ -157,7 +157,7 @@ export function AuthFrame({ title, panel, decoration, children }: PropsWithChild
           <div className="auth-welcome-copy">
             <p className="auth-eyebrow">{labels.welcomeEyebrow}</p>
             <h1 id="auth-welcome-title">{labels.welcomeTitle}</h1>
-            <p className="auth-welcome-description">{labels.welcomeDescription}</p>
+            <p className="auth-welcome-description is-wide-only">{labels.welcomeDescription}</p>
           </div>
           {modal && <div className="auth-entry-actions">
             {panel?.entry === 'verify' ? entryButton('verify', labels.verifyTitle, true) : <>
