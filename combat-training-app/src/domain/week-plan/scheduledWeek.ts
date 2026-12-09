@@ -28,6 +28,8 @@ function fits(item: ScheduledWeekItem, session: WorkoutSession, weekStart: strin
   if (item.kind === 'rest' || item.omitted) return false
   const date = scheduledItemDate(weekStart, item.day)
   if (date !== null && date !== session.workoutDate) return false
+  // A session of the linked plan fulfils the item even when its blocks give it another type (e.g. 'mixed').
+  if (item.kind === 'own' && item.workoutPlanId !== null && session.source === 'plan' && session.workoutPlanId === item.workoutPlanId) return true
   const parts = session.source === 'manual' && session.parts ? session.parts : [session.category]
   if (item.kind === 'own') return parts.some((part) => part === item.category)
   return session.disciplineKey === item.disciplineKey && (!item.parts.length || item.parts.some((part) => parts.some((entry) => entry === part)))

@@ -61,6 +61,18 @@ describe('scheduled week', () => {
       expect(calculateScheduledWeek(week([own('bag', 1)]), [value], '2026-11-10').matches[0].status).toBe('done')
     }
   })
+  it('counts a session of the linked plan for its own item, whatever type its blocks give the session', () => {
+    // A plan with technique and sparring blocks is saved as 'mixed', while the item was planned as 'technique'.
+    const linked: WeekActivity = { id: 'linked', kind: 'own', day: 1, category: 'technique', workoutPlanId: 'plan-1', planNameSnapshot: 'Kickboxing' }
+    const session = workoutSession({ id: 'from-plan', workoutPlanId: 'plan-1', category: 'mixed', workoutDate: '2026-11-10' })
+    const result = calculateScheduledWeek(week([linked]), [session], '2026-11-10')
+    expect(result.matches[0].status).toBe('done')
+    expect(result.extra).toEqual([])
+    const otherPlan = { ...session, id: 'other-plan', workoutPlanId: 'plan-2' }
+    expect(calculateScheduledWeek(week([linked]), [otherPlan], '2026-11-10').matches[0].status).toBe('planned')
+    const otherDay = { ...session, id: 'other-day', workoutDate: '2026-11-11' }
+    expect(calculateScheduledWeek(week([linked]), [otherDay], '2026-11-11').matches[0].status).toBe('missed')
+  })
   it('derives missed, planned, consciously omitted and rest statuses without writing them', () => {
     const plan = week([own('yesterday', 0), own('today', 1), own('flexible'), { id: 'rest', kind: 'rest', day: 0 }])
     plan.schedule![1].omitted = true
