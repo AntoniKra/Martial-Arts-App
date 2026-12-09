@@ -25,9 +25,9 @@ export function BodyWeightSection({ today, profile }: { today: string; profile: 
       <div className="space-y-2">
         {summary.averageKg === null ? <>
           <p>{labels.noRecent}</p>
-          {summary.latest && <p className="text-sm text-muted">Ostatni pomiar: {weightKgLabel(summary.latest.weightKg)} ({profileDateLabel(summary.latest.date)})</p>}
+          {summary.latest && <p className="text-sm text-muted">{labels.latestWeight(weightKgLabel(summary.latest.weightKg))} ({profileDateLabel(summary.latest.date)})</p>}
         </> : <>
-          <p className="font-display text-2xl font-semibold tabular-nums">Średnia z 7 dni: {weightKgLabel(summary.averageKg)}</p>
+          <p className="font-display text-2xl font-semibold tabular-nums">{labels.sevenDayAverage(weightKgLabel(summary.averageKg))}</p>
           <p className="text-sm text-muted">{measurementCountLabel(summary.count)} · {profileRangeLabel(summary.start, summary.end)}</p>
         </>}
       </div>
@@ -50,9 +50,9 @@ export function BodyWeightSection({ today, profile }: { today: string; profile: 
           {(all ? ordered : ordered.slice(0, 14)).map((weight) => <li key={weight.date} className="space-y-2 py-3">
             <div className="flex justify-between gap-3 text-sm tabular-nums"><time dateTime={weight.date}>{profileDateLabel(weight.date, true)}</time><span>{weightKgLabel(weight.weightKg)}</span></div>
             <div className="flex gap-2">
-              <button type="button" aria-label={`${labels.edit} pomiar ${profileDateLabel(weight.date, true)}`} className={getButtonClassName({ variant: 'secondary', size: 'sm' })}
+              <button type="button" aria-label={labels.measurementAction(labels.edit, profileDateLabel(weight.date, true))} className={getButtonClassName({ variant: 'secondary', size: 'sm' })}
                 onClick={() => setForm({ editing: weight })}>{labels.edit}</button>
-              <button type="button" aria-label={`${labels.remove} pomiar ${profileDateLabel(weight.date, true)}`} className={getButtonClassName({ variant: 'ghost', size: 'sm' })}
+              <button type="button" aria-label={labels.measurementAction(labels.remove, profileDateLabel(weight.date, true))} className={getButtonClassName({ variant: 'ghost', size: 'sm' })}
                 onClick={() => setRemoving(weight)}>{labels.remove}</button>
             </div>
             {bodyWeights.pendingIds.has(weight.date) && <p role="status" className="text-sm text-muted">{workoutDataLabels.pending}</p>}
@@ -62,13 +62,13 @@ export function BodyWeightSection({ today, profile }: { today: string; profile: 
       </section>
     </>}
     <div className="space-y-3 border-t border-bd pt-4">
-      <p className="text-sm text-muted">Zgoda na zapisywanie masy ciała: od {profileDateLabel(profile.healthDataConsent!.grantedAt, true)}.</p>
+      <p className="text-sm text-muted">{labels.consentSince(profileDateLabel(profile.healthDataConsent!.grantedAt, true))}</p>
       <button type="button" disabled={!bodyWeights.complete} className={getButtonClassName({ variant: 'danger', disabled: !bodyWeights.complete })} onClick={() => setWithdrawing(true)}>{labels.withdraw}</button>
     </div>
-    {removing && <ProfileConfirmDialog title={labels.deleteTitle} description={`${profileDateLabel(removing.date, true)} · ${weightKgLabel(removing.weightKg)}. Tego nie da się cofnąć.`}
+    {removing && <ProfileConfirmDialog title={labels.deleteTitle} description={labels.deleteDescription(profileDateLabel(removing.date, true), weightKgLabel(removing.weightKg))}
       confirm={labels.deleteConfirm} onClose={() => setRemoving(null)} onConfirm={() => bodyWeightRepository.delete(removing.date)} failureMessage={() => labels.saveFailed} />}
     {withdrawing && <ProfileConfirmDialog title={labels.withdrawTitle}
-      description={`Usuniemy wszystkie pomiary (${bodyWeights.items.length + bodyWeights.invalidDocumentIds.length}) i kategorię. Tego nie da się cofnąć.`}
+      description={labels.withdrawDescription(bodyWeights.items.length + bodyWeights.invalidDocumentIds.length)}
       confirm={labels.withdrawConfirm} onClose={() => setWithdrawing(false)} onConfirm={async () => {
         if (!navigator.onLine) throw new Error('Offline')
         await profileRepository.withdrawConsent()
