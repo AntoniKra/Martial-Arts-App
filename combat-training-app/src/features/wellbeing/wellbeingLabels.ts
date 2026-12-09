@@ -37,6 +37,9 @@ export const wellbeingLabels = {
   showData: 'Pokaż dane', date: 'Data', answer: 'Odpowiedź', band: 'Pasmo P25–P75', noData: 'Brak wpisu', noNorm: 'Brak normy',
   chartHint: 'Ostatnie 28 dni. Punkty oznaczają odpowiedzi 1–5, szare pasmo P25–P75 z dni poprzedzających każdy wpis. Pominięte dni pozostają puste.',
   loading: 'Wczytywanie samopoczucia…', unavailable: 'Dane samopoczucia są niepełne lub niedostępne. Połącz się z internetem i ponów odczyt.', retry: 'Ponów odczyt',
+  morning: (context: string) => `Dziś rano: ${context}`, latestEntry: 'Ostatni wpis:',
+  worseFor: (days: number) => `(od ${days} dni)`,
+  last28Days: (name: string) => `${name} · 28 dni`, last28DaysCaption: (name: string) => `${name}: 28 dni`,
 } as const
 
 export const wellbeingQuestions: Record<WellbeingField, { name: string; question: string; options: readonly string[] }> = {
