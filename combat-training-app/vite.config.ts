@@ -50,8 +50,9 @@ export default defineConfig({
       globPatterns: ['**/*.{html,js,css,ico,png,svg,woff2}'],
       // Polish text needs only the latin and latin-ext font subsets. Other subsets still load from the
       // network when a page uses them, but they are not downloaded up front for offline use.
-      // iOS reads the startup images only when the app launches from the home screen, so they stay out of the precache.
-      globIgnores: ['**/*-{cyrillic,greek,vietnamese}-*.woff2', '**/performance-panel-*.js', '**/performanceNetwork-*.js', 'splash/**'],
+      // iOS reads the startup images only when the app launches from the home screen, and the welcome-intro
+      // phone screens appear only on wide screens before sign-in, so both stay out of the precache.
+      globIgnores: ['**/*-{cyrillic,greek,vietnamese}-*.woff2', '**/performance-panel-*.js', '**/performanceNetwork-*.js', 'splash/**', 'welcome/**'],
       navigateFallback: '/index.html',
       // Firebase Hosting serves the Google sign-in handler under /__/auth/ when authDomain is the app domain.
       navigateFallbackDenylist: [/^\/__\//],

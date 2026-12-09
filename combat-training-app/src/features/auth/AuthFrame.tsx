@@ -1,6 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PropsWithChildren } from 'react'
+import { BrandMark } from '@/components/brand/BrandMark'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { authLabels as labels } from './authLabels'
+import { useWelcomeIntroMode } from './welcome-intro/useWelcomeIntroMode'
+import { WelcomeIntro } from './welcome-intro/WelcomeIntro'
 import './auth.css'
 
 export type AuthEntry = 'login' | 'register' | 'verify'
@@ -56,8 +59,19 @@ function AuthLightning() {
   </svg>
 }
 
-export function AuthFrame({ title, panel, children }: PropsWithChildren<{ title: string; panel?: AuthPanel }>) {
+interface AuthFrameProps {
+  title: string
+  panel?: AuthPanel
+  /** The loading screen shows no decoration, so the welcome intro can start cleanly after it. */
+  decoration?: 'none'
+}
+
+export function AuthFrame({ title, panel, decoration, children }: PropsWithChildren<AuthFrameProps>) {
   const desktop = useSyncExternalStore(subscribeToDesktop, isDesktop)
+  // Screens with the entry panel are the welcome screen; status screens keep the static lightning.
+  const intro = Boolean(panel)
+  const introMode = useWelcomeIntroMode(intro)
+  const headerMark = useRef<HTMLSpanElement>(null)
   const titleId = useId()
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -126,22 +140,23 @@ export function AuthFrame({ title, panel, children }: PropsWithChildren<{ title:
   return (
     <main className={`auth-frame motion-controls${panel ? '' : ' auth-frame-status'}`}>
       <section ref={stage} className="auth-stage" aria-labelledby="auth-welcome-title" inert={modal && open}>
-        <AuthLightning />
+        {!intro && decoration !== 'none' && <AuthLightning />}
         <header className="auth-stage-header">
-          <span className="auth-brand">{labels.brand}</span>
+          <span className="auth-brand has-mark">
+            <span ref={headerMark} className="auth-brand-mark" style={intro && introMode !== 'static' ? { opacity: 0 } : undefined}>
+              <BrandMark />
+            </span>
+            {labels.brand}
+          </span>
           {!desktop && <ThemeToggle />}
         </header>
+        {intro && <WelcomeIntro mode={introMode} headerMark={headerMark} />}
         <div className="auth-stage-bottom">
           <div className="auth-welcome-copy">
             <p className="auth-eyebrow">{labels.welcomeEyebrow}</p>
             <h1 id="auth-welcome-title">{labels.welcomeTitle}</h1>
             <p className="auth-welcome-description">{labels.welcomeDescription}</p>
           </div>
-          <ol className="auth-stage-features" role="list">
-            {labels.welcomeFeatures.map((feature, index) => <li key={feature}>
-              <span aria-hidden="true">0{index + 1}</span>{feature}
-            </li>)}
-          </ol>
           {modal && <div className="auth-entry-actions">
             {panel?.entry === 'verify' ? entryButton('verify', labels.verifyTitle, true) : <>
               {entryButton('login', labels.login, true)}

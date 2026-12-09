@@ -99,7 +99,7 @@ Znak pojawia się oszczędnie, tylko w tych miejscach:
 - favicon i ikony aplikacji (PWA, iPhone);
 - ekran startowy iPhone'a po uruchomieniu z ekranu początkowego, w wersji jasnej i ciemnej według motywu systemu;
 - nagłówek bocznej nawigacji na komputerze, zawsze obok nazwy „Combat Training”;
-- nagłówek ekranu powitalnego (osobna zmiana razem z animacją wejścia).
+- nagłówek ekranu powitalnego; animacja wejścia „przylatuje” do tego znaku (ADR 0022).
 
 W interfejsie znak jest dekoracją: czytnik ekranu go pomija, bo obok zawsze stoi nazwa aplikacji. Komponent: `src/components/brand/BrandMark.tsx`. Pliki źródłowe: `public/icons/brand-mark.svg` (ikony, na ciemnym kafelku) oraz `public/splash/brand-mark-on-light.svg` i `brand-mark-on-dark.svg` (ekran startowy, przezroczyste tło). Po zmianie znaku uruchom `npm run generate:pwa-icons` i `npm run generate:pwa-splash`, a linki z wyniku drugiego polecenia wklej do `index.html` (jasne obrazy z warunkiem `prefers-color-scheme: light`). Obrazy ekranu startowego są poza pamięcią podręczną service workera, bo iOS czyta je tylko przy starcie aplikacji.
 
@@ -187,6 +187,8 @@ Przycisk główny, kafelek wyboru i karta będąca przyciskiem lub linkiem przy 
 Postęp przy „Pokaż 12 tygodni” / „Pokaż mniej” używa jednego przejścia `--motion-slow`. Dotychczasowe słupki zmieniają wysokość przez `scaleY()` z początkiem na dole, a dodatkowe kolumny pojawiają się przez `opacity`. Wszystkie jednocześnie, bez animowania szerokości ani odstępów. Przy wejściu wykres jest od razu gotowy. Oba warianty ogłaszają „Pokazano 12 tygodni” / „Pokazano 5 tygodni” przez `aria-live="polite"`.
 
 `CollapsibleCard` zachowuje zamontowaną, ukrytą zawartość. Przy rozwinięciu treść przenika i przesuwa się od -4 px do 0 w `--motion-med`, a chevron obraca się w tym samym czasie.
+
+Jedyny wyjątek od zakazu animacji przy wejściu to ekran powitalny ([ADR 0022](adr/0022-welcome-intro-animation.md)): „Zapłon → Runda” trwa przy pierwszym wejściu na urządzeniu około 4,5 s, a przy kolejnych około 1,5–1,9 s, nigdy dłużej niż 5 s i z jednym błyskiem. Tekst i przyciski nie czekają na animację. Na wąskiej scenie kończy się kartami planu i postępu (na niskich telefonach bez wykresu albo bez kart), a na szerokiej, od 640 px treści sceny, telefonem z ekranami aplikacji. Kod: `src/features/auth/welcome-intro/`.
 
 Przy `prefers-reduced-motion: reduce` nie ma skali wciśnięcia, ruchu znaczników, przesunięcia treści ani obrotu chevronu. Wykres, plakietki i kółka zmieniają się natychmiast. Stan nadal pokazują tekst, geometria i kolory; przejścia kolorów pozostają aktywne. Obsługa klawiatury, fokus i dane pozostają bez zmian.
 
