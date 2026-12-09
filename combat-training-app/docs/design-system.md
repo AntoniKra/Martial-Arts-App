@@ -90,6 +90,19 @@ Profil używa spokojnych kart `surface` z ramką i etykietami sekcji wersalikami
 - plakietki statusów i RPE bez zaokrągleń;
 - subtelne ukośne linie i motywy sportów walki są dopuszczalne.
 
+## Znak marki „CT”
+
+Znak to litery C i T z kanciastych płaszczyzn (wariant M2 „premium”, decyzja właściciela z 9.12.2026; makieta: `design-lab/brand-mark-v1` na gałęzi `design/antigravity-lab`). Litera C ma kolor tekstu (złamana biel w ciemnym motywie, prawie czerń w jasnym), litera T gradient karmazyn → żar (`--app-brand-mark-start`, `--app-brand-mark-mid`, `--app-brand-mark-end`), a jej prawa skośna krawędź jest w kolorze żaru.
+
+Znak pojawia się oszczędnie, tylko w tych miejscach:
+
+- favicon i ikony aplikacji (PWA, iPhone);
+- ekran startowy iPhone'a po uruchomieniu z ekranu początkowego, w wersji jasnej i ciemnej według motywu systemu;
+- nagłówek bocznej nawigacji na komputerze, zawsze obok nazwy „Combat Training”;
+- nagłówek ekranu powitalnego (osobna zmiana razem z animacją wejścia).
+
+W interfejsie znak jest dekoracją: czytnik ekranu go pomija, bo obok zawsze stoi nazwa aplikacji. Komponent: `src/components/brand/BrandMark.tsx`. Pliki źródłowe: `public/icons/brand-mark.svg` (ikony, na ciemnym kafelku) oraz `public/splash/brand-mark-on-light.svg` i `brand-mark-on-dark.svg` (ekran startowy, przezroczyste tło). Po zmianie znaku uruchom `npm run generate:pwa-icons` i `npm run generate:pwa-splash`, a linki z wyniku drugiego polecenia wklej do `index.html` (jasne obrazy z warunkiem `prefers-color-scheme: light`). Obrazy ekranu startowego są poza pamięcią podręczną service workera, bo iOS czyta je tylko przy starcie aplikacji.
+
 ## Typografia
 
 - nagłówki: Archivo;
