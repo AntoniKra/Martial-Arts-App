@@ -1,11 +1,12 @@
 import { MoonIcon } from '@/components/icons/MoonIcon'
 import { SunIcon } from '@/components/icons/SunIcon'
+import { layoutLabels } from '@/components/layout/layoutLabels'
 import { useTheme } from '@/features/theme/useTheme'
 
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme()
   const isDark = theme === 'dark'
-  const label = isDark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'
+  const label = isDark ? layoutLabels.enableLightTheme : layoutLabels.enableDarkTheme
 
   return (
     <button
