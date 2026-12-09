@@ -22,3 +22,13 @@ it('keeps the exercise name, work label and round when work is next', () => {
 
   expect(html).toContain('<p class="player-next-step">Następnie: <b>Tarcze</b> · Praca · Runda 2 z 3</p>')
 })
+
+it('names a standalone break once, with its length, instead of „Przerwa · Przerwa”', () => {
+  const nextStep = { ...playbackStep('Przerwa', 60), kind: 'break' as const }
+  const html = renderToStaticMarkup(createElement(WorkoutPlayerNextPreview, {
+    roundStep: undefined, nextStep, isLastStep: false,
+  }))
+
+  expect(html).toContain('<p class="player-next-step">Następnie: <strong>Przerwa (1:00)</strong></p>')
+  expect(html).not.toContain('Przerwa · Przerwa')
+})

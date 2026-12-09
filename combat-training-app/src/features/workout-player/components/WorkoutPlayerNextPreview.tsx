@@ -34,8 +34,9 @@ export function WorkoutPlayerNextPreview({ roundStep, nextStep, isLastStep }: Wo
           {isLastStep ? labels.endOfWorkout : nextStep && (
             <>
               {labels.next}{' '}
-              {nextStep.kind === 'roundRest' ? (
-                <strong>{labels.roundRest} ({formatSecondsAsClock(nextStep.durationSeconds)})</strong>
+              {/* A rest has no name of its own (a break step is named „Przerwa”), so it shows its length instead. */}
+              {nextStep.kind !== 'exercise' ? (
+                <strong>{getWorkoutStepKindShortLabelPl(nextStep.kind)} ({formatSecondsAsClock(nextStep.durationSeconds)})</strong>
               ) : (
                 <>
                   <b>{nextStep.name}</b>
