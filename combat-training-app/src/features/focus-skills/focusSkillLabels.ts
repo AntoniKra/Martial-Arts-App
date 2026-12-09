@@ -21,7 +21,7 @@ export const focusSkillLabels = {
   namePlaceholder: 'np. Jab z krokiem w przód',
   criterionPlaceholder: 'np. Przednia stopa ląduje przed rękawicą, nie po niej.',
   hint: 'Jedna rzecz, którą widać albo czuć. Po treningu ocenisz właśnie ją, w skali 1–5. Ten element do poprawy przyda się też w innych planach.',
-  save: 'Zapisz ćwiczenie',
+  save: 'Zapisz element',
   saving: 'Zapisywanie…',
   cancel: actionLabels.cancel,
   invalidName: 'Podaj nazwę od 1 do 80 znaków.',
