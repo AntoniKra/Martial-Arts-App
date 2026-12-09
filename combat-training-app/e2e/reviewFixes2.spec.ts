@@ -9,25 +9,22 @@ async function fullyInsideStrip(button: Locator) {
   }).toBe(true)
 }
 
-test('opens filters with the full first tile and reveals the selected tile again', async ({ app, page }) => {
+test('shows every discipline tile in full when the filters open, without a sideways scroll', async ({ app, page }) => {
   await app.open('/workouts')
   const toggle = page.getByRole('button', { name: /^Filtry/ })
   await toggle.click()
   const disciplines = page.getByRole('group', { name: 'Dyscyplina', exact: true })
-  const first = disciplines.getByRole('button', { name: 'Wszystkie', exact: true })
-  await fullyInsideStrip(first)
-  const strip = first.locator('..')
-  await expect(strip).toHaveCSS('scrollbar-width', 'none')
-  expect(await strip.evaluate((element) => getComputedStyle(element, '::-webkit-scrollbar').display)).toBe('none')
-  const last = disciplines.getByRole('button').last()
+  const tiles = disciplines.getByRole('button')
+  const strip = tiles.first().locator('..')
+  // The tiles wrap into rows (review of 9.12.2026) instead of scrolling behind a hidden scrollbar.
+  await expect.poll(() => strip.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
+  for (const tile of await tiles.all()) await fullyInsideStrip(tile)
+  const last = tiles.last()
   await last.click()
-  await fullyInsideStrip(last)
-  await strip.evaluate((element) => { element.scrollLeft = 0 })
-  await toggle.click()
-  await toggle.click()
+  await expect(last).toHaveAttribute('aria-pressed', 'true')
   await fullyInsideStrip(last)
   await page.getByRole('button', { name: 'Wyczyść filtry', exact: true }).click()
-  await fullyInsideStrip(first)
+  await fullyInsideStrip(tiles.first())
 })
 
 test('collapses password and data controls independently while keeping account controls visible', async ({ app, page }) => {
