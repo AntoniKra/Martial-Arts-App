@@ -3,7 +3,7 @@ import { BrandMark } from '@/components/brand/BrandMark'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { authLabels as labels } from './authLabels'
 import { useWelcomeIntroMode } from './welcome-intro/useWelcomeIntroMode'
-import { WelcomeIntro } from './welcome-intro/WelcomeIntro'
+import { LazyWelcomeIntro } from './welcome-intro/LazyWelcomeIntro'
 import './auth.css'
 
 export type AuthEntry = 'login' | 'register' | 'verify'
@@ -72,6 +72,8 @@ export function AuthFrame({ title, panel, decoration, children }: PropsWithChild
   const intro = Boolean(panel)
   const introMode = useWelcomeIntroMode(intro)
   const headerMark = useRef<HTMLSpanElement>(null)
+  const [introUnavailable, setIntroUnavailable] = useState(false)
+  const markWaitsForIntro = intro && introMode !== 'static' && !introUnavailable
   const titleId = useId()
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -143,14 +145,14 @@ export function AuthFrame({ title, panel, decoration, children }: PropsWithChild
         {!intro && decoration !== 'none' && <AuthLightning />}
         <header className="auth-stage-header">
           <span className="auth-brand has-mark">
-            <span ref={headerMark} className="auth-brand-mark" style={intro && introMode !== 'static' ? { opacity: 0 } : undefined}>
+            <span ref={headerMark} className="auth-brand-mark" style={markWaitsForIntro ? { opacity: 0 } : undefined}>
               <BrandMark />
             </span>
             {labels.brand}
           </span>
           {!desktop && <ThemeToggle />}
         </header>
-        {intro && <WelcomeIntro mode={introMode} headerMark={headerMark} />}
+        {intro && <LazyWelcomeIntro mode={introMode} headerMark={headerMark} onUnavailable={() => setIntroUnavailable(true)} />}
         <div className="auth-stage-bottom">
           <div className="auth-welcome-copy">
             <p className="auth-eyebrow">{labels.welcomeEyebrow}</p>
