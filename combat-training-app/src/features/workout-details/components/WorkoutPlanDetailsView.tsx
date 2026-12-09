@@ -2,16 +2,17 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { RouteScreenHeader } from '@/components/ScreenHeader'
+import { actionLabels } from '@/components/ui/actionLabels'
 import { BackIcon } from '@/components/ui/BackButton'
 import { DisciplineBadge } from '@/components/domain/DisciplineBadge'
 import { PlayIcon } from '@/components/icons/PlayIcon'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
 import type { ExerciseRatingSummary } from '@/domain/exercise/exerciseRatingSummary'
 import { calculateWorkoutPlanSummary } from '@/domain/workout/workoutCalculations'
+import { blockCountNoun, exerciseCountNoun, roundCountNoun } from '@/domain/workout/workoutCountLabels'
 import type { WorkoutPlan } from '@/domain/workout/workout.types'
 import type { WorkoutPlanDetailsLoadState } from '@/features/workout-details/types/workoutPlanDetails.types'
 import { formatEstimatedDuration } from '@/domain/time/formatDuration'
-import { polishPlural } from '@/domain/language/polishPlural'
 import { WorkoutPlanActions } from '@/features/workout-details/components/WorkoutPlanActions'
 import { countFocusExercises } from '@/domain/focus-skill/focusSkillSelectors'
 import { focusSkillLabels } from '@/features/focus-skills/focusSkillLabels'
@@ -44,13 +45,13 @@ function StatusPanel({ children }: { children: ReactNode }) {
 function WorkoutPlanDetailsLoadingState({ workoutsListPath }: { workoutsListPath: string }) {
   return (
     <StatusPanel>
-      <RouteScreenHeader title="Ładowanie planu" fallback={workoutsListPath} />
+      <RouteScreenHeader title={workoutPlanLabels.loadingTitle} fallback={workoutsListPath} />
       <p
         className="max-w-sm text-[13px] leading-relaxed text-muted"
         role="status"
         aria-live="polite"
       >
-        Ładowanie planu…
+        {workoutPlanLabels.loading}
       </p>
     </StatusPanel>
   )
@@ -69,14 +70,14 @@ function WorkoutPlanDetailsErrorState({
 }: WorkoutPlanDetailsErrorStateProps) {
   return (
     <StatusPanel>
-      <RouteScreenHeader title="Nie udało się wczytać planu" fallback={workoutsListPath} />
+      <RouteScreenHeader title={workoutPlanLabels.loadErrorTitle} fallback={workoutsListPath} />
       <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-muted">{message}</p>
       <button
         type="button"
         onClick={onRetry}
         className={getButtonClassName({ variant: 'primary', size: 'md', className: 'mt-5' })}
       >
-        Spróbuj ponownie
+        {actionLabels.retry}
       </button>
     </StatusPanel>
   )
@@ -93,16 +94,16 @@ export function WorkoutPlanDetailsNotFoundState({
 }: WorkoutPlanDetailsNotFoundStateProps) {
   return (
     <StatusPanel>
-      <RouteScreenHeader title="Nie znaleziono planu" fallback={workoutsListPath} />
+      <RouteScreenHeader title={workoutPlanLabels.notFound} fallback={workoutsListPath} />
       <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-muted">
-        Ten plan nie istnieje lub został usunięty.
+        {workoutPlanLabels.notFoundDescription}
       </p>
       <div className="mt-5 flex flex-col items-center gap-3">
         <Link to={workoutsListPath} className={getButtonClassName({ variant: 'primary', size: 'md' })}>
           <BackIcon size={16} />{workoutPlanLabels.backToPlans}
         </Link>
         <Link to={newWorkoutPath} className={getButtonClassName({ variant: 'secondary', size: 'md' })}>
-          Utwórz nowy plan
+          {workoutPlanLabels.createNew}
         </Link>
       </div>
     </StatusPanel>
@@ -149,19 +150,19 @@ function WorkoutPlanDetailsSuccessView({
             id="workout-details-summary-heading"
             className="font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-faint"
           >
-            Podsumowanie
+            {workoutPlanLabels.summaryHeading}
           </h2>
           <p className="mt-2 text-[13px] leading-relaxed text-muted">
             <span className="tabular-nums">{summary.blockCount}</span>{' '}
-            {polishPlural(summary.blockCount, 'blok', 'bloki', 'bloków')}
+            {blockCountNoun(summary.blockCount)}
             {' · '}
             <span className="tabular-nums">{summary.exerciseCount}</span>{' '}
-            {polishPlural(summary.exerciseCount, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}
+            {exerciseCountNoun(summary.exerciseCount)}
             {' · '}
             <span className="tabular-nums">{summary.plannedRoundCount}</span>{' '}
-            {polishPlural(summary.plannedRoundCount, 'runda', 'rundy', 'rund')}
+            {roundCountNoun(summary.plannedRoundCount)}
             {' · '}
-            ok. <span className="tabular-nums">{formatEstimatedDuration(summary.estimatedTotalSeconds)}</span>
+            {workoutPlanLabels.approximately} <span className="tabular-nums">{formatEstimatedDuration(summary.estimatedTotalSeconds)}</span>
           </p>
         </section>
 
