@@ -5,8 +5,10 @@ import { DisciplineBadge } from '@/components/domain/DisciplineBadge'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
 import { RedAccent } from '@/components/ui/RedAccent'
 import { HomeSectionLabel } from '@/features/home/components/HomeSectionLabel'
+import { homeLabels } from '@/features/home/homeLabels'
 import type { HomeFeaturedPlan } from '@/features/home/types/homeView.types'
-import { formatPolishCount } from '@/domain/language/polishPlural'
+import { blockCountNoun } from '@/domain/workout/workoutCountLabels'
+import { workoutPlanLabels } from '@/features/workouts/workoutPlanLabels'
 
 interface FeaturedPlanCardProps {
   plan: HomeFeaturedPlan
@@ -15,22 +17,22 @@ interface FeaturedPlanCardProps {
 const statItems = [
   {
     key: 'blocks',
-    label: 'Bloki',
-    value: (plan: HomeFeaturedPlan) => formatPolishCount(plan.blockCount, 'blok', 'bloki', 'bloków'),
+    label: homeLabels.featuredStats.blocks,
+    value: (plan: HomeFeaturedPlan) => `${plan.blockCount} ${blockCountNoun(plan.blockCount)}`,
   },
   {
     key: 'exercises',
-    label: 'Ćwiczenia',
+    label: homeLabels.featuredStats.exercises,
     value: (plan: HomeFeaturedPlan) => plan.exerciseCount,
   },
   {
     key: 'rounds',
-    label: 'Rundy',
+    label: homeLabels.featuredStats.rounds,
     value: (plan: HomeFeaturedPlan) => plan.roundCount,
   },
   {
     key: 'duration',
-    label: 'Czas',
+    label: homeLabels.featuredStats.duration,
     value: (plan: HomeFeaturedPlan) => plan.estimatedDurationLabelPl,
   },
 ] as const
@@ -38,7 +40,7 @@ const statItems = [
 export function FeaturedPlanCard({ plan }: FeaturedPlanCardProps) {
   return (
     <section aria-labelledby="home-featured-plan-heading">
-      <HomeSectionLabel className="mb-3 block">Aktywny plan</HomeSectionLabel>
+      <HomeSectionLabel className="mb-3 block">{homeLabels.activePlan}</HomeSectionLabel>
       <div className="overflow-hidden border border-bd bg-surface">
         <div className="px-4 pt-4 pb-1">
           <DisciplineBadge disciplineKey={plan.disciplineKey} />
@@ -71,7 +73,7 @@ export function FeaturedPlanCard({ plan }: FeaturedPlanCardProps) {
             className: 'w-full rounded-none uppercase tracking-[0.1em]',
           })}
         >
-          Zobacz plan
+          {workoutPlanLabels.view}
         </Link>
       </div>
     </section>

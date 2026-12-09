@@ -16,6 +16,7 @@ export function homeWeekLabel(start: string) {
 }
 export const homeLabels = {
   heading: 'Start', today: 'Dziś', quickStart: 'Szybki start', activePlan: 'Aktywny plan',
+  featuredStats: { blocks: 'Bloki', exercises: 'Ćwiczenia', rounds: 'Rundy', duration: 'Czas' },
   club: 'Klub', entry: 'Wpisz trening po zajęciach', moveDay: 'Przenieś dzień',
   entryHint: (discipline: string, minutes: string) => `Data, ${discipline.toLocaleLowerCase('pl')}${minutes ? `, ${minutes} min` : ''} i części są już wpisane — dodajesz RPE i notatkę.`,
   usual: (parts: string) => `Zwykle: ${parts}`, noParts: 'Wybierzesz części przy wpisie po zajęciach.',
