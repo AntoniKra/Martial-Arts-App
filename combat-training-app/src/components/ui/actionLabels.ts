@@ -1,1 +1,1 @@
-export const actionLabels = { cancel: 'Anuluj' } as const
+export const actionLabels = { cancel: 'Anuluj', retry: 'Spróbuj ponownie' } as const

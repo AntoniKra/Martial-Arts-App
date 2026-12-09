@@ -26,6 +26,10 @@ export const progressLabels = {
   lastNote: 'Ostatnia notatka',
   sparringWorkouts: (count: number) => `${count} ${workoutCountNoun(count)} ze sparingiem · 4 tyg.`,
   assessmentAxis: 'Ocena', dateAxis: 'Data treningu', placesLegend: 'Legenda miejsc',
+  markerShapes: {
+    bag: 'koło', pads: 'kwadrat', sparring: 'trójkąt', technique: 'romb', warmup: 'krzyż',
+    conditioning: 'sześciokąt', strengthAndConditioning: 'gwiazda', cooldown: 'odwrócony trójkąt',
+  },
   noActiveSkills: 'Brak aktywnych elementów do poprawy',
   notRatedYet: 'Jeszcze bez ocen', rateAfterWorkout: 'Ocenisz po najbliższym treningu',
   latest: (value: number | 'unableToRate', date: string, place: string) => `Ostatnia ocena: ${value} · ${formatProgressDate(date)} · ${place}`,
@@ -40,6 +44,13 @@ export const progressLabels = {
   earlier: (values: number[]) => `Wcześniejsze: ${values.join(', ')}`,
   oldPoint: 'Pusty punkt: poprzedni cel',
   invalid: 'Pominięto niepoprawne dokumenty. Część ocen może być niedostępna.',
+  incomplete: 'Dane są niepełne. Połącz się z siecią i ponów odczyt.',
+  weekPlanUnavailable: 'Plan tygodnia jest niedostępny.',
+  wellbeingNormReady: 'wpisów · norma dostępna', wellbeingNormPending: 'wpisów do normy · wymagane 21 dni',
+  bodyWeightHint: 'średnia krocząca 7 dni',
+  linkedExercise: (name: string) => `Powiązane ćwiczenie: ${name}`, exerciseUnavailable: 'niedostępne',
+  recentShort: (values: string) => `ostatnio: ${values}`,
+  currentWeekRange: (range: string) => `${range} · ten tydzień`,
 } as const
 
 export function formatProgressDate(date: string, year = true): string {

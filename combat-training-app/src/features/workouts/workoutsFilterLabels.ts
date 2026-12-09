@@ -9,4 +9,6 @@ export const workoutsFilterLabels = {
   clear: 'Wyczyść filtry',
   addManual: 'Dodaj trening spoza aplikacji',
   create: 'Utwórz nowy trening',
+  noResultsTitle: 'Brak wyników dla filtrów',
+  noResultsDescription: 'Zmień wyszukiwanie, dyscyplinę lub sortowanie, aby zobaczyć inne pozycje.',
 } as const

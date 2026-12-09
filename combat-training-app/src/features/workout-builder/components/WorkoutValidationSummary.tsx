@@ -21,7 +21,7 @@ export const WorkoutValidationSummary = forwardRef<HTMLDivElement, WorkoutValida
           id="workout-validation-summary-heading"
           className="font-display text-[14px] font-semibold text-ink"
         >
-          Plan wymaga uzupełnienia
+          {workoutBuilderLabels.validationSummaryTitle}
         </h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-[13px] leading-relaxed text-muted">
           {issues.map((issue, index) => (

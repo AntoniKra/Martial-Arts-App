@@ -11,6 +11,7 @@ export const focusSkillLabels = {
   question: 'Nad czym pracujesz w tym ćwiczeniu?',
   change: 'Zmień',
   new: 'Nowy element do poprawy',
+  addFirst: '+ Dodaj element do poprawy', addShort: '+ Dodaj',
   newDescription: 'Nazwa i cel.',
   edit: 'Edytuj wybrany element do poprawy',
   editHeading: 'Popraw element do poprawy',

@@ -10,4 +10,5 @@ export const quickTimerLabels = {
   intensity: 'Intensywność sparingu', optional: 'Opcjonalnie',
   previousCategoryHint: 'Ustawione jak ostatnio – zmień, jeśli trzeba',
   firstCategoryHint: 'Ustawione domyślnie – zmień, jeśli trzeba',
+  categoryRequired: 'Wybierz rodzaj treningu', noteTooLong: 'Notatka może mieć najwyżej 1000 znaków.',
 } as const

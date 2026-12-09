@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react'
 
+import { workoutPlanLabels } from '@/features/workouts/workoutPlanLabels'
+import { workoutsFilterLabels } from '@/features/workouts/workoutsFilterLabels'
+
 export type WorkoutsEmptyStateVariant = 'no-plans' | 'no-results'
 
 interface WorkoutsEmptyStateProps {
@@ -12,12 +15,12 @@ const emptyStateCopy: Record<
   { title: string; description: string }
 > = {
   'no-plans': {
-    title: 'Brak zapisanych planów',
-    description: 'Utwórz pierwszy plan treningowy, aby rozpocząć pracę nad techniką.',
+    title: workoutPlanLabels.emptyTitle,
+    description: workoutPlanLabels.emptyDescription,
   },
   'no-results': {
-    title: 'Brak wyników dla filtrów',
-    description: 'Zmień wyszukiwanie, dyscyplinę lub sortowanie, aby zobaczyć inne pozycje.',
+    title: workoutsFilterLabels.noResultsTitle,
+    description: workoutsFilterLabels.noResultsDescription,
   },
 }
 

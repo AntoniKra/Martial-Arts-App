@@ -41,7 +41,7 @@ function SkillCard({ skill }: { skill: FocusSkill }) {
     </div> : <>
       <div aria-hidden="true" className="grid grid-cols-5 gap-1">{[1, 2, 3, 4, 5].map((value) => <span key={value} className={`h-1.5 rounded-[1px] ${summary.value !== null && value <= summary.value ? 'bg-crimson' : 'bg-bd'}`} />)}</div>
       <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11.5px] text-muted">
-        <p>ostatnio: {summary.recent.join(' → ')}</p>
+        <p>{labels.recentShort(summary.recent.join(' → '))}</p>
         {summary.trend && <p className={`progress-skill-trend ${summary.trend.startsWith('↑') ? 'is-improved' : ''}`}>{summary.trend}</p>}
       </div>
     </>}
@@ -58,7 +58,7 @@ export function Component() {
   const active = selectAvailableFocusSkills(focusSkills.items)
   const archived = focusSkills.items.filter((skill) => skill.archivedAt !== null).sort((a, b) => a.name.localeCompare(b.name, 'pl'))
   return <div className={"space-y-[18px] px-4 pb-6 pt-14 md:px-0 md:pt-0"}>
-    <ScreenHeader layout="expanded" titleSize="large" title={labels.title} subtitle={<>{new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', timeZone: 'UTC' }).formatRange(new Date(`${currentWeek}T12:00:00Z`), new Date(`${shiftCalendarDate(currentWeek, 6)}T12:00:00Z`))} · ten tydzień</>} />
+    <ScreenHeader layout="expanded" titleSize="large" title={labels.title} subtitle={<>{labels.currentWeekRange(new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', timeZone: 'UTC' }).formatRange(new Date(`${currentWeek}T12:00:00Z`), new Date(`${shiftCalendarDate(currentWeek, 6)}T12:00:00Z`)))}</>} />
     <SegmentedControl ariaLabel={labels.tabs} options={[{ label: labels.charts, value: 'charts' }, { label: labels.history, value: 'history' }]} value={history ? 'history' : 'charts'}
       onChange={(nextTab) => {
         const next = new URLSearchParams(params)

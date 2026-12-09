@@ -18,7 +18,7 @@ function workoutDateLabel(workoutDate: string): string {
 }
 
 export function LoadDetails({ sessionLoads }: { sessionLoads: readonly WeeklySessionLoad[] }) {
-  return <CollapsibleCard title={<>{labels.loadDetails}</>} description={`Wpisy: ${sessionLoads.length}`}>
+  return <CollapsibleCard title={<>{labels.loadDetails}</>} description={labels.entryCount(sessionLoads.length)}>
     <ul aria-label={labels.loadDetails} className="space-y-3">
       {sessionLoads.map(({ session, load }) => <li key={session.id} className="space-y-2 border border-bd p-3">
         <div>

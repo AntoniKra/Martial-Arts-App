@@ -23,7 +23,7 @@ export function ProfileStatistics({ today, recentOnly = false }: { today: string
       : summary && (summary.firstDate === null ? <p className="text-sm text-muted">{labels.emptyStatistics}</p> : <>
       {!recentOnly && <div className="space-y-3">
         <h3 className="font-display text-lg font-semibold">{labels.lifetime}</h3>
-        <p className="text-sm text-muted">od {profileDateLabel(summary.firstDate, true)}</p>
+        <p className="text-sm text-muted">{labels.since(profileDateLabel(summary.firstDate, true))}</p>
         <dl className="space-y-3">
           <div className="flex justify-between gap-4"><dt>{labels.workouts}</dt><dd className="tabular-nums">{summary.workoutCount}</dd></div>
           <div className="flex justify-between gap-4"><dt>{labels.duration}</dt><dd className="tabular-nums">{formatProfileDurationSecondsPl(summary.durationSeconds)}</dd></div>

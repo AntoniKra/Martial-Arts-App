@@ -4,13 +4,13 @@ import { getWorkoutBlockLabelPl } from '@/domain/workout/workoutBlockLabels'
 import { selectFocusSkillChart, type FocusSkillAssessment } from '@/domain/focus-skill/focusSkillProgress'
 import { formatProgressDate, progressLabels as labels } from './progressLabels'
 
-const shapes: Record<WorkoutBlockType, { name: string; path?: string }> = {
-  bag: { name: 'koło' }, pads: { name: 'kwadrat', path: 'M-5-5H5V5H-5Z' },
-  sparring: { name: 'trójkąt', path: 'M0-6 6 5H-6Z' }, technique: { name: 'romb', path: 'M0-7 6 0 0 7-6 0Z' },
-  warmup: { name: 'krzyż', path: 'M-2-6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z' },
-  conditioning: { name: 'sześciokąt', path: 'M-3-6H3L7 0 3 6H-3L-7 0Z' },
-  strengthAndConditioning: { name: 'gwiazda', path: 'M0-7 2-2 7-2 3 1 5 6 0 3-5 6-3 1-7-2-2-2Z' },
-  cooldown: { name: 'odwrócony trójkąt', path: 'M-6-5H6L0 6Z' },
+const shapes: Record<WorkoutBlockType, { path?: string }> = {
+  bag: {}, pads: { path: 'M-5-5H5V5H-5Z' },
+  sparring: { path: 'M0-6 6 5H-6Z' }, technique: { path: 'M0-7 6 0 0 7-6 0Z' },
+  warmup: { path: 'M-2-6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z' },
+  conditioning: { path: 'M-3-6H3L7 0 3 6H-3L-7 0Z' },
+  strengthAndConditioning: { path: 'M0-7 2-2 7-2 3 1 5 6 0 3-5 6-3 1-7-2-2-2Z' },
+  cooldown: { path: 'M-6-5H6L0 6Z' },
 }
 
 function Point({ place, x = 10, y = 10, hollow = false }: { place: WorkoutBlockType; x?: number; y?: number; hollow?: boolean }) {
@@ -22,7 +22,7 @@ function Point({ place, x = 10, y = 10, hollow = false }: { place: WorkoutBlockT
 export function PlaceMarker({ place }: { place: WorkoutBlockType }) {
   return <span className="inline-flex items-center gap-2">
     <svg width="20" height="20" aria-hidden="true" className="shrink-0 text-ink"><Point place={place} /></svg>
-    <span>{getWorkoutBlockLabelPl(place)} <span className="text-xs font-normal text-muted">({shapes[place].name})</span></span>
+    <span>{getWorkoutBlockLabelPl(place)} <span className="text-xs font-normal text-muted">({labels.markerShapes[place]})</span></span>
   </span>
 }
 

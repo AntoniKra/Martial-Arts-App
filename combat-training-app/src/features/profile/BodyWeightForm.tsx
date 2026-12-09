@@ -31,7 +31,7 @@ export function BodyWeightForm({ today, weights, editing, onSave, onClose }: {
       onChange={(event) => setDate(event.target.value)} className={profileInputClass} /></label>
     <label className="block text-sm">{labels.kilograms}<input type="text" inputMode="decimal" required value={input} disabled={busy}
       onChange={(event) => setInput(event.target.value)} className={profileInputClass} /></label>
-    {existing && <p role="status" className="text-sm">Masz już pomiar z tego dnia ({weightKgLabel(existing.weightKg)}). Zapis go zastąpi.</p>}
+    {existing && <p role="status" className="text-sm">{labels.existingWeight(weightKgLabel(existing.weightKg))}</p>}
     {error && <p role="alert" className="text-sm text-crimson-ink">{error}</p>}
     <div className="flex flex-wrap gap-2">
       <button type="submit" disabled={busy} className={getButtonClassName({ disabled: busy })}>{busy ? labels.saving : labels.saveWeight}</button>

@@ -3,7 +3,7 @@ import { HomeCardDate } from './HomeCardDate'
 import { Link } from 'react-router-dom'
 import { routes } from '@/app/routes'
 import { HomeActionIcon } from './HomeActionIcon'
-import { formatPolishCount } from '@/domain/language/polishPlural'
+import { blockCountNoun } from '@/domain/workout/workoutCountLabels'
 import type { FeaturedWorkoutPlanLoadState } from '../types/homeView.types'
 import { homeLabels as labels } from '../homeLabels'
 import { StormDecoration } from './StormDecoration'
@@ -26,7 +26,7 @@ export function HomeQuickStart({ state, today, onRetry }: { state: FeaturedWorko
     {plan ? <div className="home-param-chips">
         {plan.parameterChips.map((chip, index) => <HomeParameterChip key={chip} kind={index === 0 ? 'rounds' : 'rest'}>{chip}</HomeParameterChip>)}
         <HomeParameterChip kind="clock">{plan.estimatedDurationLabelPl}</HomeParameterChip>
-        <HomeParameterChip kind="blocks">{formatPolishCount(plan.blockCount, 'blok', 'bloki', 'bloków')}</HomeParameterChip>
+        <HomeParameterChip kind="blocks">{`${plan.blockCount} ${blockCountNoun(plan.blockCount)}`}</HomeParameterChip>
     </div> : state.status === 'loading' ? <p role="status" className="text-sm text-muted">{labels.loadingPlan}</p>
       : state.status === 'error' ? <div role="alert" className="text-sm text-muted"><p>{state.message}</p><button type="button" onClick={onRetry} className={homeSecondaryButton}>{labels.retry}</button></div>
         : <p className="home-workout-sub">{labels.quickStartHint}</p>}

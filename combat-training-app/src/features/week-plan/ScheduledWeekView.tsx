@@ -92,12 +92,12 @@ export function ScheduledWeekView({ weekStart, onRecurring }: { weekStart: strin
       <div className="flex min-h-touch items-center gap-2">
         <div className="min-w-0 flex-1"><p className="break-words text-[15px] font-bold">{activityTitle(item)}</p>{item.kind !== 'rest' && <p className="mt-0.5 break-words text-[13px] text-muted">{activityDetail(item)}</p>}</div>
         {match && item.kind !== 'rest' && <ScheduleStatusBadge status={match.status} changed={changedStatuses.has(item.id)} />}
-        <button type="button" aria-label={`Opcje: ${activityTitle(item)}`} aria-expanded={open} className="flex size-11 shrink-0 items-center justify-center text-xl text-muted" onClick={() => setOptions(open ? null : item.id)}>⋯</button>
+        <button type="button" aria-label={labels.optionsFor(activityTitle(item))} aria-expanded={open} className="flex size-11 shrink-0 items-center justify-center text-xl text-muted" onClick={() => setOptions(open ? null : item.id)}>⋯</button>
       </div>
       {open && <div className="space-y-2 border-t border-bd py-2 text-xs text-muted">
         <div className="flex flex-wrap gap-2">
           {launchable && item.kind === 'own' && item.workoutPlanId && <Link to={routes.workoutActive(item.workoutPlanId)} className={getButtonClassName()}>{labels.start}</Link>}
-          {prefill && !match?.session && !item.omitted && <Link to={routes.newManualWorkout} state={{ weekEntry: prefill }} className={getButtonClassName({ variant: 'secondary' })}>Wpisz trening po zajęciach</Link>}
+          {prefill && !match?.session && !item.omitted && <Link to={routes.newManualWorkout} state={{ weekEntry: prefill }} className={getButtonClassName({ variant: 'secondary' })}>{labels.clubEntry}</Link>}
           {item.kind !== 'rest' && <button type="button" disabled={busy} className={getButtonClassName({ variant: 'ghost' })} onClick={() => setEditing({ day: item.day, initial: item })}>{labels.edit}</button>}
           <button type="button" disabled={busy} className={getButtonClassName({ variant: 'ghost' })} onClick={() => setEditing({ day: item.day })}>{labels.addShort}</button>
           {item.kind !== 'rest' && <button type="button" disabled={busy} className={getButtonClassName({ variant: 'ghost' })} onClick={() => { void toggleOmitted(item); setOptions(null) }}>{item.omitted ? labels.restore : labels.omit}</button>}

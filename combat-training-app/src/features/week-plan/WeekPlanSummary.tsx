@@ -5,6 +5,7 @@ import { selectWeekPlan } from '@/application/week-plan/selectWeekPlan'
 import { workoutDataLabels } from '@/application/workoutDataLabels'
 import { calculateWeekPlanProgress } from '@/domain/week-plan/weekPlanProgress'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
+import { scheduleLabels } from './scheduleLabels'
 import { weekPlanLabels as labels, weekLabel } from './weekPlanLabels'
 
 export function WeekPlanDataMessage({ status }: { status: 'loading' | 'error' | 'incomplete' | 'outsideRange' }) {
@@ -27,9 +28,9 @@ export function WeekPlanProgress({ weekStart }: { weekStart: string }) {
   const progress = calculateWeekPlanProgress(weekStart, selected.plan, sessions.items)
   return <div className="space-y-3">
     {progress.hasGoal ? <>
-      <p className="font-display text-lg font-semibold">Ukończone: {progress.completed} z {progress.total}</p>
-      <div role="progressbar" aria-label="Ukończone cele tygodnia" aria-valuemin={0} aria-valuemax={progress.total}
-        aria-valuenow={progress.completed} aria-valuetext={`${progress.completed} z ${progress.total} ukończonych`} className="h-2 bg-elevated">
+      <p className="font-display text-lg font-semibold">{labels.completedCount(progress.completed, progress.total)}</p>
+      <div role="progressbar" aria-label={labels.progressBar} aria-valuemin={0} aria-valuemax={progress.total}
+        aria-valuenow={progress.completed} aria-valuetext={labels.progressValue(progress.completed, progress.total)} className="h-2 bg-elevated">
         <div className="h-full bg-crimson" style={{ width: `${progress.percentage}%` }} />
       </div>
       <dl aria-label={labels.details} className="grid grid-cols-3 gap-2 text-center">
@@ -38,7 +39,7 @@ export function WeekPlanProgress({ weekStart }: { weekStart: string }) {
             <dt className="text-xs text-muted">{label}</dt><dd className="font-display text-lg font-semibold tabular-nums">{value}</dd>
           </div>)}
       </dl>
-    </> : <><p className="text-sm text-muted">{labels.empty}</p><p className="text-sm">Treningi w tygodniu: {progress.workoutCount}</p></>}
+    </> : <><p className="text-sm text-muted">{labels.empty}</p><p className="text-sm">{scheduleLabels.workoutCount(progress.workoutCount)}</p></>}
   </div>
 }
 

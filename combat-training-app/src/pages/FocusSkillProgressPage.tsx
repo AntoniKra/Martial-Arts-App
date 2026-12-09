@@ -24,8 +24,8 @@ export function Component() {
     {!ready ? <ProgressDataState /> : !skill ? null : <>
       <header className="space-y-2">
         <p className="break-words text-sm leading-relaxed text-muted">{skill.criterion}</p>
-        {skill.exerciseId && <p className="break-words text-sm text-muted">Powiązane ćwiczenie: {exercises.items.find((exercise) => exercise.id === skill.exerciseId)?.namePl
-          ?? EXERCISE_LIBRARY_FIXTURES.find((exercise) => exercise.id === skill.exerciseId)?.namePl ?? 'niedostępne'}</p>}
+        {skill.exerciseId && <p className="break-words text-sm text-muted">{labels.linkedExercise(exercises.items.find((exercise) => exercise.id === skill.exerciseId)?.namePl
+          ?? EXERCISE_LIBRARY_FIXTURES.find((exercise) => exercise.id === skill.exerciseId)?.namePl ?? labels.exerciseUnavailable)}</p>}
         {skill.archivedAt !== null && <p className="inline-block border border-bd px-2 py-1 text-xs">{labels.archived}</p>}
         {focusSkills.pendingIds.has(skill.id) && <p role="status" className="text-xs text-muted">{workoutDataLabels.pending}</p>}
       </header>

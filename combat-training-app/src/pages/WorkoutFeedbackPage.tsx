@@ -5,6 +5,7 @@ import { prepareWorkoutFeedback } from '@/domain/workout-session/workoutFeedback
 import { WorkoutFeedbackForm } from '@/features/workout-feedback/WorkoutFeedbackForm'
 import { workoutFeedbackLabels as labels } from '@/features/workout-feedback/workoutFeedbackLabels'
 import { WorkoutDataWarning } from '@/features/workouts/components/WorkoutDataWarning'
+import { actionLabels } from '@/components/ui/actionLabels'
 import { Button } from '@/components/ui/Button'
 import { BackIcon } from '@/components/ui/BackButton'
 import { useAuth } from '@/features/auth/authContext'
@@ -21,7 +22,7 @@ export function Component() {
   const navigate = useNavigate()
   if (sessions.status === 'loading') return <p role="status" className="p-4 text-muted">{labels.loading}</p>
   if (sessions.status === 'error') return <div className="space-y-4 p-4">
-    <h1 className="font-display text-lg text-ink">{labels.loadError}</h1><Button onClick={retry}>Spróbuj ponownie</Button>
+    <h1 className="font-display text-lg text-ink">{labels.loadError}</h1><Button onClick={retry}>{actionLabels.retry}</Button>
   </div>
   const session = sessions.items.find((value) => value.id === sessionId)
   if (!session || session.source === 'manual') return <div className="space-y-4 p-4">
@@ -29,7 +30,7 @@ export function Component() {
     <Link to={routes.progressHistory} className="inline-flex min-h-touch min-w-touch items-center gap-1"><BackIcon size={16} />{labels.back}</Link>
   </div>
   if (session.source === 'plan' && focusSkills.status === 'loading') return <p role="status" className="p-4 text-muted">{labels.loading}</p>
-  if (session.source === 'plan' && focusSkills.status === 'error') return <div className="space-y-4 p-4"><h1 className="font-display text-lg text-ink">{labels.loadError}</h1><Button onClick={retry}>Spróbuj ponownie</Button></div>
+  if (session.source === 'plan' && focusSkills.status === 'error') return <div className="space-y-4 p-4"><h1 className="font-display text-lg text-ink">{labels.loadError}</h1><Button onClick={retry}>{actionLabels.retry}</Button></div>
   const uid = state.status === 'ready' ? state.session?.uid : undefined
   if (!uid) return null
   return <><WorkoutDataWarning /><WorkoutRpeSummary key={session.id} session={session} uid={uid} initialOpen={searchParams.get('rpe') === '1'}

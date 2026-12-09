@@ -7,7 +7,7 @@ export function WeekScheduleList({ items, weekStart, today, recurring = false, d
   items: readonly WeekActivity[]; weekStart: string; today?: string; recurring?: boolean; disabled: boolean
   onAdd: (day: Weekday | null) => void; renderEntry: (item: WeekActivity) => ReactNode
 }) {
-  const add = (day: Weekday) => <button type="button" aria-label={`Dodaj trening: ${weekdays[day].name.toLocaleLowerCase('pl-PL')}`} disabled={disabled}
+  const add = (day: Weekday) => <button type="button" aria-label={labels.addOn(weekdays[day].name.toLocaleLowerCase('pl-PL'))} disabled={disabled}
     className="flex size-11 items-center justify-center rounded-[2px] border border-dashed border-bd text-xl text-muted" onClick={() => onAdd(day)}>+</button>
   return <>
     <ol aria-label={recurring ? labels.recurringList : labels.list} className="divide-y divide-bd rounded-sm border border-bd bg-surface">

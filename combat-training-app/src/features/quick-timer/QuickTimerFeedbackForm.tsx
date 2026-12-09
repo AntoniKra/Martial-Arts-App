@@ -36,8 +36,8 @@ export function QuickTimerFeedbackForm({ session, pending, hasPreviousCategory, 
     event.preventDefault()
     if (busy.current) return
     if (!category || note.trim().length > 1000) {
-      setCategoryError(category ? undefined : 'Wybierz rodzaj treningu')
-      setNoteError(note.trim().length > 1000 ? 'Notatka może mieć najwyżej 1000 znaków.' : undefined)
+      setCategoryError(category ? undefined : labels.categoryRequired)
+      setNoteError(note.trim().length > 1000 ? labels.noteTooLong : undefined)
       requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
       return
     }

@@ -215,7 +215,7 @@ export function WorkoutBreakSheet({
           <div>
             <label htmlFor={instructionId} className="break-sheet-field-label">
               {labels.breakInstruction}{' '}
-              <span className="break-sheet-field-optional">{labels.breakInstructionOptional}</span>
+              <span className="break-sheet-field-optional">{labels.optional}</span>
             </label>
             <input
               id={instructionId}

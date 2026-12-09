@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 
 import { routes } from '@/app/routes'
 import { LiveScreenHeader, RouteScreenHeader } from '@/components/ScreenHeader'
+import { actionLabels } from '@/components/ui/actionLabels'
 import { BackIcon } from '@/components/ui/BackButton'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
 import { DISCIPLINE_LABELS_PL } from '@/domain/discipline/disciplineLabels'
@@ -65,13 +66,13 @@ function StatusPanel({ children }: { children: ReactNode }) {
 function WorkoutPlayerLoadingState({ workoutsListPath }: { workoutsListPath: string }) {
   return (
     <StatusPanel>
-      <RouteScreenHeader title="Ładowanie treningu" fallback={workoutsListPath} />
+      <RouteScreenHeader title={workoutPlayerLabels.loadingTitle} fallback={workoutsListPath} />
       <p
         className="mt-2 max-w-sm text-[13px] leading-relaxed text-muted"
         role="status"
         aria-live="polite"
       >
-        Ładowanie treningu…
+        {workoutPlayerLabels.loading}
       </p>
     </StatusPanel>
   )
@@ -86,14 +87,14 @@ interface WorkoutPlayerErrorStateProps {
 function WorkoutPlayerErrorState({ message, workoutsListPath, onRetry }: WorkoutPlayerErrorStateProps) {
   return (
     <StatusPanel>
-      <RouteScreenHeader title="Nie udało się wczytać treningu" fallback={workoutsListPath} />
+      <RouteScreenHeader title={workoutPlayerLabels.loadErrorTitle} fallback={workoutsListPath} />
       <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-muted">{message}</p>
       <button
         type="button"
         onClick={onRetry}
         className={getButtonClassName({ variant: 'primary', size: 'md', className: 'mt-5' })}
       >
-        Spróbuj ponownie
+        {actionLabels.retry}
       </button>
     </StatusPanel>
   )
@@ -102,7 +103,7 @@ function WorkoutPlayerErrorState({ message, workoutsListPath, onRetry }: Workout
 function WorkoutPlayerNotFoundState({ workoutsListPath }: { workoutsListPath: string }) {
   return (
     <StatusPanel>
-      <RouteScreenHeader title="Nie znaleziono planu" fallback={workoutsListPath} />
+      <RouteScreenHeader title={workoutPlanLabels.notFound} fallback={workoutsListPath} />
       <Link to={workoutsListPath} className={getButtonClassName({ variant: 'primary', size: 'md', className: 'mt-5' })}>
         <BackIcon size={16} />{workoutPlanLabels.backToPlans}
       </Link>
@@ -166,12 +167,12 @@ function WorkoutPlayerCompletedPanel({
     : hasNoWork
       ? WORKOUT_SESSION_NO_WORK_MESSAGE
       : saveState.status === 'saving'
-        ? 'Zapisywanie treningu…'
+        ? workoutPlayerLabels.saving
         : saveState.status === 'saved'
-          ? endedEarly ? workoutPlayerLabels.endedEarlySaved : 'Trening został zapisany.'
+          ? endedEarly ? workoutPlayerLabels.endedEarlySaved : workoutPlayerLabels.saved
           : saveState.status === 'error'
             ? saveState.message
-            : endedEarly ? workoutPlayerLabels.endedEarlyMessage : 'Trening został ukończony.'
+            : endedEarly ? workoutPlayerLabels.endedEarlyMessage : workoutPlayerLabels.completedMessage
 
   const showBackWithoutSave = hasRecorderError || saveState.status === 'error'
 
@@ -179,9 +180,9 @@ function WorkoutPlayerCompletedPanel({
     <div className="mx-auto flex w-full max-w-lg flex-1 flex-col px-5 safe-area-pt pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
       <div className="shrink-0 border-b border-bd bg-surface px-4 py-3">
         <p className="font-display text-[10px] font-semibold uppercase tracking-[0.14em] text-crimson-ink">
-          {hasNoWork ? workoutPlayerLabels.notSaved : endedEarly ? workoutPlayerLabels.endedEarly : 'Trening ukończony'}
+          {hasNoWork ? workoutPlayerLabels.notSaved : endedEarly ? workoutPlayerLabels.endedEarly : workoutPlayerLabels.completed}
         </p>
-        <h1 className="mt-0.5 font-display text-[20px] font-bold text-ink">{hasNoWork ? workoutPlayerLabels.noWorkHeading : endedEarly ? workoutPlayerLabels.endedEarly : 'Trening zakończony'}</h1>
+        <h1 className="mt-0.5 font-display text-[20px] font-bold text-ink">{hasNoWork ? workoutPlayerLabels.noWorkHeading : endedEarly ? workoutPlayerLabels.endedEarly : workoutPlayerLabels.finishedHeading}</h1>
       </div>
 
       <div className="flex flex-1 flex-col px-1 pt-5">
@@ -196,7 +197,7 @@ function WorkoutPlayerCompletedPanel({
 
         {saveState.status === 'error' && !hasRecorderError ? (
           <p className="mt-2 font-display text-[13px] font-semibold text-ink">
-            Nie udało się zapisać treningu.
+            {workoutPlayerLabels.saveFailed}
           </p>
         ) : null}
 
@@ -211,7 +212,7 @@ function WorkoutPlayerCompletedPanel({
                 className: 'w-full uppercase tracking-[0.08em]',
               })}
             >
-              Spróbuj ponownie
+              {workoutPlayerLabels.retrySave}
             </button>
           ) : null}
 
@@ -232,7 +233,7 @@ function WorkoutPlayerCompletedPanel({
                   .join(' '),
               })}
             >
-              Uruchom ponownie
+              {workoutPlayerLabels.restart}
             </button>
           ) : null}
 

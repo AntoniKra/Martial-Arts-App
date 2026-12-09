@@ -31,15 +31,6 @@ interface WorkoutExerciseCardProps {
   registerExerciseToggleRef: (element: HTMLButtonElement | null) => void
 }
 
-function formatExerciseContext(
-  exerciseName: string,
-  itemPosition: number,
-  blockPosition: number,
-  blockLabel: string,
-): string {
-  return `${exerciseName}, element ${itemPosition} w bloku ${blockPosition} — ${blockLabel}`
-}
-
 export function WorkoutExerciseCard({
   blockId,
   blockPosition,
@@ -58,7 +49,7 @@ export function WorkoutExerciseCard({
 }: WorkoutExerciseCardProps) {
   const panelId = useId()
   const { focusSkills } = useWorkoutData()
-  const exerciseContext = formatExerciseContext(
+  const exerciseContext = labels.exerciseContext(
     exercise.exerciseNameSnapshot,
     itemPosition,
     blockPosition,
@@ -98,7 +89,7 @@ export function WorkoutExerciseCard({
             <button
               type="button"
               className="wb-action"
-              aria-label={`Przenieś ćwiczenie ${exerciseContext} w górę`}
+              aria-label={labels.moveExerciseUp(exerciseContext)}
               disabled={!canMoveUp}
               onClick={() => dispatch({ type: 'moveItem', blockId, itemId: exercise.id, direction: 'up' })}
             >
@@ -108,7 +99,7 @@ export function WorkoutExerciseCard({
             <button
               type="button"
               className="wb-action"
-              aria-label={`Przenieś ćwiczenie ${exerciseContext} w dół`}
+              aria-label={labels.moveExerciseDown(exerciseContext)}
               disabled={!canMoveDown}
               onClick={() => dispatch({ type: 'moveItem', blockId, itemId: exercise.id, direction: 'down' })}
             >
@@ -118,7 +109,7 @@ export function WorkoutExerciseCard({
             <button
               type="button"
               className="wb-action"
-              aria-label={`Edytuj ćwiczenie ${exerciseContext}`}
+              aria-label={labels.editExercise(exerciseContext)}
               onClick={() => onOpenExerciseEdit(blockId, exercise.id)}
             >
               <RowActionIcon action="edit" />
@@ -127,7 +118,7 @@ export function WorkoutExerciseCard({
             <button
               type="button"
               className="wb-action is-danger"
-              aria-label={`Usuń ćwiczenie ${exerciseContext}`}
+              aria-label={labels.removeExercise(exerciseContext)}
               onClick={() => {
                 dispatch({ type: 'removeItem', blockId, itemId: exercise.id })
                 onScheduleFocusRestore(addExerciseFocusTarget)
