@@ -5,6 +5,8 @@ type AuthRouteDecision =
   | { type: 'redirect'; to: string; returnTo?: string }
 
 const authPaths = ['/login', '/register', '/forgot-password', '/verify-email']
+/** The page that email links open; it sits outside the gate because it works signed in and signed out. */
+export const emailActionPath = '/auth/action'
 
 export function isActiveWorkoutPath(pathname: string): boolean {
   return /^\/quick-timer\/active\/?$/.test(pathname) || /^\/workouts\/[^/]+\/active\/?$/.test(pathname)
@@ -14,7 +16,7 @@ export function safeReturnTo(value: unknown): string {
   if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || /[\\\s]/.test(value)) return '/'
   // The router matches paths case-insensitively, so the blocklist must too.
   const pathname = value.split(/[?#]/)[0].replace(/\/+$/, '').toLowerCase() || '/'
-  return authPaths.includes(pathname) || pathname === '/profile/delete-account' ? '/' : value
+  return authPaths.includes(pathname) || pathname === emailActionPath || pathname === '/profile/delete-account' ? '/' : value
 }
 
 export function resolveAuthRoute(

@@ -22,6 +22,7 @@ vi.mock('firebase/auth', () => ({
   connectAuthEmulator: vi.fn(), createUserWithEmailAndPassword: vi.fn(),
   signInWithEmailAndPassword: vi.fn(), signOut: vi.fn(), sendEmailVerification: vi.fn(),
   sendPasswordResetEmail: vi.fn(), reload: vi.fn(), onIdTokenChanged: vi.fn(),
+  applyActionCode: vi.fn(), verifyPasswordResetCode: vi.fn(), confirmPasswordReset: vi.fn(),
   signInWithPopup: vi.fn(), signInWithRedirect: vi.fn(), getRedirectResult: vi.fn(),
   GoogleAuthProvider: vi.fn(function GoogleAuthProvider(this: { setCustomParameters: unknown }) {
     this.setCustomParameters = vi.fn()
@@ -56,6 +57,26 @@ const verifiedSession = { uid: 'athlete', email: 'athlete@example.test', emailVe
 const networkError = { code: 'auth/network-request-failed' }
 
 describe('Firebase AuthService', () => {
+  it('handles email link codes through the SDK without a signed-in user', async () => {
+    fake.auth.currentUser = null
+    const service = createFirebaseAuthService(config)
+    vi.mocked(sdk.verifyPasswordResetCode).mockResolvedValue('athlete@example.test')
+
+    await service.applyEmailVerification('verify-code')
+    await expect(service.checkPasswordResetCode('reset-code')).resolves.toBe('athlete@example.test')
+    await service.confirmPasswordReset('reset-code', 'new-password-1')
+
+    expect(sdk.applyActionCode).toHaveBeenCalledWith(fake.auth, 'verify-code')
+    expect(sdk.verifyPasswordResetCode).toHaveBeenCalledWith(fake.auth, 'reset-code')
+    expect(sdk.confirmPasswordReset).toHaveBeenCalledWith(fake.auth, 'reset-code', 'new-password-1')
+  })
+
+  it('passes email link errors to the screen unchanged', async () => {
+    const service = createFirebaseAuthService(config)
+    vi.mocked(sdk.applyActionCode).mockRejectedValue({ code: 'auth/expired-action-code' })
+    await expect(service.applyEmailVerification('old-code')).rejects.toEqual({ code: 'auth/expired-action-code' })
+  })
+
   it.each(['athlete-app.example.test', 'another-app.example.test'])('uses the configured app domain %s for both email actions', async (authDomain) => {
     const service = createFirebaseAuthService({ ...config, authDomain, emulatorHost: undefined })
     await service.sendVerificationEmail()

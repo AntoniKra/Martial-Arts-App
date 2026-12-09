@@ -22,5 +22,10 @@ export interface AuthService {
   sendVerificationEmail(): Promise<void>
   refreshVerification(): Promise<AuthSession | null>
   requestPasswordReset(email: string): Promise<void>
+  /** Applies the code from an email verification link; works without a signed-in session. */
+  applyEmailVerification(code: string): Promise<void>
+  /** Checks a password reset code without using it and returns the account's email address. */
+  checkPasswordResetCode(code: string): Promise<string>
+  confirmPasswordReset(code: string, password: string): Promise<void>
   subscribe(onState: (state: AuthState) => void): () => void
 }

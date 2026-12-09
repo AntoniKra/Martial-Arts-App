@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app'
 import {
-  browserPopupRedirectResolver, connectAuthEmulator, createUserWithEmailAndPassword, getRedirectResult,
+  applyActionCode, browserPopupRedirectResolver, confirmPasswordReset, connectAuthEmulator, createUserWithEmailAndPassword,
+  getRedirectResult, verifyPasswordResetCode,
   GoogleAuthProvider, indexedDBLocalPersistence, initializeAuth, onIdTokenChanged, reload,
   sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup,
   signInWithRedirect, signOut,
@@ -186,6 +187,9 @@ export function createFirebaseAuthService(
         if (!(typeof error === 'object' && error !== null && 'code' in error && error.code === 'auth/user-not-found')) throw error
       }
     },
+    applyEmailVerification: (code) => applyActionCode(auth, code),
+    checkPasswordResetCode: (code) => verifyPasswordResetCode(auth, code),
+    confirmPasswordReset: (code, password) => confirmPasswordReset(auth, code, password),
     subscribe(onState) {
       let revision = 0
       const unsubscribe = onIdTokenChanged(auth, async (user) => {

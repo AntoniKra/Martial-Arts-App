@@ -71,7 +71,7 @@ describe('resolveAuthRoute', () => {
 })
 
 describe('safeReturnTo', () => {
-  it.each([undefined, null, '//example.test', '/\\example.test', 'https://example.test', '/login', '/verify-email?next=/'])('rejects unsafe or circular destination %j', (value) => {
+  it.each([undefined, null, '//example.test', '/\\example.test', 'https://example.test', '/login', '/verify-email?next=/', '/auth/action?mode=verifyEmail&oobCode=used', '/Auth/Action/'])('rejects unsafe or circular destination %j', (value) => {
     expect(safeReturnTo(value)).toBe('/')
   })
 })

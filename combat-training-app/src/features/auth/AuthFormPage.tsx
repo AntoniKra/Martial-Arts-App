@@ -22,7 +22,10 @@ export function AuthFormPage({ mode }: { mode: AuthFormMode }) {
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
   const inFlight = useRef(false)
-  const [values, setValues] = useState<AuthFormValues>({ email: '', password: '' })
+  // After a password reset the login form starts with the account's address.
+  const [values, setValues] = useState<AuthFormValues>(() => ({
+    email: mode === 'login' && typeof location.state?.prefillEmail === 'string' ? location.state.prefillEmail : '', password: '',
+  }))
   const [errors, setErrors] = useState<AuthFormErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [resetSent, setResetSent] = useState(false)
