@@ -3,6 +3,7 @@ import { useId, type RefObject } from 'react'
 
 import { Button } from '@/components/ui/Button'
 import { WORKOUT_HISTORY_NOTE_MAX_LENGTH } from '@/features/workouts/types/workoutsView.types'
+import { workoutHistoryLabels } from '@/features/workouts/workoutHistoryLabels'
 
 const textareaClassName =
   'min-h-[96px] w-full resize-y border border-bd bg-input px-3 py-2 font-display text-[16px] leading-relaxed text-ink placeholder:text-faint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--app-focus-ring)] disabled:cursor-not-allowed disabled:opacity-60'
@@ -38,7 +39,7 @@ export function WorkoutHistoryNoteEditor({
     <div className="space-y-3">
       <div>
         <label htmlFor={noteFieldId} className={labelClassName}>
-          Notatka
+          {workoutHistoryLabels.note}
         </label>
         <textarea
           ref={textareaRef}
@@ -73,7 +74,7 @@ export function WorkoutHistoryNoteEditor({
           {actionLabels.cancel}
         </Button>
         <Button type="button" size="sm" variant="primary" loading={isSaving} disabled={!canSave} onClick={onSave}>
-          Zapisz
+          {workoutHistoryLabels.saveNote}
         </Button>
       </div>
     </div>

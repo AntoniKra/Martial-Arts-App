@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { routes } from '@/app/routes'
+import { actionLabels } from '@/components/ui/actionLabels'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
+import { workoutHistoryLabels } from '@/features/workouts/workoutHistoryLabels'
 import { workoutPlanLabels } from '@/features/workouts/workoutPlanLabels'
 import { HistoryJournal } from './HistoryJournal'
 import { workoutsFilterLabels } from '../workoutsFilterLabels'
@@ -37,7 +39,7 @@ interface WorkoutsViewProps {
 function WorkoutPlansLoadingState() {
   return (
     <p className="border border-bd bg-surface px-6 py-12 text-center text-[13px] text-muted" role="status">
-      Ładowanie planów…
+      {workoutPlanLabels.listLoading}
     </p>
   )
 }
@@ -50,14 +52,14 @@ interface WorkoutPlansErrorStateProps {
 function WorkoutPlansErrorState({ message, onRetry }: WorkoutPlansErrorStateProps) {
   return (
     <div className="flex flex-col items-center border border-bd bg-surface px-6 py-12 text-center">
-      <h3 className="font-display text-[15px] font-semibold text-ink">Nie udało się wczytać planów</h3>
+      <h3 className="font-display text-[15px] font-semibold text-ink">{workoutPlanLabels.listLoadError}</h3>
       <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-muted">{message}</p>
       <button
         type="button"
         onClick={onRetry}
         className={getButtonClassName({ variant: 'primary', size: 'md', className: 'mt-5' })}
       >
-        Spróbuj ponownie
+        {actionLabels.retry}
       </button>
     </div>
   )
@@ -66,7 +68,7 @@ function WorkoutPlansErrorState({ message, onRetry }: WorkoutPlansErrorStateProp
 function WorkoutHistoryLoadingState() {
   return (
     <p className="border border-bd bg-surface px-6 py-12 text-center text-[13px] text-muted" role="status">
-      Ładowanie historii…
+      {workoutHistoryLabels.loading}
     </p>
   )
 }
@@ -80,7 +82,7 @@ function WorkoutHistoryErrorState({ message, onRetry }: WorkoutHistoryErrorState
   return (
     <div className="flex flex-col items-center border border-bd bg-surface px-6 py-12 text-center">
       <h3 className="font-display text-[15px] font-semibold text-ink">
-        Nie udało się wczytać historii treningów.
+        {workoutHistoryLabels.loadError}
       </h3>
       <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-muted">{message}</p>
       <button
@@ -88,7 +90,7 @@ function WorkoutHistoryErrorState({ message, onRetry }: WorkoutHistoryErrorState
         onClick={onRetry}
         className={getButtonClassName({ variant: 'primary', size: 'md', className: 'mt-5' })}
       >
-        Spróbuj ponownie
+        {actionLabels.retry}
       </button>
     </div>
   )
@@ -153,7 +155,7 @@ export function WorkoutsView({
               to={routes.newWorkout}
               className={getButtonClassName({ variant: 'primary', size: 'md' })}
             >
-              Utwórz plan
+              {workoutPlanLabels.create}
             </Link>
           }
         />
@@ -215,14 +217,14 @@ export function WorkoutsView({
           {tab === 'plans' ? (
             <section aria-labelledby="workouts-plans-heading" className="space-y-3">
               <h2 id="workouts-plans-heading" className="sr-only">
-                Plany treningowe
+                {workoutPlanLabels.listHeading}
               </h2>
               {renderPlansContent()}
             </section>
           ) : (
             <section aria-labelledby="workouts-history-heading" className="space-y-3">
               <h2 id="workouts-history-heading" className="sr-only">
-                Historia treningów
+                {workoutHistoryLabels.heading}
               </h2>
               {renderHistoryContent()}
             </section>

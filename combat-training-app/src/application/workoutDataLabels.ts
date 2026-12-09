@@ -5,4 +5,5 @@ export const workoutDataLabels = {
   historyLoadError: 'Nie udało się wczytać historii.',
   planLoadError: 'Nie udało się wczytać planu. Spróbuj ponownie.',
   focusSkillsLoadError: 'Nie udało się wczytać elementów do poprawy.',
+  invalidDocuments: (count: number) => `Pominięto niepoprawne dokumenty: ${count}. Pozostałe dane są dostępne.`,
 } as const

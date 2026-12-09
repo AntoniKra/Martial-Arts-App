@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/Button'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
 import { DisciplineBadge } from '@/components/domain/DisciplineBadge'
 import type { DisciplineKey } from '@/domain/discipline/discipline.types'
-import { formatPolishCount } from '@/domain/language/polishPlural'
 import { WORKOUT_BLOCK_LABELS_PL } from '@/domain/workout/workoutBlockLabels'
+import { roundCountNoun } from '@/domain/workout/workoutCountLabels'
 import { WorkoutHistoryNoteEditor } from '@/features/workouts/components/WorkoutHistoryNoteEditor'
 import type {
   WorkoutHistoryListItem,
@@ -28,9 +28,6 @@ import { historyLabels } from '../historyLabels'
 import { calendarDate, historyDayLabel } from '../utils/historyPresentation'
 import { historyDate } from '../utils/historyWeeks'
 import { HistoryIcon } from './HistoryIcon'
-
-const NOTE_SAVE_ERROR_MESSAGE = 'Nie udało się zapisać notatki.'
-const DELETE_ERROR_MESSAGE = 'Nie udało się usunąć wpisu.'
 
 const disciplineBars: Record<DisciplineKey, string> = {
   boxing: 'bg-discipline-boxing',
@@ -113,7 +110,7 @@ export function WorkoutHistoryCard({ session, onUpdateNote, onDelete }: WorkoutH
   const hasSavedNote = Boolean(session.note?.trim())
   const date = historyDate(session)
   const day = calendarDate(date)
-  const sparring = session.sparringRounds == null ? null : formatPolishCount(session.sparringRounds, 'runda', 'rundy', 'rund')
+  const sparring = session.sparringRounds == null ? null : `${session.sparringRounds} ${roundCountNoun(session.sparringRounds)}`
   const hasCompletion = !session.isManual && (session.plannedExercises > 0 || session.plannedRounds !== null)
 
   function openNoteEditor(): void {
@@ -156,7 +153,7 @@ export function WorkoutHistoryCard({ session, onUpdateNote, onDelete }: WorkoutH
         return
       }
 
-      setNoteSaveError(NOTE_SAVE_ERROR_MESSAGE)
+      setNoteSaveError(workoutHistoryLabels.noteSaveError)
     } finally {
       if (isMountedRef.current && operationToken === noteOperationTokenRef.current) {
         setIsSavingNote(false)
@@ -200,7 +197,7 @@ export function WorkoutHistoryCard({ session, onUpdateNote, onDelete }: WorkoutH
         return
       }
 
-      setDeleteError(DELETE_ERROR_MESSAGE)
+      setDeleteError(workoutHistoryLabels.deleteError)
       setIsDeleting(false)
     }
   }
@@ -240,10 +237,10 @@ export function WorkoutHistoryCard({ session, onUpdateNote, onDelete }: WorkoutH
           </HistoryMetric>}
           {hasCompletion && <HistoryMetric label={session.roundsOnly ? workoutHistoryLabels.roundCompletion : workoutHistoryLabels.exercises}>
             {session.roundsOnly && session.plannedRounds !== null
-              ? <span className="block"><span className="whitespace-nowrap">{session.completedRounds}/{session.plannedRounds} rund</span> ({session.exerciseCompletionPercent}%)</span>
+              ? <span className="block"><span className="whitespace-nowrap">{session.completedRounds}/{session.plannedRounds} {workoutHistoryLabels.roundUnit}</span> ({session.exerciseCompletionPercent}%)</span>
               : session.roundsOnly ? <span className="block">{session.exerciseCompletionPercent}%</span> : <>
-                <span className="block"><span className="whitespace-nowrap">{session.completedExercises}/{session.plannedExercises} ćwiczeń</span> ({session.exerciseCompletionPercent}%)</span>
-                {session.plannedRounds !== null && <span className="block text-[12px] font-semibold text-muted">{session.completedRounds}/{session.plannedRounds} rund</span>}
+                <span className="block"><span className="whitespace-nowrap">{session.completedExercises}/{session.plannedExercises} {workoutHistoryLabels.exerciseUnit}</span> ({session.exerciseCompletionPercent}%)</span>
+                {session.plannedRounds !== null && <span className="block text-[12px] font-semibold text-muted">{session.completedRounds}/{session.plannedRounds} {workoutHistoryLabels.roundUnit}</span>}
               </>}
           </HistoryMetric>}
           {sparring && <HistoryMetric label={WORKOUT_BLOCK_LABELS_PL.sparring}>{sparring}</HistoryMetric>}
@@ -277,7 +274,7 @@ export function WorkoutHistoryCard({ session, onUpdateNote, onDelete }: WorkoutH
               onClick={openNoteEditor}
               className="history-note-button"
             >
-              <HistoryIcon name="note" size={13} />{hasSavedNote ? 'Edytuj notatkę' : 'Dodaj notatkę'}
+              <HistoryIcon name="note" size={13} />{hasSavedNote ? workoutHistoryLabels.editNote : workoutHistoryLabels.addNote}
             </button>
           )}
           {!isConfirmingDelete && (
@@ -292,14 +289,14 @@ export function WorkoutHistoryCard({ session, onUpdateNote, onDelete }: WorkoutH
               }}
               className="history-delete-button"
             >
-              Usuń wpis
+              {workoutHistoryLabels.deleteEntry}
             </button>
           )}
         </div>
         {isConfirmingDelete && (
           <div aria-labelledby={deleteConfirmationId} className="space-y-3 rounded-sm border border-bd p-3">
             <p id={deleteConfirmationId} className="text-[13px] leading-relaxed text-muted">
-              Czy na pewno chcesz usunąć ten wpis? Tej operacji nie można cofnąć.
+              {workoutHistoryLabels.deleteQuestion}
             </p>
 
             {deleteError ? (
@@ -328,7 +325,7 @@ export function WorkoutHistoryCard({ session, onUpdateNote, onDelete }: WorkoutH
                   void handleConfirmDelete()
                 }}
               >
-                Usuń
+                {workoutHistoryLabels.confirmDelete}
               </Button>
             </div>
           </div>

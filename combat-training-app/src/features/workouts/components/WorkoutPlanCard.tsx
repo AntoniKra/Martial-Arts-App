@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import { routes } from '@/app/routes'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
 import { DisciplineBadge } from '@/components/domain/DisciplineBadge'
-import { polishPlural } from '@/domain/language/polishPlural'
+import { exerciseCountNoun, roundCountNoun } from '@/domain/workout/workoutCountLabels'
 import type { WorkoutPlanListItem } from '@/features/workouts/types/workoutsView.types'
+import { workoutPlanLabels } from '@/features/workouts/workoutPlanLabels'
 
 interface WorkoutPlanCardProps {
   plan: WorkoutPlanListItem
@@ -21,20 +22,20 @@ function getPlanStats(plan: WorkoutPlanListItem): PlanStat[] {
   return [
     {
       key: 'exercises',
-      termPl: 'Liczba ćwiczeń',
+      termPl: workoutPlanLabels.exerciseCountTerm,
       value: String(plan.exerciseCount),
-      unitPl: polishPlural(plan.exerciseCount, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń'),
+      unitPl: exerciseCountNoun(plan.exerciseCount),
     },
     {
       key: 'rounds',
-      termPl: 'Liczba rund',
+      termPl: workoutPlanLabels.roundCountTerm,
       value: String(plan.roundCount),
-      unitPl: polishPlural(plan.roundCount, 'runda', 'rundy', 'rund'),
+      unitPl: roundCountNoun(plan.roundCount),
     },
     {
       key: 'duration',
-      termPl: 'Szacowany czas',
-      value: `ok. ${plan.estimatedDurationLabelPl}`,
+      termPl: workoutPlanLabels.estimatedDurationTerm,
+      value: `${workoutPlanLabels.approximately} ${plan.estimatedDurationLabelPl}`,
       unitPl: null,
     },
   ]
@@ -69,7 +70,7 @@ export function WorkoutPlanCard({ plan }: WorkoutPlanCardProps) {
           className: 'mt-auto w-full shrink-0 rounded-none border-t border-bd uppercase tracking-[0.08em]',
         })}
       >
-        Zobacz plan
+        {workoutPlanLabels.view}
       </Link>
     </article>
   )
