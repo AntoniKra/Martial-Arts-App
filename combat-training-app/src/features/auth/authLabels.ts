@@ -1,10 +1,11 @@
+import { brandLabels } from '@/components/brand/brandLabels'
 import { actionLabels } from '@/components/ui/actionLabels'
 
 export const authLabels = {
   cleanupError: 'Konto usunięte, ale nie udało się wyczyścić pamięci urządzenia. Zamknij inne karty aplikacji i wyczyść dane witryny.',
   logoutCleanupPending: 'Nie udało się wyczyścić pamięci aplikacji. Zamknij pozostałe karty aplikacji. Ponowimy czyszczenie przy następnym uruchomieniu.',
   accountDeleted: 'Konto zostało usunięte.',
-  brand: 'Combat Training',
+  brand: brandLabels.appName,
   welcomeEyebrow: 'Boks · Kickboxing · Muay Thai · MMA',
   welcomeTitle: 'Trening pod kontrolą.',
   welcomeDescription: 'Układaj plany treningów i plan tygodnia, prowadź rundy stoperem oraz oceniaj elementy do poprawy.',

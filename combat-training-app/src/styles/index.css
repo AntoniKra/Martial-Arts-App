@@ -119,6 +119,10 @@
   --app-grad-bar-current: linear-gradient(180deg,#f0753a 0%,#d4152f 16%,#9e0d24 100%);
   --app-grad-bar-past: linear-gradient(180deg,#7a1a28 0%,#4a121c 100%);
   --app-grad-plus: linear-gradient(150deg,#e0263f 0%,#b8102a 55%,#8e0b20 100%);
+  /* Brand mark "CT": the T gradient and its ember edge, the same in both themes. */
+  --app-brand-mark-start: #9e0d24;
+  --app-brand-mark-mid: #d4152f;
+  --app-brand-mark-end: #f0753a;
 }
 
 :root[data-theme='light'] {

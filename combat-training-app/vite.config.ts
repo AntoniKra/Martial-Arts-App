@@ -39,7 +39,7 @@ export default defineConfig({
       start_url: '/',
       theme_color: '#0B0B0D',
       background_color: '#0B0B0D',
-      // Temporary icons until the owner approves the final logo.
+      // Generated from public/icons/brand-mark.svg by `npm run generate:pwa-icons`.
       icons: [
         { src: '/icons/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
         { src: '/icons/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
@@ -50,7 +50,8 @@ export default defineConfig({
       globPatterns: ['**/*.{html,js,css,ico,png,svg,woff2}'],
       // Polish text needs only the latin and latin-ext font subsets. Other subsets still load from the
       // network when a page uses them, but they are not downloaded up front for offline use.
-      globIgnores: ['**/*-{cyrillic,greek,vietnamese}-*.woff2', '**/performance-panel-*.js', '**/performanceNetwork-*.js'],
+      // iOS reads the startup images only when the app launches from the home screen, so they stay out of the precache.
+      globIgnores: ['**/*-{cyrillic,greek,vietnamese}-*.woff2', '**/performance-panel-*.js', '**/performanceNetwork-*.js', 'splash/**'],
       navigateFallback: '/index.html',
       // Firebase Hosting serves the Google sign-in handler under /__/auth/ when authDomain is the app domain.
       navigateFallbackDenylist: [/^\/__\//],
