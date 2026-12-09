@@ -18,6 +18,7 @@ export const weeklySummaryLabels = {
   loadPartial: 'Suma obejmuje tylko treningi z RPE.',
   loadDuration: 'Czas treningów z RPE',
   loadDetails: 'Szczegóły obciążenia',
+  entryCount: (count: number) => `Wpisy: ${count}`,
   sessionRpe: 'RPE',
   sessionLoad: 'Obciążenie',
   noRpe: 'Brak RPE',
