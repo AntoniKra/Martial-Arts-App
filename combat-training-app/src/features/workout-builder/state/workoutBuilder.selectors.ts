@@ -1,9 +1,11 @@
 import { resolveWorkoutPlanDisplayName } from '@/domain/workout/workoutPlanDisplayName'
 import type {
+  ExerciseConfiguration,
   WorkoutBlock,
   WorkoutExercise,
   WorkoutItem,
 } from '@/domain/workout/workout.types'
+import type { ExerciseType } from '@/domain/exercise/exercise'
 import { DEFAULT_ROUND_EXERCISE_CONFIGURATION } from '@/features/workout-builder/state/workoutBuilder.types'
 import type { WorkoutBuilderState } from '@/features/workout-builder/state/workoutBuilder.types'
 
@@ -115,6 +117,26 @@ function lastRoundsSettings(
 }
 
 /** Settings for a new exercise appended at the end of `blockId`. */
+/**
+ * The first values on the Exercise screen for a new exercise: a library default wins, a custom
+ * "continuous" exercise starts in continuous mode, otherwise the block's last exercise decides.
+ */
+export function selectInitialExerciseConfiguration(
+  selection: { defaultConfiguration?: ExerciseConfiguration; exerciseType?: ExerciseType },
+  starting: StartingExerciseConfiguration,
+): ExerciseConfiguration {
+  if (selection.defaultConfiguration) return { ...selection.defaultConfiguration }
+  if (selection.exerciseType === 'continuous' || starting.mode === 'continuous') {
+    return { mode: 'continuous', durationSeconds: starting.continuousDurationSeconds }
+  }
+  return {
+    mode: 'rounds',
+    roundCount: starting.roundCount,
+    roundDurationSeconds: starting.roundDurationSeconds,
+    restBetweenRoundsSeconds: starting.restBetweenRoundsSeconds,
+  }
+}
+
 export function selectStartingExerciseConfiguration(
   blocks: readonly WorkoutBlock[],
   blockId: string,

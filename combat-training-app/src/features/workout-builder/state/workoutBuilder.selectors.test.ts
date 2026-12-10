@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { selectStartingExerciseConfiguration } from '@/features/workout-builder/state/workoutBuilder.selectors'
+import { selectInitialExerciseConfiguration, selectStartingExerciseConfiguration } from '@/features/workout-builder/state/workoutBuilder.selectors'
 import { block, continuousExercise, roundsExercise, workoutBreak } from '@/test/workoutBuilders'
 
 const threeByThreeWithMinuteRest = {
@@ -111,5 +111,26 @@ describe('selectStartingExerciseConfiguration', () => {
       restBetweenRoundsSeconds: 30,
       continuousDurationSeconds: 300,
     })
+  })
+})
+
+describe('selectInitialExerciseConfiguration', () => {
+  const roundsStart = { ...threeByThreeWithMinuteRest }
+  const libraryDefault = { mode: 'rounds', roundCount: 5, roundDurationSeconds: 120, restBetweenRoundsSeconds: 30 } as const
+
+  it('opens a custom continuous exercise in continuous mode even after a rounds exercise', () => {
+    expect(selectInitialExerciseConfiguration({ exerciseType: 'continuous' }, roundsStart))
+      .toEqual({ mode: 'continuous', durationSeconds: 300 })
+  })
+
+  it('keeps the block inheritance for other custom types', () => {
+    expect(selectInitialExerciseConfiguration({ exerciseType: 'drill' }, roundsStart))
+      .toEqual({ mode: 'rounds', roundCount: 3, roundDurationSeconds: 180, restBetweenRoundsSeconds: 60 })
+    expect(selectInitialExerciseConfiguration({ exerciseType: 'combination' }, { ...roundsStart, mode: 'continuous', continuousDurationSeconds: 90 }))
+      .toEqual({ mode: 'continuous', durationSeconds: 90 })
+  })
+
+  it('prefers the library default configuration', () => {
+    expect(selectInitialExerciseConfiguration({ defaultConfiguration: libraryDefault, exerciseType: 'continuous' }, roundsStart)).toEqual(libraryDefault)
   })
 })

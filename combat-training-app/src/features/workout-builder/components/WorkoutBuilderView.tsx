@@ -35,6 +35,7 @@ import {
   selectBlockById,
   selectDisplayPlanName,
   selectExerciseById,
+  selectInitialExerciseConfiguration,
   selectStartingExerciseConfiguration,
 } from '@/features/workout-builder/state/workoutBuilder.selectors'
 import { copyExerciseConfiguration } from '@/features/workout-builder/utils/exerciseConfigurationCompare'
@@ -450,16 +451,9 @@ export function WorkoutBuilderView({
               initialFocusSkillId={null}
               otherFocusExerciseCount={focusExerciseCount}
               focusSkillExerciseId={selectionExerciseId}
-              initialConfiguration={
-                screen.selection.type === 'library' && screen.selection.defaultConfiguration ? { ...screen.selection.defaultConfiguration } : starting.mode === 'continuous'
-                  ? { mode: 'continuous', durationSeconds: starting.continuousDurationSeconds }
-                  : {
-                      mode: 'rounds',
-                      roundCount: starting.roundCount,
-                      roundDurationSeconds: starting.roundDurationSeconds,
-                      restBetweenRoundsSeconds: starting.restBetweenRoundsSeconds,
-                    }
-              }
+              initialConfiguration={selectInitialExerciseConfiguration(selection.type === 'library'
+                ? { defaultConfiguration: selection.defaultConfiguration }
+                : { exerciseType: selection.exerciseType }, starting)}
               initialRoundSettings={starting}
               initialInstruction={null}
               variant="new"
