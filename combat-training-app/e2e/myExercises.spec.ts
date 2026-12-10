@@ -434,25 +434,6 @@ for (const operation of ['use', 'favorite'] as const) {
   })
 }
 
-test('opens a custom continuous exercise in continuous mode instead of the empty block rounds default', async ({ app, page }) => {
-  await app.open('/workouts/new'); await beginPlan(page, 'Continuous type')
-  await page.getByRole('radio', { name: 'Własne ćwiczenie', exact: true }).click()
-  await page.getByRole('textbox', { name: 'Nazwa ćwiczenia', exact: true }).fill('Skakanka')
-  await page.getByRole('group', { name: 'Typ ćwiczenia', exact: true }).getByRole('radio', { name: 'Ćwiczenie ciągłe', exact: true }).check()
-  await page.getByRole('button', { name: 'Dalej', exact: true }).click()
-  await expect(page.getByRole('radio', { name: 'Ciągłe', exact: true })).toBeChecked()
-  await expect(page.getByRole('button', { name: /^Czas: / })).toHaveText('5:00')
-  await page.getByRole('button', { name: 'Zatwierdź ćwiczenie', exact: true }).click()
-
-  await page.getByRole('button', { name: 'Dodaj ćwiczenie do bloku 1 — Technika', exact: true }).click()
-  await page.getByRole('radio', { name: 'Własne ćwiczenie', exact: true }).click()
-  await page.getByRole('textbox', { name: 'Nazwa ćwiczenia', exact: true }).fill('Lewy prosty')
-  await page.getByRole('group', { name: 'Typ ćwiczenia', exact: true }).getByRole('radio', { name: 'Zadanie', exact: true }).check()
-  await page.getByRole('button', { name: 'Dalej', exact: true }).click()
-  // Other types still follow the last exercise in the block (here: continuous).
-  await expect(page.getByRole('radio', { name: 'Ciągłe', exact: true })).toBeChecked()
-})
-
 test('supports plan-only exercises and creates a new personal exercise from an empty search', async ({ app, page }) => {
   await app.open('/workouts/new'); await beginPlan(page, 'Plan only')
   await page.getByRole('radio', { name: 'Własne ćwiczenie', exact: true }).click()
@@ -474,4 +455,23 @@ test('supports plan-only exercises and creates a new personal exercise from an e
   await app.savePlan()
   await expect.poll(() => app.readExercises()).toMatchObject([{ namePl: 'Nowe łokcie', type: 'combination' }])
   await expect.poll(async () => (await app.readPlans())[0]?.blocks[0]?.items[0]).toMatchObject({ combinationId: null })
+})
+
+test('opens a custom continuous exercise in continuous mode instead of the empty block rounds default', async ({ app, page }) => {
+  await app.open('/workouts/new'); await beginPlan(page, 'Continuous type')
+  await page.getByRole('radio', { name: 'Własne ćwiczenie', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Nazwa ćwiczenia', exact: true }).fill('Skakanka')
+  await page.getByRole('group', { name: 'Typ ćwiczenia', exact: true }).getByRole('radio', { name: 'Ćwiczenie ciągłe', exact: true }).check()
+  await page.getByRole('button', { name: 'Dalej', exact: true }).click()
+  await expect(page.getByRole('radio', { name: 'Ciągłe', exact: true })).toBeChecked()
+  await expect(page.getByRole('button', { name: /^Czas: / })).toHaveText('5:00')
+  await page.getByRole('button', { name: 'Zatwierdź ćwiczenie', exact: true }).click()
+
+  await page.getByRole('button', { name: 'Dodaj ćwiczenie do bloku 1 — Technika', exact: true }).click()
+  await page.getByRole('radio', { name: 'Własne ćwiczenie', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Nazwa ćwiczenia', exact: true }).fill('Lewy prosty')
+  await page.getByRole('group', { name: 'Typ ćwiczenia', exact: true }).getByRole('radio', { name: 'Zadanie', exact: true }).check()
+  await page.getByRole('button', { name: 'Dalej', exact: true }).click()
+  // Other types still follow the last exercise in the block (here: continuous).
+  await expect(page.getByRole('radio', { name: 'Ciągłe', exact: true })).toBeChecked()
 })
