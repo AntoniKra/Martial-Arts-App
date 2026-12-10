@@ -165,7 +165,8 @@ Ptaszek oznacza status, np. wykonany dzień lub zapisany wynik. Zaznaczenie w fo
 
 - **Przełącznik segmentowy** (`SegmentedControl`: Rundy / Ciągłe, Wykresy / Historia, Tygodnie / Miesiąc w Historii, ustawienia treningu w Profilu) pokazuje zaznaczenie **wypełnieniem** segmentu (`crimson`, tekst `on-accent`). Nie ma wariantu obwódkowego; Historia → Tygodnie / Miesiąc jest zwykłym segmentem wypełnionym.
 - **Kafel wyboru** (`ChoiceTile`, gotowe formaty ćwiczenia) pokazuje zaznaczenie **obwódką 2 px `crimson-ink` i tłem**, z `aria-checked` / natywnym radiem. Bez ptaszków.
-- Ptaszek zostaje wyłącznie jako status (wykonany dzień, zapisany wynik), nigdy jako znacznik zaznaczenia.
+- **Kafel wielokrotnego wyboru** (`MultiChoiceChip`: dyscypliny i rodzaje bloku w Moich ćwiczeniach, części zajęć) ma obwódkę 2 px `crimson-ink` i tło, a znak „+” zmienia się po zaznaczeniu w „✓” w kolorze `crimson-ink`, w tym samym miejscu, więc kafel nie zmienia szerokości (decyzja właściciela 10.12: stan nie tylko kolorem, bez przeskakiwania sąsiednich kafli).
+- Poza kaflem wielokrotnego wyboru ptaszek zostaje wyłącznie jako status (wykonany dzień, zapisany wynik), nigdy jako znacznik zaznaczenia.
 
 ## Ruch
 

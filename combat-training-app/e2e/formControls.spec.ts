@@ -40,10 +40,18 @@ for (const theme of ['dark', 'light'] as const) {
     const boxing = page.getByRole('checkbox', { name: 'Boks', exact: true })
     const face = boxing.locator('..').locator('.multi-chip-face')
     await expect(boxing).toBeChecked()
+    // Owner decision 10.12: a selected multi-choice chip swaps its + for ✓, so the state is not colour alone.
+    const mark = face.locator('.multi-chip-mark')
+    await expect(mark).toBeVisible()
+    expect(await mark.evaluate((element) => getComputedStyle(element, '::before').content)).toBe('"✓"')
+    const markWidth = await mark.evaluate((element) => element.getBoundingClientRect().width)
     const selectedBackground = await face.evaluate((element) => getComputedStyle(element).backgroundColor)
     await boxing.focus(); await boxing.press('Space')
     await expect(boxing).not.toBeChecked()
     await expect(face).not.toHaveCSS('background-color', selectedBackground)
+    expect(await mark.evaluate((element) => getComputedStyle(element, '::before').content)).toBe('"+"')
+    // The chip keeps its width, so wrapped neighbours do not jump.
+    expect(await mark.evaluate((element) => element.getBoundingClientRect().width)).toBe(markWidth)
     await boxing.press('Space')
     await expect(boxing).toBeChecked()
     await expect(face).toHaveCSS('background-color', selectedBackground)
