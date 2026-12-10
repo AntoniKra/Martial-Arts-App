@@ -1,8 +1,8 @@
 .workout-plan-details {
   /* BottomNavigation is 68px plus its border and safe-area inset. */
   --workout-plan-dock-offset: calc(69px + env(safe-area-inset-bottom, 0px));
-  /* Extend the bar through AppLayout's usual gap above the navigation. */
-  margin-bottom: -12px;
+  /* Extend the bar through AppLayout's gap above the navigation (it clears the diamond). */
+  margin-bottom: -28px;
 }
 
 .workout-plan-start-bar {
