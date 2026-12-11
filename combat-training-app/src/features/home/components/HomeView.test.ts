@@ -32,8 +32,8 @@ describe('home recent sessions', () => {
   it('formats the today card label for club and own workouts', () => {
     expect(homeCardDate('2026-11-19')).toBe('Dziś · czwartek, 19 listopada')
     expect(homeCardDate('2026-11-01')).toBe('Dziś · niedziela, 1 listopada')
-    expect(homeCardDateShort('2026-11-19')).toBe('Dziś · czw, 19 lis')
-    expect(homeCardDateShort('2026-01-05')).toBe('Dziś · pon, 5 sty')
+    expect(homeCardDateShort('2026-11-19')).toBe('Dziś · Cz, 19 lis')
+    expect(homeCardDateShort('2026-01-05')).toBe('Dziś · Pn, 5 sty')
   })
   it('announces session loading', () => {
     const html = renderHome({ status: 'loading' })

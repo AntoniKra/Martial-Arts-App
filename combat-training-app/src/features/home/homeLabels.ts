@@ -2,13 +2,14 @@ import { getDisciplineLabelPl } from '@/domain/discipline/disciplineLabels'
 import { formatPolishCount } from '@/domain/language/polishPlural'
 import type { WeekActivity } from '@/domain/week-plan/weekPlan.types'
 import { shiftCalendarDate } from '@/domain/week-plan/weekCalendar'
+import { shortWeekdayLabel } from '@/domain/week-plan/weekdayLabels'
 import { activityTitle } from '@/features/week-plan/scheduleLabels'
 import { exerciseLabels } from '@/features/exercises/exerciseLabels'
 import { workoutPlanLabels } from '@/features/workouts/workoutPlanLabels'
 
 const calendarDate = (date: string) => new Date(`${date}T12:00:00Z`)
 export const homeDateLabel = (date: string) => new Intl.DateTimeFormat('pl-PL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(calendarDate(date))
-export const homeShortDate = (date: string) => new Intl.DateTimeFormat('pl-PL', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' }).format(calendarDate(date)).replace(/[.,]+ /, ' ')
+export const homeShortDate = (date: string) => `${shortWeekdayLabel(calendarDate(date))} ${date.slice(8)}.${date.slice(5, 7)}`
 export function homeWeekLabel(start: string) {
   const end = shiftCalendarDate(start, 6)
   const short = (date: string) => `${date.slice(8)}.${date.slice(5, 7)}`
@@ -48,7 +49,7 @@ export const homeLabels = {
   loadingPlan: 'Ładowanie planu…', loadingSessions: 'Ładowanie sesji…',
   retry: 'Spróbuj ponownie',
   rest: (next: { date: string; item: WeekActivity } | null) => next
-    ? `Dziś odpoczynek · następny: ${new Intl.DateTimeFormat('pl-PL', { weekday: 'short', timeZone: 'UTC' }).format(calendarDate(next.date))}, ${activityTitle(next.item).toLocaleLowerCase('pl')}${next.item.kind === 'club' ? ` ${next.item.startTime}` : ''}`
+    ? `Dziś odpoczynek · następny: ${shortWeekdayLabel(calendarDate(next.date))}, ${activityTitle(next.item).toLocaleLowerCase('pl')}${next.item.kind === 'club' ? ` ${next.item.startTime}` : ''}`
     : 'Dziś odpoczynek',
   discipline: getDisciplineLabelPl,
 } as const
@@ -57,9 +58,9 @@ export function homeCardDate(date: string) {
   return `Dziś · ${new Intl.DateTimeFormat('pl-PL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(calendarDate(date))}`
 }
 
-/** Narrow phones (below 390 px): one-line form chosen by the owner, e.g. "Dziś · czw, 19 lis". */
+/** Narrow phones (below 390 px): one-line form chosen by the owner, e.g. "Dziś · Cz, 19 lis". */
 export function homeCardDateShort(date: string) {
   const day = calendarDate(date)
-  const weekday = new Intl.DateTimeFormat('pl-PL', { weekday: 'short', timeZone: 'UTC' }).format(day).replace('.', '')
+  const weekday = shortWeekdayLabel(day)
   return `Dziś · ${weekday}, ${new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(day)}`
 }

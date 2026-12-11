@@ -165,7 +165,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.history-entry-date strong { display: block; color: var(--app-ink); font-size: 12px; text-transform: uppercase; }
+.history-entry-date strong { display: block; color: var(--app-ink); font-size: 12px; }
 
 .history-entry-title {
   display: -webkit-box;
@@ -307,7 +307,6 @@
   font-size: 11px;
   font-weight: 700;
   text-align: center;
-  text-transform: uppercase;
 }
 
 .history-calendar-day, .history-calendar-nav button {
