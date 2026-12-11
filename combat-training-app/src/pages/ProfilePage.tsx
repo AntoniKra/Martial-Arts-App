@@ -27,6 +27,7 @@ import { ProfileSettingsSection } from '@/features/profile/ProfileSettingsSectio
 import { ProfileAccountSection } from '@/features/profile/ProfileAccountSection'
 import { TrainingSettings } from '@/features/profile/TrainingSettings'
 import { profileSettingsLabels as settings } from '@/features/profile/profileSettingsLabels'
+import { signInMethodsLabel } from '@/features/profile/signInMethodsLabel'
 
 export function Component() {
   const { profile, bodyWeights, retryProfile } = useWorkoutData()
@@ -41,10 +42,11 @@ export function Component() {
   const weightSummary = !weightEnabled ? settings.noWeightConsent : weightsUnavailable ? labels[weightsUnavailable]
     : weight.averageKg !== null ? labels.sevenDayAverageSummary(weightKgLabel(weight.averageKg))
     : weight.latest ? labels.latestWeight(weightKgLabel(weight.latest.weightKg)) : labels.noWeights
+  const signInMethods = account.service ? signInMethodsLabel(account.service.providers) : null
   return <div className="space-y-6 px-4 py-6 md:px-0">
     <ScreenHeader layout="expanded" titleSize="large" title={labels.title} subtitle={<>
       <p className="break-all text-sm text-muted">{state.status === 'ready' ? state.session?.email : ''}</p>
-      {account.service && <p className="text-sm text-muted">{account.service.providers.map((provider) => provider === 'password' ? settings.passwordProvider : provider === 'google.com' ? settings.googleProvider : '').filter(Boolean).join(' · ')}</p>}
+      {signInMethods && <p className="text-sm text-muted">{signInMethods}</p>}
     </>} />
     <ProfileDisclosure id="profile-weight" title={labels.weight} summary={unavailable ? labels[unavailable] : weightSummary} open={weightOpen} onToggle={() => setWeightOpen(!weightOpen)}>
       {unavailable ? <ProfileDataState state={unavailable} retry={retryProfile} /> : hasValidHealthConsent(current) ? <BodyWeightSection today={today} profile={current} /> : <>
