@@ -201,8 +201,8 @@ function manualV2(): Document {
   return { ...workoutSession('manual'), schemaVersion: 2, category: 'mixed', parts: ['pads', 'sparring'] }
 }
 
-function ratingEntries(manual: boolean): Document[] {
-  return Array.from({ length: 3 }, (_, index) => ({
+function ratingEntries(manual: boolean, count = 3): Document[] {
+  return Array.from({ length: count }, (_, index) => ({
     workoutItemId: manual ? null : `exercise-${index}`,
     focusSkillId: manual ? `skill-${index}` : 'shared-skill',
     skillNameSnapshot: 'Guard', criterionSnapshot: 'Return to the chin', blockType: 'sparring',
@@ -495,15 +495,21 @@ describe.each(scenarios)('$name', ({ collection, create }) => {
     ['customName', 42], ['mainGoal', false], ['nameSnapshot', ''], ['nameSnapshot', null],
     ['blocks', {}], ['blocks', null],
   ]
-  const invalidSessionFields: [string, unknown][] = [
+  const rated = { rpe: 0, rpeRecordedAt: instant }
+  const timedFields: [string, unknown, Document?][] = [
+    ['durationSeconds', 0, { durationSeconds: 1, workSeconds: 0, sparringSeconds: 0 }],
+    ['workSeconds', 1.5, { sparringSeconds: 0 }],
+    ['sparringSeconds', '180'], ['sparringSeconds', -1],
+  ]
+  const invalidSessionFields: [string, unknown, Document?][] = [
     ['disciplineKey', 'wrestling'], ['disciplineKey', null],
     ['source', 'unknown'], ['status', 'in_progress'], ['category', 'warmup'], ['category', 'unknown'],
     ['workoutDate', '08.11.2026'], ['workoutDate', 42], ['timezone', null], ['timezone', '+01:00'],
-    ['durationSeconds', 0], ['durationSeconds', -1], ['durationSeconds', '180'],
-    ['workSeconds', -1], ['workSeconds', 1.5], ['sparringSeconds', '180'], ['sparringSeconds', -1],
+    ['durationSeconds', '180'],
+    ...(create().source === 'manual' ? [] : timedFields),
     ['note', 'n'.repeat(1001)], ['note', 42],
-    ['rpe', -1], ['rpe', 11], ['rpe', 5.5], ['rpe', '5'],
-    ['rpeRecordedAt', 'yesterday'], ['rpeRecordedAt', new Date(instant)],
+    ['rpe', -1, rated], ['rpe', 11, rated], ['rpe', 5.5, rated], ['rpe', '5', rated],
+    ['rpeRecordedAt', 'yesterday', rated], ['rpeRecordedAt', new Date(instant), rated],
     ['sparring', {}], ['sparring', null],
   ]
 
@@ -528,13 +534,14 @@ describe.each(scenarios)('$name', ({ collection, create }) => {
 
   it.each([...invalidCommonFields, ...(collection === 'focusSkills' ? invalidFocusFields
     : collection === 'workoutPlans' ? invalidPlanFields : invalidSessionFields)])(
-    'denies create and update with invalid %s (%j)',
-    async (field, value) => {
+    'denies an invalid value for %s (%j)',
+    async (field, value, baseline) => {
       const reference = ownerDatabase().doc(path)
-      const invalid = { ...create(), [field]: value }
-      await assertFails(reference.set(invalid))
-      await assertSucceeds(reference.set(create()))
-      await assertFails(reference.update({ [field]: value }))
+      const valid = { ...create(), ...baseline }
+      await assertFails(reference.set({ ...valid, [field]: value }))
+      await assertSucceeds(reference.set(valid))
+      // Source immutability is tested with a valid replacement session.
+      if (field !== 'source') await assertFails(reference.update({ [field]: value }))
     },
   )
 
@@ -695,7 +702,7 @@ describe('post-workout feedback batch', () => {
       const batch = db.batch()
       batch.update(db.doc(sessionPath), { ...feedback,
         ...(scenario === 'invalidNote' ? { note: 'x'.repeat(1001) } : {}),
-        ...(scenario === 'fourRatings' ? { focusRatings: Array.from({ length: 4 }, () => feedback.focusRatings[0]) } : {}),
+        ...(scenario === 'fourRatings' ? { focusRatings: ratingEntries(false, 4) } : {}),
       })
       batch.update(db.doc(skillPath), { openCorrection: scenario === 'invalidCorrection' ? { ...correction, fix: '' } : correction })
       await assertFails(batch.commit())
@@ -707,20 +714,24 @@ describe('post-workout feedback batch', () => {
 
 describe.each(['plan', 'quickTimer'] as const)('%s timed session', (source) => {
   const path = `users/${ownerId}/workoutSessions/${documentId}`
+  const valid = workoutSession(source)
+  const unit = source === 'plan' ? 'exercise' : 'round'
+  const completion = { completed: 1, planned: 1, unit }
+  const step = (valid.stepResults as Document[])[0]
+  const steps = Array.from({ length: 501 }, (_, index) => ({ ...step, playbackStepId: `step-${index}` }))
   const invalidFields: [string, unknown][] = [
     ['startedAt', null], ['completedAt', '2026-11-08T08:59:59.000Z'],
-    ['stepResults', {}], ['stepResults', Array.from({ length: 501 }, () => ({}))],
-    ['workSeconds', null], ['sparringSeconds', null],
+    ['stepResults', {}], ['workSeconds', null], ['sparringSeconds', null],
     ['completion', null], ['completion', []],
-    ['completion', { completed: 2, planned: 1, unit: source === 'plan' ? 'exercise' : 'round' }],
-    ['completion', { completed: 1, planned: 1, unit: source === 'plan' ? 'round' : 'exercise' }],
+    ['completion', { ...completion, completed: 2 }],
+    ['completion', { ...completion, unit: source === 'plan' ? 'round' : 'exercise' }],
     ['completion', { completed: 1, planned: 1 }],
-    ['completion', { completed: -1, planned: 1, unit: 'exercise' }],
-    ['completion', { completed: 0.5, planned: 1, unit: 'round' }],
-    ['completion', { completed: 1, planned: 1, unit: 'exercise', extra: true }],
+    ['completion', { ...completion, completed: -1 }],
+    ['completion', { ...completion, completed: 0.5 }],
+    ['completion', { ...completion, extra: true }],
     ...(source === 'plan' ? [
       ['workoutPlanId', null], ['workoutPlanId', 'a/b'], ['workoutPlanNameSnapshot', ''],
-      ['focusRatings', {}], ['focusRatings', Array.from({ length: 4 }, () => ({}))],
+      ['focusRatings', {}], ['focusRatings', ratingEntries(false, 4)],
       ['exerciseRatings', null],
     ] as [string, unknown][] : [
       ['workoutPlanId', 'another-plan'], ['workoutPlanNameSnapshot', 'Not allowed'],
@@ -728,14 +739,25 @@ describe.each(['plan', 'quickTimer'] as const)('%s timed session', (source) => {
     ] as [string, unknown][]),
   ]
 
-  it.each(invalidFields)('denies create and update with invalid %s (%j)', async (field, value) => {
+  const immutablePlanFields = ['stepResults', 'workoutPlanId', 'workoutPlanNameSnapshot']
+  it.each(invalidFields)('denies an invalid value for %s (%j)', async (field, value) => {
     const reference = ownerDatabase().doc(path)
-    await assertFails(reference.set({ ...workoutSession(source), [field]: value }))
-    await assertSucceeds(reference.set(workoutSession(source)))
-    await assertFails(reference.update({ [field]: value }))
+    await assertFails(reference.set({ ...valid, [field]: value }))
+    await assertSucceeds(reference.set(valid))
+    // Separate shape validation from the immutability of plan snapshots.
+    if (source !== 'plan' || !immutablePlanFields.includes(field)) {
+      await assertFails(reference.update({ [field]: value }))
+    }
   })
 
-  it('allows documented boundaries and partial status without deep list validation', async () => {
+  it('rejects a 501st otherwise valid step', async () => {
+    const reference = ownerDatabase().doc(path)
+    await assertFails(reference.set({ ...valid, stepResults: steps }))
+    await assertSucceeds(reference.set({ ...valid, stepResults: steps.slice(0, -1) }))
+    if (source === 'quickTimer') await assertFails(reference.update({ stepResults: steps }))
+  })
+
+  it('allows documented boundaries and partial status', async () => {
     const reference = ownerDatabase().doc(path)
     const boundary = {
       ...workoutSession(source),
@@ -745,7 +767,7 @@ describe.each(['plan', 'quickTimer'] as const)('%s timed session', (source) => {
       rpeRecordedAt: instant,
       workSeconds: 0,
       sparringSeconds: 0,
-      stepResults: Array.from({ length: 500 }, () => ({})),
+      stepResults: steps.slice(0, -1),
       ...(source === 'plan' ? { focusRatings: ratingEntries(false) } : {}),
     }
     await assertSucceeds(reference.set(boundary))
@@ -833,9 +855,9 @@ describe('manual session', () => {
     ['workoutPlanId', 'another-plan'], ['workoutPlanNameSnapshot', 'Not allowed'],
     ['exerciseRatings', []], ['status', 'partial'],
     ['completion', { completed: 1, planned: 1, unit: 'exercise' }],
-    ['focusRatings', [{}, {}, {}, {}]], ['rpe', null], ['rpeRecordedAt', null],
+    ['focusRatings', ratingEntries(true, 4)], ['rpe', null], ['rpeRecordedAt', null],
     ['workSeconds', 120], ['sparringSeconds', 60], ['durationSeconds', 30],
-    ['durationSeconds', 28801], ['durationSeconds', 180.5], ['sparring', [{}, {}]],
+    ['durationSeconds', 28801], ['durationSeconds', 180.5], ['sparring', [light, hard]],
   ])('denies create and update with forbidden %s', async (field, value) => {
     const reference = ownerDatabase().doc(path)
     await assertFails(reference.set({ ...workoutSession('manual'), [field as string]: value }))
@@ -857,11 +879,18 @@ describe.each([
   { name: 'manual v1', create: () => workoutSession('manual'), manual: true },
   { name: 'manual v2', create: manualV2, manual: true },
 ])('$name focus rating shape', ({ create, manual }) => {
-  it.each([0, 1, 2])('checks the exact keys of rating %i', async (index) => {
+  const violations = [
+    ...[0, 1, 2].map((index) => ({ name: `extra key at position ${index}`, index, patch: { extra: true } })),
+    { name: 'missing criterion snapshot', index: 1, patch: {} },
+    { name: 'invalid focus skill ID', index: 1, patch: { focusSkillId: 'invalid/id' } },
+    ...(manual ? [{ name: 'duplicate focus skill ID', index: 2, patch: { focusSkillId: 'skill-0' } }] : []),
+  ]
+  it.each(violations)('rejects $name in an otherwise valid list', async ({ name, index, patch }) => {
     const ref = ownerDatabase().doc(`users/${ownerId}/workoutSessions/${documentId}`)
     const focusRatings = ratingEntries(manual)
     const valid = { ...create(), focusRatings }
-    const invalid = focusRatings.map((entry, position) => position === index ? { ...entry, extra: true } : entry)
+    const invalid = focusRatings.map((entry, position) => position === index ? { ...entry, ...patch } : entry)
+    if (name === 'missing criterion snapshot') delete invalid[index].criterionSnapshot
     expect(workoutSessionDocumentSchema.safeParse(valid).success).toBe(true)
     expect(workoutSessionDocumentSchema.safeParse({ ...valid, focusRatings: invalid }).success).toBe(false)
     await assertFails(ref.set({ ...valid, focusRatings: invalid }))
@@ -934,10 +963,14 @@ describe('session rule and parser parity', () => {
   })
 })
 
+function readinessDocument(): Document {
+  return { schemaVersion: 1, questionsVersion: 1, date: weightDate, sleep: 1, energy: 5, soreness: 3, stress: 3,
+    note: null, createdAt: instant, updatedAt: instant }
+}
+
 describe('wellbeing consent and daily entries', () => {
   const path = `${profilePath}/readiness/${weightDate}`
-  const entry = (): Document => ({ schemaVersion: 1, questionsVersion: 1, date: weightDate, sleep: 1, energy: 5, soreness: 3, stress: 3,
-    note: null, createdAt: instant, updatedAt: instant })
+  const entry = readinessDocument
   const enabled = () => ({ ...profileDocument(), wellbeingConsent: consent })
   const withdrawalGeneration = 1
   const laterGeneration = 2
@@ -1143,30 +1176,39 @@ describe('wellbeing consent and daily entries', () => {
 
 describe.each(['owner', ...outsiders] as const)('default denial for %s', (actor) => {
   const actorDb = () => actor === 'owner' ? ownerDatabase() : outsiderDb(actor)
-  it.each([
-    `users/${ownerId}/inne/${documentId}`,
-    ...['controlTests', 'controlTestResults']
-      .map((collection) => `users/${ownerId}/${collection}/${documentId}`),
-    `users/${ownerId}/workoutPlans/${documentId}/nested/${documentId}`,
-    `users/${ownerId}/workoutSessions/${documentId}/nested/${documentId}`,
-    `users/${ownerId}/focusSkills/${documentId}/nested/${documentId}`,
-    `users/${ownerId}/weekPlans/2026-11-09/nested/${documentId}`,
-    `${weightPath}/nested/${documentId}`,
-    `${profilePath}/readiness/${weightDate}/nested/${documentId}`,
-    `${profilePath}/exercises/${documentId}/nested/${documentId}`,
-    `${profilePath}/recurringWeeks/default/nested/${documentId}`,
-    `workoutPlans/${documentId}`,
-    `workoutSessions/${documentId}`,
-    `focusSkills/${documentId}`,
-    `weekPlans/2026-11-09`,
-  ])('denies all operations outside the allowed collections: %s', async (path) => {
+  const weekStart = '2026-11-09'
+  const weekPlan = { schemaVersion: 1, weekStart, items: [], revision: 1, editedAfterWeekEnd: false,
+    createdAt: instant, updatedAt: instant }
+  const recurringWeek = { schemaVersion: 1, id: 'default', itemCount: 0, revision: 1, createdAt: instant, updatedAt: instant }
+  const cases: { path: string; document: Document; revision?: number }[] = [
+    // The reserved collections have no schema. Use complete application documents there too.
+    { path: `${profilePath}/inne/${documentId}`, document: workoutPlan() },
+    { path: `${profilePath}/controlTests/${documentId}`, document: workoutPlan() },
+    { path: `${profilePath}/controlTestResults/${documentId}`, document: workoutSession('manual') },
+    { path: `${profilePath}/workoutPlans/${documentId}/nested/${documentId}`, document: workoutPlan() },
+    { path: `${profilePath}/workoutSessions/${documentId}/nested/${documentId}`, document: workoutSession('plan') },
+    { path: `${profilePath}/focusSkills/${documentId}/nested/${documentId}`, document: focusSkill() },
+    { path: `${profilePath}/weekPlans/${weekStart}/nested/${weekStart}`, document: weekPlan, revision: 2 },
+    { path: `${weightPath}/nested/${weightDate}`, document: weightDocument() },
+    { path: `${profilePath}/readiness/${weightDate}/nested/${weightDate}`, document: readinessDocument() },
+    { path: `${profilePath}/exercises/${documentId}/nested/${documentId}`, document: { ...personalExercise({ id: documentId }), schemaVersion: 1 } },
+    { path: `${profilePath}/recurringWeeks/default/nested/default`, document: recurringWeek, revision: 2 },
+    { path: `workoutPlans/${documentId}`, document: workoutPlan() },
+    { path: `workoutSessions/${documentId}`, document: workoutSession('plan') },
+    { path: `focusSkills/${documentId}`, document: focusSkill() },
+    { path: `weekPlans/${weekStart}`, document: weekPlan, revision: 2 },
+  ]
+  it.each(cases)('denies all operations outside the allowed collections: $path', async ({ path, document, revision }) => {
     const reference = actorDb().doc(path)
-    await assertFails(reference.set({ id: documentId }))
+    const patch = { updatedAt: laterInstant, ...(revision === undefined ? {} : { revision }) }
+    await assertSucceeds(ownerDatabase().doc(profilePath).set({ ...profileDocument(), wellbeingConsent: consent }))
+    await assertFails(reference.set(document))
     await environment.withSecurityRulesDisabled(async (context) => {
-      await assertSucceeds(context.firestore().doc(path).set({ id: documentId }))
+      await assertSucceeds(context.firestore().doc(path).set(document))
     })
     await assertFails(reference.get())
-    await assertFails(reference.update({ schemaVersion: 1 }))
+    await assertFails(reference.set({ ...document, ...patch }))
+    await assertFails(reference.update(patch))
     await assertFails(reference.delete())
   })
 
