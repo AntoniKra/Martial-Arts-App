@@ -4,7 +4,7 @@ import { WeekDayIndicator } from '@/components/domain/WeekDayIndicator'
 import { weekDayState } from '@/components/domain/weekDayPresentation'
 import type { selectHomeSchedule } from '@/domain/week-plan/homeSchedule'
 import type { calculateWeekPlanProgress } from '@/domain/week-plan/weekPlanProgress'
-import { shortWeekdayLabel, weekdays } from '@/domain/week-plan/weekdayLabels'
+import { weekdays } from '@/domain/week-plan/weekdayLabels'
 import { activityDetail, activityTitle } from '@/features/week-plan/scheduleLabels'
 import { selectHomeWeekCards } from '../homeWeekCards'
 import { homeLabels as labels, homeWeekLabel } from '../homeLabels'
@@ -44,7 +44,7 @@ export function HomeWeekCard({ weekStart, schedule, progress, today }: {
       </div>}
     </div>
     {cards.next?.date && <Link to={dayPath(cards.next.date)} className="home-next-workout">
-      <span className="home-next-date" aria-hidden="true"><span>{shortWeekdayLabel(new Date(`${cards.next.date}T12:00:00Z`))}</span><b>{Number(cards.next.date?.slice(8))}</b></span>
+      <span className="home-next-date" aria-hidden="true"><span>{new Intl.DateTimeFormat('pl-PL', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${cards.next.date}T12:00:00Z`)).replace('.', '').toLocaleUpperCase('pl')}</span><b>{Number(cards.next.date?.slice(8))}</b></span>
       <span className="min-w-0 flex-1"><span className="sr-only">{cards.next.date && new Intl.DateTimeFormat('pl-PL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${cards.next.date}T12:00:00Z`))} · </span><span className="block break-words text-sm font-bold">{labels.next}: {activityTitle(cards.next.item)}</span><span className="block truncate text-xs text-muted">{activityDetail(cards.next.item)}</span></span>
       <span aria-hidden="true" className="text-muted">›</span>
     </Link>}
