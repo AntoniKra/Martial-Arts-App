@@ -120,7 +120,7 @@ test('reuses a personal exercise across two rated plans, keeps one focus trend a
   await page.getByRole('radio', { name: /^Nowy element do poprawy/ }).check()
   await page.getByRole('textbox', { name: 'Nazwa', exact: true }).fill(skillName)
   await page.getByRole('textbox', { name: 'Cel', exact: true }).fill('Ręka wraca do brody.')
-  await page.getByRole('button', { name: 'Zapisz ćwiczenie', exact: true }).click()
+  await page.getByRole('button', { name: 'Zapisz element', exact: true }).click()
   await app.savePlan()
   // Wait for the emulator to receive the plan, exercise and focus skill instead of reading right after the click.
   await expect.poll(async () => [(await app.readPlans()).length, (await app.readExercises()).length, (await app.readFocusSkills()).length]).toEqual([1, 1, 1])
