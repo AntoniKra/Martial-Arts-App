@@ -1,16 +1,21 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 
 import { Button } from '@/components/ui/Button'
 import { pwaLabels } from './pwaLabels'
+import { watchForPwaUpdates } from './pwaUpdateChecks'
 import { shouldShowUpdatePrompt } from './shouldShowUpdatePrompt'
 
 export function PwaUpdatePrompt() {
   const { pathname } = useLocation()
+  const [registration, setRegistration] = useState<ServiceWorkerRegistration>()
   const reloadPending = useRef(false)
   const refreshRequested = useRef(false)
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
+    onRegisteredSW(_url, workerRegistration) {
+      setRegistration(workerRegistration)
+    },
     onNeedReload() {
       reloadPending.current = true
       // Another tab can activate the worker, or navigation can win the race.
@@ -19,6 +24,10 @@ export function PwaUpdatePrompt() {
       }
     },
   })
+
+  useEffect(() => {
+    if (registration) return watchForPwaUpdates(registration)
+  }, [registration])
 
   if (!shouldShowUpdatePrompt(needRefresh, pathname)) return null
 
