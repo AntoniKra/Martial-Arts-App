@@ -24,7 +24,8 @@ for (const theme of ['dark', 'light'] as const) {
     const navigation = page.getByRole('navigation', { name: 'Główna nawigacja', exact: true })
     if ((page.viewportSize()?.width ?? 0) < 768) {
       const navigationHeight = await navigation.evaluate((element) => element.getBoundingClientRect().height)
-      expect(bottomPadding - navigationHeight).toBe(12)
+      // 28 px above the bar: the diamond rises 16 px (with its ring), plus a 12 px gap.
+      expect(bottomPadding - navigationHeight).toBe(28)
     } else {
       expect(bottomPadding).toBe(32)
     }
