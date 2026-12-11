@@ -307,6 +307,14 @@ service cloud.firestore {
         && value.adultConfirmed == true);
     }
 
+    function isCurrentConsent(value) {
+      return value != null && isHealthConsent(value) && value.noticeVersion == '2026-11';
+    }
+
+    function isNewConsent(value) {
+      return value == null || isCurrentConsent(value);
+    }
+
     function isProfile(data) {
       return data.keys().hasAll(['schemaVersion', 'healthDataConsent', 'weightClassLabel', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['schemaVersion', 'healthDataConsent', 'bodyWeightWithdrawal', 'wellbeingConsent', 'wellbeingWithdrawal', 'weightClassLabel', 'createdAt', 'updatedAt'])
@@ -330,10 +338,16 @@ service cloud.firestore {
         && isInstant(data.createdAt) && isInstant(data.updatedAt);
     }
 
-    function canWriteBodyWeight(uid) {
-      let profile = get(/databases/$(database)/documents/users/$(uid)).data;
-      let withdrawal = profile.get('bodyWeightWithdrawal', null);
-      return profile.healthDataConsent != null && (withdrawal == null || !withdrawal.pending);
+    function hasEnabledConsent(profile, consentField, withdrawalField) {
+      let consent = profile.get(consentField, null);
+      let withdrawal = profile.get(withdrawalField, null);
+      return isCurrentConsent(consent) && (withdrawal == null || !withdrawal.pending);
+    }
+
+    function canWriteHealthEntry(uid, consentField, withdrawalField) {
+      let path = /databases/$(database)/documents/users/$(uid);
+      return hasEnabledConsent(get(path).data, consentField, withdrawalField)
+        && hasEnabledConsent(getAfter(path).data, consentField, withdrawalField);
     }
 
     function isWellbeingRating(value) {
@@ -349,14 +363,6 @@ service cloud.firestore {
         && isWellbeingRating(data.soreness) && isWellbeingRating(data.stress)
         && (data.note == null || (data.note is string && data.note.size() <= 300))
         && isInstant(data.createdAt) && isInstant(data.updatedAt);
-    }
-
-    function hasWellbeingConsent(uid) {
-      let profile = get(/databases/$(database)/documents/users/$(uid)).data;
-      let consent = profile.get('wellbeingConsent', null);
-      let withdrawal = profile.get('wellbeingWithdrawal', null);
-      return consent != null && isHealthConsent(consent) && consent.noticeVersion == '2026-11'
-        && (withdrawal == null || !withdrawal.pending);
     }
 
     function isConsentWithdrawal(value) {
@@ -376,7 +382,7 @@ service cloud.firestore {
       return pending
         ? (next != null && next.generation == generation
           && (next.pending ? nextConsent == consent : nextConsent == null))
-        : ((next == previous && (consent == null || nextConsent == consent))
+        : ((next == previous && (consent == null ? isNewConsent(nextConsent) : nextConsent == consent))
           || (next != null && next.pending && consent != null && nextConsent == consent
             && next.generation == generation + 1));
     }
@@ -384,6 +390,8 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, delete: if isVerifiedOwner(uid);
       allow create: if isVerifiedOwner(uid) && isProfile(request.resource.data)
+        && isNewConsent(request.resource.data.healthDataConsent)
+        && isNewConsent(request.resource.data.get('wellbeingConsent', null))
         && request.resource.data.get('bodyWeightWithdrawal', null) == null
         && request.resource.data.get('wellbeingWithdrawal', null) == null;
       allow update: if isVerifiedOwner(uid) && isProfile(request.resource.data)
@@ -395,15 +403,19 @@ service cloud.firestore {
     match /users/{uid}/readiness/{date} {
       // Reads/deletes remain available for export, account deletion and interrupted withdrawal.
       allow read, delete: if isVerifiedOwner(uid);
-      allow create: if isVerifiedOwner(uid) && hasWellbeingConsent(uid) && isWellbeing(request.resource.data, date);
-      allow update: if isVerifiedOwner(uid) && hasWellbeingConsent(uid) && isWellbeing(request.resource.data, date)
+      allow create: if isVerifiedOwner(uid) && isWellbeing(request.resource.data, date)
+        && canWriteHealthEntry(uid, 'wellbeingConsent', 'wellbeingWithdrawal');
+      allow update: if isVerifiedOwner(uid) && isWellbeing(request.resource.data, date)
+        && canWriteHealthEntry(uid, 'wellbeingConsent', 'wellbeingWithdrawal')
         && request.resource.data.createdAt == resource.data.createdAt;
     }
 
     match /users/{uid}/bodyWeights/{date} {
       allow read, delete: if isVerifiedOwner(uid);
-      allow create: if isVerifiedOwner(uid) && canWriteBodyWeight(uid) && isBodyWeight(request.resource.data, date);
-      allow update: if isVerifiedOwner(uid) && canWriteBodyWeight(uid) && isBodyWeight(request.resource.data, date)
+      allow create: if isVerifiedOwner(uid) && isBodyWeight(request.resource.data, date)
+        && canWriteHealthEntry(uid, 'healthDataConsent', 'bodyWeightWithdrawal');
+      allow update: if isVerifiedOwner(uid) && isBodyWeight(request.resource.data, date)
+        && canWriteHealthEntry(uid, 'healthDataConsent', 'bodyWeightWithdrawal')
         && request.resource.data.createdAt == resource.data.createdAt;
     }
 

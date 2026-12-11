@@ -213,6 +213,121 @@ const profileDocument = (): Document => ({ schemaVersion: 1, healthDataConsent: 
 const weightDocument = (): Document => ({ schemaVersion: 1, date: weightDate, weightKg: 76.4,
   createdAt: instant, updatedAt: instant })
 
+describe.each([
+  { name: 'bodyWeights', consentField: 'healthDataConsent', marker: 'bodyWeightWithdrawal',
+    entry: weightDocument, patch: { weightKg: 77.1 } },
+  { name: 'readiness', consentField: 'wellbeingConsent', marker: 'wellbeingWithdrawal',
+    entry: (): Document => ({ schemaVersion: 1, questionsVersion: 1, date: weightDate,
+      sleep: 3, energy: 3, soreness: 3, stress: 3, note: null, createdAt: instant, updatedAt: instant }),
+    patch: { note: 'Edited' } },
+])('$name requires current consent throughout a write', ({ name, consentField, marker, entry, patch }) => {
+  const path = `${profilePath}/${name}/${weightDate}`
+  const enabled = () => ({ ...profileDocument(), wellbeingConsent: consent })
+  const pending = { [marker]: { generation: 1, pending: true } }
+  const finished = {
+    [consentField]: null, [marker]: { generation: 1, pending: false },
+    ...(consentField === 'healthDataConsent' ? { weightClassLabel: null } : {}),
+  }
+
+  it.each(['2026-12', '2099-99'])('rejects first consent and regrant with version %s', async (noticeVersion) => {
+    const profile = ownerDatabase().doc(profilePath)
+    const inactive = { ...enabled(), [consentField]: null }
+    const unsupported = { ...consent, noticeVersion }
+    await assertFails(profile.set({ ...inactive, [consentField]: unsupported }))
+    await assertSucceeds(profile.set(enabled()))
+    await assertSucceeds(profile.update(pending))
+    await assertSucceeds(profile.update(finished))
+    await assertFails(profile.update({ [consentField]: unsupported }))
+    await assertSucceeds(profile.update({ [consentField]: consent }))
+    expect((await profile.get()).data()?.[marker]).toEqual({ generation: 1, pending: false })
+  })
+
+  it.each([
+    { ...consent, noticeVersion: '2026-12' },
+    { ...consent, noticeVersion: '2099-99' },
+    { ...consent, adultConfirmed: false },
+  ])('does not accept an invalid stored consent for create or update (%j)', async (storedConsent) => {
+    const owner = ownerDatabase()
+    const ref = owner.doc(path)
+    const profile = owner.doc(profilePath)
+    const nextDate = '2026-11-14'
+    const fresh = owner.doc(`${profilePath}/${name}/${nextDate}`)
+    await assertSucceeds(profile.set(enabled()))
+    await assertSucceeds(ref.set(entry()))
+    await environment.withSecurityRulesDisabled((context) => context.firestore().doc(profilePath)
+      .set({ ...enabled(), [consentField]: storedConsent }))
+    await assertFails(fresh.set({ ...entry(), date: nextDate }))
+    await assertFails(ref.update(patch))
+    expect((await ref.get()).data()).toEqual(entry())
+    await environment.withSecurityRulesDisabled((context) => context.firestore().doc(profilePath).set(enabled()))
+    await assertSucceeds(fresh.set({ ...entry(), date: nextDate }))
+    await assertSucceeds(ref.update(patch))
+  })
+
+  it('lets the owner retain or withdraw a stored older consent', async () => {
+    const owner = ownerDatabase()
+    const ref = owner.doc(path)
+    const profile = owner.doc(profilePath)
+    const old = { ...consent, noticeVersion: '2026-10' }
+    await environment.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore()
+      await db.doc(profilePath).set({ ...enabled(), [consentField]: old })
+      await db.doc(path).set(entry())
+    })
+    await assertSucceeds(profile.update({ updatedAt: '2026-11-16T10:00:00.000Z' }))
+    const updated = (await profile.get()).data()
+    expect(updated?.[consentField]).toEqual(old)
+    await assertSucceeds(profile.update(pending))
+    const batch = owner.batch()
+    batch.delete(ref)
+    batch.update(profile, finished)
+    await assertSucceeds(batch.commit())
+    expect((await ref.get()).exists).toBe(false)
+    expect((await profile.get()).data()).toMatchObject(finished)
+  })
+
+  describe.each(['lock', 'delete'] as const)('combined profile %s', (profileOperation) => {
+    it.each(['create', 'update'] as const)('atomically rejects an otherwise valid %s', async (entryOperation) => {
+      const owner = ownerDatabase()
+      const profile = owner.doc(profilePath), ref = owner.doc(path)
+      const before = enabled(), original = entry()
+      await assertSucceeds(profile.set(before))
+      if (entryOperation === 'update') await assertSucceeds(ref.set(original))
+
+      const batch = owner.batch()
+      if (profileOperation === 'lock') batch.update(profile, pending)
+      else batch.delete(profile)
+      if (entryOperation === 'create') batch.set(ref, original)
+      else batch.update(ref, patch)
+      await assertFails(batch.commit())
+      expect((await profile.get()).data()).toEqual(before)
+      expect((await ref.get()).data()).toEqual(entryOperation === 'update' ? original : undefined)
+
+      if (entryOperation === 'create') await assertSucceeds(ref.set(original))
+      else await assertSucceeds(ref.update(patch))
+      if (profileOperation === 'lock') await assertSucceeds(profile.update(pending))
+      else await assertSucceeds(profile.delete())
+    })
+  })
+
+  it.each(['other', 'signedOut'] as const)('denies a valid profile grant and valid entry writes for %s', async (actor) => {
+    const owner = ownerDatabase()
+    const outsider = actor === 'other'
+      ? environment.authenticatedContext('athlete-two', { email_verified: true }).firestore()
+      : environment.unauthenticatedContext().firestore()
+    const profile = owner.doc(profilePath)
+    const original = entry()
+    await assertFails(outsider.doc(profilePath).set(enabled()))
+    await assertSucceeds(profile.set({ ...enabled(), [consentField]: null }))
+    await assertFails(outsider.doc(profilePath).update({ [consentField]: consent }))
+    await assertSucceeds(profile.update({ [consentField]: consent }))
+    await assertFails(outsider.doc(path).set(original))
+    await assertSucceeds(owner.doc(path).set(original))
+    await assertFails(outsider.doc(path).update(patch))
+    await assertSucceeds(owner.doc(path).update(patch))
+  })
+})
+
 describe('health consent and body weights', () => {
   it('allows owner profile lifecycle, protects consent identity and permits fresh consent after withdrawal', async () => {
     const ref = ownerDatabase().doc(profilePath)

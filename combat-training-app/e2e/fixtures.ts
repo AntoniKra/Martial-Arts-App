@@ -7,7 +7,7 @@ import type { WorkoutSession } from '../src/domain/workout-session/workoutSessio
 import type { WeekPlan } from '../src/domain/week-plan/weekPlan.types'
 import { seedWeekPlan, seedInvalidWeekPlan, readWeekPlans, removeWorkoutDocument } from './firestoreEmulator'
 import { readProfile, readBodyWeights, seedBodyWeight } from './firestoreEmulator'
-import type { BodyWeight } from '../src/domain/profile/profile.types'
+import type { AthleteProfile, BodyWeight } from '../src/domain/profile/profile.types'
 import type { WellbeingEntry } from '../src/domain/wellbeing/wellbeing'
 import type { PersonalExercise } from '../src/domain/exercise/exercise'
 import { seedRawAccountDocument, readRawAccountCollection } from './firestoreEmulator'
@@ -93,6 +93,9 @@ class WorkoutApp {
   async readWeekPlans() { return readWeekPlans(this.page.request, this.uid) }
   async readRecurringWeek() { return combineRecurringWeekRecords((await readRawAccountCollection(this.page.request, this.uid, 'recurringWeeks')).map((value) => recurringWeekRecordSchema.parse(value))) }
   async readProfile() { return readProfile(this.page.request, this.uid) }
+  async seedProfile(profile: AthleteProfile) {
+    await seedRawAccountDocument(this.page.request, this.uid, '', { ...profile, schemaVersion: 1 })
+  }
   async seedWellbeing(entry: WellbeingEntry) { return seedRawAccountDocument(this.page.request, this.uid, `readiness/${entry.date}`, { ...entry, schemaVersion: 1 }) }
   async readWellbeing() { return readRawAccountCollection(this.page.request, this.uid, 'readiness') }
   async readExercises() { return await readRawAccountCollection(this.page.request, this.uid, 'exercises') as PersonalExercise[] }

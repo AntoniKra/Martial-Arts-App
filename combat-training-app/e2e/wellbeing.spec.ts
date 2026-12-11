@@ -174,6 +174,33 @@ test('@issue204 separate consent, collapsed home card, offline daily entry, prog
   await nav(page, 'Start').click(); await expect(card(page)).toHaveCount(0)
 })
 
+test('withdraws legacy wellbeing consent and leaves weight consent intact', async ({ app, page }, info) => {
+  await app.open('/profile')
+  const healthDataConsent = { grantedAt: instant, noticeVersion: '2026-11', adultConfirmed: true as const }
+  await app.seedProfile({ healthDataConsent, wellbeingConsent: { ...healthDataConsent, noticeVersion: '2026-10' },
+    weightClassLabel: null, createdAt: instant, updatedAt: instant })
+  await app.seedWellbeing(entry(0))
+
+  await expandProfileSection(page, 'Samopoczucie')
+  await page.getByRole('button', { name: 'Wycofaj starszą zgodę', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Wyłączyć Samopoczucie?', exact: true })
+  await expect(dialog).toBeVisible()
+  if (info.project.name === 'phone' && info.repeatEachIndex === 0) {
+    const screenshot = info.outputPath('legacy-wellbeing-withdrawal.png')
+    await dialog.screenshot({ path: screenshot })
+    await info.attach('Potwierdzenie wycofania zgody', { path: screenshot, contentType: 'image/png' })
+  }
+  await dialog.getByRole('button', { name: 'Usuń wpisy i wyłącz', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect.poll(() => app.readWellbeing()).toEqual([])
+  const marker = { generation: 1, pending: false }
+  await expect.poll(() => app.readProfile()).toMatchObject({ wellbeingConsent: null, wellbeingWithdrawal: marker, healthDataConsent })
+
+  await grant(page)
+  await expect.poll(() => app.readProfile()).toMatchObject({ healthDataConsent,
+    wellbeingConsent: { noticeVersion: '2026-11' }, wellbeingWithdrawal: marker })
+})
+
 test('Not today persists on this device for the day and returns on the next calendar day', async ({ app, page }) => {
   await app.open('/profile'); await grant(page); await nav(page, 'Start').click()
   await toggle(page).click()
