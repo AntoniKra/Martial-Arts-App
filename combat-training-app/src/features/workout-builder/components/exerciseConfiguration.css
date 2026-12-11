@@ -68,6 +68,8 @@
 .exercise-config-submit-bar { padding: 12px 16px 6px; border-top: 1px solid var(--exercise-config-faint-line); background: var(--app-bg); }
 .exercise-config-submit { display: flex; width: 100%; min-height: 50px; align-items: center; justify-content: center; gap: 8px; border: 0; background: var(--app-grad-primary); color: var(--app-on-accent); font-family: var(--font-display); font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; box-shadow: 0 4px 14px color-mix(in srgb, var(--app-crimson) 40%, transparent); cursor: pointer; }
 .exercise-config-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+/* design-system.md: a disabled primary button has no gradient (a busy save keeps its look). */
+.exercise-config-submit:disabled:not([aria-busy='true']) { background: var(--app-missed); box-shadow: none; }
 
 :is(.exercise-config-stepper-value, .exercise-config-step):focus-visible { outline: 2px solid var(--app-focus-ring); outline-offset: 2px; }
 /* The chamfer clips anything drawn outside the box, so the focus ring sits inside. */

@@ -468,6 +468,9 @@
 .wellbeing-form-body .btn-wizard-next:is(:disabled, [aria-disabled='true']),
 .wellbeing-form-body .btn-save-3a:disabled,
 .wellbeing-form-body .btn-skip-3a:disabled { opacity: 0.4; cursor: default; }
+/* design-system.md: a disabled primary button has no gradient. */
+.wellbeing-form-body .btn-wizard-next:is(:disabled, [aria-disabled='true']),
+.wellbeing-form-body .btn-save-3a:disabled { background: var(--app-missed); border-color: transparent; box-shadow: none; }
 
 .wellbeing-form-body .note-area-group { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 .wellbeing-form-body .note-header-row { display: flex; justify-content: space-between; align-items: center; }

@@ -180,6 +180,7 @@ for (const theme of ['dark', 'light'] as const) {
     const lastSession = page.getByRole('region', { name: 'Ostatnia sesja', exact: true })
     await expect(lastSession).toContainText('90 min')
     await expect(lastSession.locator('.rpe-badge')).toHaveText('RPE 7')
+    expect((await lastSession.getByRole('link').filter({ has: page.locator('h3') }).boundingBox())!.height).toBeGreaterThanOrEqual(44)
     await expect.poll(async () => (await app.readSessions()).length).toBe(1)
     expect((await app.readSessions())[0]?.workoutDate).toBe('2026-11-17')
     await accessible(page)
