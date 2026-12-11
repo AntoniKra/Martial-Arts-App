@@ -1,11 +1,19 @@
 import { actionLabels } from '@/components/ui/actionLabels'
 import { workoutFeedbackLabels } from '@/features/workout-feedback/workoutFeedbackLabels'
+import type { ManualFocusError } from '@/domain/workout-session/manualWorkoutEntry'
 import type { ManualWorkoutPart } from '@/domain/workout-session/workoutSession.types'
 import { categoryLabel } from '@/features/week-plan/weekPlanLabels'
 import { formatPolishCount } from '@/domain/language/polishPlural'
 
 export function manualPartLabel(part: ManualWorkoutPart): string { return part === 'other' ? 'Inne' : categoryLabel(part) }
 export function manualPartsLabel(parts: readonly ManualWorkoutPart[]): string { return parts.map(manualPartLabel).join(', ') }
+
+export const manualFocusErrorLabels = {
+  missingAssessment: 'Wybierz ocenę albo odznacz element do poprawy.',
+  missingPlace: 'Wybierz, gdzie ćwiczyłeś.',
+  duplicate: 'Każdy element do poprawy można ocenić tylko raz.',
+  invalidCorrection: 'Błąd i wskazówka muszą mieć po 1–200 znaków.',
+} satisfies Record<ManualFocusError, string>
 
 export const manualWorkoutLabels = {
   add: '+ Dodaj trening spoza aplikacji', edit: 'Popraw', title: 'Trening spoza aplikacji',

@@ -20,6 +20,13 @@ export function changeScheduledWeek(plan: WeekPlan, schedule: ScheduledWeekItem[
     editedAfterWeekEnd: plan.editedAfterWeekEnd || plan.weekStart < currentWeek }
 }
 
+export function removeScheduledWeekItem(plan: WeekPlan, item: ScheduledWeekItem) {
+  return {
+    schedule: (plan.schedule ?? []).filter(({ id }) => id !== item.id),
+    targetCount: Math.max(0, (plan.targetCount ?? 0) - (item.kind === 'rest' ? 0 : 1)),
+  }
+}
+
 export function scheduledItemDate(weekStart: string, day: Weekday | null): string | null {
   return day === null ? null : shiftCalendarDate(weekStart, day)
 }

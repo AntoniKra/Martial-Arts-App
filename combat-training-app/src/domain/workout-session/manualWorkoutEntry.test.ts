@@ -58,6 +58,15 @@ describe('manual workout validation and construction', () => {
     expect(edited).toMatchObject({ id: 'new', createdAt: now, timezone: 'Europe/Warsaw', rpeRecordedAt: now, updatedAt: later, durationSeconds: 7200 })
     expect(buildManualWorkoutSession({ ...validated.values, rpe: 7 }, { id: 'new', now: later, timezone: 'UTC', original: session }).rpeRecordedAt).toBe(later)
   })
+  it('returns a correction code independently of other rating errors', () => {
+    const rating = { ...manualFocusRating(), assessment: null }
+    const key = `focus-${rating.focusSkillId}`
+    expect(validateManualWorkout(draft({ focusRatings: [rating] }), today))
+      .toMatchObject({ ok: false, errors: { [key]: 'missingAssessment' } })
+    expect(validateManualWorkout(draft({ focusRatings: [{ ...rating, correction: { problem: 'Problem', fix: '' } }] }), today))
+      .toMatchObject({ ok: false, errors: { [key]: 'invalidCorrection' } })
+  })
+
   it('maps places from the category and requires a new choice for mixed or conditioning', () => {
     for (const category of ['technique', 'pads', 'bag', 'sparring', 'strengthAndConditioning'] as const) expect(manualFocusPlace(category)).toBe(category)
     expect(changeManualParts(draft({ focusRatings: [manualFocusRating()] }), ['pads']).focusRatings[0].blockType).toBe('pads')

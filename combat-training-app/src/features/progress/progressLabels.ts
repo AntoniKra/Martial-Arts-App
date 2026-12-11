@@ -1,3 +1,4 @@
+import { countOutOfLabel } from '@/components/domain/countLabels'
 import { focusSkillLabels } from '@/features/focus-skills/focusSkillLabels'
 import { actionLabels } from '@/components/ui/actionLabels'
 import { workoutCountNoun } from '@/domain/workout/workoutCountLabels'
@@ -19,7 +20,7 @@ export const progressLabels = {
   weekDetails: (week: string, count: number, target: number | null, planKnown: boolean) =>
     `${week}: ${count} ${workoutCountNoun(count)}${target === null ? '' : `, plan ${target}`}${planKnown ? '' : ', plan niedostępny'}`,
   weeklyNumbers: 'Ten tydzień w liczbach', week: 'Ten tydzień', weekPlan: 'Plan tygodnia',
-  weeklyWorkouts: 'Treningi w tygodniu', planCount: (count: number, target: number) => `${count} z ${target}`,
+  weeklyWorkouts: 'Treningi w tygodniu', planCount: countOutOfLabel,
   minutes: 'minut', more: 'Więcej',
   sparring: 'Sparing', trainingLoad: 'Obciążenie treningowe', wellbeing: 'Samopoczucie', bodyWeight: 'Masa ciała',
   noData: 'Brak danych', historyUnavailable: 'Historia niedostępna',
@@ -46,6 +47,7 @@ export const progressLabels = {
   invalid: 'Pominięto niepoprawne dokumenty. Część ocen może być niedostępna.',
   incomplete: 'Dane są niepełne. Połącz się z siecią i ponów odczyt.',
   weekPlanUnavailable: 'Plan tygodnia jest niedostępny.',
+  wellbeingEntries: (count: number, total: number) => `${count}/${total}`,
   wellbeingNormReady: 'wpisów · norma dostępna', wellbeingNormPending: 'wpisów do normy · wymagane 21 dni',
   bodyWeightHint: 'średnia krocząca 7 dni',
   linkedExercise: (name: string) => `Powiązane ćwiczenie: ${name}`, exerciseUnavailable: 'niedostępne',

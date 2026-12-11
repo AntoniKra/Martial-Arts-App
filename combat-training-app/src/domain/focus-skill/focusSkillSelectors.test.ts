@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countFocusExercises, selectAvailableFocusSkills, selectPlanCorrections } from './focusSkillSelectors'
+import { countFocusExercises, countOtherFocusExercises, selectAvailableFocusSkills, selectPlanCorrections } from './focusSkillSelectors'
 import type { FocusSkill } from './focusSkill.types'
 import { block, continuousExercise, workoutBreak } from '@/test/workoutBuilders'
 
@@ -19,6 +19,14 @@ describe('focus skill selectors', () => {
       block('bag', [focused, workoutBreak('rest', 30), continuousExercise('unmarked', 60)]),
       block('pads', [{ ...focused, id: 'two' }]),
     ])).toBe(2)
+  })
+
+  it('counts the other focused occurrences when editing a marked or unmarked exercise', () => {
+    const marked = { ...continuousExercise('first', 60), focusSkillId: 'guard' }
+    const unmarked = continuousExercise('second', 60)
+    const blocks = [block('bag', [marked, unmarked]), block('pads', [{ ...marked, id: 'third' }])]
+    expect(countOtherFocusExercises(blocks, marked)).toBe(1)
+    expect(countOtherFocusExercises(blocks, unmarked)).toBe(2)
   })
 
   it('lists active skills alphabetically without mutating the source', () => {

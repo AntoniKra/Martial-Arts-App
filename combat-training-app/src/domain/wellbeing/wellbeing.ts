@@ -3,6 +3,7 @@ import { calendarDaysBetween } from '@/domain/workout-session/rpeRecall'
 
 export const WELLBEING_QUESTIONS_VERSION = 1
 export const WELLBEING_NOTE_LIMIT = 300
+export const WELLBEING_BASELINE_MIN_ENTRIES = 14
 export const WELLBEING_FIELDS = ['sleep', 'energy', 'soreness', 'stress'] as const
 export type WellbeingField = typeof WELLBEING_FIELDS[number]
 export type WellbeingCategory = 'worse' | 'typical' | 'better'
@@ -34,12 +35,12 @@ export function wellbeingBaseline(entries: readonly WellbeingEntry[], date: stri
     .sort((a, b) => a.date.localeCompare(b.date))
   // A span includes both the first and last calendar day; omitted days are never filled in.
   const spanDays = selected.length ? calendarDaysBetween(selected[0].date, selected.at(-1)!.date) + 1 : 0
-  const ready = selected.length >= 14 && spanDays >= 21
+  const ready = selected.length >= WELLBEING_BASELINE_MIN_ENTRIES && spanDays >= 21
   const norms = Object.fromEntries(WELLBEING_FIELDS.map((field) => {
     const values = selected.map((entry) => entry[field])
     return [field, ready ? { median: quantile(values, .5), p25: quantile(values, .25), p75: quantile(values, .75) } : null]
   })) as Record<WellbeingField, WellbeingNorm | null>
-  return { norms, count: selected.length, spanDays, missingEntries: Math.max(0, 14 - selected.length) }
+  return { norms, count: selected.length, spanDays, missingEntries: Math.max(0, WELLBEING_BASELINE_MIN_ENTRIES - selected.length) }
 }
 
 export function categorizeWellbeing(value: number, norm: WellbeingNorm): WellbeingCategory {

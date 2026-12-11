@@ -1,4 +1,5 @@
 import { actionLabels } from '@/components/ui/actionLabels'
+import { formatMinutesPl } from '@/domain/time/durationLabels'
 import { workoutCountNoun } from '@/domain/workout/workoutCountLabels'
 import { getDisciplineLabelPl } from '@/domain/discipline/disciplineLabels'
 import type { RecurringWeek, WeekActivity } from '@/domain/week-plan/weekPlan.types'
@@ -51,7 +52,7 @@ export const scheduleLabels = {
   partial: '(częściowo)', extra: 'Poza planem', goal: 'Cel liczby treningów', goalSave: 'Zapisz cel',
   goalProgress: (count: number, goal: number) => `${count} z ${goal} ${workoutCountNoun(goal, 'genitive')}`,
   summaryStats: (count: number, minutes: number, load: string, incomplete: boolean) =>
-    `${count} ${workoutCountNoun(count)} · ${minutes} min · obciążenie ${load}${incomplete ? ' (niepełne)' : ''}`,
+    `${count} ${workoutCountNoun(count)} · ${formatMinutesPl(minutes)} · obciążenie ${load}${incomplete ? ' (niepełne)' : ''}`,
   remaining: (count: number) => `${count === 1 ? 'został' : count >= 2 && count <= 4 ? 'zostały' : 'zostało'} ${count}`, workoutCount: (count: number) => `Treningi w tygodniu: ${count}`,
   plan: (name: string) => `plan „${name}” · własny`,
   emptyRecurring: 'Nie ma jeszcze stałych zajęć. Dodaj zajęcia w klubie lub trening własny.',
