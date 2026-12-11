@@ -8,12 +8,26 @@ import {
 import { setLogLevel } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { personalExercise } from '../src/test/exerciseBuilders'
+import { IMPLEMENTED_USER_COLLECTIONS } from '../src/infrastructure/firebase/userCollections'
+import { exerciseDocumentSchema } from '../src/infrastructure/firebase/exerciseDocumentSchema'
+import { focusSkillDocumentSchema } from '../src/infrastructure/firebase/focusSkillDocumentSchema'
+import { workoutSessionDocumentSchema } from '../src/infrastructure/firebase/workoutDocumentSchemas'
 import { MAX_MANUAL_SPARRING_ROUNDS } from '../src/domain/workout-session/workoutSessionLimits'
 
 const ownerId = 'athlete-one'
 const documentId = '21a507bc-7f90-4b9f-a890-2ba3a53ee67a'
 const instant = '2026-11-08T09:00:00.000Z'
 type Document = Record<string, unknown>
+const otherId = 'athlete-two'
+const outsiders = ['other', 'signedOut'] as const
+const laterInstant = '2026-11-08T10:00:00.000Z'
+
+function outsiderDb(actor: (typeof outsiders)[number]) {
+  const context = actor === 'other'
+    ? environment.authenticatedContext(otherId, { email_verified: true })
+    : environment.unauthenticatedContext()
+  return context.firestore()
+}
 
 describe('personal exercise library', () => {
   const path = `users/${ownerId}/exercises/${documentId}`
@@ -58,6 +72,18 @@ describe('personal exercise library', () => {
     const value = create(); delete value[key]
     await assertFails(ownerDatabase().doc(path).set(value))
   })
+  it.each([' ', ' Prawy prosty', 'Prawy prosty ', '\u00a0Prawy prosty', 'Prawy prosty\uFEFF'])(
+    'rejects untrimmed exercise names on create and update (%j)', async (namePl) => {
+      const ref = ownerDatabase().doc(path)
+      const valid = { ...create(), namePl: 'Prawy prosty' }
+      expect(exerciseDocumentSchema.safeParse(valid).success).toBe(true)
+      expect(exerciseDocumentSchema.safeParse({ ...valid, namePl }).success).toBe(false)
+      await assertFails(ref.set({ ...valid, namePl }))
+      await assertSucceeds(ref.set(valid))
+      await assertFails(ref.update({ namePl }))
+      await assertSucceeds(ref.update({ namePl: 'Lewy prosty' }))
+    },
+  )
   it('protects immutable type, provenance and creation time; a type change requires a new ID', async () => {
     const ref = ownerDatabase().doc(path)
     await ref.set({ ...create(), copiedFromId: 'builtin' })
@@ -163,6 +189,26 @@ function workoutSession(source: 'plan' | 'quickTimer' | 'manual'): Document {
     focusRatings: [],
     exerciseRatings: [],
   }
+}
+
+function planV2(): Document {
+  const value = workoutSession('plan')
+  const steps = value.stepResults as Document[]
+  return { ...value, schemaVersion: 2, stepResults: steps.map((step) => ({ ...step, combinationId: 'personal-guard' })) }
+}
+
+function manualV2(): Document {
+  return { ...workoutSession('manual'), schemaVersion: 2, category: 'mixed', parts: ['pads', 'sparring'] }
+}
+
+function ratingEntries(manual: boolean): Document[] {
+  return Array.from({ length: 3 }, (_, index) => ({
+    workoutItemId: manual ? null : `exercise-${index}`,
+    focusSkillId: manual ? `skill-${index}` : 'shared-skill',
+    skillNameSnapshot: 'Guard', criterionSnapshot: 'Return to the chin', blockType: 'sparring',
+    assessment: manual ? 4 : null, correction: { problem: 'Dropping guard', fix: 'Touch the chin' },
+    previousCorrectionCheck: 'better',
+  }))
 }
 
 const scenarios = [
@@ -509,6 +555,98 @@ describe.each(scenarios)('$name', ({ collection, create }) => {
   })
 })
 
+describe.each([
+  ...scenarios,
+  { name: 'focus skill v2', collection: 'focusSkills', create: () => ({ ...focusSkill(), schemaVersion: 2, exerciseId: null }) },
+  { name: 'plan session v2', collection: 'workoutSessions', create: planV2 },
+  { name: 'manual session v2', collection: 'workoutSessions', create: manualV2 },
+])('$name preserves creation time', ({ collection, create }) => {
+  const path = `users/${ownerId}/${collection}/${documentId}`
+
+  it('allows valid edits but rejects changing only createdAt by patch or full replacement', async () => {
+    const ref = ownerDatabase().doc(path)
+    const original = create()
+    await assertSucceeds(ref.set(original))
+    await assertFails(ref.update({ createdAt: laterInstant }))
+    await assertFails(ref.set({ ...original, createdAt: laterInstant }))
+    const fields = collection === 'workoutSessions' ? { note: 'Edited' }
+      : collection === 'focusSkills' ? { name: 'Edited' } : { customName: 'Edited' }
+    await assertSucceeds(ref.update(fields))
+    await assertSucceeds(ref.set({ ...original, ...fields, updatedAt: laterInstant }))
+    expect((await ref.get()).data()?.createdAt).toBe(instant)
+  })
+
+  it.each(outsiders)('denies otherwise valid v1/v2 create, read, list, patch and full replacement for %s', async (actor) => {
+    const outsider = outsiderDb(actor)
+    const ref = outsider.doc(path)
+    const owner = ownerDatabase()
+    const original = create()
+    const fields = { updatedAt: laterInstant }
+    await assertFails(ref.set(original))
+    await assertSucceeds(owner.doc(path).set(original))
+    await assertFails(ref.get())
+    await assertFails(outsider.collection(`users/${ownerId}/${collection}`).get())
+    await assertFails(ref.update(fields))
+    await assertFails(ref.set({ ...original, ...fields }))
+    await assertFails(ref.delete())
+    await assertSucceeds(owner.doc(path).update(fields))
+  })
+})
+
+describe('session history', () => {
+  const path = `users/${ownerId}/workoutSessions/${documentId}`
+  const original = planV2()
+  const step = (original.stepResults as Document[])[0]
+  it.each([
+    ['plan reference', { workoutPlanId: 'other-plan' }],
+    ['plan name', { workoutPlanNameSnapshot: 'A new name' }],
+    ['stage name', { stepResults: [{ ...step, nameSnapshot: 'A new stage' }] }],
+    ['stage link', { stepResults: [{ ...step, combinationId: 'other-exercise' }] }],
+  ] as const)('protects the %s while allowing ratings', async (_label, patch) => {
+    const ref = ownerDatabase().doc(path)
+    expect(workoutSessionDocumentSchema.safeParse({ ...original, ...patch }).success).toBe(true)
+    await assertSucceeds(ref.set(original))
+    await assertFails(ref.update(patch))
+    await assertFails(ref.set({ ...original, ...patch }))
+    await assertSucceeds(ref.update({ focusRatings: ratingEntries(false) }))
+  })
+
+  it('protects source even when the replacement is a valid document for the other source', async () => {
+    const ref = ownerDatabase().doc(path)
+    const replacement = workoutSession('quickTimer')
+    expect(workoutSessionDocumentSchema.safeParse(replacement).success).toBe(true)
+    await assertSucceeds(ref.set(original))
+    await assertFails(ref.set(replacement))
+    await assertSucceeds(ref.set({ ...original, note: 'Edited' }))
+  })
+
+  it('preserves the manual timezone and allows the same entry to move from v1 to v2', async () => {
+    const ref = ownerDatabase().doc(path)
+    const original = workoutSession('manual')
+    const timezone = 'Europe/Paris'
+    expect(workoutSessionDocumentSchema.safeParse({ ...original, timezone }).success).toBe(true)
+    await assertSucceeds(ref.set(original))
+    await assertFails(ref.update({ timezone }))
+    await assertSucceeds(ref.set(manualV2()))
+    expect((await ref.get()).data()).toMatchObject({ schemaVersion: 2, timezone: original.timezone })
+  })
+})
+
+describe('reference IDs', () => {
+  it.each([1, 2])('rejects a slash in a focus correction session ID in v%i', async (version) => {
+    const ref = ownerDatabase().doc(`users/${ownerId}/focusSkills/${documentId}`)
+    const original = { ...focusSkill(), ...(version === 2 ? { schemaVersion: 2, exerciseId: null } : {}) }
+    const openCorrection = { problem: 'Dropping guard', fix: 'Touch the chin', sessionId: 'legacy-session', workoutDate: '2026-11-08' }
+    const invalid = { ...openCorrection, sessionId: 'a/b' }
+    expect(focusSkillDocumentSchema.safeParse({ ...original, openCorrection }).success).toBe(true)
+    expect(focusSkillDocumentSchema.safeParse({ ...original, openCorrection: invalid }).success).toBe(false)
+    await assertFails(ref.set({ ...original, openCorrection: invalid }))
+    await assertSucceeds(ref.set({ ...original, openCorrection }))
+    await assertFails(ref.update({ openCorrection: invalid }))
+    await assertSucceeds(ref.update({ openCorrection: { ...openCorrection, sessionId: 'plan-1765882873932' } }))
+  })
+})
+
 describe('focus skill boundaries', () => {
   it('allows bounded text, an exact correction object and an archive instant', async () => {
     const reference = ownerDatabase().doc(`users/${ownerId}/focusSkills/${documentId}`)
@@ -581,7 +719,7 @@ describe.each(['plan', 'quickTimer'] as const)('%s timed session', (source) => {
     ['completion', { completed: 0.5, planned: 1, unit: 'round' }],
     ['completion', { completed: 1, planned: 1, unit: 'exercise', extra: true }],
     ...(source === 'plan' ? [
-      ['workoutPlanId', null], ['workoutPlanNameSnapshot', ''],
+      ['workoutPlanId', null], ['workoutPlanId', 'a/b'], ['workoutPlanNameSnapshot', ''],
       ['focusRatings', {}], ['focusRatings', Array.from({ length: 4 }, () => ({}))],
       ['exerciseRatings', null],
     ] as [string, unknown][] : [
@@ -608,10 +746,10 @@ describe.each(['plan', 'quickTimer'] as const)('%s timed session', (source) => {
       workSeconds: 0,
       sparringSeconds: 0,
       stepResults: Array.from({ length: 500 }, () => ({})),
-      ...(source === 'plan' ? { focusRatings: [{}, {}, {}] } : {}),
+      ...(source === 'plan' ? { focusRatings: ratingEntries(false) } : {}),
     }
     await assertSucceeds(reference.set(boundary))
-    await assertSucceeds(reference.update({ rpe: 10, stepResults: [] }))
+    await assertSucceeds(reference.update({ rpe: 10, ...(source === 'quickTimer' ? { stepResults: [] } : {}) }))
   })
 })
 
@@ -639,6 +777,14 @@ describe('manual session', () => {
     await assertSucceeds(ref.set(multi()))
     await assertFails(ref.update({ sparring }))
   })
+  it('accepts three fully populated ratings together with three sparring intensities', async () => {
+    const ref = ownerDatabase().doc(path)
+    const value = { ...multi(), sparring: allIntensities, focusRatings: ratingEntries(true) }
+    expect(workoutSessionDocumentSchema.safeParse(value).success).toBe(true)
+    await assertSucceeds(ref.set(value))
+    await assertSucceeds(ref.update({ note: 'Edited' }))
+  })
+
   it('allows legacy unknown rounds in both versions and requires a sparring part in v2', async () => {
     const ref = ownerDatabase().doc(path)
     const sparring = [{ ...hard, rounds: null }]
@@ -697,11 +843,94 @@ describe('manual session', () => {
     await assertFails(reference.update({ [field as string]: value }))
   })
 
-  it('allows zero or three ratings and bounded duration without checking list entries or date age', async () => {
+  it('allows zero or three valid ratings and bounded duration without checking date age', async () => {
     const reference = ownerDatabase().doc(path)
     await assertSucceeds(reference.set(workoutSession('manual')))
-    await assertSucceeds(reference.update({ focusRatings: [{}, {}, {}], durationSeconds: 28800, rpe: 10, workoutDate: '2025-01-01' }))
+    await assertSucceeds(reference.update({ focusRatings: ratingEntries(true), durationSeconds: 28800, rpe: 10, workoutDate: '2025-01-01' }))
     await assertSucceeds(reference.update({ focusRatings: [], durationSeconds: 60 }))
+  })
+})
+
+describe.each([
+  { name: 'plan v1', create: () => workoutSession('plan'), manual: false },
+  { name: 'plan v2', create: planV2, manual: false },
+  { name: 'manual v1', create: () => workoutSession('manual'), manual: true },
+  { name: 'manual v2', create: manualV2, manual: true },
+])('$name focus rating shape', ({ create, manual }) => {
+  it.each([0, 1, 2])('checks the exact keys of rating %i', async (index) => {
+    const ref = ownerDatabase().doc(`users/${ownerId}/workoutSessions/${documentId}`)
+    const focusRatings = ratingEntries(manual)
+    const valid = { ...create(), focusRatings }
+    const invalid = focusRatings.map((entry, position) => position === index ? { ...entry, extra: true } : entry)
+    expect(workoutSessionDocumentSchema.safeParse(valid).success).toBe(true)
+    expect(workoutSessionDocumentSchema.safeParse({ ...valid, focusRatings: invalid }).success).toBe(false)
+    await assertFails(ref.set({ ...valid, focusRatings: invalid }))
+    await assertSucceeds(ref.set(valid))
+    await assertFails(ref.update({ focusRatings: invalid }))
+    await assertSucceeds(ref.update({ focusRatings: focusRatings.slice(0, 2) }))
+  })
+})
+
+describe('session rule and parser parity', () => {
+  const path = `users/${ownerId}/workoutSessions/${documentId}`
+  const max = Number.MAX_SAFE_INTEGER
+
+  describe.each(['plan', 'quickTimer'] as const)('%s', (source) => {
+    const unit = source === 'plan' ? 'exercise' : 'round'
+    it.each([
+      { patch: { rpe: 5 }, baseline: {} },
+      { patch: { rpeRecordedAt: instant }, baseline: {} },
+      { patch: { sparringSeconds: 181 }, baseline: {} },
+      { patch: { workSeconds: 181 }, baseline: {} },
+      { patch: { workSeconds: max + 1 }, baseline: { durationSeconds: max + 1, workSeconds: max } },
+      { patch: { completion: { completed: 1, planned: max + 1, unit } }, baseline: { completion: { completed: 1, planned: max, unit } } },
+    ])('denies one invalid field in %j', async ({ patch, baseline }) => {
+      const ref = ownerDatabase().doc(path)
+      const valid = { ...workoutSession(source), ...baseline }
+      expect(workoutSessionDocumentSchema.safeParse(valid).success).toBe(true)
+      expect(workoutSessionDocumentSchema.safeParse({ ...valid, ...patch }).success).toBe(false)
+      await assertFails(ref.set({ ...valid, ...patch }))
+      await assertSucceeds(ref.set(valid))
+      await assertFails(ref.update(patch))
+      await assertSucceeds(ref.update({ note: 'Edited' }))
+    })
+  })
+
+  it.each([1, 2])('checks step links against plan session version v%i in the parser', async (version) => {
+    const ref = ownerDatabase().doc(path)
+    const original = version === 1 ? workoutSession('plan') : planV2()
+    const mismatch = { ...original, schemaVersion: version === 1 ? 2 : 1 }
+    expect(workoutSessionDocumentSchema.safeParse(original).success).toBe(true)
+    expect(workoutSessionDocumentSchema.safeParse(mismatch).success).toBe(false)
+    // Only the parser inspects all stage entries.
+    await assertSucceeds(ref.set(mismatch))
+    await assertSucceeds(ref.delete())
+    await assertSucceeds(ref.set(original))
+  })
+
+  it.each([
+    { category: 'mixed' },
+    { sparring: [{ blockId: 'unexpected', intensity: null, rounds: 1 }] },
+  ])('rejects new timer data %j and preserves a previously stored value during edits', async (patch) => {
+    const ref = ownerDatabase().doc(path)
+    const original = workoutSession('quickTimer')
+    const legacy = { ...original, ...patch }
+    expect(workoutSessionDocumentSchema.safeParse(legacy).success).toBe(true)
+    await assertFails(ref.set(legacy))
+    await assertSucceeds(ref.set(original))
+    await assertFails(ref.update(patch))
+    await environment.withSecurityRulesDisabled((context) => context.firestore().doc(path).set(legacy))
+    await assertSucceeds(ref.update({ note: 'Edited legacy entry' }))
+    await assertSucceeds(ref.set({ ...legacy, note: 'Replaced legacy entry' }))
+    await assertSucceeds(ref.set(original))
+  })
+
+  it('keeps more than three valid timed sparring entries eligible for writes', async () => {
+    const ref = ownerDatabase().doc(path)
+    const original = workoutSession('quickTimer')
+    const sparring = Array.from({ length: 6 }, () => ({ blockId: null, intensity: 'hard', rounds: 1 }))
+    expect(workoutSessionDocumentSchema.safeParse({ ...original, sparring }).success).toBe(true)
+    await assertSucceeds(ref.set({ ...original, sparring }))
   })
 })
 
@@ -912,7 +1141,8 @@ describe('wellbeing consent and daily entries', () => {
   })
 })
 
-describe('default denial', () => {
+describe.each(['owner', ...outsiders] as const)('default denial for %s', (actor) => {
+  const actorDb = () => actor === 'owner' ? ownerDatabase() : outsiderDb(actor)
   it.each([
     `users/${ownerId}/inne/${documentId}`,
     ...['controlTests', 'controlTestResults']
@@ -922,12 +1152,15 @@ describe('default denial', () => {
     `users/${ownerId}/focusSkills/${documentId}/nested/${documentId}`,
     `users/${ownerId}/weekPlans/2026-11-09/nested/${documentId}`,
     `${weightPath}/nested/${documentId}`,
+    `${profilePath}/readiness/${weightDate}/nested/${documentId}`,
+    `${profilePath}/exercises/${documentId}/nested/${documentId}`,
+    `${profilePath}/recurringWeeks/default/nested/${documentId}`,
     `workoutPlans/${documentId}`,
     `workoutSessions/${documentId}`,
     `focusSkills/${documentId}`,
     `weekPlans/2026-11-09`,
   ])('denies all operations outside the allowed collections: %s', async (path) => {
-    const reference = ownerDatabase().doc(path)
+    const reference = actorDb().doc(path)
     await assertFails(reference.set({ id: documentId }))
     await environment.withSecurityRulesDisabled(async (context) => {
       await assertSucceeds(context.firestore().doc(path).set({ id: documentId }))
@@ -938,15 +1171,55 @@ describe('default denial', () => {
   })
 
   it('denies listing the users collection', async () => {
-    await assertFails(ownerDatabase().collection('users').get())
+    await assertFails(actorDb().collection('users').get())
   })
 
-  it('denies queries across users', async () => {
-    await assertFails(ownerDatabase().collectionGroup('workoutPlans').get())
-    await assertFails(ownerDatabase().collectionGroup('workoutSessions').get())
-    await assertFails(ownerDatabase().collectionGroup('focusSkills').get())
-    await assertFails(ownerDatabase().collectionGroup('weekPlans').get())
-    await assertFails(ownerDatabase().collectionGroup('bodyWeights').get())
+  it.each(['controlTests', 'controlTestResults'])('denies listing the reserved collection %s', async (name) => {
+    await assertFails(actorDb().collection(`${profilePath}/${name}`).get())
+  })
+
+  it.each(IMPLEMENTED_USER_COLLECTIONS)('denies queries across users for %s', async (name) => {
+    await assertFails(actorDb().collectionGroup(name).get())
+  })
+})
+
+describe('atomic owner isolation', () => {
+  it('rejects a batch that updates one plan owned by the actor and one owned by another account', async () => {
+    const owner = ownerDatabase()
+    const other = outsiderDb('other')
+    const ownPath = `users/${ownerId}/workoutPlans/${documentId}`
+    const otherPath = `users/${otherId}/workoutPlans/${documentId}`
+    const original = workoutPlan()
+    await assertSucceeds(owner.doc(ownPath).set(original))
+    await assertSucceeds(other.doc(otherPath).set(original))
+    const patch = { customName: 'Edited plan' }
+    const batch = owner.batch()
+    batch.update(owner.doc(ownPath), patch)
+    batch.update(owner.doc(otherPath), patch)
+    await assertFails(batch.commit())
+    expect((await owner.doc(ownPath).get()).data()).toEqual(original)
+    expect((await other.doc(otherPath).get()).data()).toEqual(original)
+    await assertSucceeds(owner.doc(ownPath).update(patch))
+    await assertSucceeds(other.doc(otherPath).update(patch))
+  })
+
+  it.each(outsiders)('denies both phases of a weight withdrawal for %s', async (actor) => {
+    const owner = ownerDatabase()
+    const db = outsiderDb(actor)
+    const profile = owner.doc(profilePath)
+    const pending = { bodyWeightWithdrawal: { generation: 1, pending: true } }
+    const finished = { healthDataConsent: null, bodyWeightWithdrawal: { generation: 1, pending: false } }
+    await assertSucceeds(profile.set(profileDocument()))
+    await assertSucceeds(owner.doc(weightPath).set(weightDocument()))
+    await assertFails(db.doc(profilePath).update(pending))
+    await assertSucceeds(profile.update(pending))
+    await assertFails(db.doc(profilePath).update(finished))
+    const batch = owner.batch()
+    batch.delete(owner.doc(weightPath))
+    batch.update(profile, finished)
+    await assertSucceeds(batch.commit())
+    expect((await profile.get()).data()).toMatchObject(finished)
+    expect((await owner.doc(weightPath).get()).exists).toBe(false)
   })
 })
 
@@ -982,22 +1255,46 @@ describe('recurring and dated week plans', () => {
   }
   for (const { collection, id, create } of cases) {
     const path = `users/${ownerId}/${collection}/${id}`
+    const header = id === 'default' || id === '2026-11-09'
+    const nextRevision = (revision: number) => header ? { revision } : {}
     it(`allows owner CRUD for ${collection} and protects creation time`, async () => {
       const ref = ownerDatabase().doc(path)
       await assertSucceeds(ref.set(create())); await assertSucceeds(ref.get())
       await assertSucceeds(ownerDatabase().collection(`users/${ownerId}/${collection}`).get())
-      await assertSucceeds(ref.update({ updatedAt: '2026-11-10T10:00:00.000Z', ...(!id.includes('~') && !id.startsWith('item-') ? { revision: 2 } : {}) }))
-      await assertFails(ref.update({ createdAt: '2026-11-10T10:00:00.000Z' }))
+      await assertFails(ref.update({ createdAt: laterInstant, ...nextRevision(2) }))
+      await assertSucceeds(ref.update({ updatedAt: laterInstant, ...nextRevision(2) }))
       await assertSucceeds(ref.delete())
     })
     it.each(['other', 'signedOut', 'unverified'])(`denies every ${collection} operation for %s`, async (actor) => {
-      await ownerDatabase().doc(path).set(create())
-      const db = (actor === 'signedOut' ? environment.unauthenticatedContext() : environment.authenticatedContext(actor === 'other' ? 'athlete-two' : ownerId, { email_verified: actor !== 'unverified' })).firestore()
-      await assertFails(db.doc(path).get()); await assertFails(db.collection(`users/${ownerId}/${collection}`).get())
-      await assertFails(db.doc(path).set(create())); await assertFails(db.doc(path).update({ updatedAt: instant })); await assertFails(db.doc(path).delete())
+      const db = (actor === 'signedOut' ? environment.unauthenticatedContext() : environment.authenticatedContext(actor === 'other' ? otherId : ownerId, { email_verified: actor !== 'unverified' })).firestore()
+      const ref = db.doc(path)
+      const owner = ownerDatabase().doc(path)
+      const patch = { updatedAt: laterInstant, ...nextRevision(2) }
+      await assertFails(ref.set(create()))
+      await assertSucceeds(owner.set(create()))
+      await assertFails(ref.get())
+      await assertFails(db.collection(`users/${ownerId}/${collection}`).get())
+      await assertFails(ref.set({ ...create(), ...patch }))
+      await assertFails(ref.update(patch))
+      await assertFails(ref.delete())
+      await assertSucceeds(owner.update(patch))
     })
     it.each([{ schemaVersion: 99 }, { extra: true }, { createdAt: 'yesterday' }])(`rejects malformed ${collection} documents %j`, async (fields) => {
-      await assertFails(ownerDatabase().doc(path).set({ ...create(), ...fields }))
+      const ref = ownerDatabase().doc(path)
+      await assertFails(ref.set({ ...create(), ...fields }))
+      await assertSucceeds(ref.set(create()))
+      await assertFails(ref.update({ ...fields, ...nextRevision(2) }))
+      await assertSucceeds(ref.update({ updatedAt: laterInstant, ...nextRevision(2) }))
+    })
+    if (!header) it(`binds ${collection} position to its document path`, async () => {
+      const ref = ownerDatabase().doc(path)
+      await assertSucceeds(ref.set(create()))
+      await assertFails(ref.update({ position: 1 }))
+      await assertSucceeds(ref.update({ updatedAt: laterInstant }))
+      if (collection === 'recurringWeeks') {
+        await assertFails(ref.update({ id: 'item-1' }))
+        await assertSucceeds(ref.update({ updatedAt: instant }))
+      }
     })
     if (id.includes('~') || id.startsWith('item-')) it.each([{ day: 7 }, { day: null }, { day: 1.5 }, { startTime: '24:00' }, { endTime: '18:00' }, { disciplineKey: 'judo' },
       { parts: ['technique', 'technique'] }, { parts: ['mixed'] }, { extra: true }])(`rejects invalid ${collection} activity fields %j`, async (fields) => {
@@ -1046,7 +1343,8 @@ describe('recurring and dated week plans', () => {
       await assertFails(ref.set(value))
     }
     await assertSucceeds(ref.set({ ...scheduled(), editedAfterWeekEnd: true }))
-    await assertFails(ref.update({ editedAfterWeekEnd: false }))
+    await assertFails(ref.update({ editedAfterWeekEnd: false, revision: 2 }))
+    await assertSucceeds(ref.update({ updatedAt: laterInstant, revision: 2 }))
   })
 })
 
@@ -1063,8 +1361,9 @@ describe('week plan ownership and shallow validation', () => {
     expect((await assertSucceeds(reference.get())).data()).toEqual(create())
     expect((await assertSucceeds(db.collection(`users/${ownerId}/weekPlans`).where('weekStart', '>=', '2026-08-17').get())).size).toBe(1)
     await assertSucceeds(reference.update({ items: [], updatedAt: '2026-11-10T10:00:00.000Z', editedAfterWeekEnd: true, revision: 2 }))
-    await assertFails(reference.update({ editedAfterWeekEnd: false }))
-    await assertFails(reference.update({ createdAt: '2026-11-10T10:00:00.000Z' }))
+    await assertFails(reference.update({ editedAfterWeekEnd: false, revision: 3 }))
+    await assertFails(reference.update({ createdAt: laterInstant, revision: 3 }))
+    await assertSucceeds(reference.update({ updatedAt: laterInstant, revision: 3 }))
     await assertSucceeds(reference.delete())
     expect((await reference.get()).exists).toBe(false)
   })
@@ -1079,8 +1378,9 @@ describe('week plan ownership and shallow validation', () => {
     await assertFails(db.doc(`users/${ownerId}/weekPlans/2026-11-16`).set({ ...create(), weekStart: '2026-11-16' }))
     await assertFails(reference.get())
     await assertFails(db.collection(`users/${ownerId}/weekPlans`).where('weekStart', '>=', '2026-08-17').get())
-    await assertFails(reference.update({ items: [] }))
+    await assertFails(reference.update({ items: [], revision: 2 }))
     await assertFails(reference.delete())
+    await assertSucceeds(ownerDatabase().doc(path).update({ items: [], revision: 2 }))
   })
 
   it.each([
@@ -1092,7 +1392,8 @@ describe('week plan ownership and shallow validation', () => {
     const reference = ownerDatabase().doc(path)
     await assertFails(reference.set({ ...create(), [field]: value }))
     await assertSucceeds(reference.set(create()))
-    await assertFails(reference.update({ [field]: value }))
+    await assertFails(reference.update({ [field]: value, revision: 2 }))
+    await assertSucceeds(reference.update({ updatedAt: laterInstant, revision: 2 }))
   })
 
   it.each(Object.keys(create()))('requires %s on creation and replacement', async (field) => {
@@ -1100,7 +1401,10 @@ describe('week plan ownership and shallow validation', () => {
     delete incomplete[field]
     await assertFails(reference.set(incomplete))
     await assertSucceeds(reference.set(create()))
-    await assertFails(reference.set(incomplete))
+    const replacement: Document = { ...create(), revision: 2 }
+    delete replacement[field]
+    await assertFails(reference.set(replacement))
+    await assertSucceeds(reference.set({ ...create(), revision: 2 }))
   })
 
   it('checks the document key date format, but leaves actual Monday and list entries to the app schema', async () => {

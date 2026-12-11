@@ -7,7 +7,7 @@ import { manualWorkoutSession } from '@/test/manualWorkoutBuilder'
 
 const sdk = vi.hoisted(() => ({
   listeners: new Map<string, (value: unknown) => void>(),
-  set: vi.fn(), update: vi.fn(), updateDoc: vi.fn<() => Promise<void>>(() => new Promise(() => {})), commit: vi.fn<() => Promise<void>>(() => new Promise(() => {})),
+  setDoc: vi.fn<() => Promise<void>>(), set: vi.fn(), update: vi.fn(), updateDoc: vi.fn<() => Promise<void>>(() => new Promise(() => {})), commit: vi.fn<() => Promise<void>>(() => new Promise(() => {})),
 }))
 vi.mock('firebase/app', () => ({ getApp: () => 'app' }))
 vi.mock('./firebaseConfig', () => ({ readFirebaseConfig: () => ({ projectId: 'demo-combat-training', firestoreEmulatorHost: '127.0.0.1:8080' }) }))
@@ -17,7 +17,7 @@ vi.mock('firebase/firestore', () => ({
   collection: (_db: unknown, ...path: string[]) => path.join('/'),
   doc: (path: string, id: string) => `${path}/${id}`,
   onSnapshot: (path: string, _options: unknown, change: (value: unknown) => void) => { sdk.listeners.set(path, change); return () => sdk.listeners.delete(path) },
-  setDoc: vi.fn(), updateDoc: sdk.updateDoc, deleteDoc: vi.fn(),
+  setDoc: sdk.setDoc, updateDoc: sdk.updateDoc, deleteDoc: vi.fn(),
   writeBatch: () => ({ set: sdk.set, update: sdk.update, commit: sdk.commit }),
 }))
 import { createFirestoreRepositories, clearFirestoreCache } from './createFirestoreRepositories'
@@ -126,6 +126,52 @@ describe('workout feedback repository', () => {
     await expect(saved).resolves.toBe(true)
     expect(changed.mock.lastCall?.[0].pendingIds).toEqual(new Set(['session-1']))
   })
+})
+
+it.each([
+  { category: 'mixed' },
+  { sparring: [{ blockId: 'legacy-block', intensity: 'hard', rounds: 1 }] },
+  { sparring: [{ blockId: null, intensity: 'hard', rounds: 1 }, { blockId: 'legacy-block', intensity: 'hard', rounds: 1 }] },
+] satisfies Partial<QuickTimerWorkoutSession>[])('validates new quick timer writes and preserves legacy values on edit: %j', async (patch) => {
+  const { sessions } = createFirestoreRepositories('athlete')
+  const onChange = vi.fn()
+  sessions.subscribe(onChange, vi.fn())
+  const { workoutPlanId: _planId, workoutPlanNameSnapshot: _name, focusRatings: _focus, exerciseRatings: _ratings, ...shared } = workoutSession({ stepResults: [sessionStep()] })
+  const timer: QuickTimerWorkoutSession = { ...shared, source: 'quickTimer', category: 'bag',
+    completion: { completed: 1, planned: 1, unit: 'round' } }
+  const legacy = { ...timer, ...patch }
+  emit('workoutSessions', [])
+  await expect(sessions.save(legacy)).rejects.toThrow()
+  expect(sdk.setDoc).not.toHaveBeenCalled()
+
+  sdk.setDoc.mockResolvedValueOnce()
+  await expect(sessions.save(timer)).resolves.toBeUndefined()
+  emit('workoutSessions', [timer])
+  await expect(sessions.save(legacy)).rejects.toThrow()
+  expect(sdk.setDoc).toHaveBeenCalledOnce()
+
+  emit('workoutSessions', [legacy])
+  expect(onChange.mock.lastCall?.[0]).toMatchObject({ items: [legacy], invalidDocumentIds: [] })
+  sdk.updateDoc.mockResolvedValueOnce()
+  await expect(sessions.updateNote(legacy.id, 'Edited legacy note')).resolves.toBe(true)
+  sdk.setDoc.mockResolvedValueOnce()
+  await expect(sessions.save({ ...legacy, note: 'Full edit' })).resolves.toBeUndefined()
+})
+
+it('rejects a changed creation time or timezone before committing any manual write', async () => {
+  const { sessions } = createFirestoreRepositories('athlete')
+  sessions.subscribe(vi.fn(), vi.fn())
+  const session = manualWorkoutSession()
+  emit('workoutSessions', [session])
+  await expect(sessions.saveManual({ ...session, createdAt: '2026-11-17T10:00:00.000Z' }, [])).rejects.toThrow('Creation time')
+  await expect(sessions.saveManual({ ...session, timezone: 'Europe/Paris' }, [])).rejects.toThrow('timezone')
+  expect(sdk.set).not.toHaveBeenCalled()
+  expect(sdk.commit).not.toHaveBeenCalled()
+  const changed = { ...session, note: 'Edited' }
+  const saved = sessions.saveManual(changed, [])
+  emit('workoutSessions', [changed], true)
+  await expect(saved).resolves.toBeUndefined()
+  expect(sdk.commit).toHaveBeenCalledOnce()
 })
 
 it('validates quick timer feedback and resolves from the local snapshot without overwriting RPE', async () => {

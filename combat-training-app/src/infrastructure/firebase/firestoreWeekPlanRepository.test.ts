@@ -192,6 +192,32 @@ describe('date-keyed weekly repository', () => {
     expect(error).toHaveBeenCalledTimes(2)
     await expect(repository.save(plan)).rejects.toThrow('safely available')
   })
+  it.each(['dated heading', 'recurring position'])('does not retry a write when the server returns a mismatched %s', async (mismatch) => {
+    let rejectServer!: (error: Error) => void
+    sdk.set.mockImplementation(() => new Promise((_resolve, reject) => { rejectServer = reject }))
+    const recurring = { schemaVersion: 1, id: 'item-0', position: 0,
+      activity: { id: 'rest', kind: 'rest', day: 1 }, createdAt: instant, updatedAt: instant }
+    sdk.read.mockImplementation(async (path: unknown) => ({
+      metadata: { hasPendingWrites: false },
+      docs: typeof path === 'string'
+        ? mismatch === 'recurring position' ? [
+          { id: 'default', data: () => ({ schemaVersion: 1, id: 'default', itemCount: 1, createdAt: instant, updatedAt: instant }) },
+          { id: 'item-1', data: () => recurring },
+        ] : []
+        : [{ id: mismatch === 'dated heading' ? '2026-11-16' : plan.weekStart, data: () => ({ ...plan, schemaVersion: 1, revision: 1 }) }],
+    }))
+    const repository = create(), error = vi.fn()
+    repository.subscribe(plan.weekStart, vi.fn(), error)
+    emit([plan])
+    const changed = { ...plan, items: [] }
+    const saved = repository.save(changed)
+    emit([changed], true, true)
+    await saved
+    rejectServer(new Error('permission-denied'))
+    await vi.waitFor(() => expect(error).toHaveBeenCalledWith(new Error('Document identity mismatch')))
+    expect(sdk.set).toHaveBeenCalledOnce()
+  })
+
   it('rejects a pending local operation on listener failure or account cleanup', async () => {
     const repository = create(), error = vi.fn()
     const stop = repository.subscribe(plan.weekStart, vi.fn(), error)

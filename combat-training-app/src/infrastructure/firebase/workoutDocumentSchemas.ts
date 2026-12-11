@@ -1,5 +1,5 @@
 import * as z from 'zod/mini'
-import { MANUAL_WORKOUT_PARTS } from '@/domain/workout-session/workoutSession.types'
+import { MANUAL_WORKOUT_PARTS, type WorkoutSession } from '@/domain/workout-session/workoutSession.types'
 import { MAX_MANUAL_SPARRING_ROUNDS, MAX_WORKOUT_SESSION_STEPS } from '@/domain/workout-session/workoutSessionLimits'
 import { manualWorkoutCategory } from '@/domain/workout-session/manualWorkoutParts'
 import { MANUAL_SPARRING_INTENSITIES } from '@/domain/workout-session/manualWorkoutEntry'
@@ -124,3 +124,25 @@ export const workoutSessionDocumentSchema = z.discriminatedUnion('source', [
     && session.completion.completed <= session.completion.planned
     && new Set(session.stepResults.map((step) => step.playbackStepId)).size === session.stepResults.length
 }))
+
+export function validateWorkoutSessionWrite(next: WorkoutSession, previous?: WorkoutSession): void {
+  if (previous && next.source !== previous.source) throw new Error('Session source must be preserved')
+  if (next.source === 'plan' && previous?.source === 'plan'
+    && (next.workoutPlanId !== previous.workoutPlanId || next.workoutPlanNameSnapshot !== previous.workoutPlanNameSnapshot
+      || JSON.stringify(next.stepResults) !== JSON.stringify(previous.stepResults))) {
+    throw new Error('Plan session snapshots must be preserved')
+  }
+  if (next.source === 'manual' && previous?.source === 'manual' && next.timezone !== previous.timezone) {
+    throw new Error('Manual session timezone must be preserved')
+  }
+  if (next.source === 'quickTimer') {
+    const oldTimer = previous?.source === 'quickTimer' ? previous : undefined
+    if (next.category === 'mixed' && oldTimer?.category !== next.category) {
+      throw new Error('A quick timer entry must have a single category')
+    }
+    if (next.sparring.some((entry) => entry.blockId !== null)
+      && JSON.stringify(next.sparring) !== JSON.stringify(oldTimer?.sparring)) {
+      throw new Error('Quick timer sparring must have no block ID')
+    }
+  }
+}
