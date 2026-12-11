@@ -746,7 +746,9 @@ button.m5-flat-control:hover:not(:disabled) { background: var(--app-border); col
 .multi-chip-mark { flex: none; width: 14px; text-align: center; }
 .multi-chip-mark::before { content: '+'; }
 .multi-chip input:checked + .multi-chip-face, .multi-chip-button[aria-pressed='true'] { border: 2px solid var(--app-crimson-ink); color: var(--app-ink); background: color-mix(in srgb, var(--app-crimson) 14%, var(--app-surface)); }
-.multi-chip input:checked + .multi-chip-face .multi-chip-mark, .multi-chip-button[aria-pressed='true'] .multi-chip-mark { visibility: hidden; }
+/* Owner decision 10.12: a selected chip swaps + for ✓ in the same slot (no layout jump, state not by colour alone). */
+.multi-chip input:checked + .multi-chip-face .multi-chip-mark, .multi-chip-button[aria-pressed='true'] .multi-chip-mark { color: var(--app-crimson-ink); }
+.multi-chip input:checked + .multi-chip-face .multi-chip-mark::before, .multi-chip-button[aria-pressed='true'] .multi-chip-mark::before { content: '✓'; }
 .multi-chip input:focus-visible + .multi-chip-face, .switch-target input:focus-visible + .switch-track, .disclosure-trigger:focus-visible { outline: 2px solid var(--app-focus-ring); outline-offset: 3px; }
 .multi-chip input:disabled + .multi-chip-face, .switch-target input:disabled + .switch-track { opacity: .6; cursor: not-allowed; }
 .switch-control { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; cursor: pointer; font-size: 14px; line-height: 1.5; }
