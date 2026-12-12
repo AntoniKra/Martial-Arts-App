@@ -8,7 +8,6 @@ import { LegacyWorkoutsRedirect } from '@/pages/LegacyWorkoutsRedirect'
 import { emailActionPath } from '@/application/auth/resolveAuthRoute'
 import { AuthGate } from '@/features/auth/AuthGate'
 import { AuthFormPage } from '@/features/auth/AuthFormPage'
-import { VerifyEmailPage } from '@/features/auth/VerifyEmailPage'
 import { ActiveWorkoutGate } from '@/features/workout-player/ActiveWorkoutGate'
 import { AuthLoadingScreen } from '@/features/auth/AuthLoadingScreen'
 import { RouteErrorScreen } from '@/app/RouteErrorScreen'
@@ -29,7 +28,7 @@ export const router = createBrowserRouter([
           { path: '/login', element: <AuthFormPage key="login" mode="login" /> },
           { path: '/register', element: <AuthFormPage key="register" mode="register" /> },
           { path: '/forgot-password', element: <AuthFormPage key="forgot-password" mode="forgot-password" /> },
-          { path: '/verify-email', element: <VerifyEmailPage /> },
+          { path: '/verify-email', lazy: () => import('@/features/auth/VerifyEmailPage') },
           { element: <ActiveWorkoutGate createRepository={createActiveWorkoutRepository} createCompletedStorage={createCompletedWorkoutStorage} />, children: [
           {
             element: <WorkoutDataProvider><Outlet /></WorkoutDataProvider>,

@@ -14,7 +14,7 @@ function ExternalIcon() {
   </svg>
 }
 
-export function VerifyEmailPage() {
+export function Component() {
   const auth = useAuth()
   const [now, setNow] = useState(Date.now)
   const [unverified, setUnverified] = useState(false)
