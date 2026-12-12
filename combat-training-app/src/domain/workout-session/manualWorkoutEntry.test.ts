@@ -68,6 +68,9 @@ describe('manual workout validation and construction', () => {
   })
 
   it('maps places from the category and requires a new choice for mixed or conditioning', () => {
+    const rating = { ...manualFocusRating(), blockType: null }
+    expect(validateManualWorkout(draft({ parts: ['bag', 'pads'], focusRatings: [rating] }), today))
+      .toEqual({ ok: false, errors: { [`focus-${rating.focusSkillId}`]: 'missingPlace' } })
     for (const category of ['technique', 'pads', 'bag', 'sparring', 'strengthAndConditioning'] as const) expect(manualFocusPlace(category)).toBe(category)
     expect(changeManualParts(draft({ focusRatings: [manualFocusRating()] }), ['pads']).focusRatings[0].blockType).toBe('pads')
     expect(changeManualParts(draft({ focusRatings: [manualFocusRating()] }), ['technique', 'pads']).focusRatings[0].blockType).toBeNull()

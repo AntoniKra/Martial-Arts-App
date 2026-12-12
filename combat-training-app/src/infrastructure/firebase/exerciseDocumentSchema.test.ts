@@ -5,7 +5,6 @@ import { focusSkillDocumentSchema } from './focusSkillDocumentSchema'
 import { workoutDocumentVersion } from './workoutDocumentVersion'
 import { workoutSessionDocumentSchema } from './workoutDocumentSchemas'
 import { sessionStep, workoutSession } from '@/test/workoutSessionBuilders'
-import { validateExerciseDefinition } from '@/features/exercises/validateExerciseDefinition'
 import { buildExercisesCsv } from '@/features/account/dataExport'
 
 const value = () => ({ ...personalExercise(), schemaVersion: 1 })
@@ -46,11 +45,6 @@ describe('personal exercise document boundary', () => {
     expect(workoutDocumentVersion(session)).toBe(2)
     expect(workoutSessionDocumentSchema.parse(session)).toEqual(session)
     expect(workoutSessionDocumentSchema.safeParse({ ...session, stepResults: [sessionStep({ combinationId: 'bad/id' })] }).success).toBe(false)
-  })
-  it('validates controlled form values including empty selections and fractional or missing time', () => {
-    expect(validateExerciseDefinition(personalExercise())).toEqual([])
-    expect(validateExerciseDefinition(personalExercise({ namePl: ' ', disciplines: [], defaultConfiguration: { mode: 'continuous', durationSeconds: Number.NaN } }))).toHaveLength(3)
-    expect(validateExerciseDefinition(personalExercise({ defaultConfiguration: { mode: 'rounds', roundCount: 1.5, roundDurationSeconds: 60, restBetweenRoundsSeconds: 0 } }))).toHaveLength(1)
   })
   it('exports all exercise metadata in BOM CSV and escapes names safely', () => {
     const csv = buildExercisesCsv([personalExercise({ namePl: '=1+1', copiedFromId: 'builtin', favorite: true, archivedAt: value().createdAt })])

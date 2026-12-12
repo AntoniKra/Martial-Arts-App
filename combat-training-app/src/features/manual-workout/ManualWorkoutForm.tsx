@@ -2,7 +2,7 @@ import { MultiChoiceChip } from '@/components/ui/MultiChoiceChip'
 import { ChoiceTile } from '@/components/ui/ChoiceTile'
 import { DisciplinePicker } from '@/components/ui/DisciplinePicker'
 import { RouteScreenHeader } from '@/components/ScreenHeader'
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { FocusSkill } from '@/domain/focus-skill/focusSkill.types'
 import { MANUAL_WORKOUT_PARTS, type ManualWorkoutSession, type WorkoutSession } from '@/domain/workout-session/workoutSession.types'
@@ -16,6 +16,7 @@ import { calendarDaysBetween } from '@/domain/workout-session/rpeRecall'
 import { shiftCalendarDate } from '@/domain/week-plan/weekCalendar'
 import { DISCIPLINE_LABELS_PL } from '@/domain/discipline/disciplineLabels'
 import { Button } from '@/components/ui/Button'
+import { useInvalidFieldFocus } from '@/components/ui/useInvalidFieldFocus'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
 import { UnsavedPlanChangesGuard } from '@/features/workout-builder/components/UnsavedPlanChangesGuard'
 import { FeedbackIcon } from '@/features/workout-feedback/FeedbackIcon'
@@ -55,16 +56,23 @@ function DuplicateDialog({ duplicate, onCancel, onConfirm }: {
   const dialog = useRef<HTMLDialogElement>(null)
   const cancel = useRef<HTMLButtonElement>(null)
   const id = useId()
-  useEffect(() => { dialog.current?.showModal(); cancel.current?.focus() }, [])
+  useEffect(() => {
+    if (dialog.current && !dialog.current.open) dialog.current.showModal()
+    cancel.current?.focus()
+  }, [])
+  function dismiss() {
+    dialog.current?.close()
+    onCancel()
+  }
   return <dialog ref={dialog} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}
-    onCancel={(event) => { event.preventDefault(); onCancel() }}
+    onCancel={(event) => { event.preventDefault(); dismiss() }}
     className="fixed inset-0 m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-sm space-y-4 overflow-y-auto border border-bd bg-surface p-5 text-ink backdrop:bg-bg/80">
     <h2 id={`${id}-title`} className="font-display text-xl font-bold">{labels.duplicateTitle}</h2>
     <div id={`${id}-description`} className="space-y-3 text-sm leading-relaxed">
       <p>{labels.duplicate(workoutSessionName(duplicate))}</p><p className="text-muted">{labels.duplicateHint}</p>
     </div>
     <Button className="w-full" onClick={onConfirm}>{labels.confirmDuplicate}</Button>
-    <button ref={cancel} type="button" className={getButtonClassName({ variant: 'secondary', className: 'w-full' })} onClick={onCancel}>{labels.returnToEntry}</button>
+    <button ref={cancel} type="button" className={getButtonClassName({ variant: 'secondary', className: 'w-full' })} onClick={dismiss}>{labels.returnToEntry}</button>
   </dialog>
 }
 
@@ -94,10 +102,16 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
   const [copied, setCopied] = useState<Partial<Record<'disciplineKey' | 'durationMinutes' | 'parts', boolean>>>({})
   const [sparringAnnouncement, setSparringAnnouncement] = useState('')
   const sparringSection = useRef<HTMLElement>(null)
-  const form = useRef<HTMLFormElement>(null)
+  const { form, requestInvalidFieldFocus } = useInvalidFieldFocus<HTMLFormElement>()
+  const restoreSubmitFocus = useRef(false)
   const allowLeave = useRef(false)
   const busy = useRef(false)
   const id = useId()
+  useLayoutEffect(() => {
+    if (duplicate || !restoreSubmitFocus.current) return
+    restoreSubmitFocus.current = false
+    form.current?.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus()
+  }, [duplicate, form])
   const activeSkills = skills.filter((skill) => skill.archivedAt === null)
   const listedSkills = [...activeSkills, ...skills.filter((skill) => skill.archivedAt !== null && draft.focusRatings.some((rating) => rating.focusSkillId === skill.id))]
   const daysAgo = calendarDaysBetween(draft.workoutDate, today)
@@ -127,17 +141,13 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
       calculateWorkoutDate(new Date().toISOString(), timezone), original?.workoutDate, original)
     if (!result.ok) {
       setErrors(result.errors)
-      requestAnimationFrame(() => {
-        const invalid = form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
-        const control = invalid?.querySelector<HTMLElement>('input[type="date"]')
-          ?? invalid?.querySelector<HTMLElement>('input, select, textarea, [role="slider"]')
-        ;(control ?? invalid)?.focus()
-      })
+      requestInvalidFieldFocus()
       return
     }
     const found = findManualWorkoutDuplicate(result.values, sessions, original)
+    setErrors({})
     if (found && !confirmDuplicate) { setDuplicate(found); return }
-    setDuplicate(null); setErrors({}); setSaveError(false); setSaving(true); busy.current = true
+    setDuplicate(null); setSaveError(false); setSaving(true); busy.current = true
     try {
       await onSave(result.values, available)
       allowLeave.current = true
@@ -241,7 +251,7 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
             <FieldError message={errors.rpe} id={errorId('rpe')} />
           </fieldset>
           <p className="sr-only" role="status">{sparringAnnouncement}</p>
-          <section aria-labelledby={`${id}-focus`} className={groupClass}>
+          <section aria-labelledby={`${id}-focus`} {...invalidProps('focusRatings')} className={groupClass}>
             <div className="flex items-baseline justify-between gap-2"><h2 id={`${id}-focus`} className={legendClass}>{labels.focus}</h2><span className="text-xs text-muted">{labels.optional}</span></div>
             <p className="text-sm text-muted">{labels.focusHint}</p>
             {skillsStatus === 'loading' ? <p role="status" className="text-sm text-muted">{labels.skillsLoading}</p>
@@ -250,22 +260,28 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
                   {!listedSkills.length && !draft.focusRatings.length && <p className="text-sm text-muted">{labels.noSkills}</p>}
                   {listedSkills.map((skill) => {
                     const selected = draft.focusRatings.some((rating) => rating.focusSkillId === skill.id)
+                    const repeated = errors[`focus-${skill.id}`] === 'duplicate'
                     return <MultiChoiceChip key={skill.id} checked={selected} disabled={!selected && draft.focusRatings.length >= 3} className="manual-skill-tile"
+                        aria-invalid={repeated || undefined} aria-describedby={repeated ? errorId(`focus-${skill.id}`) : undefined}
                         onChange={() => set('focusRatings', selected ? draft.focusRatings.filter((rating) => rating.focusSkillId !== skill.id)
                           : [...draft.focusRatings, { workoutItemId: null, focusSkillId: skill.id, skillNameSnapshot: skill.name,
                             criterionSnapshot: skill.criterion, blockType: manualFocusPlace(draft.category), assessment: null, correction: null, previousCorrectionCheck: null }])}>{skill.name}</MultiChoiceChip>
                   })}
-                  {draft.focusRatings.map((rating) => {
+                  {draft.focusRatings.map((rating, index) => {
                     const errorCode = errors[`focus-${rating.focusSkillId}`]
                     const error = errorCode ? manualFocusErrorLabels[errorCode] : undefined
                     const correctionInvalid = errorCode === 'invalidCorrection'
-                    return <div key={rating.focusSkillId} aria-invalid={!!error} aria-describedby={error ? errorId(rating.focusSkillId) : undefined} tabIndex={error ? -1 : undefined}>
+                    const firstRating = draft.focusRatings.findIndex((entry) => entry.focusSkillId === rating.focusSkillId) === index
+                    const focusErrorId = errorId(firstRating ? `focus-${rating.focusSkillId}` : `repeat-focus-${index}-${rating.focusSkillId}`)
+                    return <div key={firstRating ? rating.focusSkillId : `${rating.focusSkillId}-${index}`}>
                       <FocusCard session={{ id: original?.id ?? 'new-manual-entry', workoutDate: draft.workoutDate }} rating={rating} skills={skills} first
                         previousAssessment={findPreviousAssessment({ id: original?.id ?? 'new-manual-entry', workoutDate: draft.workoutDate, createdAt: original?.createdAt }, rating.focusSkillId, rating.criterionSnapshot, sessions)}
                         correctionLabel={labels.newCorrection} error={correctionInvalid ? error : undefined}
+                        assessmentErrorId={errorCode === 'missingAssessment' ? focusErrorId : undefined}
                         onChange={(value) => { set('focusRatings', draft.focusRatings.map((current) => current.focusSkillId === value.focusSkillId ? value : current)); setErrors({}) }}>
                         {(original?.focusRatings.some((saved) => saved.focusSkillId === rating.focusSkillId) || draft.category === 'mixed' || draft.category === 'conditioning') && <label className="block text-sm font-semibold">
-                          {labels.place}<select value={rating.blockType ?? ''} onChange={(event) => {
+                          {labels.place}<select value={rating.blockType ?? ''} aria-invalid={errorCode === 'missingPlace' || undefined}
+                            aria-describedby={errorCode === 'missingPlace' ? focusErrorId : undefined} onChange={(event) => {
                             const blockType = WEEK_PLAN_CATEGORIES.find((value) => value !== 'mixed' && value === event.target.value)
                             set('focusRatings', draft.focusRatings.map((value) => value.focusSkillId === rating.focusSkillId ? { ...value, blockType: blockType && blockType !== 'mixed' ? blockType : null } : value))
                             setErrors({})
@@ -274,7 +290,7 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
                           </select>
                         </label>}
                       </FocusCard>
-                      {!correctionInvalid && <FieldError message={error} id={errorId(rating.focusSkillId)} />}
+                      {!correctionInvalid && (errorCode !== 'duplicate' || firstRating) && <FieldError message={error} id={focusErrorId} />}
                     </div>
                   })}
                   <div className="flex justify-center"><AddFocusSkill label={labels.addFocus} /></div>
@@ -334,6 +350,6 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
         <Button variant="ghost" disabled={saving} className="w-full" onClick={() => { void navigate(returnTo) }}>{labels.cancel}</Button>
       </form>
     </div>
-    {duplicate && <DuplicateDialog duplicate={duplicate} onCancel={() => { setDuplicate(null); form.current?.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus() }} onConfirm={() => { void save(true) }} />}
+    {duplicate && <DuplicateDialog duplicate={duplicate} onCancel={() => { restoreSubmitFocus.current = true; setDuplicate(null) }} onConfirm={() => { void save(true) }} />}
   </UnsavedPlanChangesGuard>
 }

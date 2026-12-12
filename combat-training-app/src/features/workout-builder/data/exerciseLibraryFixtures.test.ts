@@ -40,7 +40,7 @@ describe('exercise library fixtures', () => {
   })
 
   it.each(EXERCISE_LIBRARY_FIXTURES)('validates $id including its copy defaults', (exercise) => {
-    expect(validateExerciseDefinition({ ...exercise, disciplines: exercise.disciplineKeys })).toEqual([])
+    expect(validateExerciseDefinition({ ...exercise, disciplines: exercise.disciplineKeys })).toEqual({})
     expect(exercise.category.trim()).not.toBe('')
     expect(exercise).toMatchObject({ isSystem: true, isActive: true, nameEn: null })
     expect(exercise).not.toHaveProperty('note')

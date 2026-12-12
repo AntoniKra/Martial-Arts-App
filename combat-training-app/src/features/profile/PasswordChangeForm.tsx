@@ -53,6 +53,7 @@ export function PasswordChangeForm({ service }: { service: AccountService }) {
       {errors[field] && <p id={`${id}-${field}-error`} role="alert" className="text-sm text-crimson-ink">{errors[field]}</p>}
     </div>)}
     <p id={`${id}-hint`} className="text-sm text-muted">{authLabels.passwordHint}</p>
+    <span role="status" className="sr-only">{busy ? labels.changingPassword : ''}</span>
     <button type="submit" disabled={busy} className={getButtonClassName({ variant: 'secondary', disabled: busy })}>{busy ? labels.changingPassword : labels.savePassword}</button>
     </form>
     </div>
