@@ -65,6 +65,7 @@ function WorkoutFeedbackPage({ sessionId }: { sessionId: string }) {
   if (session.source === 'plan' && focusSkills.status === 'error') return <div className="space-y-4 p-4"><h1 className="font-display text-lg text-ink">{labels.loadError}</h1><Button onClick={retry}>{actionLabels.retry}</Button></div>
   const uid = state.status === 'ready' ? state.session?.uid : undefined
   if (!uid) return null
+  const returnToHistory = () => navigate(routes.progressHistory, { state: { savedSessionId: session.id } })
   return <><WorkoutDataWarning /><WorkoutRpeSummary key={session.id} session={session} uid={uid} initialOpen={searchParams.get('rpe') === '1'}
     onSave={async (value, recordedAt) => {
       if (!await sessionRepository.saveRpe(session.id, value, recordedAt)) throw new Error('Session no longer available')
@@ -74,11 +75,11 @@ function WorkoutFeedbackPage({ sessionId }: { sessionId: string }) {
       onSave={async (draft) => {
         const feedback = prepareQuickTimerFeedback(session, draft, new Date().toISOString())
         if (!await sessionRepository.saveQuickTimerFeedback(session.id, feedback)) throw new Error('Session no longer available')
-        await navigate(routes.progressHistory)
+        await returnToHistory()
       }} /> : <WorkoutFeedbackForm key={session.id} session={session} sessions={sessions.items} skills={focusSkills.items} rpeCard={rpeCard}
     pending={sessions.pendingIds.has(session.id)} onSave={async (draft) => {
       const feedback = prepareWorkoutFeedback(session, draft, focusSkills.items, new Date().toISOString())
       if (!await sessionRepository.saveFeedback(session.id, feedback)) throw new Error('Session no longer available')
-      await navigate(routes.progressHistory)
+      await returnToHistory()
     }} />}</WorkoutRpeSummary></>
 }

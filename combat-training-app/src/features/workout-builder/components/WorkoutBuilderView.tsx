@@ -18,6 +18,7 @@ import { WorkoutMetadataForm } from '@/features/workout-builder/components/Worko
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { WorkoutPlanCard } from '@/features/workout-builder/components/WorkoutPlanCard'
 import { WorkoutPlanPreview } from '@/features/workout-builder/components/WorkoutPlanPreview'
+import { WorkoutSaveStatus } from '@/features/workouts/components/WorkoutSaveStatus'
 import { WorkoutTimeline } from '@/features/workout-builder/components/WorkoutTimeline'
 import { WorkoutValidationSummary } from '@/features/workout-builder/components/WorkoutValidationSummary'
 import type {
@@ -559,6 +560,7 @@ export function WorkoutBuilderView({
               </div>
             ) : null}
 
+            {editingPlanId && <WorkoutSaveStatus saving={isSaving} />}
             {editingPlanId ? (
               <Button
                 type="button"

@@ -24,6 +24,13 @@
 .history-search-label input:focus-visible { outline: none; }
 .history-search-label input::placeholder { font-size: 12px; color: var(--app-faint); }
 
+@media (forced-colors: active) {
+  .history-search-label input:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
 .history-filter-toggle {
   display: grid;
   place-items: center;

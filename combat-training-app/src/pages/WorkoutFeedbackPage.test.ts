@@ -2,6 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
+import { workoutDataLabels } from '@/application/workoutDataLabels'
 import type { CollectionState } from '@/application/useRepositoryCollection'
 import { WorkoutGongProvider } from '@/app/WorkoutGongProvider'
 import type { WorkoutSession } from '@/domain/workout-session/workoutSession.types'
@@ -47,9 +48,11 @@ it('shows unavailable offline when the session is missing from cache', () => {
   expect(renderSessions({ fromCache: true })).toContain(labels.unavailable)
 })
 
-it('shows a cached session with a pending write immediately, even offline', () => {
+it.each([target, { ...target, source: 'quickTimer' as const, category: 'bag' as const, completion: { completed: 1, planned: 1, unit: 'round' as const } }])('shows an offline $source session and one dedicated save status', (session) => {
   vi.stubGlobal('navigator', { onLine: false })
-  const html = renderSessions({ items: [target], fromCache: true, hasPendingWrites: true, pendingIds: new Set([target.id]) })
-  expect(html).toContain(target.workoutPlanNameSnapshot)
-  expect(html).toContain('Czeka na wysłanie')
+  const html = renderSessions({ items: [session], fromCache: true, hasPendingWrites: true, pendingIds: new Set([session.id]) })
+  expect(html).not.toContain(labels.unavailable)
+  expect(html).toContain(workoutDataLabels.pending)
+  expect(html.match(/<span role="status" class="sr-only"><\/span>/g)).toHaveLength(1)
+  expect(html).not.toContain('role="status" class="feedback-badge')
 })

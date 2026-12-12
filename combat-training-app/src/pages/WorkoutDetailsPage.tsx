@@ -5,6 +5,7 @@ import { useWorkoutData, useWorkoutPlan } from '@/application/workoutDataContext
 import { routes } from '@/app/routes'
 import { WorkoutPlanDetailsView } from '@/features/workout-details/components/WorkoutPlanDetailsView'
 import { WorkoutDataWarning } from '@/features/workouts/components/WorkoutDataWarning'
+import { WorkoutPlanSaveStatus } from '@/features/workouts/components/WorkoutPlanSaveStatus'
 import { selectPlanCorrections } from '@/domain/focus-skill/focusSkillSelectors'
 import { CorrectionNote } from '@/features/workout-feedback/CorrectionNote'
 
@@ -15,7 +16,7 @@ export function Component() {
   const { planRepository, focusSkills, sessions } = useWorkoutData()
   const ratings = useMemo(() => getExerciseRatingSummaries(sessions), [sessions])
   const corrections = loadState.status === 'success' ? selectPlanCorrections(loadState.plan.blocks, focusSkills.items) : []
-  return <><WorkoutDataWarning /><WorkoutPlanDetailsView loadState={loadState}
+  return <><WorkoutDataWarning /><WorkoutPlanSaveStatus /><WorkoutPlanDetailsView loadState={loadState}
     ratings={ratings}
     correctionNotes={corrections.length > 0 ? <div className="w-full space-y-3">{corrections.map((value) =>
       <CorrectionNote key={value.focusSkillId} correction={value.correction} name={value.name} preview />)}</div> : undefined}

@@ -20,6 +20,7 @@ import { calendarDate, historyCalendarDayLabel, historyDayLabel, historyWeekTitl
 import { groupHistoryWeeks, historyDate, historyInWeek, historyRange, initialHistoryMonth } from '../utils/historyWeeks'
 import { HistoryIcon } from './HistoryIcon'
 import { WorkoutHistoryCard } from './WorkoutHistoryCard'
+import { useWorkoutSaveNavigationId } from './useWorkoutSaveNavigationId'
 import './history.css'
 
 const views = [
@@ -44,6 +45,7 @@ export function HistoryJournal({ week, history, matching, contentFiltered, sortO
   const incomplete = Boolean(profileDataUnavailable(sessions))
   const today = useProfileToday()
   const [params, setParams] = useSearchParams()
+  const savedSessionId = useWorkoutSaveNavigationId('savedSessionId')
   const headingPrefix = useId()
   const [mode, setMode] = useState<'weeks' | 'month'>('weeks')
   const [calendar, setCalendar] = useState<{ week: string | null; month: string | null; day: string | null }>({ week, month: null, day: null })
@@ -54,7 +56,7 @@ export function HistoryJournal({ week, history, matching, contentFiltered, sortO
   const selected = historyInWeek(matching, week)
 
   function card(item: WorkoutHistoryListItem) {
-    return <WorkoutHistoryCard key={item.id} session={item} onUpdateNote={onUpdateNote} onDelete={onDelete} />
+    return <WorkoutHistoryCard key={item.id} session={item} saveAccepted={item.id === savedSessionId} onUpdateNote={onUpdateNote} onDelete={onDelete} />
   }
 
   function clearWeek() {

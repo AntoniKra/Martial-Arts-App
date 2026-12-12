@@ -51,7 +51,7 @@ export function WorkoutFeedbackForm({ session, skills, pending, onSave, rpeCard,
 
   return <UnsavedPlanChangesGuard isDirty={hasUnsavedWorkoutFeedback(draft, initial)} allowLeaveRef={allowLeave} description={labels.discardDescription}>
     <div className="motion-controls mx-auto w-full max-w-xl space-y-5 px-4 pt-3 pb-9">
-    <WorkoutFeedbackSummary session={session} pending={pending} />
+    <WorkoutFeedbackSummary session={session} pending={pending} saving={saving} saveFailed={saveError} />
     {rpeCard}
     <form ref={form} onSubmit={(event) => { void submit(event) }} noValidate className="space-y-5">
       <fieldset disabled={saving} className="min-w-0 space-y-5">
