@@ -109,6 +109,36 @@ describe('Firestore collection repository', () => {
     rejectServer(new Error('permission-denied'))
     await vi.waitFor(() => expect(onError).toHaveBeenCalledOnce())
   })
+  it('does not dispatch a new creation timestamp for a known plan', async () => {
+    const repository = new FirestoreWorkoutRepository({} as Firestore, 'athlete', 'workoutPlans', parse)
+    repository.subscribe(vi.fn(), vi.fn())
+    emit([document()])
+    await expect(repository.save({ ...plan, createdAt: '2026-11-15T10:00:00.000Z' })).rejects.toThrow('Creation time')
+    expect(sdk.set).not.toHaveBeenCalled()
+    const changed = { ...plan, customName: 'Edited' }
+    const saving = repository.save(changed)
+    emit([document({ ...changed, schemaVersion: 1 }, true)])
+    await saving
+    expect(sdk.set).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    { focusRatings: [{ workoutItemId: 'exercise', focusSkillId: 'skill', skillNameSnapshot: 'Guard', criterionSnapshot: 'Chin',
+      blockType: 'sparring', assessment: 3, correction: null, previousCorrectionCheck: null, extra: true }] },
+    { sparring: [{ blockId: 'block', intensity: 'hard', rounds: 1, extra: true }] },
+  ])('reports an invalid session document ID for %j', (patch) => {
+    const repository = new FirestoreWorkoutRepository({} as Firestore, 'athlete', 'workoutSessions', workoutSessionDocumentSchema.parse)
+    const onChange = vi.fn()
+    const session = { ...workoutSession({ stepResults: [sessionStep()] }), schemaVersion: 1 }
+    const snapshot = (data: unknown) => ({ id: session.id, data: () => data, metadata: { hasPendingWrites: false } })
+    repository.subscribe(onChange, vi.fn())
+    emit([snapshot(session)])
+    expect(onChange.mock.lastCall?.[0]).toMatchObject({ invalidDocumentIds: [] })
+    emit([snapshot({ ...session, ...patch })])
+    expect(onChange.mock.lastCall?.[0]).toMatchObject({ items: [], invalidDocumentIds: [session.id] })
+    expect(() => repository.getItems()).toThrow('not completely available')
+  })
+
   it('routes a tracked late rejection to the write caller and keeps the collection readable', async () => {
     let rejectServer!: (error: Error) => void
     sdk.set.mockImplementation(() => new Promise((_resolve, reject) => { rejectServer = reject }))

@@ -4,6 +4,7 @@ import type { RecurringWeek, WeekPlan } from '@/domain/week-plan/weekPlan.types'
 import { WEEK_PLAN_HISTORY_WEEKS, WEEK_PLAN_ITEM_LIMIT } from '@/domain/week-plan/weekPlan.types'
 import { currentWeekStart, isMonday, shiftCalendarDate, WEEK_PLAN_TIME_ZONE } from '@/domain/week-plan/weekCalendar'
 import { combineWeekPlanDocuments, parseWeekPlanDocument, storedWeekPlanDocuments } from './weekPlanDocumentSchema'
+import { parseDocumentWithId } from './firestoreWorkoutRepository'
 import { combineRecurringWeekRecords, recurringWeekRecords, recurringWeekRecordSchema } from './recurringWeekDocumentSchema'
 import { updateCurrentWeekFromRecurring } from '@/domain/week-plan/updateRecurringWeek'
 import { mergeChangedItems, rebaseWeekChange } from '@/domain/week-plan/reconcileWeekChange'
@@ -56,7 +57,7 @@ export class FirestoreWeekPlanRepository implements WeekPlanRepository {
       for (const [key, documents] of groups) {
         try {
           const plan = combineWeekPlanDocuments(documents.map((document) => ({ id: document.id, data: document.data() })))
-          if (plan.weekStart !== key || plan.weekStart < this.rangeStart) throw new Error('Document identity mismatch')
+          if (plan.weekStart < this.rangeStart) throw new Error('Week outside the observed range')
           items.set(plan.weekStart, plan)
           if (documents.some((document) => document.metadata.hasPendingWrites)) pendingIds.add(plan.weekStart)
         } catch { invalidDocumentIds.push(key) }
@@ -127,7 +128,7 @@ export class FirestoreWeekPlanRepository implements WeekPlanRepository {
       groups.set(key, [...(groups.get(key) ?? []), { id: document.id, data: document.data() }])
     }
     const items = new Map([...groups].map(([id, records]) => [id, combineWeekPlanDocuments(records)]))
-    const recurring = combineRecurringWeekRecords(source.docs.map((document) => recurringWeekRecordSchema.parse(document.data())))
+    const recurring = combineRecurringWeekRecords(source.docs.map((document) => parseDocumentWithId(document, (value) => recurringWeekRecordSchema.parse(value))))
     return { items, recurring }
   }
 

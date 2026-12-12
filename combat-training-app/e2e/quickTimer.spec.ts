@@ -105,6 +105,27 @@ test('opens New, configures three two-minute bag rounds and saves RPE and a note
   await expect(page.getByRole('button', { name: '3 × 2:00 przerwa 1:00', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('edits a legacy quick timer note without rewriting its category or sparring', async ({ app, page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-04T14:00:00.000Z'))
+  await app.open()
+  const plan = quickTimerPlan({ category: 'sparring' })
+  const startedAt = '2026-11-02T10:00:00.000Z'
+  const previous = buildRecordedWorkoutSession(plan, createWorkoutPlaybackTimeline(plan).steps,
+    { ...quickTimerRecording(plan), startedAt }, Date.parse(startedAt) + 660_000, false, 'quickTimer')
+  if (previous.kind !== 'save' || previous.session.source !== 'quickTimer') throw new Error('Expected a quick timer entry')
+  const sparring = [{ blockId: 'legacy-block', intensity: 'hard', rounds: 3 }] as const
+  await app.seedSession({ ...previous.session, category: 'mixed', sparring: [...sparring] })
+
+  const history = await app.openHistory()
+  const card = history.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Szybki stoper', exact: true }) })
+  await card.getByRole('button', { name: 'Dodaj notatkę', exact: true }).click()
+  const note = 'Utrzymać gardę w kolejnej rundzie.'
+  await card.getByRole('textbox').fill(note)
+  await card.getByRole('button', { name: 'Zapisz', exact: true }).click()
+  await expect(card).toContainText(note)
+  await expect.poll(() => app.readSessions()).toMatchObject([{ id: previous.session.id, category: 'mixed', sparring, note }])
+})
+
 test('summarizes sparring in both themes and saves changed category and discipline together', async ({ app, page }, info) => {
   await app.open()
   const plan = quickTimerPlan({ category: 'sparring' })
