@@ -39,7 +39,12 @@ function QuickTimerSettings({ uid }: { uid: string }) {
   const [errors, setErrors] = useState<QuickTimerErrors>({})
   const form = useRef<HTMLFormElement>(null)
   function update(patch: Partial<QuickTimerDraft>) { setDraft((current) => ({ ...current, ...patch })); setErrors({}) }
+  const totalDuration = formatSecondsAsClock(quickTimerDuration(draft))
+
   function adjust(patch: Partial<QuickTimerDraft>) { update({ ...patch, format: 'custom' }) }
+  function changeRoundCount(direction: -1 | 1) {
+    adjust({ roundCount: draft.roundCount + direction })
+  }
   function submit(event: FormEvent) {
     event.preventDefault()
     if (sessions.status === 'loading') return
@@ -78,11 +83,11 @@ function QuickTimerSettings({ uid }: { uid: string }) {
         {errors.format && <p id="quick-timer-format-error" role="alert" className="mt-2 text-xs text-crimson-ink">{errors.format}</p>}
       </fieldset>
       <div className="grid grid-cols-3 gap-1.5">
-        <Counter label={labels.rounds} value={draft.roundCount} display={String(draft.roundCount)} minimum={1} maximum={50} error={errors.roundCount} onChange={(direction) => adjust({ roundCount: draft.roundCount + direction })} />
+        <Counter label={labels.rounds} value={draft.roundCount} display={String(draft.roundCount)} minimum={1} maximum={50} error={errors.roundCount} onChange={changeRoundCount} />
         <Counter label={labels.work} value={draft.roundDurationSeconds} display={formatSecondsAsClock(draft.roundDurationSeconds)} minimum={5} maximum={600} error={errors.roundDurationSeconds} onChange={(direction) => adjust({ roundDurationSeconds: adjustQuickTimerSeconds(draft.roundDurationSeconds, direction, 5, 600) })} />
         <Counter label={labels.rest} value={draft.restBetweenRoundsSeconds} display={formatSecondsAsClock(draft.restBetweenRoundsSeconds)} minimum={0} maximum={300} error={errors.restBetweenRoundsSeconds} onChange={(direction) => adjust({ restBetweenRoundsSeconds: adjustQuickTimerSeconds(draft.restBetweenRoundsSeconds, direction, 0, 300) })} />
       </div>
-      <div className="flex items-center justify-between border-y border-bd py-3.5 text-sm text-muted">{labels.total}<output aria-label={labels.total} className="font-display text-2xl font-extrabold tabular-nums text-ink">{formatSecondsAsClock(quickTimerDuration(draft))}</output></div>
+      <div className="flex items-center justify-between border-y border-bd py-3.5 text-sm text-muted">{labels.total}<output aria-label={labels.total} className="font-display text-2xl font-extrabold tabular-nums text-ink">{totalDuration}</output></div>
       <Link to={`${routes.profile}#profile-training`} className="inline-flex min-h-touch items-center self-start text-[13px] text-muted underline underline-offset-[3px]">{profileSettingsLabels.trainingLink}</Link>
       <p className="text-xs leading-normal text-muted">{labels.iphone}</p>
       <Button type="submit" disabled={sessions.status === 'loading'} size="sm" className="quick-timer-submit">{labels.start}</Button>

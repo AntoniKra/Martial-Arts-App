@@ -1,3 +1,4 @@
+import { secondsToRoundedMinutes } from '@/domain/time/formatDuration'
 import { actionLabels } from '@/components/ui/actionLabels'
 import { calculateWorkoutDate } from '@/domain/workout-session/workoutSessionDefinitions'
 import { workoutCountNoun } from '@/domain/workout/workoutCountLabels'
@@ -78,7 +79,7 @@ export function measurementCountLabel(count: number): string {
 export function formatProfileDurationSecondsPl(totalSeconds: number): string {
   if (totalSeconds < 60) return `${totalSeconds} s`
   // Round the summed duration once, as in the journal, then split into hours and minutes.
-  const minutes = Math.ceil(totalSeconds / 60)
+  const minutes = secondsToRoundedMinutes(totalSeconds)
   if (minutes < 60) return `${minutes} min`
   const hours = Math.floor(minutes / 60)
   const remainder = minutes % 60
