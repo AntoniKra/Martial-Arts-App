@@ -13,10 +13,11 @@ export function Component() {
   const navigate = useNavigate()
   const { workoutId = '' } = useParams()
   const { loadState, retry } = useWorkoutPlan(workoutId)
-  const { planRepository, focusSkills, sessions } = useWorkoutData()
+  const { plans, planRepository, focusSkills, sessions } = useWorkoutData()
   const ratings = useMemo(() => getExerciseRatingSummaries(sessions), [sessions])
   const corrections = loadState.status === 'success' ? selectPlanCorrections(loadState.plan.blocks, focusSkills.items) : []
   return <><WorkoutDataWarning /><WorkoutPlanSaveStatus /><WorkoutPlanDetailsView loadState={loadState}
+    hasPendingWrites={plans.pendingIds.has(workoutId)}
     ratings={ratings}
     correctionNotes={corrections.length > 0 ? <div className="w-full space-y-3">{corrections.map((value) =>
       <CorrectionNote key={value.focusSkillId} correction={value.correction} name={value.name} preview />)}</div> : undefined}
