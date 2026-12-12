@@ -560,7 +560,7 @@ export function WorkoutBuilderView({
               </div>
             ) : null}
 
-            {editingPlanId && <WorkoutSaveStatus saving={isSaving} />}
+            {editingPlanId && <WorkoutSaveStatus name={displayPlanName} saving={isSaving} />}
             {editingPlanId ? (
               <Button
                 type="button"

@@ -88,7 +88,7 @@ export const WorkoutPlanPreview = forwardRef<HTMLHeadingElement, WorkoutPlanPrev
               <ReadOnlyWorkoutTimeline blocks={draft.blocks} />
             </section>
 
-            <WorkoutSaveStatus saving={isSaving} />
+            <WorkoutSaveStatus name={displayPlanName} saving={isSaving} />
             <section
               aria-labelledby="workout-preview-actions-heading"
               aria-busy={isSaving}

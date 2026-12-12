@@ -24,7 +24,7 @@ export function WorkoutFeedbackSummary({ session, pending, saving, saveFailed }:
   const completion = `${session.completion.completed}/${session.completion.planned}`
 
   return <div className="space-y-4">
-    <WorkoutSaveStatus saving={saving} pending={pending} failed={saveFailed} />
+    <WorkoutSaveStatus name={workoutSessionName(session)} saving={saving} pending={pending} failed={saveFailed} />
     <RouteScreenHeader title={workoutSessionName(session)} layout="expanded" fallback={routes.progressHistory}
       eyebrow={<span className={statusColor}>{labels.status[session.status]}</span>}
       action={saveBadge} />

@@ -6,7 +6,8 @@ interface WorkoutSaveStatusProps {
   pending?: boolean
   accepted?: boolean
   failed?: boolean
-  name?: string
+  /** Always names the plan or session, so the hidden region never repeats a visible badge word for word. */
+  name: string
 }
 
 export function WorkoutSaveStatus({ saving, pending, accepted, failed, name }: WorkoutSaveStatusProps) {
