@@ -9,6 +9,7 @@ import { secondsToRoundedMinutes } from '@/domain/time/formatDuration'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { calculateScheduledWeek } from '@/domain/week-plan/scheduledWeek'
 import { shiftCalendarDate } from '@/domain/week-plan/weekCalendar'
+import { weekdays } from '@/domain/week-plan/weekdayLabels'
 import { calculateWeeklySummary } from '@/domain/weekly-summary/weeklySummary'
 import { workoutCountNoun } from '@/domain/workout/workoutCountLabels'
 import { profileDataUnavailable } from '@/features/profile/profileDataUnavailable'
@@ -131,7 +132,7 @@ export function HistoryJournal({ week, history, matching, contentFiltered, sortO
           <h3 className="font-display font-extrabold capitalize">{monthFormat.format(monthDate)}</h3>
           <button type="button" aria-label={labels.nextMonth} onClick={() => moveMonth(1)}>›</button>
         </div>
-        <div className="history-calendar-grid history-calendar-weekdays">{labels.weekdays.map((label) => <span key={label}>{label}</span>)}</div>
+        <div className="history-calendar-grid history-calendar-weekdays">{weekdays.map(({ day, short }) => <span key={day}>{short}</span>)}</div>
         <div className="history-calendar-grid">
           {Array.from({ length: offset }, (_, index) => <span aria-hidden="true" key={`empty-${index}`} />)}
           {Array.from({ length: days }, (_, index) => {

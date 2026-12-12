@@ -12,7 +12,6 @@ export const historyLabels = {
   totalTime: 'Łączny czas',
   plan: (percentage: number) => `Plan ${Math.round(percentage)}%`,
   calendar: 'Kalendarz treningów', previousMonth: 'Poprzedni miesiąc', nextMonth: 'Następny miesiąc',
-  weekdays: ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'],
   dayCount: (date: string, count: number, sparring: boolean) => `${date}: ${count} ${workoutCountNoun(count)}${sparring ? ' · sparing' : ''}`,
   dayWorkouts: (date: string) => `Treningi ${date}`,
   emptyDay: 'Brak treningów tego dnia.',

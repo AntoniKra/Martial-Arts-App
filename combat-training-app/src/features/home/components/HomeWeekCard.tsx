@@ -4,7 +4,8 @@ import { WeekDayIndicator } from '@/components/domain/WeekDayIndicator'
 import { weekDayState } from '@/components/domain/weekDayPresentation'
 import type { selectHomeSchedule } from '@/domain/week-plan/homeSchedule'
 import type { calculateWeekPlanProgress } from '@/domain/week-plan/weekPlanProgress'
-import { activityDetail, activityTitle, trackerSaturdayShort, weekdays } from '@/features/week-plan/scheduleLabels'
+import { weekdays } from '@/domain/week-plan/weekdayLabels'
+import { activityDetail, activityTitle } from '@/features/week-plan/scheduleLabels'
 import { selectHomeWeekCards } from '../homeWeekCards'
 import { homeLabels as labels, homeWeekLabel } from '../homeLabels'
 import { homeInlineLink } from './HomeScheduleCards'
@@ -30,7 +31,7 @@ export function HomeWeekCard({ weekStart, schedule, progress, today }: {
       </div>
       <ol aria-label={labels.days} className="grid list-none grid-cols-7 gap-1 text-center">
         {schedule.days.map((day, index) => <li key={day.date}>
-          <WeekDayIndicator variant="home" name={weekdays[index].name} short={index === 5 ? trackerSaturdayShort : weekdays[index].short} today={day.today}
+          <WeekDayIndicator variant="home" name={weekdays[index].name} short={weekdays[index].short} today={day.today}
             state={weekDayState({ done: day.done, planned: day.planned, missed: day.omitted || day.planned && day.date < today })} />
         </li>)}
       </ol>
@@ -42,7 +43,7 @@ export function HomeWeekCard({ weekStart, schedule, progress, today }: {
         <Link to={routes.weekPlan(weekStart)} className="no-goal-link">{labels.setGoal}<HomeActionIcon kind="arrow" className="size-4 shrink-0" strokeWidth={2} /></Link>
       </div>}
     </div>
-    {cards.next && <Link to={dayPath(cards.next.date)} className="home-next-workout">
+    {cards.next?.date && <Link to={dayPath(cards.next.date)} className="home-next-workout">
       <span className="home-next-date" aria-hidden="true"><span>{new Intl.DateTimeFormat('pl-PL', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${cards.next.date}T12:00:00Z`)).replace('.', '').toLocaleUpperCase('pl')}</span><b>{Number(cards.next.date?.slice(8))}</b></span>
       <span className="min-w-0 flex-1"><span className="sr-only">{cards.next.date && new Intl.DateTimeFormat('pl-PL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${cards.next.date}T12:00:00Z`))} · </span><span className="block break-words text-sm font-bold">{labels.next}: {activityTitle(cards.next.item)}</span><span className="block truncate text-xs text-muted">{activityDetail(cards.next.item)}</span></span>
       <span aria-hidden="true" className="text-muted">›</span>

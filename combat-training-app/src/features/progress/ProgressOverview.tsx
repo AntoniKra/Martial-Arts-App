@@ -26,7 +26,7 @@ import { ProgressWeeksChart } from './ProgressWeeksChart'
 import { sparringOverview, weekTarget } from '@/domain/weekly-summary/progressOverview'
 import { WeekDayIndicator } from '@/components/domain/WeekDayIndicator'
 import { weekDayState } from '@/components/domain/weekDayPresentation'
-import { trackerSaturdayShort, weekdays } from '@/features/week-plan/scheduleLabels'
+import { weekdays } from '@/domain/week-plan/weekdayLabels'
 import { progressLabels as labels } from './progressLabels'
 import { weekSummaryTile } from './progressPresentation'
 import { ProgressMoreIcon, type ProgressMoreIconKind } from './ProgressMoreIcon'
@@ -103,7 +103,7 @@ export function ProgressOverview() {
         const trained = sessions.items.some((session) => session.workoutDate === date)
         const planned = schedule?.matches.some(({ item }) => item.day === index && item.kind !== 'rest' && !item.omitted)
         const missed = schedule?.matches.some(({ item, status }) => item.day === index && (status === 'omitted' || status === 'missed'))
-        return <WeekDayIndicator key={date} short={index === 5 ? trackerSaturdayShort : short} name={name} today={date === today}
+        return <WeekDayIndicator key={date} short={short} name={name} today={date === today}
           state={weekDayState({ done: trained, planned: !!planned, missed: !!missed, available: selected.status === 'ready' })} />
       })}</div>
     </section>

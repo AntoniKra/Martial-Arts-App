@@ -13,14 +13,6 @@ export function scheduledWeekLabel(weekStart: string) {
   }).formatRange(start, end)
 }
 
-export const weekdays = [
-  { day: 0, short: 'Pn', name: 'Poniedziałek' }, { day: 1, short: 'Wt', name: 'Wtorek' },
-  { day: 2, short: 'Śr', name: 'Środa' }, { day: 3, short: 'Cz', name: 'Czwartek' },
-  { day: 4, short: 'Pt', name: 'Piątek' }, { day: 5, short: 'Sb', name: 'Sobota' }, { day: 6, short: 'Nd', name: 'Niedziela' },
-] as const
-/** Saturday abbreviation used by the week trackers on Home and Progress. */
-export const trackerSaturdayShort = 'So'
-
 export const scheduleLabels = {
   recurring: 'Stały tydzień', recurringEmpty: 'Ustaw stały tydzień — zajęcia, które powtarzają się co tydzień',
   anySection: 'Dowolny dzień · kiedy pasuje', addShort: 'Dodaj', close: 'Zamknij', save: 'Zapisz',

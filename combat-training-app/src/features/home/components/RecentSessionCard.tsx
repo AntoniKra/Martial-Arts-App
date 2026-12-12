@@ -15,7 +15,7 @@ export function RecentSessionCard({ session }: { session: HomeRecentSession }) {
       </div>
       {/* Mockup A: one bold summary line; 14 px padding widens a 16 px line to 44 px without growing the card. */}
       <Link to={path} state={session.isManual ? { returnTo: routes.home } : undefined} className="-my-3.5 block py-3.5">
-        <div className="break-words text-xs font-bold tabular-nums"><h3 className="inline">{session.name}</h3> · {session.durationLabelPl}{session.rpe !== null && <> · <span className="rpe-badge">RPE {session.rpe}</span></>}</div>
+        <div className="break-words text-xs font-bold tabular-nums"><h3 className="inline">{session.name}</h3> · <span className="whitespace-nowrap">{session.durationLabelPl}</span>{session.rpe !== null && <> · <span className="rpe-badge">RPE {session.rpe}</span></>}</div>
       </Link>
       {session.hasPendingWrites && <p role="status" className="text-xs text-muted">{workoutDataLabels.pending}</p>}
     </div>

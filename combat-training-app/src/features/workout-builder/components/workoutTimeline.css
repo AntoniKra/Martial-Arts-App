@@ -5,7 +5,8 @@
 /* .wb-timeline is the read-only timeline on plan details and preview. */
 .wb-builder, .wb-timeline { --wb-border-faint: color-mix(in srgb, var(--app-ink) 8%, transparent); }
 
-/* Focus rings come from the global :focus-visible rule (2 px ring, 2 px offset). */
+/* Keep the focus outline inside the clipped save button. */
+.wb-save-plan:focus-visible { outline-color: var(--app-on-accent); outline-offset: -6px; }
 
 /* A 44 px touch box that draws the 36 px N1 A frame inside it. */
 

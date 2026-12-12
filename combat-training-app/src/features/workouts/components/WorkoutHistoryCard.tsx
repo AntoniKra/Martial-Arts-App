@@ -10,6 +10,7 @@ import { getButtonClassName } from '@/components/ui/buttonStyles'
 import { DisciplineBadge } from '@/components/domain/DisciplineBadge'
 import type { DisciplineKey } from '@/domain/discipline/discipline.types'
 import { WORKOUT_BLOCK_LABELS_PL } from '@/domain/workout/workoutBlockLabels'
+import { shortWeekdayLabel } from '@/domain/week-plan/weekdayLabels'
 import { roundCountNoun } from '@/domain/workout/workoutCountLabels'
 import { WorkoutHistoryNoteEditor } from '@/features/workouts/components/WorkoutHistoryNoteEditor'
 import type {
@@ -24,7 +25,6 @@ import { rpeLabels } from '@/features/workout-feedback/rpeLabels'
 import { manualWorkoutLabels } from '@/features/manual-workout/manualWorkoutLabels'
 import { LazyWellbeingWorkoutLine } from '@/features/wellbeing/LazyWellbeingWorkoutLine'
 import { workoutHistoryLabels } from '@/features/workouts/workoutHistoryLabels'
-import { historyLabels } from '../historyLabels'
 import { calendarDate, historyDayLabel } from '../utils/historyPresentation'
 import { historyDate } from '../utils/historyWeeks'
 import { HistoryIcon } from './HistoryIcon'
@@ -207,7 +207,7 @@ export function WorkoutHistoryCard({ session, onUpdateNote, onDelete }: WorkoutH
       <CollapsibleCard className="history-disclosure" title={<span className="flex items-center gap-2">
         <span aria-hidden="true" className={`history-discipline-bar ${disciplineBars[session.disciplineKey]}`} />
         <time dateTime={date} className="history-entry-date">
-          <strong>{historyLabels.weekdays[(day.getUTCDay() + 6) % 7]} {day.getUTCDate()}</strong>
+          <strong>{shortWeekdayLabel(day)} {day.getUTCDate()}</strong>
           {monthFormat.format(day)}
         </time>
         <span className="min-w-0 flex-1">

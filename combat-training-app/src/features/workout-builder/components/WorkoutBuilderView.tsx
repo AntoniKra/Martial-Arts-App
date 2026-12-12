@@ -563,7 +563,7 @@ export function WorkoutBuilderView({
               <Button
                 type="button"
                 variant="primary"
-                className="w-full"
+                className="wb-save-plan chamfer-top-right w-full"
                 loading={isSaving}
                 disabled={!state.isDirty || isSaving}
                 onClick={() => {
