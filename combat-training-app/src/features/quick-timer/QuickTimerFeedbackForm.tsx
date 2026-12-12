@@ -49,7 +49,7 @@ export function QuickTimerFeedbackForm({ session, pending, hasPreviousCategory, 
   }
   return <UnsavedPlanChangesGuard isDirty={isDirty} allowLeaveRef={allowLeave} description={feedbackLabels.discardDescription}>
     <div className="quick-timer-screen mx-auto w-full max-w-xl">
-      <WorkoutFeedbackSummary session={session} pending={pending} />
+      <WorkoutFeedbackSummary session={session} pending={pending} saving={saving} saveFailed={error} />
       <form ref={form} noValidate onSubmit={(event) => { void submit(event) }} className="quick-timer-stack">
         <fieldset disabled={saving} className="quick-timer-stack">
           <p className="border-l-[3px] border-ember py-0.5 pl-2.5 text-[12.5px] leading-[1.45] text-muted">

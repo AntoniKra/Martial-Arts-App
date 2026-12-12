@@ -84,5 +84,6 @@ it('marks the completed status with the gradient badge and a partial one as neut
   })))
   expect(card(workoutSession({}))).toMatch(/status-badge is-done">Ukończony</)
   const partial = card(workoutSession({ stepResults: [sessionStep({ outcome: 'skipped', performedDurationSeconds: 0 })] }))
+  expect(partial).toMatch(/<article class="history-entry"><span role="status" class="sr-only"><\/span><div/)
   expect(partial).toMatch(/status-badge is-neutral">Częściowy</)
 })

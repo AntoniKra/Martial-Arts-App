@@ -28,6 +28,7 @@ import { workoutHistoryLabels } from '@/features/workouts/workoutHistoryLabels'
 import { calendarDate, historyDayLabel } from '../utils/historyPresentation'
 import { historyDate } from '../utils/historyWeeks'
 import { HistoryIcon } from './HistoryIcon'
+import { WorkoutSaveStatus } from './WorkoutSaveStatus'
 
 const disciplineBars: Record<DisciplineKey, string> = {
   boxing: 'bg-discipline-boxing',
@@ -45,11 +46,12 @@ function HistoryMetric({ label, children }: { label: string; children: ReactNode
 
 interface WorkoutHistoryCardProps {
   session: WorkoutHistoryListItem
+  saveAccepted?: boolean
   onUpdateNote: (sessionId: string, note: string) => Promise<WorkoutHistoryMutationResult>
   onDelete: (sessionId: string) => Promise<WorkoutHistoryMutationResult>
 }
 
-export function WorkoutHistoryCard({ session, onUpdateNote, onDelete }: WorkoutHistoryCardProps) {
+export function WorkoutHistoryCard({ session, saveAccepted, onUpdateNote, onDelete }: WorkoutHistoryCardProps) {
   const noteToggleButtonRef = useRef<HTMLButtonElement>(null)
   const noteTextareaRef = useRef<HTMLTextAreaElement>(null)
   const deleteTriggerButtonRef = useRef<HTMLButtonElement>(null)
@@ -64,6 +66,7 @@ export function WorkoutHistoryCard({ session, onUpdateNote, onDelete }: WorkoutH
   const [isEditingNote, setIsEditingNote] = useState(false)
   const [draftNote, setDraftNote] = useState('')
   const [isSavingNote, setIsSavingNote] = useState(false)
+  const [noteSaveAccepted, setNoteSaveAccepted] = useState(false)
   const [noteSaveError, setNoteSaveError] = useState<string | null>(null)
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -146,6 +149,7 @@ export function WorkoutHistoryCard({ session, onUpdateNote, onDelete }: WorkoutH
       }
 
       if (result === 'applied') {
+        setNoteSaveAccepted(true)
         setIsEditingNote(false)
       }
     } catch {
@@ -204,6 +208,8 @@ export function WorkoutHistoryCard({ session, onUpdateNote, onDelete }: WorkoutH
 
   return (
     <article className="history-entry">
+      <WorkoutSaveStatus name={session.name} saving={isSavingNote} pending={session.hasPendingWrites}
+        accepted={saveAccepted || noteSaveAccepted} failed={noteSaveError !== null} />
       <CollapsibleCard className="history-disclosure" title={<span className="flex items-center gap-2">
         <span aria-hidden="true" className={`history-discipline-bar ${disciplineBars[session.disciplineKey]}`} />
         <time dateTime={date} className="history-entry-date">

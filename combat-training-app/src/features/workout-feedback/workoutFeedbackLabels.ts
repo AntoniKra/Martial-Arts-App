@@ -1,14 +1,16 @@
+import { workoutDataLabels } from '@/application/workoutDataLabels'
+
 const changeAssessment = 'Zmień'
 
 export const workoutFeedbackLabels = {
   title: 'Podsumowanie',
-  savedBadge: 'Zapisano',
+  savedBadge: workoutDataLabels.saved,
   status: { completed: 'Trening ukończony', partial: 'Trening częściowy' },
   metrics: { duration: 'Trening', work: 'Praca', exercises: 'Ćwiczenia', rounds: 'Rundy' },
   metricsHeading: 'Podsumowanie czasu sesji',
   rpeCountdown: 'Odliczanie',
   rpeActive: 'Wybór 0–10',
-  rpeSaved: 'Zapisano',
+  rpeSaved: workoutDataLabels.saved,
   rpeRange: '0 Odpoczynek ··· 10 Maksimum',
   rpeValue: (value: number) => `RPE ${value}`,
   focusHeading: 'Elementy do poprawy',

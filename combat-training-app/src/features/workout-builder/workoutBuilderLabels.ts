@@ -1,4 +1,5 @@
 import { MAX_WORKOUT_SESSION_STEPS } from '@/domain/workout-session/workoutSessionLimits'
+import { workoutDataLabels } from '@/application/workoutDataLabels'
 
 export const workoutBuilderLabels = {
   backToWorkouts: 'Wróć do treningów',
@@ -7,7 +8,7 @@ export const workoutBuilderLabels = {
   previewPlan: 'Podgląd planu',
   saveChanges: 'Zapisz zmiany',
   savePlan: 'Zapisz plan',
-  saving: 'Zapisywanie…',
+  saving: workoutDataLabels.saving,
   saveFailed: 'Nie udało się zapisać planu',
   sessionStepLimitExceeded: (stepCount: number) =>
     `Plan ma za dużo etapów (${stepCount}). Maksimum to ${MAX_WORKOUT_SESSION_STEPS} – zmniejsz liczbę rund lub ćwiczeń.`,

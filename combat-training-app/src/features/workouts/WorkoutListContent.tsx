@@ -4,6 +4,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useWorkoutData } from '@/application/workoutDataContext'
 import { WorkoutsView } from '@/features/workouts/components/WorkoutsView'
 import { WorkoutDataWarning } from '@/features/workouts/components/WorkoutDataWarning'
+import { WorkoutPlanSaveStatus } from '@/features/workouts/components/WorkoutPlanSaveStatus'
 import { mapWorkoutPlansToListItems } from '@/features/workouts/mappers/workoutPlanListItemMapper'
 import { mapWorkoutSessionsToHistoryListItems } from '@/features/workouts/mappers/workoutSessionHistoryListItemMapper'
 import { normalizeWorkoutHistoryNote } from '@/features/workouts/utils/normalizeWorkoutHistoryNote'
@@ -33,6 +34,7 @@ export function WorkoutListContent({ history = false }: { history?: boolean }) {
   }
   return <>
     <WorkoutDataWarning />
+    {!history && <WorkoutPlanSaveStatus />}
     <WorkoutsView planDeleted={planDeleted} tab={history ? 'history' : 'plans'} historyWeek={week}
       plansLoadState={plans.status === 'ready' ? { status: 'success', plans: mapWorkoutPlansToListItems(plans.items) }
         : plans.status === 'loading' ? { status: 'loading' } : { status: 'error', message: workoutDataLabels.plansLoadError }}

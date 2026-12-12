@@ -15,6 +15,7 @@ import { formatEstimatedDuration } from '@/domain/time/formatDuration'
 import { countFocusExercises } from '@/domain/focus-skill/focusSkillSelectors'
 import { focusSkillLabels } from '@/features/focus-skills/focusSkillLabels'
 import { workoutPlanLabels } from '@/features/workouts/workoutPlanLabels'
+import { WorkoutSaveStatus } from '@/features/workouts/components/WorkoutSaveStatus'
 
 interface WorkoutPlanPreviewProps {
   state: WorkoutBuilderState
@@ -87,6 +88,7 @@ export const WorkoutPlanPreview = forwardRef<HTMLHeadingElement, WorkoutPlanPrev
               <ReadOnlyWorkoutTimeline blocks={draft.blocks} />
             </section>
 
+            <WorkoutSaveStatus name={displayPlanName} saving={isSaving} />
             <section
               aria-labelledby="workout-preview-actions-heading"
               aria-busy={isSaving}

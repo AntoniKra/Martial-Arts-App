@@ -19,8 +19,8 @@ export function Component() {
   )
   const { planRepository: workoutPlanRepository } = useWorkoutData()
 
-  function handlePlanSaved(_plan: WorkoutPlan): void {
-    navigate(routes.workouts, { replace: true })
+  function handlePlanSaved(plan: WorkoutPlan): void {
+    navigate(routes.workouts, { replace: true, state: { savedPlanId: plan.id } })
   }
 
   return (

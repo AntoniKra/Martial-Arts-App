@@ -4,23 +4,27 @@ import { RouteScreenHeader } from '@/components/ScreenHeader'
 import { formatSecondsAsClock } from '@/domain/time/formatDuration'
 import type { PlanWorkoutSession, QuickTimerWorkoutSession } from '@/domain/workout-session/workoutSession.types'
 import { workoutSessionName } from '@/features/workouts/utils/workoutSessionPresentation'
+import { WorkoutSaveStatus } from '@/features/workouts/components/WorkoutSaveStatus'
 import { FeedbackIcon } from './FeedbackIcon'
 import { workoutFeedbackLabels as labels } from './workoutFeedbackLabels'
 
-export function WorkoutFeedbackSummary({ session, pending }: {
+export function WorkoutFeedbackSummary({ session, pending, saving, saveFailed }: {
   session: PlanWorkoutSession | QuickTimerWorkoutSession
   pending: boolean
+  saving: boolean
+  saveFailed: boolean
 }) {
   const isPlan = session.source === 'plan'
   const statusColor = session.status === 'partial' ? 'text-ember-ink' : 'text-crimson-ink'
   const saveBadge = pending
-    ? <span role="status" className="feedback-badge is-countdown">{workoutDataLabels.pending}</span>
+    ? <span className="feedback-badge is-countdown">{workoutDataLabels.pending}</span>
     : <span className="feedback-badge is-saved"><FeedbackIcon kind="check" size={12} />{labels.savedBadge}</span>
   const duration = formatSecondsAsClock(Math.floor(session.durationSeconds))
   const work = formatSecondsAsClock(session.workSeconds)
   const completion = `${session.completion.completed}/${session.completion.planned}`
 
   return <div className="space-y-4">
+    <WorkoutSaveStatus name={workoutSessionName(session)} saving={saving} pending={pending} failed={saveFailed} />
     <RouteScreenHeader title={workoutSessionName(session)} layout="expanded" fallback={routes.progressHistory}
       eyebrow={<span className={statusColor}>{labels.status[session.status]}</span>}
       action={saveBadge} />

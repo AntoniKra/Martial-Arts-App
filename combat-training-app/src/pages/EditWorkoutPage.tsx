@@ -22,7 +22,7 @@ function PlanEditor({ plan, repository }: { plan: WorkoutPlan; repository: Worko
       dispatch={dispatch}
       workoutPlanRepository={repository}
       editingPlanId={plan.id}
-      onPlanSaved={(savedPlan) => navigate(routes.workoutDetails(savedPlan.id), { replace: true })}
+      onPlanSaved={(savedPlan) => navigate(routes.workoutDetails(savedPlan.id), { replace: true, state: { savedPlanId: savedPlan.id } })}
     />
   )
 }
