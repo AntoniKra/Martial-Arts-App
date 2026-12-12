@@ -77,7 +77,9 @@ export function measurementCountLabel(count: number): string {
 }
 
 export function formatProfileDurationSecondsPl(totalSeconds: number): string {
-  if (totalSeconds < 60) return `${totalSeconds} s`
+  // Step timings keep milliseconds; round up to whole seconds, like the minutes below.
+  const seconds = Math.ceil(totalSeconds)
+  if (seconds < 60) return `${seconds} s`
   // Round the summed duration once, as in the journal, then split into hours and minutes.
   const minutes = secondsToRoundedMinutes(totalSeconds)
   if (minutes < 60) return `${minutes} min`

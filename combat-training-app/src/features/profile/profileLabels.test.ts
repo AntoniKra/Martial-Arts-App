@@ -9,10 +9,14 @@ describe('profile duration labels', () => {
     expect(formatProfileDurationSecondsPl(minutes * 60)).toBe(expected)
   })
 
-  it('rounds summed fractional minutes before splitting hours and keeps sub-minute precision', () => {
+  it('rounds summed fractional minutes before splitting hours', () => {
     expect(formatProfileDurationSecondsPl(59 * 60 + 0.5)).toBe('1 h')
     expect(formatProfileDurationSecondsPl(60 * 60 + 0.5)).toBe('1 h 1 min')
-    expect(formatProfileDurationSecondsPl(0)).toBe('0 s')
-    expect(formatProfileDurationSecondsPl(30.5)).toBe('30.5 s')
+  })
+
+  it.each([
+    [0, '0 s'], [30, '30 s'], [30.5, '31 s'], [25.563, '26 s'], [59, '59 s'], [59.2, '1 min'],
+  ])('shows %s seconds below a minute as whole seconds: %s', (seconds, expected) => {
+    expect(formatProfileDurationSecondsPl(seconds)).toBe(expected)
   })
 })
