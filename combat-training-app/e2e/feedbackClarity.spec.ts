@@ -118,12 +118,42 @@ test('wraps the long workout summary title before the saved badge at 200% text s
   }
 })
 
+test('limits the wait for a workout missing from cache and recovers when Listen answers', async ({ app, page, context }) => {
+  const cached = { ...previous, workoutPlanNameSnapshot: 'Trening z pamięci podręcznej' }
+  await app.open('/progress?tab=history')
+  await app.seedSession(cached)
+  await expect(page.getByRole('heading', { name: cached.workoutPlanNameSnapshot, exact: true })).toBeVisible()
+
+  let stall = true
+  await page.route('**/Listen/channel**', (route) => stall ? route.abort() : route.continue())
+  // Seed the target while the tab cannot receive it, leaving only the earlier workout in cache.
+  await context.setOffline(true)
+  await app.seedSession(current)
+  await context.setOffline(false)
+  await page.clock.install()
+  await app.open(`/workout-sessions/${current.id}/feedback`)
+
+  await expect(page.getByRole('status').filter({ hasText: 'Ładowanie podsumowania…' })).toBeVisible()
+  await page.clock.fastForward(10_000)
+  await expect(page.getByRole('heading', { name: 'Nie znaleziono podsumowania', exact: true })).toBeVisible()
+
+  stall = false
+  await context.setOffline(true)
+  await context.setOffline(false)
+  await expect(page.getByRole('heading', { name: current.workoutPlanNameSnapshot, exact: true })).toBeVisible()
+})
+
 for (const theme of ['dark', 'light'] as const) {
   test(`chooses rising bars with keyboard, explains skipped work and saves unchanged keys in ${theme}`, async ({ app, page }) => {
-    await app.open('/workouts')
+    await app.open('/progress')
     await app.seedFocusSkill(skill)
     await app.seedSession(previous)
     await app.seedSession(current)
+    // Let the open tab apply the emulator writes before a reload hands off the cache.
+    await expect(page.getByRole('link', { name: new RegExp(skill.name) })).toBeVisible()
+    await page.getByRole('radio', { name: 'Historia', exact: true }).click()
+    const history = page.getByRole('region', { name: 'Historia treningów', exact: true })
+    await expect(history.getByRole('heading', { name: current.workoutPlanNameSnapshot, exact: true })).toHaveCount(2)
     await app.open('/workout-sessions/clarity/feedback')
     await app.setTheme(theme)
     await expect(page.getByRole('heading', { name: current.workoutPlanNameSnapshot, exact: true, level: 1 })).toBeVisible()
