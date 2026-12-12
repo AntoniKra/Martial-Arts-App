@@ -21,11 +21,16 @@ const previous = { ...current, id: 'old', workoutDate: '2026-11-01', startedAt: 
   focusRatings: [{ ...focus, assessment: 5 as const }] }
 
 test('lays out the simplified plan summary in both themes', async ({ app, page }, info) => {
-  await app.open('/workouts')
+  await app.open('/progress?tab=history')
   await app.seedFocusSkill(skill)
   const completed = { ...current, id: 'completed', status: 'completed' as const }
   await app.seedSession(current)
   await app.seedSession(completed)
+  const history = page.getByRole('region', { name: 'Historia treningów', exact: true })
+  // Wait for both sessions to reach the tab before visiting their summaries on reload.
+  for (const session of [current, completed]) {
+    await expect(history.locator(`a[href="/workout-sessions/${session.id}/feedback"]`)).toHaveCount(1)
+  }
 
   for (const [session, statusText, theme, width] of [
     [current, 'Trening częściowy', 'dark', 360],
@@ -42,6 +47,8 @@ test('lays out the simplified plan summary in both themes', async ({ app, page }
     const metrics = page.getByRole('region', { name: 'Podsumowanie czasu sesji', exact: true })
     const rpe = page.getByRole('region', { name: 'RPE · zmęczenie całym treningiem', exact: true })
     const focusSection = page.getByRole('region', { name: 'Elementy do poprawy', exact: true })
+    await expect(heading).toBeVisible()
+    await expect(status).toBeVisible()
     await expect(heading).toHaveCSS('font-family', /^"?Archivo Variable"?,/)
     await expect(heading).toHaveCSS('font-size', info.project.name === 'phone' && width === 360 ? '20px' : '22px')
     await expect(heading).toHaveCSS('font-weight', '800')
@@ -288,15 +295,21 @@ test('truncates a saved assessment visually and retains the full accessible desc
 })
 
 test('keeps a saved assessment expanded until the previous correction is answered', async ({ app, page }) => {
-  await app.open('/workouts')
+  await app.open('/progress')
   await app.seedFocusSkill(skill)
-  await app.seedSession({ ...current, focusRatings: [{ ...focus, assessment: 4 }] })
-  await app.open('/workout-sessions/clarity/feedback')
+  await expect(page.getByRole('link', { name: /Opuszczam rękę/ })).toBeVisible()
+  await page.getByRole('radio', { name: 'Historia', exact: true }).click()
+  const session = { ...current, focusRatings: [{ ...focus, assessment: 4 as const }] }
+  await app.seedSession(session)
+  const history = page.getByRole('region', { name: 'Historia treningów', exact: true })
+  const feedbackPath = `/workout-sessions/${session.id}/feedback`
+  await expect(history.locator(`a[href="${feedbackPath}"]`)).toHaveCount(1)
+  await app.open(feedbackPath)
   const card = page.getByRole('article', { name: skill.name, exact: true })
   const change = card.getByRole('button', { name: /Zmień$/ })
   const question = card.getByRole('group', { name: 'Czy ten błąd dziś się powtarzał?', exact: true })
-  await expect(card.getByRole('radio', { name: /^4 / })).toBeChecked()
   await expect(question).toBeVisible()
+  await expect(card.getByRole('radio', { name: /^4 / })).toBeChecked()
   await expect(change).toHaveCount(0)
   await question.getByRole('radio', { name: 'Nie sprawdzałem', exact: true }).check()
   await expect(change).toBeFocused()
