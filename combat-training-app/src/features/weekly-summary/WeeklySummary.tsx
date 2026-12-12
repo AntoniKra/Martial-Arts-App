@@ -52,6 +52,7 @@ export function WeeklySummary({ weekStart, showTrends = true }: { weekStart: str
   const summary = unavailable ? null : calculateWeeklySummary(weekStart, sessions.items)
   const typical = summary ? calculateTypicalWeek(weekStart, sessions.items) : null
   const rounds = summary?.sparringIntensity
+  const weeks = summary && showTrends ? calculateWeeklySeries(weekStart, sessions.items, currentWeek) : null
   const consented = profile.status === 'ready' && hasWellbeingConsent(profile.items[0])
   const wellbeingComparison = summary && consented && !profileDataUnavailable(wellbeing)
     ? compareWeeklyWellbeing(weekStart, consented, wellbeing.items) : null
@@ -90,7 +91,7 @@ export function WeeklySummary({ weekStart, showTrends = true }: { weekStart: str
       {showTrends && <TypicalWeekComparison typical={typical} summary={summary} isCurrent={weekStart === currentWeek} />}
       {summary.sessionLoads.length > 0 && <LoadDetails sessionLoads={summary.sessionLoads} />}
       {sessions.hasPendingWrites && <p role="status" className="text-sm text-muted">{workoutDataLabels.pending}</p>}
-      {showTrends && <WeeklyChart weeks={calculateWeeklySeries(weekStart, sessions.items, currentWeek)} />}
+      {weeks && <WeeklyChart weeks={weeks} />}
     </>}
   </section>
 }

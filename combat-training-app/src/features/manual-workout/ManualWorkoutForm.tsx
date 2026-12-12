@@ -24,7 +24,7 @@ import { findPreviousAssessment } from '@/domain/focus-skill/previousAssessment'
 import { workoutFeedbackLabels } from '@/features/workout-feedback/workoutFeedbackLabels'
 import { WEEK_PLAN_CATEGORIES, categoryLabel } from '@/features/week-plan/weekPlanLabels'
 import { workoutSessionName } from '@/features/workouts/utils/workoutSessionPresentation'
-import { manualCategoryDescriptions, manualPartLabel, manualPartsLabel, manualWorkoutLabels as labels } from './manualWorkoutLabels'
+import { manualCategoryDescriptions, manualFocusErrorLabels, manualPartLabel, manualPartsLabel, manualWorkoutLabels as labels } from './manualWorkoutLabels'
 import { LazyWellbeingWorkoutLine } from '@/features/wellbeing/LazyWellbeingWorkoutLine'
 import { hasPerformanceObserver, reportPerformanceEvent } from '@/application/performance/performanceEvents'
 import type { ClubWorkoutPrefill } from '@/domain/week-plan/clubWorkoutPrefill'
@@ -256,11 +256,13 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
                             criterionSnapshot: skill.criterion, blockType: manualFocusPlace(draft.category), assessment: null, correction: null, previousCorrectionCheck: null }])}>{skill.name}</MultiChoiceChip>
                   })}
                   {draft.focusRatings.map((rating) => {
-                    const error = errors[`focus-${rating.focusSkillId}`]
+                    const errorCode = errors[`focus-${rating.focusSkillId}`]
+                    const error = errorCode ? manualFocusErrorLabels[errorCode] : undefined
+                    const correctionInvalid = errorCode === 'invalidCorrection'
                     return <div key={rating.focusSkillId} aria-invalid={!!error} aria-describedby={error ? errorId(rating.focusSkillId) : undefined} tabIndex={error ? -1 : undefined}>
                       <FocusCard session={{ id: original?.id ?? 'new-manual-entry', workoutDate: draft.workoutDate }} rating={rating} skills={skills} first
                         previousAssessment={findPreviousAssessment({ id: original?.id ?? 'new-manual-entry', workoutDate: draft.workoutDate, createdAt: original?.createdAt }, rating.focusSkillId, rating.criterionSnapshot, sessions)}
-                        correctionLabel={labels.newCorrection} error={error?.startsWith('Błąd') ? error : undefined}
+                        correctionLabel={labels.newCorrection} error={correctionInvalid ? error : undefined}
                         onChange={(value) => { set('focusRatings', draft.focusRatings.map((current) => current.focusSkillId === value.focusSkillId ? value : current)); setErrors({}) }}>
                         {(original?.focusRatings.some((saved) => saved.focusSkillId === rating.focusSkillId) || draft.category === 'mixed' || draft.category === 'conditioning') && <label className="block text-sm font-semibold">
                           {labels.place}<select value={rating.blockType ?? ''} onChange={(event) => {
@@ -272,7 +274,7 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
                           </select>
                         </label>}
                       </FocusCard>
-                      {!error?.startsWith('Błąd') && <FieldError message={error} id={errorId(rating.focusSkillId)} />}
+                      {!correctionInvalid && <FieldError message={error} id={errorId(rating.focusSkillId)} />}
                     </div>
                   })}
                   <div className="flex justify-center"><AddFocusSkill label={labels.addFocus} /></div>

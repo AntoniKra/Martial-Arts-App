@@ -1,3 +1,4 @@
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useWorkoutData } from '@/application/workoutDataContext'
 import { routes } from '@/app/routes'
@@ -14,17 +15,48 @@ import { resolveQuickTimerDefaults } from '@/domain/quick-timer/quickTimer'
 import { QuickTimerFeedbackForm } from '@/features/quick-timer/QuickTimerFeedbackForm'
 import { WorkoutRpeSummary } from '@/features/workout-feedback/WorkoutRpeSummary'
 
+const WORKOUT_FEEDBACK_WAIT_MS = 10_000
+
+function subscribeToConnection(onChange: () => void) {
+  window.addEventListener('online', onChange)
+  window.addEventListener('offline', onChange)
+  return () => {
+    window.removeEventListener('online', onChange)
+    window.removeEventListener('offline', onChange)
+  }
+}
+
+function isOnline() {
+  return globalThis.navigator?.onLine !== false
+}
+
 export function Component() {
   const { sessionId = '' } = useParams()
+  return <WorkoutFeedbackPage key={sessionId} sessionId={sessionId} />
+}
+
+function WorkoutFeedbackPage({ sessionId }: { sessionId: string }) {
   const { sessions, focusSkills, sessionRepository, retry } = useWorkoutData()
   const { state } = useAuth()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  if (sessions.status === 'loading') return <p role="status" className="p-4 text-muted">{labels.loading}</p>
+  const [waitExpired, setWaitExpired] = useState(false)
+  const online = useSyncExternalStore(subscribeToConnection, isOnline, isOnline)
+  const session = sessions.items.find((value) => value.id === sessionId)
+  const waitingForServer = !session && sessions.status !== 'error' && sessions.fromCache
+
+  useEffect(() => {
+    if (!waitingForServer || waitExpired) return
+    const timeout = window.setTimeout(() => setWaitExpired(true), WORKOUT_FEEDBACK_WAIT_MS)
+    return () => window.clearTimeout(timeout)
+  }, [waitingForServer, waitExpired])
+
+  if (waitingForServer && !waitExpired && (online || sessions.status === 'loading')) {
+    return <p role="status" className="p-4 text-muted">{labels.loading}</p>
+  }
   if (sessions.status === 'error') return <div className="space-y-4 p-4">
     <h1 className="font-display text-lg text-ink">{labels.loadError}</h1><Button onClick={retry}>{actionLabels.retry}</Button>
   </div>
-  const session = sessions.items.find((value) => value.id === sessionId)
   if (!session || session.source === 'manual') return <div className="space-y-4 p-4">
     <h1 className="font-display text-lg text-ink">{labels.unavailable}</h1>
     <Link to={routes.progressHistory} className="inline-flex min-h-touch min-w-touch items-center gap-1"><BackIcon size={16} />{labels.back}</Link>

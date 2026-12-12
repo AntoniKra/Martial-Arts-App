@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { routes } from '@/app/routes'
 import { useWorkoutData } from '@/application/workoutDataContext'
 import { workoutDataLabels } from '@/application/workoutDataLabels'
-import { changeScheduledWeek, generateScheduledWeek, recurringOccurrenceId } from '@/domain/week-plan/scheduledWeek'
+import { changeScheduledWeek, generateScheduledWeek, recurringOccurrenceId, removeScheduledWeekItem } from '@/domain/week-plan/scheduledWeek'
 import { scheduledWeekFromLegacy } from '@/domain/week-plan/updateRecurringWeek'
 import { clubWorkoutPrefill } from '@/domain/week-plan/clubWorkoutPrefill'
 import { shiftCalendarDate } from '@/domain/week-plan/weekCalendar'
@@ -22,7 +22,7 @@ import { useRecurringWeekActions } from './useRecurringWeekActions'
 import { selectWeekPlan } from '@/application/week-plan/selectWeekPlan'
 import { WeekPlanDataMessage } from './WeekPlanSummary'
 import { ScheduleStatusBadge } from './ScheduleStatusBadge'
-import { calculateWeekPlanProgress } from '@/domain/week-plan/weekPlanProgress'
+import { calculateWeekPlanProgress, selectWeekGoalProgress } from '@/domain/week-plan/weekPlanProgress'
 import { useMotionChanges } from '@/components/useMotionChange'
 
 export function ScheduledWeekView({ weekStart, onRecurring }: { weekStart: string; onRecurring: () => void }) {
@@ -44,6 +44,7 @@ export function ScheduledWeekView({ weekStart, onRecurring }: { weekStart: strin
   const recurringActions = useRecurringWeekActions()
   const sessionsReady = sessions.status === 'ready' && sessions.complete && !sessions.invalidDocumentIds.length
   const progress = sessionsReady ? calculateWeekPlanProgress(weekStart, plan, sessions.items, today).scheduleProgress : null
+  const goal = progress ? selectWeekGoalProgress(progress.goalCount, progress.targetCount) : null
   const changedStatuses = useMotionChanges(progress?.matches.map(({ item, status }) => ({ key: item.id, value: status })) ?? null)
   const availablePlans = plans.status === 'ready' && plans.complete && !plans.invalidDocumentIds.length ? plans.items : []
 
@@ -83,6 +84,11 @@ export function ScheduledWeekView({ weekStart, onRecurring }: { weekStart: strin
     setOptions(null)
   }
 
+  function removeEntry(item: ScheduledWeekItem) {
+    const { schedule, targetCount } = removeScheduledWeekItem(plan, item)
+    void save(schedule, targetCount)
+  }
+
   function entry(activity: WeekActivity) {
     const item = plan.schedule!.find((entry) => entry.id === activity.id)!
     const match = progress?.matches.find((match) => match.item.id === item.id)
@@ -102,7 +108,7 @@ export function ScheduledWeekView({ weekStart, onRecurring }: { weekStart: strin
           {item.kind !== 'rest' && <button type="button" disabled={busy} className={getButtonClassName({ variant: 'ghost' })} onClick={() => setEditing({ day: item.day, initial: item })}>{labels.edit}</button>}
           <button type="button" disabled={busy} className={getButtonClassName({ variant: 'ghost' })} onClick={() => setEditing({ day: item.day })}>{labels.addShort}</button>
           {item.kind !== 'rest' && <button type="button" disabled={busy} className={getButtonClassName({ variant: 'ghost' })} onClick={() => { void toggleOmitted(item); setOptions(null) }}>{item.omitted ? labels.restore : labels.omit}</button>}
-          <button type="button" disabled={busy} className={getButtonClassName({ variant: 'ghost' })} onClick={() => { void save(plan.schedule!.filter((entry) => entry.id !== item.id), Math.max(0, (plan.targetCount ?? 0) - (item.kind === 'rest' ? 0 : 1))) }}>{labels.removeFromWeek}</button>
+          <button type="button" disabled={busy} className={getButtonClassName({ variant: 'ghost' })} onClick={() => removeEntry(item)}>{labels.removeFromWeek}</button>
         </div>
         <label className="block space-y-1">{labels.move}<select aria-label={labels.move} className="block min-h-touch border border-bd bg-input px-2 text-base text-ink" value={item.day ?? ''} disabled={busy} onChange={(event) => {
           const day = weekdays.find(({ day }) => String(day) === event.target.value)?.day
@@ -132,9 +138,9 @@ export function ScheduledWeekView({ weekStart, onRecurring }: { weekStart: strin
     {(weekPlans.hasPendingWrites || recurringWeeks.hasPendingWrites) && <p role="status" className="text-sm text-muted">{workoutDataLabels.pending}</p>}
     {plan.editedAfterWeekEnd && <p className="text-xs text-muted">{weekPlanLabels.historical}</p>}
     {!sessionsReady && <div role="status" className="space-y-2 text-sm text-muted"><p>{weekPlanLabels.sessionsUnavailable}</p><button type="button" className={getButtonClassName({ variant: 'secondary' })} onClick={retrySessions}>{weekPlanLabels.retrySessions}</button></div>}
-    {progress && selected.status === 'ready' && <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2 text-[15px]"><span className="font-bold">{labels.goalProgress(progress.goalCount, plan.targetCount ?? 0)}</span><span className="text-[13px] text-muted">{labels.remaining(Math.max(0, (plan.targetCount ?? 0) - progress.goalCount))}</span></div>
-      {!!plan.targetCount && <div role="progressbar" aria-label={labels.goal} aria-valuemin={0} aria-valuemax={plan.targetCount} aria-valuenow={Math.min(progress.goalCount, plan.targetCount)} aria-valuetext={labels.goalProgress(progress.goalCount, plan.targetCount)} className="h-1.5 overflow-hidden rounded-[3px] bg-bd"><div className="accent-fill h-full" style={{ width: `${progress.percentage}%` }} /></div>}
+    {progress && goal && selected.status === 'ready' && <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2 text-[15px]"><span className="font-bold">{labels.goalProgress(progress.goalCount, plan.targetCount ?? 0)}</span><span className="text-[13px] text-muted">{labels.remaining(goal.remaining)}</span></div>
+      {!!plan.targetCount && <div role="progressbar" aria-label={labels.goal} aria-valuemin={0} aria-valuemax={plan.targetCount} aria-valuenow={goal.barValue} aria-valuetext={labels.goalProgress(progress.goalCount, plan.targetCount)} className="h-1.5 overflow-hidden rounded-[3px] bg-bd"><div className="accent-fill h-full" style={{ width: `${progress.percentage}%` }} /></div>}
     </div>}
     {undo && <div role="status" className="flex flex-wrap items-center gap-2 border border-bd p-3 text-sm"><p>{labels.moved}</p><button type="button" disabled={busy} className={getButtonClassName({ variant: 'secondary' })} onClick={() => { void undoMove() }}>{labels.undo}</button></div>}
     {selected.status === 'ready' && <WeekScheduleList items={plan.schedule!} weekStart={weekStart} today={today} disabled={!canEdit || busy} onAdd={(day) => setEditing({ day })} renderEntry={entry} />}

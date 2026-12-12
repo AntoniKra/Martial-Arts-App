@@ -44,7 +44,7 @@ import { workoutBuilderLabels } from '@/features/workout-builder/workoutBuilderL
 import { workoutPlanLabels } from '@/features/workouts/workoutPlanLabels'
 import { exerciseLabels } from '@/features/exercises/exerciseLabels'
 import { useWorkoutData } from '@/application/workoutDataContext'
-import { countFocusExercises } from '@/domain/focus-skill/focusSkillSelectors'
+import { countFocusExercises, countOtherFocusExercises } from '@/domain/focus-skill/focusSkillSelectors'
 import { resolveExerciseType } from '@/features/workout-builder/utils/resolveExerciseType'
 import './workoutTimeline.css'
 import './exerciseConfiguration.css'
@@ -415,7 +415,6 @@ export function WorkoutBuilderView({
 
     if (targetBlock && disciplineKey !== null) {
       const blockNumber = state.draft.blocks.indexOf(targetBlock) + 1
-      const focusExerciseCount = countFocusExercises(state.draft.blocks)
       if (screen.type === 'library') {
         return guard(
           <div className="flex flex-1 flex-col overflow-hidden">
@@ -433,6 +432,7 @@ export function WorkoutBuilderView({
 
       if (screen.type === 'configureNew') {
         const starting = selectStartingExerciseConfiguration(state.draft.blocks, targetBlock.id)
+        const otherFocusExerciseCount = countFocusExercises(state.draft.blocks)
         const selection = screen.selection
         const selectionExerciseId = selection.type === 'library' ? selection.combinationId : selection.saveToLibrary ? selection.personalId ?? null : null
 
@@ -449,7 +449,7 @@ export function WorkoutBuilderView({
                 customType: selection.type === 'custom' ? selection.exerciseType : undefined,
               })}
               initialFocusSkillId={null}
-              otherFocusExerciseCount={focusExerciseCount}
+              otherFocusExerciseCount={otherFocusExerciseCount}
               focusSkillExerciseId={selectionExerciseId}
               initialConfiguration={selectInitialExerciseConfiguration(selection.type === 'library'
                 ? { defaultConfiguration: selection.defaultConfiguration }
@@ -469,6 +469,7 @@ export function WorkoutBuilderView({
       const exercise = selectExerciseById(targetBlock, screen.exerciseId)
 
       if (exercise) {
+        const otherFocusExerciseCount = countOtherFocusExercises(state.draft.blocks, exercise)
         return guard(
           <div className="flex flex-1 flex-col overflow-hidden">
             <ExerciseConfigurationView
@@ -478,7 +479,7 @@ export function WorkoutBuilderView({
               exerciseName={exercise.exerciseNameSnapshot}
               exerciseType={resolveExerciseType({ combinationId: exercise.combinationId, personalExercises: exercises.items })}
               initialFocusSkillId={exercise.focusSkillId}
-              otherFocusExerciseCount={focusExerciseCount - (exercise.focusSkillId === null ? 0 : 1)}
+              otherFocusExerciseCount={otherFocusExerciseCount}
               focusSkillExerciseId={exercise.combinationId}
               initialConfiguration={copyExerciseConfiguration(exercise.configuration)}
               initialInstruction={exercise.instruction}
@@ -496,6 +497,7 @@ export function WorkoutBuilderView({
   const saveErrorMessage = saveState.status === 'error' ? saveState.message : null
 
   const canPreview = state.draft.blocks.length > 0
+  const totalSeconds = calculateEstimatedTotalSeconds(state.draft)
 
   return guard(
     <div className="wb-builder flex flex-1 flex-col overflow-hidden">
@@ -524,7 +526,7 @@ export function WorkoutBuilderView({
               disciplineKey={state.draft.disciplineKey}
               planName={displayPlanName}
               mainGoal={state.draft.mainGoal}
-              totalSeconds={calculateEstimatedTotalSeconds(state.draft)}
+              totalSeconds={totalSeconds}
               onOpen={() => setScreen({ type: 'planDetails' })}
             />
 

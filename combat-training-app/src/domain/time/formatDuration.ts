@@ -1,3 +1,7 @@
+export function secondsToRoundedMinutes(totalSeconds: number): number {
+  return Math.ceil(totalSeconds / 60)
+}
+
 export function formatSecondsAsClock(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60)
   const seconds = totalSeconds % 60

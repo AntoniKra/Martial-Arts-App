@@ -44,7 +44,9 @@ export interface ManualWorkoutValues extends Omit<ManualWorkoutDraft, 'disciplin
   focusRatings: ManualFocusRating[]
   sparring: ManualWorkoutSession['sparring']
 }
-export type ManualWorkoutErrors = Partial<Record<keyof ManualWorkoutDraft | `focus-${string}`, string>>
+export type ManualFocusError = 'missingAssessment' | 'missingPlace' | 'duplicate' | 'invalidCorrection'
+export type ManualWorkoutErrors = Partial<Record<keyof ManualWorkoutDraft, string>> &
+  Partial<Record<`focus-${string}`, ManualFocusError>>
 const disciplines = new Set(['boxing', 'kickboxing', 'muay_thai', 'k1', 'mma_striking'])
 function isIntegerInRange(value: unknown, minimum: number, maximum: number): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= minimum && value <= maximum
@@ -126,12 +128,12 @@ export function validateManualWorkout(draft: ManualWorkoutDraft, today: string, 
     const key = `focus-${rating.focusSkillId}` as const
     const hasSavedPlace = original?.focusRatings.some((saved) => saved.focusSkillId === rating.focusSkillId)
     const place = hasSavedPlace ? rating.blockType : manualFocusPlace(category) ?? rating.blockType
-    if (rating.assessment !== 'unableToRate' && !isIntegerInRange(rating.assessment, 1, 5)) errors[key] = 'Wybierz ocenę albo odznacz element do poprawy.'
-    else if (!place) errors[key] = 'Wybierz, gdzie ćwiczyłeś.'
-    if (seen.has(rating.focusSkillId)) errors[key] = 'Każdy element do poprawy można ocenić tylko raz.'
+    if (rating.assessment !== 'unableToRate' && !isIntegerInRange(rating.assessment, 1, 5)) errors[key] = 'missingAssessment'
+    else if (!place) errors[key] = 'missingPlace'
+    if (seen.has(rating.focusSkillId)) errors[key] = 'duplicate'
     seen.add(rating.focusSkillId)
     const problem = rating.correction?.problem.trim() ?? '', fix = rating.correction?.fix.trim() ?? ''
-    if ((problem || fix) && (!isCorrectionText(problem) || !isCorrectionText(fix))) errors[key] = 'Błąd i wskazówka muszą mieć po 1–200 znaków.'
+    if ((problem || fix) && (!isCorrectionText(problem) || !isCorrectionText(fix))) errors[key] = 'invalidCorrection'
     if (place && rating.assessment !== null) focusRatings.push({ ...rating, assessment: rating.assessment, blockType: place,
       correction: problem || fix ? { problem, fix } : null })
   }

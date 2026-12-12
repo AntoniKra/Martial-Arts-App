@@ -19,6 +19,7 @@ export function BodyWeightSection({ today, profile }: { today: string; profile: 
   const [removing, setRemoving] = useState<BodyWeight | null>(null), [withdrawing, setWithdrawing] = useState(false)
   const unavailable = profileDataUnavailable(bodyWeights)
   const summary = calculateSevenDayWeight(bodyWeights.items, today)
+  const weeks = unavailable ? [] : calculateWeeklyWeights(bodyWeights.items, today)
   const ordered = [...bodyWeights.items].sort((a, b) => b.date.localeCompare(a.date))
   return <>
     {unavailable ? <ProfileDataState state={unavailable} retry={retryBodyWeights} /> : <>
@@ -43,7 +44,7 @@ export function BodyWeightSection({ today, profile }: { today: string; profile: 
       <button type="button" className={getButtonClassName()} onClick={() => setForm({ editing: null })}>{labels.add}</button>
       {form && <BodyWeightForm key={form.editing?.date ?? 'new'} today={today} weights={bodyWeights.items} editing={form.editing}
         onSave={(weight) => bodyWeightRepository.save(weight)} onClose={() => setForm(null)} />}
-      <BodyWeightChart weeks={calculateWeeklyWeights(bodyWeights.items, today)} />
+      <BodyWeightChart weeks={weeks} />
       <section aria-label={labels.history} className="space-y-3 border-t border-bd pt-4">
         <h3 className="font-display text-lg font-semibold">{labels.history}</h3>
         {ordered.length === 0 ? <p className="text-sm text-muted">{labels.noWeights}</p> : <ul className="divide-y divide-bd">

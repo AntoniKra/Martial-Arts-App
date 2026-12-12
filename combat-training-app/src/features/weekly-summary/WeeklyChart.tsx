@@ -1,6 +1,7 @@
 import { CollapsibleCard } from '@/components/ui/CollapsibleCard'
 import { useEffect, useRef, useState } from 'react'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
+import { secondsToRoundedMinutes } from '@/domain/time/formatDuration'
 import type { WeeklySeriesPoint } from '@/domain/weekly-summary/weeklySeries'
 import { weekLabel } from '@/features/week-plan/weekPlanLabels'
 import { weeklySummaryLabels as labels } from './weeklySummaryLabels'
@@ -20,7 +21,7 @@ export function WeeklyChart({ weeks }: { weeks: readonly WeeklySeriesPoint[] }) 
     return () => observer.disconnect()
   }, [])
   // Match the summary's rounding after summing, including fractional durations.
-  const minutes = weeks.map((week) => Math.ceil(week.durationSeconds / 60))
+  const minutes = weeks.map((week) => secondsToRoundedMinutes(week.durationSeconds))
   const values = metric === 'workouts' ? weeks.map((week) => week.workoutCount) : minutes
   const maximum = Math.max(1, ...values)
   const slot = (width - 36) / weeks.length

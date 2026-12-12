@@ -1,3 +1,5 @@
+import { workoutCompletionCountLabel } from './countLabels'
+
 interface WorkoutCompletionCountsProps {
   counts: {
     roundsOnly?: boolean
@@ -9,22 +11,22 @@ interface WorkoutCompletionCountsProps {
 }
 
 export function WorkoutCompletionCounts({ counts }: WorkoutCompletionCountsProps) {
+  const [exerciseCount, exerciseUnit] = workoutCompletionCountLabel(counts.completedExercises, counts.plannedExercises, 'exercises')
+  const rounds = counts.plannedRounds === null ? null : workoutCompletionCountLabel(counts.completedRounds, counts.plannedRounds, 'rounds')
   return (
     <>
       {!counts.roundsOnly && <span className="whitespace-nowrap">
         <span className="font-semibold tabular-nums text-ink">
-          {counts.completedExercises}/{counts.plannedExercises}
-        </span>{' '}
-        ćwiczeń
+          {exerciseCount}
+        </span>{exerciseUnit}
       </span>}
-      {counts.plannedRounds !== null ? (
+      {rounds && (
         <span className="whitespace-nowrap">
           <span className="font-semibold tabular-nums text-ink">
-            {counts.completedRounds}/{counts.plannedRounds}
-          </span>{' '}
-          rund
+            {rounds[0]}
+          </span>{rounds[1]}
         </span>
-      ) : null}
+      )}
     </>
   )
 }

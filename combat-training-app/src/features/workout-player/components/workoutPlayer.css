@@ -492,7 +492,7 @@
   padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   background-color: var(--player-sheet-bg);
   color: var(--player-sheet-ink);
-  box-shadow: 0 -8px 30px rgb(0 0 0 / .5);
+  box-shadow: var(--app-player-exit-shadow);
 }
 
 .player-exit-sheet::backdrop { background: var(--app-player-exit-scrim); }
