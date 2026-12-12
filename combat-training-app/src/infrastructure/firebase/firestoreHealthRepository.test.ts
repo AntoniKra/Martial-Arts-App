@@ -110,6 +110,73 @@ describe('health repository local writes and subscriptions', () => {
     await expect(repositories.bodyWeights.save(weight)).rejects.toThrow('consent')
     expect(sdk.set).not.toHaveBeenCalled()
   })
+  it.each(['healthDataConsent', 'wellbeingConsent'] as const)('rejects direct revocation of %s before invoking the SDK', async (field) => {
+    const { repositories } = subscribed()
+    const existing = { ...profile, wellbeingConsent: profile.healthDataConsent }
+    emitProfile(existing)
+    await expect(repositories.profile.save({ ...existing, [field]: null, weightClassLabel: null })).rejects.toThrow('Withdraw')
+    expect(sdk.set).not.toHaveBeenCalled()
+
+    const unchangedConsents = { ...existing, weightClassLabel: '+91 kg' }
+    const saved = repositories.profile.save(unchangedConsents)
+    emitProfile(unchangedConsents, true, true)
+    await saved
+    expect(sdk.set).toHaveBeenCalledOnce()
+  })
+
+  it.each(['bodyWeightWithdrawal', 'wellbeingWithdrawal'] as const)('preserves %s during ordinary profile saves', async (field) => {
+    const { repositories } = subscribed()
+    const marker = { generation: 2, pending: false }
+    const existing = { ...profile, [field]: marker }
+    emitProfile(existing)
+    await expect(repositories.profile.save(profile)).rejects.toThrow('markers')
+    await expect(repositories.profile.save({ ...existing, [field]: { ...marker, generation: 1 } })).rejects.toThrow('markers')
+    expect(sdk.set).not.toHaveBeenCalled()
+
+    const changed = { ...existing, weightClassLabel: '+91 kg' }
+    const saved = repositories.profile.save(changed)
+    emitProfile(changed, true, true)
+    await saved
+    expect(sdk.set).toHaveBeenCalledWith(profilePath, { ...changed, schemaVersion: 1 })
+  })
+
+  it.each(['2026-12', '2099-99'])('rejects new unsupported consent versions before invoking the SDK (%s)', async (noticeVersion) => {
+    const { repositories } = subscribed()
+    const consent = { ...profile.healthDataConsent!, noticeVersion }
+    const noConsent = { ...profile, healthDataConsent: null, weightClassLabel: null }
+    emitProfile(null)
+    await expect(repositories.profile.save({ ...profile, healthDataConsent: consent })).rejects.toThrow('version')
+    await expect(repositories.profile.save({ ...noConsent, wellbeingConsent: consent })).rejects.toThrow('version')
+    const afterWithdrawal = { ...noConsent, wellbeingWithdrawal: { generation: 1, pending: false },
+      bodyWeightWithdrawal: { generation: 1, pending: false } }
+    emitProfile(afterWithdrawal)
+    await expect(repositories.profile.save({ ...afterWithdrawal, healthDataConsent: consent })).rejects.toThrow('version')
+    await expect(repositories.profile.save({ ...afterWithdrawal, wellbeingConsent: consent })).rejects.toThrow('version')
+    expect(sdk.set).not.toHaveBeenCalled()
+  })
+
+  it('reads legacy weight consent, blocks measurement writes, and permits dedicated withdrawal', async () => {
+    const { repositories, profileChange } = subscribed()
+    const legacy = { ...profile, healthDataConsent: { ...profile.healthDataConsent!, noticeVersion: '2026-10' } }
+    emitProfile(legacy)
+    expect(profileChange.mock.lastCall?.[0]).toMatchObject({ items: [legacy], invalidDocumentIds: [] })
+    await expect(repositories.bodyWeights.save(weight)).rejects.toThrow('consent')
+    expect(sdk.set).not.toHaveBeenCalled()
+
+    const edited = { ...legacy, weightClassLabel: '+91 kg' }
+    const saved = repositories.profile.save(edited)
+    emitProfile(edited, true, true)
+    await saved
+    sdk.read.mockResolvedValue({ docs: [{ id: weight.date }] })
+    await repositories.profile.withdrawConsent()
+    expect(sdk.transactionUpdates).toEqual([{ bodyWeightWithdrawal: { generation: 1, pending: true }, updatedAt: instant }])
+    expect(sdk.batches.flat()).toEqual([
+      ['delete', `${weightPath}/${weight.date}`],
+      ['update', profilePath, { bodyWeightWithdrawal: { generation: 1, pending: false },
+        healthDataConsent: null, weightClassLabel: null, updatedAt: instant }],
+    ])
+  })
+
   it('filters invalid and identity-mismatched documents and blocks overwriting them', async () => {
     const { repositories, weightChange } = subscribed()
     emitWeights([{ ...weight, weightKg: 0 }, weight], false, false, [weight.date, '2026-11-12'])
@@ -159,6 +226,24 @@ describe('wellbeing repository', () => {
     await expect(repositories.wellbeing.save({ ...entry, createdAt: '2026-11-12T09:00:00.000Z' })).rejects.toThrow('Creation')
     await expect(repositories.profile.save({ ...consented, wellbeingConsent: null })).rejects.toThrow('Withdraw')
   })
+  it('withdraws a readable legacy wellbeing consent and removes its entries', async () => {
+    const { repositories, profileChange } = subscribed()
+    const legacy = { ...consented, wellbeingConsent: { ...profile.healthDataConsent!, noticeVersion: '2026-10' } }
+    emitProfile(legacy)
+    expect(profileChange.mock.lastCall?.[0]).toMatchObject({ items: [legacy], invalidDocumentIds: [] })
+    repositories.wellbeing.subscribe(vi.fn(), vi.fn()); emitEntries([])
+    await expect(repositories.wellbeing.save(entry)).rejects.toThrow('consent')
+    expect(sdk.set).not.toHaveBeenCalled()
+
+    sdk.read.mockResolvedValue({ docs: [{ id: entry.date }] })
+    await repositories.wellbeing.withdrawConsent()
+    expect(sdk.transactionUpdates).toEqual([{ wellbeingWithdrawal: { generation: 1, pending: true }, updatedAt: instant }])
+    expect(sdk.batches.flat()).toEqual([
+      ['delete', `${path}/${entry.date}`],
+      ['update', profilePath, { wellbeingWithdrawal: { generation: 1, pending: false }, wellbeingConsent: null, updatedAt: instant }],
+    ])
+  })
+
   it.each([0, 1, 498, 499, 500, 1200])('deletes all %s entries and clears only wellbeing consent in the last batch', async (count) => {
     const { repositories } = subscribed(); emitProfile(consented)
     sdk.read.mockResolvedValue({ docs: Array.from({ length: count }, (_, i) => ({ id: `record-${i}` })) })

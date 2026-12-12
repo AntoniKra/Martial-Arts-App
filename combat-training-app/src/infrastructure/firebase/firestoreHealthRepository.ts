@@ -1,12 +1,12 @@
 import { collection, deleteDoc, doc, getDocsFromServer, onSnapshot, runTransaction, setDoc, writeBatch,
   type DocumentData, type Firestore } from 'firebase/firestore'
 import type { RepositorySnapshot, SubscribableRepository } from '@/application/repositorySubscription'
-import type { AthleteProfile, BodyWeight } from '@/domain/profile/profile.types'
-import { createConsentWithdrawalBatches, hasValidHealthConsent, isMeasurementDate } from '@/domain/profile/bodyWeight'
+import type { AthleteProfile, BodyWeight, HealthDataConsent } from '@/domain/profile/profile.types'
+import { createConsentWithdrawalBatches, HEALTH_NOTICE_VERSION, hasValidHealthConsent, isMeasurementDate } from '@/domain/profile/bodyWeight'
 import { calculateWorkoutDate } from '@/domain/workout-session/workoutSessionDefinitions'
 import { consentWithdrawalSchema, parseBodyWeightDocument, parseProfileDocument } from './profileDocumentSchemas'
 import type { WellbeingEntry } from '@/domain/wellbeing/wellbeing'
-import { hasWellbeingConsent } from '@/domain/wellbeing/wellbeingConsent'
+import { hasWellbeingConsent, WELLBEING_NOTICE_VERSION } from '@/domain/wellbeing/wellbeingConsent'
 import { parseWellbeingDocument } from './wellbeingDocumentSchema'
 import { commitWhileOnline } from './commitWhileOnline'
 
@@ -121,6 +121,19 @@ class HealthRepository<T extends { createdAt: string; updatedAt: string }> imple
   }
 }
 
+function validateConsentSave(previous: HealthDataConsent | null | undefined, next: HealthDataConsent | null | undefined, version: string) {
+  if (previous) {
+    if (!next || next.grantedAt !== previous.grantedAt || next.noticeVersion !== previous.noticeVersion
+      || next.adultConfirmed !== previous.adultConfirmed) throw new Error('Withdraw existing consent using the withdrawal operation')
+  } else if (next && next.noticeVersion !== version) {
+    throw new Error('Current consent notice version required')
+  }
+}
+
+function sameWithdrawalMarker(previous: AthleteProfile['bodyWeightWithdrawal'], next: AthleteProfile['bodyWeightWithdrawal']) {
+  return previous?.generation === next?.generation && previous?.pending === next?.pending
+}
+
 export function createFirestoreHealthRepositories(db: Firestore, uid: string) {
   const profile = new HealthRepository<AthleteProfile>(db, uid, 'profile', parseProfileDocument, () => uid)
   const weights = new HealthRepository<BodyWeight>(db, uid, 'bodyWeights', parseBodyWeightDocument, (value) => value.date)
@@ -131,8 +144,8 @@ export function createFirestoreHealthRepositories(db: Firestore, uid: string) {
       const reference = doc(db, 'users', uid), snapshot = await transaction.get(reference)
       if (!snapshot.exists()) throw new Error('Profile missing')
       const current = parseProfileDocument(snapshot.data())
-      const hasConsent = field === 'bodyWeightWithdrawal' ? hasValidHealthConsent(current) : hasWellbeingConsent(current)
-      if (!hasConsent) return null
+      const consent = field === 'bodyWeightWithdrawal' ? current.healthDataConsent : current.wellbeingConsent
+      if (consent == null) return null
       const previous = current[field]
       if (previous?.pending) return previous.generation
       const generation = (previous?.generation ?? 0) + 1
@@ -172,10 +185,11 @@ export function createFirestoreHealthRepositories(db: Firestore, uid: string) {
       save: async (value: AthleteProfile) => {
         if (withdrawing) throw new Error('Consent withdrawal in progress')
         const previous = profile.current(uid)
-        if (previous?.healthDataConsent && value.healthDataConsent
-          && JSON.stringify(previous.healthDataConsent) !== JSON.stringify(value.healthDataConsent)) throw new Error('Withdraw consent before replacing it')
-        if (previous?.wellbeingConsent && JSON.stringify(previous.wellbeingConsent) !== JSON.stringify(value.wellbeingConsent)) {
-          throw new Error('Withdraw wellbeing consent before replacing it')
+        validateConsentSave(previous?.healthDataConsent, value.healthDataConsent, HEALTH_NOTICE_VERSION)
+        validateConsentSave(previous?.wellbeingConsent, value.wellbeingConsent, WELLBEING_NOTICE_VERSION)
+        if (!sameWithdrawalMarker(previous?.bodyWeightWithdrawal, value.bodyWeightWithdrawal)
+          || !sameWithdrawalMarker(previous?.wellbeingWithdrawal, value.wellbeingWithdrawal)) {
+          throw new Error('Consent withdrawal markers must be preserved')
         }
         await profile.save(value)
       },
@@ -198,7 +212,8 @@ export function createFirestoreHealthRepositories(db: Firestore, uid: string) {
       save: async (value: BodyWeight) => {
         if (withdrawing) throw new Error('Current health consent required')
         const current = profile.current(uid)
-        if (!hasValidHealthConsent(current) || current?.bodyWeightWithdrawal?.pending) throw new Error('Current health consent required')
+        if (!hasValidHealthConsent(current) || current?.healthDataConsent?.noticeVersion !== HEALTH_NOTICE_VERSION
+          || current.bodyWeightWithdrawal?.pending) throw new Error('Current health consent required')
         const today = calculateWorkoutDate(new Date().toISOString(), Intl.DateTimeFormat().resolvedOptions().timeZone)
         if (!isMeasurementDate(value.date, today)) throw new Error('Invalid measurement date')
         await weights.save(value)

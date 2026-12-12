@@ -13,6 +13,7 @@ export const wellbeingLabels = {
   invalid: 'Odpowiedz na wszystkie cztery pytania (1–5). Notatka może mieć do 300 znaków.',
   failed: 'Nie udało się zapisać samopoczucia. Ponów odczyt i spróbuj jeszcze raz.',
   enable: 'Włącz Samopoczucie', enabled: 'Samopoczucie włączone', edit: 'Popraw dzisiejszy wpis',
+  legacyConsent: 'Starsza wersja zgody', withdrawLegacy: 'Wycofaj starszą zgodę',
   intro: 'Cztery krótkie pytania raz dziennie pomogą Ci porównać samopoczucie z własną normą i zrozumieć kontekst RPE. Wymagają osobnej zgody na dane o zdrowiu.',
   consentTitle: 'Zgoda na Samopoczucie',
   adult: 'Mam ukończone 18 lat.',
