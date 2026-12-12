@@ -1,5 +1,8 @@
 import type { ScreenWakeLockService } from '@/application/wake-lock/screenWakeLock'
 
+const REACQUIRE_DELAY_MS = 1_000
+const MAX_REACQUIRE_ATTEMPTS = 3
+
 function release(sentinel: WakeLockSentinel): void {
   try {
     void sentinel.release().catch(() => {})
@@ -13,6 +16,8 @@ export function createBrowserScreenWakeLock(): ScreenWakeLockService {
   let generation = 0
   let pendingGeneration: number | null = null
   let sentinel: WakeLockSentinel | null = null
+  let reacquireTimer: ReturnType<typeof setTimeout> | null = null
+  let reacquireAttempts = 0
 
   function releaseCurrent(): void {
     const previous = sentinel
@@ -22,10 +27,23 @@ export function createBrowserScreenWakeLock(): ScreenWakeLockService {
     }
   }
 
-  async function acquire(): Promise<void> {
+  function scheduleReacquire(): void {
+    if (!active || document.visibilityState !== 'visible' ||
+        reacquireTimer !== null || reacquireAttempts >= MAX_REACQUIRE_ATTEMPTS) {
+      return
+    }
+
+    reacquireTimer = setTimeout(() => {
+      reacquireTimer = null
+      reacquireAttempts += 1
+      void acquire(true)
+    }, REACQUIRE_DELAY_MS)
+  }
+
+  async function acquire(retrying = false): Promise<void> {
     if (!active || typeof navigator === 'undefined' || !navigator.wakeLock ||
         typeof document === 'undefined' || document.visibilityState !== 'visible' ||
-        pendingGeneration === generation || (sentinel !== null && !sentinel.released)) {
+        pendingGeneration === generation || reacquireTimer !== null || (sentinel !== null && !sentinel.released)) {
       return
     }
 
@@ -40,14 +58,23 @@ export function createBrowserScreenWakeLock(): ScreenWakeLockService {
         return
       }
 
+      if (acquired.released) {
+        scheduleReacquire()
+        return
+      }
+
       sentinel = acquired
       acquired.addEventListener('release', () => {
         if (sentinel === acquired) {
           sentinel = null
+          scheduleReacquire()
         }
       }, { once: true })
     } catch {
-      // Unsupported contexts, permission denial and low battery are silent fallbacks.
+      // Only a browser revocation starts a series of retries; initial denial remains a silent fallback.
+      if (retrying && generation === requestedGeneration) {
+        scheduleReacquire()
+      }
     } finally {
       if (pendingGeneration === requestedGeneration) {
         pendingGeneration = null
@@ -55,13 +82,22 @@ export function createBrowserScreenWakeLock(): ScreenWakeLockService {
     }
   }
 
+  function stopAcquiring(): void {
+    generation += 1
+    pendingGeneration = null
+    if (reacquireTimer !== null) {
+      clearTimeout(reacquireTimer)
+      reacquireTimer = null
+    }
+    reacquireAttempts = 0
+    releaseCurrent()
+  }
+
   function handleVisibilityChange(): void {
     if (document.visibilityState === 'visible') {
       void acquire()
     } else {
-      generation += 1
-      pendingGeneration = null
-      releaseCurrent()
+      stopAcquiring()
     }
   }
 
@@ -77,12 +113,10 @@ export function createBrowserScreenWakeLock(): ScreenWakeLockService {
     },
     dispose() {
       active = false
-      generation += 1
-      pendingGeneration = null
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', handleVisibilityChange)
       }
-      releaseCurrent()
+      stopAcquiring()
     },
   }
 }

@@ -3,6 +3,7 @@ import type { WorkoutPlaybackState, WorkoutPlaybackStep } from '@/domain/workout
 export interface RunningPlaybackResolution {
   playback: WorkoutPlaybackState
   deadlineMs: number | null
+  completedAtMs: number | null
 }
 
 export function resolveRunningPlaybackAtTime(
@@ -15,6 +16,7 @@ export function resolveRunningPlaybackAtTime(
     return {
       playback,
       deadlineMs,
+      completedAtMs: null,
     }
   }
 
@@ -27,6 +29,7 @@ export function resolveRunningPlaybackAtTime(
         remainingSeconds: 0,
       },
       deadlineMs: null,
+      completedAtMs: null,
     }
   }
 
@@ -48,6 +51,7 @@ export function resolveRunningPlaybackAtTime(
           remainingSeconds: 0,
         },
         deadlineMs: null,
+        completedAtMs: deadline,
       }
     }
 
@@ -65,5 +69,6 @@ export function resolveRunningPlaybackAtTime(
       remainingSeconds,
     },
     deadlineMs: deadline,
+    completedAtMs: null,
   }
 }

@@ -18,7 +18,7 @@ import {
   type PausedPlayback,
 } from '@/features/workout-player/utils/playbackPause'
 import { choosePreviousStepAction, getElapsedInStepMs } from '@/features/workout-player/utils/previousStepAction'
-import { resolveRunningPlaybackAtTime } from '@/features/workout-player/utils/resolveRunningPlaybackAtTime'
+import { resolveRunningPlaybackAtTime, type RunningPlaybackResolution } from '@/features/workout-player/utils/resolveRunningPlaybackAtTime'
 import { resolveWorkoutPreparation } from '@/features/workout-player/utils/resolveWorkoutPreparation'
 import { WORKOUT_PREPARATION_DEFAULT, type WorkoutPreparation } from '@/domain/workout-playback/workoutPreparation'
 import { finalizePlaybackSteps, getNextWorkoutItemStepIndex } from '@/features/workout-player/utils/finishPlaybackSteps'
@@ -155,30 +155,17 @@ function emitStepFinalized(
 
 function emitElapsedTransitions(
   previous: WorkoutPlaybackState,
-  next: WorkoutPlaybackState,
+  { playback: next, completedAtMs }: RunningPlaybackResolution,
   steps: readonly WorkoutPlaybackStep[],
-  nowMs: number,
   emit: (event: WorkoutPlaybackEvent) => void,
 ): void {
-  const prevIndex = previous.currentStepIndex
-  const nextIndex = next.currentStepIndex
-
-  if (next.status === 'completed' && previous.status !== 'completed') {
-    if (nextIndex > prevIndex) {
-      for (let stepIndex = prevIndex; stepIndex < nextIndex; stepIndex += 1) {
-        emitStepFinalized(emit, steps, stepIndex, 0, 'elapsed')
-      }
-    }
-
-    emitStepFinalized(emit, steps, nextIndex, 0, 'elapsed')
-    emit({ type: 'completed', timestampMs: nowMs })
-    return
+  const endIndex = completedAtMs === null ? next.currentStepIndex : next.currentStepIndex + 1
+  for (let stepIndex = previous.currentStepIndex; stepIndex < endIndex; stepIndex += 1) {
+    emitStepFinalized(emit, steps, stepIndex, 0, 'elapsed')
   }
 
-  if (nextIndex > prevIndex) {
-    for (let stepIndex = prevIndex; stepIndex < nextIndex; stepIndex += 1) {
-      emitStepFinalized(emit, steps, stepIndex, 0, 'elapsed')
-    }
+  if (completedAtMs !== null) {
+    emit({ type: 'completed', timestampMs: completedAtMs })
   }
 }
 
@@ -278,22 +265,18 @@ export function useWorkoutPlayback(
     }
 
     const nowMs = Date.now()
-    if (current.status === 'preparing') {
-      const resolved = resolveWorkoutPreparation(current, deadlineMs, nowMs, stepsRef.current, startNow)
-      if (resolved.startedAtMs !== null) {
-        emitEvent({ type: 'started', timestampMs: resolved.startedAtMs })
-        emitElapsedTransitions({ ...current, status: 'running' }, resolved.playback, stepsRef.current, nowMs, emitEvent)
-      }
-      if (!playbackStatesEqual(current, resolved.playback)) {
-        commitPlaybackTransition(current, resolved.playback, resolved.deadlineMs)
-      }
-      return
-    }
-    const resolved = resolveRunningPlaybackAtTime(current, deadlineMs, nowMs, stepsRef.current)
+    const preparation = current.status === 'preparing'
+      ? resolveWorkoutPreparation(current, deadlineMs, nowMs, stepsRef.current, startNow)
+      : null
+    const resolved = preparation ?? resolveRunningPlaybackAtTime(current, deadlineMs, nowMs, stepsRef.current)
+    const startedAtMs = preparation?.startedAtMs ?? null
     const bumpRevision = shouldBumpStepRevision(current, resolved.playback)
 
     if (resolved.playback.status === 'running' && resolved.deadlineMs !== null) {
-      if (bumpRevision && previousRemainingMsRef.current !== null) {
+      if (startedAtMs !== null) {
+        // Preparation has no warning sample. Use the start of the workout as the earlier clock reading.
+        previousRemainingMsRef.current = resolved.deadlineMs - startedAtMs
+      } else if (bumpRevision && previousRemainingMsRef.current !== null) {
         // Project the last exact sample onto the current stage's deadline before resetting it.
         // Finished stages are never checked, even when suspension spans several stages.
         const previousSampleMs = deadlineMs - previousRemainingMsRef.current
@@ -303,7 +286,10 @@ export function useWorkoutPlayback(
         stepsRef.current[resolved.playback.currentStepIndex], true)
     }
 
-    emitElapsedTransitions(current, resolved.playback, stepsRef.current, nowMs, emitEvent)
+    if (startedAtMs !== null) {
+      emitEvent({ type: 'started', timestampMs: startedAtMs })
+    }
+    emitElapsedTransitions(current, resolved, stepsRef.current, emitEvent)
 
     if (bumpRevision || !playbackStatesEqual(current, resolved.playback)) {
       commitPlaybackTransition(current, resolved.playback, resolved.deadlineMs)
@@ -392,7 +378,7 @@ export function useWorkoutPlayback(
     if (adjusted.playback.remainingSeconds === 0) {
       // Use the ordinary elapsed transition, with no negative spill into the following stage.
       const resolved = resolveRunningPlaybackAtTime({ ...current, status: 'running' }, nowMs, nowMs, stepsRef.current)
-      emitElapsedTransitions(current, resolved.playback, stepsRef.current, nowMs, emitEvent)
+      emitElapsedTransitions(current, resolved, stepsRef.current, emitEvent)
       const next = current.status === 'paused' && resolved.playback.status !== 'completed'
         ? { ...resolved.playback, status: 'paused' as const } : resolved.playback
       const revised = withStepRevision(current, next, shouldBumpStepRevision(current, next))
@@ -429,7 +415,7 @@ export function useWorkoutPlayback(
     const nowMs = Date.now()
     const resolved = resolveRunningPlaybackAtTime(current, deadlineMs, nowMs, stepsRef.current)
 
-    emitElapsedTransitions(current, resolved.playback, stepsRef.current, nowMs, emitEvent)
+    emitElapsedTransitions(current, resolved, stepsRef.current, emitEvent)
 
     if (resolved.playback.status === 'completed') {
       invalidateRuntime()
@@ -507,7 +493,7 @@ export function useWorkoutPlayback(
         }
 
         commitPlaybackTransition(snapshot, resolved.playback, resolved.deadlineMs)
-        emitElapsedTransitions(snapshot, resolved.playback, stepsRef.current, nowMs, emitEvent)
+        emitElapsedTransitions(snapshot, resolved, stepsRef.current, emitEvent)
 
         if (resolved.playback.status === 'completed') {
           return
@@ -601,7 +587,7 @@ export function useWorkoutPlayback(
         }
 
         commitPlaybackTransition(snapshot, resolved.playback, resolved.deadlineMs)
-        emitElapsedTransitions(snapshot, resolved.playback, stepsRef.current, nowMs, emitEvent)
+        emitElapsedTransitions(snapshot, resolved, stepsRef.current, emitEvent)
 
         if (resolved.playback.status === 'completed') {
           return

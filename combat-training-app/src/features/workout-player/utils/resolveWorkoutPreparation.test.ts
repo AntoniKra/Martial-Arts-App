@@ -71,6 +71,7 @@ describe('workout preparation', () => {
     const result = resolveWorkoutPreparation(preparing, deadline, Date.now(), steps)
     expect(result.playback).toMatchObject({ status: 'completed', currentStepIndex: 2 })
     expect(result.deadlineMs).toBeNull()
+    expect(result.completedAtMs).toBe(deadline + 150_000)
     expect(new Date(result.startedAtMs!).toISOString()).toBe('2026-11-08T10:00:10.000Z')
     const durations = calculateWorkoutSessionDurations(steps.map((step) => ({
       kind: step.kind, blockType: step.blockType, performedDurationMs: step.durationSeconds * 1000, outcome: 'completed',
@@ -82,7 +83,7 @@ describe('workout preparation', () => {
     const current = { ...preparing, status }
     vi.setSystemTime(deadline + 100_000)
     expect(resolveWorkoutPreparation(current, deadline, Date.now(), steps, true))
-      .toEqual({ playback: current, deadlineMs: deadline, startedAtMs: null })
+      .toEqual({ playback: current, deadlineMs: deadline, startedAtMs: null, completedAtMs: null })
   })
 
   it('does not start a session for an empty timeline', () => {

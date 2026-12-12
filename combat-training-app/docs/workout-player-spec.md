@@ -21,7 +21,8 @@ Po jednym kliknięciu „Start” aplikacja automatycznie przeprowadza użytkown
 - liczba sekund jest zawsze widoczna;
 - stan jest podpisany tekstem, nie tylko kolorem;
 - obliczenia bazują na znaczniku końcowym (`deadline`), a nie na odejmowaniu 1 co sekundę;
-- timer ma pozostać poprawny po chwilowym przełączeniu karty.
+- timer ma pozostać poprawny po chwilowym przełączeniu karty;
+- przy automatycznym ukończeniu termin końca ostatniego etapu staje się `completedAt`, także po uśpieniu urządzenia. Przy ręcznym zakończeniu `completedAt` wskazuje chwilę kliknięcia. Dziesięciominutowe odliczanie RPE zaczyna się w `completedAt`.
 
 ## Sterowanie
 
@@ -49,7 +50,8 @@ Podsumowanie pokazuje elementy do poprawy z celem i skalą 1–5 lub opcją „N
 
 - gong końca pracy, gong startu rundy (końca odpoczynku) i gong zakończenia treningu mają różne brzmienia;
 - ekran pozostaje aktywny przez Screen Wake Lock;
-- po utracie widoczności aplikacja ponawia żądanie Wake Lock;
+- po powrocie do widocznej karty aplikacja ponawia żądanie Wake Lock;
+- gdy przeglądarka sama zwolni Wake Lock w widocznej karcie, odtwarzacz może wykonać do trzech prób odzyskania blokady w odstępach jednej sekundy. Limit obowiązuje w danym okresie widoczności. Ukrycie karty, zakończenie treningu albo wyjście z odtwarzacza anulują oczekujące próby;
 - brak obsługi API nie może przerwać treningu.
 
 ### Sygnały przed końcem rundy i przerwy
@@ -63,7 +65,7 @@ Decyzje właściciela i techniczne z 13–14 listopada 2026, issue #103 i #153:
 - Ustawienia zapisują się w `localStorage` pod `combat-training.endWarnings` jako `{ round, rest }`, gdzie wartości to tekstowe liczby sekund albo `off`. Odczyt i zapis mają walidację `zod/mini`; brak, uszkodzenie lub niedostępna pamięć oznaczają wartości domyślne. Błąd zapisu przywraca te same wartości w formularzu i odtwarzaczu. Gdy nowego klucza jeszcze nie ma, dawny wybór `combat-training.endWarningEnabled = false` zachowuje wyłączony sygnał rundy. Przerwy otrzymują nową wartość domyślną (10 s).
 - Odtwarzacz odczytuje ustawienia przy otwarciu, razem z przygotowaniem. Nie zmienia ich w aktywnym treningu.
 - Sygnał gra raz, gdy podczas biegu zegara dokładny pozostały czas przechodzi z ponad wybrany próg na próg lub mniej. Obie próbki wynikają z terminu końcowego i bieżącego zegara, bez odliczania tyknięć ani zaokrąglania do sekund wyświetlacza.
-- Po powrocie z tła obowiązuje ten sam próg, bez podwójnego ostrzeżenia. Jeśli w czasie nieobecności zmienił się etap, sprawdzenie dotyczy aktualnego, wyliczonego etapu, z jego terminem końcowym i czasem poprzedniej dokładnej próbki. Zakończone etapy nie odtwarzają zaległych ostrzeżeń. Opóźnienie większe niż 3 000 ms pomija sygnał (dla 10 s: mniej niż 7 000 ms pozostałego czasu); dokładnie 3 000 ms opóźnienia nadal pozwala go odtworzyć. Przykład: 2 × 40 s z przerwą 20 s, ostrzeżenie przerwy 10 s, ukrycie w 35. sekundzie i powrót po 16 s oznaczają 9 s przerwy oraz jedno ostrzeżenie. Reguła jest wspólna dla planu i szybkiego stopera.
+- Po powrocie z tła obowiązuje ten sam próg, bez podwójnego ostrzeżenia. Jeśli w czasie nieobecności zmienił się etap, sprawdzenie dotyczy aktualnego, wyliczonego etapu, z jego terminem końcowym i czasem poprzedniej dokładnej próbki. Ta sama reguła obowiązuje przy nadrabianiu z przygotowania. Jako wcześniejszą próbkę przyjmujemy start treningu. Zakończone etapy nie odtwarzają zaległych ostrzeżeń. Opóźnienie większe niż 3 000 ms pomija sygnał (dla 10 s: mniej niż 7 000 ms pozostałego czasu); dokładnie 3 000 ms opóźnienia nadal pozwala go odtworzyć. Przykład: 2 × 40 s z przerwą 20 s, ostrzeżenie przerwy 10 s, ukrycie w 35. sekundzie i powrót po 16 s oznaczają 9 s przerwy oraz jedno ostrzeżenie. Reguła jest wspólna dla planu i szybkiego stopera.
 - W pauzie sygnał nie gra. Wznowienie lub odzyskanie treningu z czasem pozostałym do progu włącznie nie odtwarza zaległego ostrzeżenia.
 - Sygnały z jednego przeliczenia czasu są rozstrzygane razem, przed wznowieniem dźwięku. Należne ostrzeżenie bieżącego etapu ma pierwszeństwo przed gongiem nadrobionego przejścia, także gdy `AudioContext.resume()` kończy się asynchronicznie. Gra tylko wybrany sygnał; zakończenie całego treningu ma pierwszeństwo przed ostrzeżeniem. Pozostają limit spóźnienia 3 000 ms oraz odrzucenie sygnału, jeśli samo wznowienie dźwięku trwa co najmniej 1 000 ms.
 - Korekta `+15 s` podnosząca czas ponad próg uzbraja sygnał ponownie. Korekta `−15 s` przeskakująca próg odtwarza go tylko podczas biegu i w granicy opóźnienia 3 000 ms. „Poprzedni” i restart etapu również uzbrajają sygnał ponownie.

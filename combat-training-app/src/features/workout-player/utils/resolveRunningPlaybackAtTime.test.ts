@@ -47,6 +47,7 @@ describe('resolveRunningPlaybackAtTime', () => {
 
     expect(result.playback).toMatchObject({ status: 'completed', currentStepIndex: 2, remainingSeconds: 0 })
     expect(result.deadlineMs).toBeNull()
+    expect(result.completedAtMs).toBe(START_MS + 150_000)
   })
 
   it('skips a zero-length break without stopping on it', () => {

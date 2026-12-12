@@ -14,7 +14,7 @@ export function resolveWorkoutPreparation(
   startNow = false,
 ): WorkoutPreparationResolution {
   if (playback.status !== 'preparing' || steps.length === 0) {
-    return { playback, deadlineMs, startedAtMs: null }
+    return { playback, deadlineMs, startedAtMs: null, completedAtMs: null }
   }
 
   if (!startNow && nowMs < deadlineMs) {
@@ -22,6 +22,7 @@ export function resolveWorkoutPreparation(
       playback: { ...playback, remainingSeconds: Math.ceil((deadlineMs - nowMs) / 1000) },
       deadlineMs,
       startedAtMs: null,
+      completedAtMs: null,
     }
   }
 
