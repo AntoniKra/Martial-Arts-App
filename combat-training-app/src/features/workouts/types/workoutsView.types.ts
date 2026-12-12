@@ -15,6 +15,7 @@ export interface WorkoutsFilterState {
 
 export interface WorkoutPlanListItem {
   id: string
+  hasPendingWrites: boolean
   name: string
   disciplineKey: DisciplineKey
   goal: string | null

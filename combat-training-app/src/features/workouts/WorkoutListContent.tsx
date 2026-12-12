@@ -36,7 +36,7 @@ export function WorkoutListContent({ history = false }: { history?: boolean }) {
     <WorkoutDataWarning />
     {!history && <WorkoutPlanSaveStatus />}
     <WorkoutsView planDeleted={planDeleted} tab={history ? 'history' : 'plans'} historyWeek={week}
-      plansLoadState={plans.status === 'ready' ? { status: 'success', plans: mapWorkoutPlansToListItems(plans.items) }
+      plansLoadState={plans.status === 'ready' ? { status: 'success', plans: mapWorkoutPlansToListItems(plans.items, plans.pendingIds) }
         : plans.status === 'loading' ? { status: 'loading' } : { status: 'error', message: workoutDataLabels.plansLoadError }}
       historyLoadState={sessions.status === 'ready' ? { status: 'success', sessions: mapWorkoutSessionsToHistoryListItems(sessions.items, sessions.pendingIds) }
         : sessions.status === 'loading' ? { status: 'loading' } : { status: 'error', message: workoutDataLabels.historyLoadError }}

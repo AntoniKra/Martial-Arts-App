@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 
+import { workoutDataLabels } from '@/application/workoutDataLabels'
 import { routes } from '@/app/routes'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
 import { DisciplineBadge } from '@/components/domain/DisciplineBadge'
@@ -47,6 +48,7 @@ export function WorkoutPlanCard({ plan }: WorkoutPlanCardProps) {
       <div className="flex flex-1 flex-col px-4 pt-4 pb-3">
         <DisciplineBadge disciplineKey={plan.disciplineKey} />
         <h3 className="mt-1 font-display text-[15px] font-semibold leading-snug text-ink">{plan.name}</h3>
+        {plan.hasPendingWrites && <span className="mt-1 block text-xs text-muted">{workoutDataLabels.pending}</span>}
         {plan.goal ? (
           <p className="mt-0.5 text-[12px] leading-snug text-muted">{plan.goal}</p>
         ) : null}

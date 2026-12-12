@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
+import { workoutDataLabels } from '@/application/workoutDataLabels'
 import { RouteScreenHeader } from '@/components/ScreenHeader'
 import { actionLabels } from '@/components/ui/actionLabels'
 import { BackIcon } from '@/components/ui/BackButton'
@@ -26,6 +27,7 @@ interface WorkoutPlanDetailsViewProps {
   correctionNotes?: ReactNode
   ratings?: ReadonlyMap<string, ExerciseRatingSummary>
   loadState: WorkoutPlanDetailsLoadState
+  hasPendingWrites: boolean
   workoutsListPath: string
   newWorkoutPath: string
   workoutActivePath: string
@@ -114,6 +116,7 @@ function WorkoutPlanDetailsSuccessView({
   correctionNotes,
   ratings,
   plan,
+  hasPendingWrites,
   workoutsListPath,
   workoutActivePath,
   workoutEditPath,
@@ -122,6 +125,7 @@ function WorkoutPlanDetailsSuccessView({
   correctionNotes?: ReactNode
   ratings?: ReadonlyMap<string, ExerciseRatingSummary>
   plan: WorkoutPlan
+  hasPendingWrites: boolean
   workoutsListPath: string
   workoutActivePath: string
   workoutEditPath: string
@@ -138,6 +142,7 @@ function WorkoutPlanDetailsSuccessView({
           fallback={workoutsListPath}
           action={<WorkoutPlanActions key={plan.id} planName={plan.nameSnapshot} editPath={workoutEditPath} onDelete={onDelete} />}
         />
+        {hasPendingWrites && <span className="mt-1 block text-xs text-muted">{workoutDataLabels.pending}</span>}
         <DisciplineBadge disciplineKey={plan.disciplineKey} className="text-[11px]" />
         <p className="text-[13px] text-muted">{focusSkillLabels.planCount(focusExerciseCount)}</p>
 
@@ -199,6 +204,7 @@ export function WorkoutPlanDetailsView({
   correctionNotes,
   ratings,
   loadState,
+  hasPendingWrites,
   workoutsListPath,
   newWorkoutPath,
   workoutActivePath,
@@ -212,6 +218,7 @@ export function WorkoutPlanDetailsView({
         correctionNotes={correctionNotes}
         ratings={ratings}
         plan={loadState.plan}
+        hasPendingWrites={hasPendingWrites}
         workoutsListPath={workoutsListPath}
         workoutActivePath={workoutActivePath}
         workoutEditPath={workoutEditPath}
