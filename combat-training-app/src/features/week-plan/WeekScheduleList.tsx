@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import type { WeekActivity, Weekday } from '@/domain/week-plan/weekPlan.types'
 import { shiftCalendarDate } from '@/domain/week-plan/weekCalendar'
-import { scheduleLabels as labels, weekdays } from './scheduleLabels'
+import { weekdays } from '@/domain/week-plan/weekdayLabels'
+import { scheduleLabels as labels } from './scheduleLabels'
 
 export function WeekScheduleList({ items, weekStart, today, recurring = false, disabled, onAdd, renderEntry }: {
   items: readonly WeekActivity[]; weekStart: string; today?: string; recurring?: boolean; disabled: boolean
@@ -14,7 +15,7 @@ export function WeekScheduleList({ items, weekStart, today, recurring = false, d
       {weekdays.map(({ day, short, name }) => {
         const date = shiftCalendarDate(weekStart, day), entries = items.filter((item) => item.day === day), isToday = !recurring && date === today
         return <li key={day} id={recurring ? undefined : `day-${date}`} tabIndex={-1} aria-label={recurring ? name : `${name} ${date}`} className={`grid min-h-16 grid-cols-[44px_minmax(0,1fr)] gap-2.5 px-3 py-2.5 ${isToday ? 'schedule-today' : ''}`}>
-          <div className={`text-[11px] font-bold uppercase leading-tight tracking-wider ${isToday ? 'text-crimson-ink' : 'text-muted'}`}>{short}
+          <div className={`text-[11px] font-bold leading-tight tracking-wider ${isToday ? 'text-crimson-ink' : 'text-muted'}`}><span>{short}</span>
             {!recurring && <b className="block text-[17px] tracking-normal text-ink">{Number(date.slice(-2))}</b>}{isToday && <span className="block">{labels.today}</span>}</div>
           <div className="min-w-0">{entries.map(renderEntry)}{(!entries.length || recurring) && <div className="flex items-center justify-between gap-2">{!entries.length && <span className="inline-flex items-center gap-1.5 text-xs font-bold text-success-ink"><i aria-hidden="true" className="size-2.5 rounded-full border-2 border-success" />{labels.free}</span>}{add(day)}</div>}</div>
         </li>

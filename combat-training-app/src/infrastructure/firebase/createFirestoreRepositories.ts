@@ -3,9 +3,8 @@ import { clearIndexedDbPersistence, collection, doc, getDocsFromServer, connectF
 import type { SubscribableRepository } from '@/application/repositorySubscription'
 import type { WorkoutRepositories } from '@/application/deferredWorkoutRepositories'
 import { readFirebaseConfig } from './firebaseConfig'
-import { FirestoreWorkoutRepository } from './firestoreWorkoutRepository'
-import { workoutPlanDocumentSchema, workoutSessionDocumentSchema } from './workoutDocumentSchemas'
-import { workoutDocumentVersion } from './workoutDocumentVersion'
+import { FirestoreWorkoutRepository, parseDocumentWithId } from './firestoreWorkoutRepository'
+import { validateWorkoutSessionWrite, workoutPlanDocumentSchema, workoutSessionDocumentSchema } from './workoutDocumentSchemas'
 import { focusSkillDocumentSchema } from './focusSkillDocumentSchema'
 import { FirestoreWeekPlanRepository } from './firestoreWeekPlanRepository'
 import { createFirestoreHealthRepositories } from './firestoreHealthRepository'
@@ -91,7 +90,7 @@ export function createFirestoreRepositories(uid: string): WorkoutRepositories {
   const sessions = new FirestoreWorkoutRepository(database, uid, 'workoutSessions', (value) => {
     const { schemaVersion: _version, ...session } = workoutSessionDocumentSchema.parse(value)
     return session
-  })
+  }, validateWorkoutSessionWrite)
   const focusSkills = new FirestoreWorkoutRepository(database, uid, 'focusSkills', (value) => {
     const { schemaVersion: _version, ...skill } = focusSkillDocumentSchema.parse(value)
     return skill
@@ -163,9 +162,9 @@ export function createFirestoreRepositories(uid: string): WorkoutRepositories {
         if (snapshots.some((snapshot) => snapshot.metadata.hasPendingWrites)) throw new Error('Pending references')
         const [planSnapshot, sessionSnapshot, skillSnapshot] = snapshots
         const referenced = exerciseIsReferenced(id,
-          planSnapshot.docs.map((item) => workoutPlanDocumentSchema.parse(item.data())),
-          sessionSnapshot.docs.map((item) => workoutSessionDocumentSchema.parse(item.data())),
-          skillSnapshot.docs.map((item) => focusSkillDocumentSchema.parse(item.data())))
+          planSnapshot.docs.map((item) => parseDocumentWithId(item, (value) => workoutPlanDocumentSchema.parse(value))),
+          sessionSnapshot.docs.map((item) => parseDocumentWithId(item, (value) => workoutSessionDocumentSchema.parse(value))),
+          skillSnapshot.docs.map((item) => parseDocumentWithId(item, (value) => focusSkillDocumentSchema.parse(value))))
         if (referenced) throw new Error('Exercise is referenced')
         await exercises.delete(id)
       },
@@ -191,14 +190,14 @@ export function createFirestoreRepositories(uid: string): WorkoutRepositories {
       subscribe: trackedSubscribe(sessions), save: sessions.save.bind(sessions),
       saveRecorded: (session, onServerRejection) => sessions.save(session, undefined, onServerRejection),
       saveManual: async (session, correctionUpdates) => {
-        const parsed = workoutSessionDocumentSchema.parse({ ...session, schemaVersion: workoutDocumentVersion(session) })
+        const { item, schemaVersion } = sessions.prepareSave(session)
         const skillFields = correctionUpdates.map((update) => {
           const changes = { openCorrection: update.openCorrection, updatedAt: session.updatedAt }
           focusSkills.validateUpdate(update.focusSkillId, changes)
           return { id: update.focusSkillId, changes }
         })
         const batch = writeBatch(db)
-        batch.set(doc(collection(db, 'users', uid, 'workoutSessions'), session.id), parsed)
+        batch.set(doc(collection(db, 'users', uid, 'workoutSessions'), session.id), { ...item, schemaVersion })
         for (const skill of skillFields) batch.update(doc(collection(db, 'users', uid, 'focusSkills'), skill.id), skill.changes)
         let resolveServer!: () => void
         let rejectServer!: (error: unknown) => void

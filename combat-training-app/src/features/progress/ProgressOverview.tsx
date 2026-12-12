@@ -6,13 +6,15 @@ import { selectWeekPlan } from '@/application/week-plan/selectWeekPlan'
 import { calculateWeeklySummary } from '@/domain/weekly-summary/weeklySummary'
 import { calculateTypicalWeek } from '@/domain/weekly-summary/typicalWeek'
 import { compareWeeklyLoad } from '@/domain/weekly-summary/weeklyNorm'
+import { secondsToRoundedMinutes } from '@/domain/time/formatDuration'
+import { selectWeekGoalProgress } from '@/domain/week-plan/weekPlanProgress'
 import { calculateScheduledWeek } from '@/domain/week-plan/scheduledWeek'
 import { shiftCalendarDate } from '@/domain/week-plan/weekCalendar'
 import { useProfileToday } from '@/features/profile/useProfileToday'
 import { profileDataUnavailable } from '@/features/profile/profileDataUnavailable'
 import { ProfileDataState } from '@/features/profile/ProfileDataState'
 import { calculateSevenDayWeight, hasValidHealthConsent } from '@/domain/profile/bodyWeight'
-import { wellbeingBaseline } from '@/domain/wellbeing/wellbeing'
+import { wellbeingBaseline, WELLBEING_BASELINE_MIN_ENTRIES } from '@/domain/wellbeing/wellbeing'
 import { hasWellbeingConsent } from '@/domain/wellbeing/wellbeingConsent'
 import { BodyWeightSection } from '@/features/profile/BodyWeightSection'
 import { WellbeingProgressCard } from '@/features/wellbeing/WellbeingProgressCard'
@@ -24,7 +26,7 @@ import { ProgressWeeksChart } from './ProgressWeeksChart'
 import { sparringOverview, weekTarget } from '@/domain/weekly-summary/progressOverview'
 import { WeekDayIndicator } from '@/components/domain/WeekDayIndicator'
 import { weekDayState } from '@/components/domain/weekDayPresentation'
-import { trackerSaturdayShort, weekdays } from '@/features/week-plan/scheduleLabels'
+import { weekdays } from '@/domain/week-plan/weekdayLabels'
 import { progressLabels as labels } from './progressLabels'
 import { weekSummaryTile } from './progressPresentation'
 import { ProgressMoreIcon, type ProgressMoreIconKind } from './ProgressMoreIcon'
@@ -62,6 +64,8 @@ export function ProgressOverview() {
   const roundLabels = formatSparringRounds(rounds)
   const planLabel = planTile.target === null ? labels.weeklyWorkouts : labels.weekPlan
   const planValue = planTile.target === null ? planTile.count.toLocaleString('pl-PL') : labels.planCount(planTile.count, planTile.target)
+  const barValue = selectWeekGoalProgress(planTile.count, planTile.target ?? 0).barValue
+  const minutes = secondsToRoundedMinutes(summary.durationSeconds).toLocaleString('pl-PL')
   const planPercent = schedule?.percentage ?? (planTile.target ? Math.min(100, planTile.count / planTile.target * 100) : 0)
   return <>
     <section aria-label={labels.weeklyNumbers}>
@@ -71,14 +75,14 @@ export function ProgressOverview() {
           <dd className="flex flex-1 flex-col justify-between">
             <span className="mt-0.5 font-display text-[26px] leading-[1.1] font-extrabold tabular-nums">{planValue}</span>
             {planTile.target !== null && <div role="progressbar" aria-label={labels.weekPlan} aria-valuemin={0} aria-valuemax={planTile.target}
-              aria-valuenow={Math.min(planTile.count, planTile.target)} aria-valuetext={planValue} className="progress-summary-track">
+              aria-valuenow={barValue} aria-valuetext={planValue} className="progress-summary-track">
               <div style={{ width: `${planPercent}%` }} />
             </div>}
           </dd>
         </dl>
         <div className="progress-summary-side">
           <dl className="progress-summary-mini">
-            <dt>{labels.minutes}</dt><dd>{Math.ceil(summary.durationSeconds / 60).toLocaleString('pl-PL')}</dd>
+            <dt>{labels.minutes}</dt><dd>{minutes}</dd>
           </dl>
           <dl className="progress-summary-mini progress-summary-rounds">
             <dt>{sparringSummaryLabels.rounds}</dt>
@@ -99,7 +103,7 @@ export function ProgressOverview() {
         const trained = sessions.items.some((session) => session.workoutDate === date)
         const planned = schedule?.matches.some(({ item }) => item.day === index && item.kind !== 'rest' && !item.omitted)
         const missed = schedule?.matches.some(({ item, status }) => item.day === index && (status === 'omitted' || status === 'missed'))
-        return <WeekDayIndicator key={date} short={index === 5 ? trackerSaturdayShort : short} name={name} today={date === today}
+        return <WeekDayIndicator key={date} short={short} name={name} today={date === today}
           state={weekDayState({ done: trained, planned: !!planned, missed: !!missed, available: selected.status === 'ready' })} />
       })}</div>
     </section>
@@ -120,6 +124,9 @@ export function ProgressMore() {
   const consented = profile.status === 'ready' && hasWellbeingConsent(athlete)
   const lastWellbeing = consented ? wellbeing.items.filter((entry) => entry.date <= today).sort((a, b) => b.date.localeCompare(a.date))[0] : undefined
   const baseline = lastWellbeing && !profileDataUnavailable(wellbeing) ? wellbeingBaseline(wellbeing.items, lastWellbeing.date, lastWellbeing.questionsVersion) : null
+  const loadValue = ready && summary.load.units !== null ? Math.round(summary.load.units).toLocaleString('pl-PL') : labels.noData
+  const baselineCount = WELLBEING_BASELINE_MIN_ENTRIES - (baseline?.missingEntries ?? WELLBEING_BASELINE_MIN_ENTRIES)
+  const wellbeingValue = profileDataUnavailable(wellbeing) ? labels.noData : labels.wellbeingEntries(baselineCount, WELLBEING_BASELINE_MIN_ENTRIES)
   return <section aria-label={labels.more} className="space-y-2">
     <h2 className="font-display text-base font-extrabold">{labels.more}</h2>
     <div className="progress-more-list">
@@ -127,12 +134,12 @@ export function ProgressMore() {
         {sparring.roundsUnknownCount > 0 && <p className="text-sm text-muted">{sparringSummaryLabels.unknownRounds(sparring.roundsUnknownCount)}</p>}
         <WeeklySummary weekStart={currentWeek} showTrends={false} /><ProfileStatistics today={today} recentOnly />
       </MoreTile>
-      <MoreTile kind="load" title={labels.trainingLoad} value={ready && summary.load.units !== null ? Math.round(summary.load.units).toLocaleString('pl-PL') : labels.noData}
+      <MoreTile kind="load" title={labels.trainingLoad} value={loadValue}
         hint={ready ? <WeeklyLoadBadge comparison={loadComparison} /> : labels.historyUnavailable}>
         <WeeklySummary weekStart={currentWeek} showTrends={false} />
       </MoreTile>
       {consented && <MoreTile kind="wellbeing" title={labels.wellbeing}
-        value={profileDataUnavailable(wellbeing) ? labels.noData : `${Math.min(14, baseline?.count ?? 0)}/14`}
+        value={wellbeingValue}
         hint={baseline?.norms.sleep ? labels.wellbeingNormReady : labels.wellbeingNormPending}><WellbeingProgressCard /></MoreTile>}
       {profile.status === 'ready' && athlete && hasValidHealthConsent(athlete) && <MoreTile kind="weight" title={labels.bodyWeight}
         value={!profileDataUnavailable(bodyWeights) && weight.averageKg !== null ? `${weight.averageKg.toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg` : labels.noData}

@@ -4,6 +4,10 @@ import { calculateLegacyWeekProgress } from './legacyWeekProgress'
 import { calculateScheduledWeek } from './scheduledWeek'
 export type { WeekPlanMatch } from './legacyWeekProgress'
 
+export function selectWeekGoalProgress(count: number, target: number) {
+  return { remaining: Math.max(0, target - count), barValue: Math.min(count, target) }
+}
+
 /** Start, Progress and the weekly view use the same matches and goal calculation. */
 export function calculateWeekPlanProgress(weekStart: string, plan: WeekPlan | undefined, sessions: readonly WorkoutSession[], today = weekStart) {
   const legacy = calculateLegacyWeekProgress(weekStart, plan, sessions)

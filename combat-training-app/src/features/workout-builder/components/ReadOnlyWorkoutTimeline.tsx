@@ -77,13 +77,14 @@ export function ReadOnlyWorkoutTimeline({ blocks, ratings }: ReadOnlyWorkoutTime
       {blocks.map((block, index) => {
         const position = index + 1
         const blockLabel = getWorkoutBlockLabelPl(block.blockType)
+        const time = summarizeBlockTime(block)
         const blockDescriptorGenitive = formatBlockDescriptorGenitive(position, blockLabel)
         const { inside, trailing } = splitTrailingBreaks(block.items)
 
         return (
           <li key={block.id} className="wb-block-entry">
             <section className="wb-block" aria-label={labels.blockHeading(position, blockLabel)}>
-              <TimelineBlockHeader position={position} blockLabel={blockLabel} time={summarizeBlockTime(block)} />
+              <TimelineBlockHeader position={position} blockLabel={blockLabel} time={time} />
               {block.items.length === 0 ? <p className="wb-block-empty">{labels.emptyBlock}</p> : null}
               {inside.length > 0 ? (
                 <ul className="wb-items" aria-label={labels.blockItems(blockDescriptorGenitive)}>

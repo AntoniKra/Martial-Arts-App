@@ -32,9 +32,23 @@
 .exercise-config-stepper-value { display: inline-flex; min-width: var(--app-touch-min); max-width: 100%; min-height: var(--app-touch-min); align-items: center; justify-content: center; margin: -2.5px 0 1.5px; padding: 0; border: 0; background: transparent; color: var(--app-ink); font-family: var(--font-display); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; cursor: pointer; }
 .exercise-config-stepper-face { display: inline-block; max-width: 100%; padding: 2px 4px 3px; border-bottom: 2px solid var(--app-ember); }
 .exercise-config-stepper-value:hover { color: var(--app-ember-ink); }
-.exercise-config-stepper-input { width: 100%; min-width: 0; max-width: 112px; height: 31px; min-height: 0; margin: 4px 0 8px; padding: 2px 4px 3px; border-bottom: 2px solid var(--app-ember); border-radius: 0; text-align: center; cursor: text; outline: none; }
-.exercise-config-stepper-input:focus-visible { background: var(--app-input); }
+.exercise-config-stepper-input { width: 100%; min-width: 0; max-width: 112px; padding: 2px 4px 3px; border-bottom: 2px solid var(--app-ember); border-radius: 0; text-align: center; cursor: text; outline: none; }
+.exercise-config-stepper-input:focus-visible { background-color: var(--app-input); }
 .exercise-config-stepper-input[aria-invalid='true'] { border-bottom-color: var(--app-crimson-ink); }
+/* Draw the underline inside the taller target so the stepper stays aligned when editing. */
+.exercise-config-stepper > .exercise-config-stepper-input {
+  --stepper-underline: var(--app-ember);
+  min-height: var(--app-touch-min);
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 0;
+  background-image: linear-gradient(var(--stepper-underline), var(--stepper-underline));
+  background-position: center calc(100% - 9px);
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+}
+.exercise-config-stepper > .exercise-config-stepper-input:focus-visible { outline-offset: -2px; }
+.exercise-config-stepper > .exercise-config-stepper-input[aria-invalid='true'] { --stepper-underline: var(--app-crimson-ink); }
 .exercise-config-stepper-preview { min-height: 1.25em; margin: -4px 0 4px; color: var(--app-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .exercise-config-stepper-buttons { display: grid; width: 100%; grid-template-columns: 1fr 1fr; gap: 4px; }
 .exercise-config-stepper[data-wide] .exercise-config-stepper-buttons { max-width: 200px; }

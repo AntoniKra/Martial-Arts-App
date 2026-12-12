@@ -1,15 +1,15 @@
 .workout-player {
   --player-white: #ffffff;
   --player-phase-ink: var(--player-white);
-  --player-work-bg: #540815;
-  --player-work-muted: #ff99a8;
-  --player-work-ring: #ff2a4b;
+  --player-work-bg: var(--app-player-work-bg);
+  --player-work-muted: var(--app-player-work-muted);
+  --player-work-ring: var(--app-player-work-ring);
   --player-rest-bg: var(--app-elevated);
   --player-rest-muted: var(--app-muted);
   --player-rest-ring: var(--app-muted);
-  --player-warning-bg: #5c200b;
-  --player-warning-muted: #ffb191;
-  --player-warning-ring: #ff7536;
+  --player-warning-bg: var(--app-player-warning-bg);
+  --player-warning-muted: var(--app-player-warning-muted);
+  --player-warning-ring: var(--app-player-warning-ring);
   --player-paused-bg: var(--app-surface);
   --player-paused-muted: var(--app-muted);
   --player-paused-ring: var(--app-faint);
@@ -45,12 +45,6 @@
 
 [data-theme='light'] .workout-player {
   --player-phase-ink: #111113;
-  --player-work-bg: #fae6e9;
-  --player-work-muted: #800a1c;
-  --player-work-ring: #c1122f;
-  --player-warning-bg: #fceee6;
-  --player-warning-muted: #8a320c;
-  --player-warning-ring: #d4591e;
   --player-arc-track: rgb(0 0 0 / .12);
   --player-panel-border: rgb(0 0 0 / .08);
   --player-focus-badge-border: rgb(0 0 0 / .18);
@@ -498,7 +492,7 @@
   padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   background-color: var(--player-sheet-bg);
   color: var(--player-sheet-ink);
-  box-shadow: 0 -8px 30px rgb(0 0 0 / .5);
+  box-shadow: var(--app-player-exit-shadow);
 }
 
 .player-exit-sheet::backdrop { background: var(--app-player-exit-scrim); }

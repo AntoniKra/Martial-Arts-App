@@ -6,7 +6,6 @@ import { getButtonClassName } from '@/components/ui/buttonStyles'
 import { createRpeDismissalStorage } from '@/infrastructure/storage/rpeDismissalStorage'
 import { RpePanel } from './RpePanel'
 import { RpeSegments } from './RpeScale'
-import { FeedbackIcon } from './FeedbackIcon'
 import { rpeLabels as labels } from './rpeLabels'
 import { workoutFeedbackLabels } from './workoutFeedbackLabels'
 import { useRpeCountdown } from './useRpeCountdown'
@@ -42,7 +41,7 @@ export function WorkoutRpeSummary({ session, uid, initialOpen, onSave, children 
       </div> : <p className="font-display text-sm font-extrabold text-ink">{labels.ready}</p>}
       <button ref={rateButton} type="button" onClick={() => { gong.unlock(); setOpen(true) }}
         className={getButtonClassName({ variant: 'secondary', size: 'sm', className: 'motion-press w-full rounded-sm font-extrabold uppercase' })}>
-        <FeedbackIcon kind="check" size={14} />{labels.rateNow}
+        {labels.rateNow}
       </button>
       {remaining > 0 && <p className="text-[11.5px] leading-snug text-muted">{labels.timingHint}</p>}
     </> : <div className="space-y-2 rounded-sm border border-bd bg-elevated px-3 py-2.5">

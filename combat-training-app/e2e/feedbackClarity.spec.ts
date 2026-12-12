@@ -21,11 +21,16 @@ const previous = { ...current, id: 'old', workoutDate: '2026-11-01', startedAt: 
   focusRatings: [{ ...focus, assessment: 5 as const }] }
 
 test('lays out the simplified plan summary in both themes', async ({ app, page }, info) => {
-  await app.open('/workouts')
+  await app.open('/progress?tab=history')
   await app.seedFocusSkill(skill)
   const completed = { ...current, id: 'completed', status: 'completed' as const }
   await app.seedSession(current)
   await app.seedSession(completed)
+  const history = page.getByRole('region', { name: 'Historia treningów', exact: true })
+  // Wait for both sessions to reach the tab before visiting their summaries on reload.
+  for (const session of [current, completed]) {
+    await expect(history.locator(`a[href="/workout-sessions/${session.id}/feedback"]`)).toHaveCount(1)
+  }
 
   for (const [session, statusText, theme, width] of [
     [current, 'Trening częściowy', 'dark', 360],
@@ -42,6 +47,8 @@ test('lays out the simplified plan summary in both themes', async ({ app, page }
     const metrics = page.getByRole('region', { name: 'Podsumowanie czasu sesji', exact: true })
     const rpe = page.getByRole('region', { name: 'RPE · zmęczenie całym treningiem', exact: true })
     const focusSection = page.getByRole('region', { name: 'Elementy do poprawy', exact: true })
+    await expect(heading).toBeVisible()
+    await expect(status).toBeVisible()
     await expect(heading).toHaveCSS('font-family', /^"?Archivo Variable"?,/)
     await expect(heading).toHaveCSS('font-size', info.project.name === 'phone' && width === 360 ? '20px' : '22px')
     await expect(heading).toHaveCSS('font-weight', '800')
@@ -118,12 +125,42 @@ test('wraps the long workout summary title before the saved badge at 200% text s
   }
 })
 
+test('limits the wait for a workout missing from cache and recovers when Listen answers', async ({ app, page, context }) => {
+  const cached = { ...previous, workoutPlanNameSnapshot: 'Trening z pamięci podręcznej' }
+  await app.open('/progress?tab=history')
+  await app.seedSession(cached)
+  await expect(page.getByRole('heading', { name: cached.workoutPlanNameSnapshot, exact: true })).toBeVisible()
+
+  let stall = true
+  await page.route('**/Listen/channel**', (route) => stall ? route.abort() : route.continue())
+  // Seed the target while the tab cannot receive it, leaving only the earlier workout in cache.
+  await context.setOffline(true)
+  await app.seedSession(current)
+  await context.setOffline(false)
+  await page.clock.install()
+  await app.open(`/workout-sessions/${current.id}/feedback`)
+
+  await expect(page.getByRole('status').filter({ hasText: 'Ładowanie podsumowania…' })).toBeVisible()
+  await page.clock.fastForward(10_000)
+  await expect(page.getByRole('heading', { name: 'Nie znaleziono podsumowania', exact: true })).toBeVisible()
+
+  stall = false
+  await context.setOffline(true)
+  await context.setOffline(false)
+  await expect(page.getByRole('heading', { name: current.workoutPlanNameSnapshot, exact: true })).toBeVisible()
+})
+
 for (const theme of ['dark', 'light'] as const) {
   test(`chooses rising bars with keyboard, explains skipped work and saves unchanged keys in ${theme}`, async ({ app, page }) => {
-    await app.open('/workouts')
+    await app.open('/progress')
     await app.seedFocusSkill(skill)
     await app.seedSession(previous)
     await app.seedSession(current)
+    // Let the open tab apply the emulator writes before a reload hands off the cache.
+    await expect(page.getByRole('link', { name: new RegExp(skill.name) })).toBeVisible()
+    await page.getByRole('radio', { name: 'Historia', exact: true }).click()
+    const history = page.getByRole('region', { name: 'Historia treningów', exact: true })
+    await expect(history.getByRole('heading', { name: current.workoutPlanNameSnapshot, exact: true })).toHaveCount(2)
     await app.open('/workout-sessions/clarity/feedback')
     await app.setTheme(theme)
     await expect(page.getByRole('heading', { name: current.workoutPlanNameSnapshot, exact: true, level: 1 })).toBeVisible()
@@ -258,15 +295,21 @@ test('truncates a saved assessment visually and retains the full accessible desc
 })
 
 test('keeps a saved assessment expanded until the previous correction is answered', async ({ app, page }) => {
-  await app.open('/workouts')
+  await app.open('/progress')
   await app.seedFocusSkill(skill)
-  await app.seedSession({ ...current, focusRatings: [{ ...focus, assessment: 4 }] })
-  await app.open('/workout-sessions/clarity/feedback')
+  await expect(page.getByRole('link', { name: /Opuszczam rękę/ })).toBeVisible()
+  await page.getByRole('radio', { name: 'Historia', exact: true }).click()
+  const session = { ...current, focusRatings: [{ ...focus, assessment: 4 as const }] }
+  await app.seedSession(session)
+  const history = page.getByRole('region', { name: 'Historia treningów', exact: true })
+  const feedbackPath = `/workout-sessions/${session.id}/feedback`
+  await expect(history.locator(`a[href="${feedbackPath}"]`)).toHaveCount(1)
+  await app.open(feedbackPath)
   const card = page.getByRole('article', { name: skill.name, exact: true })
   const change = card.getByRole('button', { name: /Zmień$/ })
   const question = card.getByRole('group', { name: 'Czy ten błąd dziś się powtarzał?', exact: true })
-  await expect(card.getByRole('radio', { name: /^4 / })).toBeChecked()
   await expect(question).toBeVisible()
+  await expect(card.getByRole('radio', { name: /^4 / })).toBeChecked()
   await expect(change).toHaveCount(0)
   await question.getByRole('radio', { name: 'Nie sprawdzałem', exact: true }).check()
   await expect(change).toBeFocused()

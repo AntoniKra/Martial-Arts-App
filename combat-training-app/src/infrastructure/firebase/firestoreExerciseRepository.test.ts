@@ -75,6 +75,7 @@ describe('Firestore personal exercises', () => {
     const repository = createFirestoreRepositories('athlete').exercises
     repository.subscribe(vi.fn(), vi.fn()); emit()
     sdk.read.mockImplementation(async (path) => ({ metadata: { hasPendingWrites: false }, docs: path.endsWith('workoutSessions') ? [{
+      id: workoutSession().id,
       data: () => ({ ...workoutSession({ stepResults: [sessionStep({ combinationId: 'personal-guard' })] }), schemaVersion: 2 }),
     }] : [] }))
     await expect(repository.deleteUnused('personal-guard')).rejects.toThrow('referenced')
@@ -83,6 +84,24 @@ describe('Firestore personal exercises', () => {
     await expect(repository.deleteUnused('personal-guard')).resolves.toBeUndefined()
     expect(sdk.delete).toHaveBeenCalledOnce()
   })
+  it('refuses deletion when a valid server plan is stored under a different ID', async () => {
+    vi.stubGlobal('navigator', { onLine: true })
+    const repository = createFirestoreRepositories('athlete').exercises
+    repository.subscribe(vi.fn(), vi.fn()); emit()
+    const value = { schemaVersion: 1, id: 'planned', disciplineKey: 'boxing', customName: null,
+      nameSnapshot: 'Bag', mainGoal: null, blocks: [], createdAt: '2026-11-10T10:00:00.000Z', updatedAt: '2026-11-10T10:00:00.000Z' }
+    const readPlans = (pathId: string) => sdk.read.mockImplementation(async (path) => ({
+      metadata: { hasPendingWrites: false },
+      docs: path.endsWith('workoutPlans') ? [{ id: pathId, data: () => value }] : [],
+    }))
+    readPlans('different-path')
+    await expect(repository.deleteUnused('personal-guard')).rejects.toThrow('Document identity mismatch')
+    expect(sdk.delete).not.toHaveBeenCalled()
+    readPlans(value.id)
+    await expect(repository.deleteUnused('personal-guard')).resolves.toBeUndefined()
+    expect(sdk.delete).toHaveBeenCalledOnce()
+  })
+
   it('refuses incomplete, invalid and pending server references and offline deletion', async () => {
     vi.stubGlobal('navigator', { onLine: false })
     const repository = createFirestoreRepositories('athlete').exercises

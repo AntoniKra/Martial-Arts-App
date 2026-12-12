@@ -8,7 +8,7 @@ Plany i wpisy dziennika są utrwalane w Firestore. Stare dane pokazowe z lokalne
 
 - **Dane konta pod `users/{uid}`.** Biblioteka wbudowanych ćwiczeń znajduje się w kodzie, a prywatne definicje są w Firestore.
 - **`schemaVersion` w każdym dokumencie.** Obsługiwane wersje zależą od kolekcji i wariantu dokumentu.
-- **Identyfikatory nadaje aplikacja**, żeby zapis działał bez sieci. Obecne formaty ID są w wykazie kolekcji. Zapas zgodności dla ID sesji opisano w sekcji `workoutSessions`.
+- **Identyfikatory nadaje aplikacja**, żeby zapis działał bez sieci. Wykaz kolekcji podaje formaty generowane. Plany, sesje i cele mogą zachować wcześniejsze identyfikatory, czyli niepuste ciągi bez ukośnika, zgodne z ID ścieżki. Te same zasady formatu obowiązują dla `workoutPlanId` w sesji oraz `sessionId` w otwartej poprawce.
 - **Daty jako tekst.** Dzień: `YYYY-MM-DD`. Chwila: ISO 8601 w UTC z `toISOString()`, np. `2026-11-08T01:51:00.000Z`, więc sortuje się jak tekst. Nie używamy `serverTimestamp()`: dokument zapisany offline ma od razu komplet pól.
 - **`createdAt` i `updatedAt`** są w każdym dokumencie.
 - **Jednostki:** czasy w sekundach, waga w kg z dokładnością do 0,1.
@@ -36,7 +36,7 @@ Plany i wpisy dziennika są utrwalane w Firestore. Stare dane pokazowe z lokalne
 
 ### Moje ćwiczenia (issue #156, ADR 0017)
 
-Dokument v1 zawiera `id`, `namePl` (1–100 znaków), `type` (`combination` / `drill` / `continuous`), unikalne niepuste `disciplines` (1–5) i `blockTypes` (1–8), `defaultConfiguration` (1–99 rund, czasy całkowite 1–86400 s, odpoczynek 0–86400 s), opcjonalne `copiedFromId`, nullable `archivedAt` i `lastUsedAt`, bool `favorite`, `createdAt`, `updatedAt` i `schemaVersion: 1`. Reguły sprawdzają także elementy list i mapę parametrów, dokładne klucze i niezmienność typu, pochodzenia oraz `createdAt`.
+Dokument v1 zawiera `id`, `namePl` (1–100 znaków), `type` (`combination` / `drill` / `continuous`), unikalne niepuste `disciplines` (1–5) i `blockTypes` (1–8), `defaultConfiguration` (1–99 rund, czasy całkowite 1–86400 s, odpoczynek 0–86400 s), opcjonalne `copiedFromId`, nullable `archivedAt` i `lastUsedAt`, bool `favorite`, `createdAt`, `updatedAt` i `schemaVersion: 1`. Reguły sprawdzają także elementy list i mapę parametrów, dokładne klucze i niezmienność typu, pochodzenia oraz `createdAt`. Nazwa może mieć białe znaki w środku, a jej brzegi muszą spełniać warunek `namePl === namePl.trim()`.
 
 Plan zachowuje wersję 1 i istniejące `combinationId`, teraz także dla prywatnych definicji. Nowe sesje planu z ID biblioteki w `stepResults[].combinationId` mają wersję 2; sesje bez tego pola i stare dokumenty pozostają w wersji 1. Migawka etapu ma opcjonalne ID biblioteki, ale oceny sesji nie zmieniają pól. Cel z opcjonalnym `exerciseId` (ID biblioteki lub `null`) ma wersję 2; cel bez pola pozostaje wersją 1. Zmiana nazwy definicji nie aktualizuje migawki planu ani sesji. Trend i poprzednia ocena nadal po `focusSkillId` i niezmienionych zasadach kryteriów.
 
@@ -286,8 +286,10 @@ Stare klucze `localStorage` z planami i sesjami aplikacja usuwa raz, po przejśc
 - Wdrożone kolekcje: dozwolone i wymagane klucze, typy, wersja właściwa dla kolekcji i wariantu, tożsamość dokumentu, znaczniki czasu oraz limity pól, np. RPE 0–10.
 - Profil wymaga dokładnych kluczy, wersji 1, poprawnych znaczników czasu oraz dokładnej mapy zgody z potwierdzeniem 18+. Kategoria 1–20 znaków musi być `null` bez zgody. Aktualizacja zachowuje `createdAt` i nie podmienia istniejącej zgody.
 - Utworzenie i aktualizacja wpisów w `bodyWeights` i `readiness` wymagają aktualnej zgody i braku blokady w profilu `users/{uid}`. Reguły sprawdzają oba warunki przed partią przez `get()` i po niej przez `getAfter()`. Zweryfikowany właściciel może odczytywać i usuwać wpisy. `controlTests` i `controlTestResults` nadal odmawiają wszystkich operacji.
-- Elementów list (`stepResults`, `blocks`) reguły nie sprawdzają pole po polu. Sprawdzają typ i rozmiar listy, a resztę schemat `zod/mini` w aplikacji.
-- Gałąź `manual` wymaga kluczy wspólnych i `focusRatings` (lista ≤ 3), całkowitego RPE 0–10 i chwili jego podania, `null` czasów pracy i sparingu oraz całkowitego czasu 60–28 800 s. Reguły sprawdzają elementy sparingu, limit rund i kolejność zapewniającą unikalność intensywności. Wersja 2 wymaga `parts`, których wartości, unikalność i zgodność z kategorią oraz listą sparingu sprawdzają reguły. Schemat klienta sprawdza również elementy ocen i ich unikalność. Zakresu 7 dni nie sprawdzamy względem `request.time`, aby późniejsza synchronizacja offline i edycja starszego wpisu mogły się powieść.
+- Aktualizacja planu, sesji i celu chroni `createdAt`. Sesja zachowuje `source`. Sesja z planu zachowuje też ID i migawkę nazwy planu oraz całe `stepResults`, a ręczny wpis zachowuje `timezone`. Można zapisać oceny, zmienić kategorię i szczegóły w podsumowaniu stopera oraz uzupełnić ręczny wpis z v1 do v2.
+- Sesja ma jednocześnie wartość RPE i jej znacznik czasu albo oba pola mają wartość `null`. W sesjach czasowych obowiązuje `sparringSeconds ≤ workSeconds ≤ durationSeconds`. Całkowite czasy pracy i sparingu oraz liczniki ukończenia są ograniczone do bezpiecznego zakresu liczb JavaScript. Schemat `zod/mini` sprawdza elementy długich list, w tym zależność wersji sesji z planu od `combinationId` w etapach.
+- Nowy wpis stopera wymaga pojedynczej kategorii. Reguły wymagają `blockId: null` w pierwszym wpisie sparingu, jeśli lista jest niepusta. Stoper zapisuje najwyżej jeden wpis, a wcześniej zapisane dłuższe listy pozostają obsługiwane. Walidacja przed zapisem w repozytorium sprawdza `blockId` wszystkich elementów. Przy edycji dawnego wpisu można zachować zapisaną kategorię `mixed` i zapisaną listę sparingu. Odczyt używa dotychczasowego schematu.
+- Reguły sprawdzają każdy z maksymalnie trzech elementów `focusRatings`, z osobnymi wymaganiami dla wpisu ręcznego i sesji z planu. Wpis ręczny wymaga unikalnych `focusSkillId`, pełnej pary RPE, czasów pracy i sparingu równych `null` oraz całkowitego czasu 60–28 800 s. Walidacja ręcznego sparingu nadal obejmuje kolejność, liczbę intensywności i rundy. Wersja 2 wymaga zgodności `parts` z kategorią i listą sparingu. Siedmiodniowy zakres edycji daty sprawdza aplikacja, co pozwala zapisywać poprawne zmiany z opóźnieniem po pracy offline.
 - Testy na emulatorze obejmują m.in. dostęp właściciela, drugiego konta, niezalogowanego i konta bez potwierdzonego e-maila, wersje dokumentów i nadmiarowe pola. Dla profilu i pomiarów sprawdzają również zgodę 18+, granice masy i usuwanie po wycofaniu zgody. Dla zarezerwowanych kolekcji sprawdzają odmowę.
 
 ## Odczyt (ADR 0007)
@@ -305,6 +307,8 @@ Profil i pomiary mają wspólnego providera danych z pozostałymi kolekcjami. `h
 
 - Bez zapytań z dwoma polami sortowania, więc bez indeksów złożonych.
 - **Koszt na planie Spark:** 50 000 odczytów dziennie. Po ponad 30 minutach bez połączenia Firestore liczy ponowne nasłuchiwanie jak nowe zapytanie, czyli odczyt wszystkich dokumentów kolekcji. Przy kilkudziesięciu wpisach na uczestnika badania to bezpieczne. Gdy użytkownik przekroczy 500 wpisów, historia dostanie stronicowanie.
+
+Przy odczycie do naprawy planu tygodnia i do sprawdzenia odwołań przed usunięciem ćwiczenia obowiązuje to samo powiązanie treści z ID ścieżki co w nasłuchu. Niespójny dokument blokuje tę operację.
 
 ## Eksport i usunięcie konta (Q7)
 

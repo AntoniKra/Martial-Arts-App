@@ -50,9 +50,12 @@ export function combineWeekPlanDocuments(documents: readonly { id: string; data:
   const raw = rawHeader.data
   if (typeof raw !== 'object' || raw === null || !('scheduleSize' in raw)) {
     if (documents.length !== 1) throw new Error('Unexpected entries for a legacy week')
-    return parseWeekPlanDocument(raw)
+    const plan = parseWeekPlanDocument(raw)
+    if (plan.weekStart !== rawHeader.id) throw new Error('Document identity mismatch')
+    return plan
   }
   const header = scheduledWeekHeaderSchema.parse(raw)
+  if (header.weekStart !== rawHeader.id) throw new Error('Document identity mismatch')
   const entries = documents.filter((document) => document.id !== rawHeader.id)
     .map((document) => ({ ...document, entry: scheduledWeekEntrySchema.parse(document.data) }))
     .filter(({ entry }) => entry.position < header.scheduleSize).map(({ id, entry }) => {

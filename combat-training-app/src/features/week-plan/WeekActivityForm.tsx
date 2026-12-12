@@ -8,7 +8,8 @@ import { MANUAL_WORKOUT_PARTS } from '@/domain/workout-session/workoutSession.ty
 import { manualPartLabel } from '@/features/manual-workout/manualWorkoutLabels'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
 import { WEEK_PLAN_CATEGORIES, categoryLabel } from './weekPlanLabels'
-import { scheduleLabels as labels, weekdays } from './scheduleLabels'
+import { weekdays } from '@/domain/week-plan/weekdayLabels'
+import { scheduleLabels as labels } from './scheduleLabels'
 import { createWeekActivities, validateWeekActivity, type WeekActivityDraft, type WeekActivityField } from './validateWeekActivity'
 import './weekActivityForm.css'
 

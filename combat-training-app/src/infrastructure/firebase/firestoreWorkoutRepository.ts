@@ -9,8 +9,17 @@ interface PendingWrite<T> {
   reject: (error: unknown) => void
 }
 
+export function parseDocumentWithId<T extends { id: string }>(
+  document: { id: string; data: () => unknown },
+  parse: (value: unknown) => T,
+): T {
+  const item = parse(document.data())
+  if (item.id !== document.id) throw new Error('Document identity mismatch')
+  return item
+}
+
 /** A single collection listener confirms local writes; SDK promises confirm only the server. */
-export class FirestoreWorkoutRepository<T extends { id: string; updatedAt: string }> implements SubscribableRepository<T> {
+export class FirestoreWorkoutRepository<T extends { id: string; createdAt: string; updatedAt: string }> implements SubscribableRepository<T> {
   private items = new Map<string, T>()
   private writes = new Set<PendingWrite<T>>()
   private reportError: ((error: unknown) => void) | null = null
@@ -18,7 +27,13 @@ export class FirestoreWorkoutRepository<T extends { id: string; updatedAt: strin
   private writeFailed = false
   private readonly path
 
-  constructor(db: Firestore, uid: string, private collectionName: 'workoutPlans' | 'workoutSessions' | 'focusSkills' | 'exercises' | 'recurringWeeks', private parse: (value: unknown) => T) {
+  constructor(
+    db: Firestore,
+    uid: string,
+    private collectionName: 'workoutPlans' | 'workoutSessions' | 'focusSkills' | 'exercises' | 'recurringWeeks',
+    private parse: (value: unknown) => T,
+    private validateWrite?: (next: T, previous?: T) => void,
+  ) {
     if (!uid || uid.includes('/')) throw new Error('Invalid user identity')
     this.path = collection(db, 'users', uid, collectionName)
   }
@@ -33,8 +48,7 @@ export class FirestoreWorkoutRepository<T extends { id: string; updatedAt: strin
       const invalidDocumentIds: string[] = []
       for (const document of snapshot.docs) {
         try {
-          const item = this.parse(document.data())
-          if (item.id !== document.id) throw new Error('Document identity mismatch')
+          const item = parseDocumentWithId(document, this.parse)
           items.set(item.id, item)
           if (document.metadata.hasPendingWrites) pendingIds.add(item.id)
         } catch { invalidDocumentIds.push(document.id) }
@@ -96,9 +110,18 @@ export class FirestoreWorkoutRepository<T extends { id: string; updatedAt: strin
     })
   }
 
-  async save(value: T, action?: () => Promise<void>, onServerRejection?: (error: unknown) => void): Promise<void> {
+  prepareSave(value: T) {
     const schemaVersion = workoutDocumentVersion(value)
     const item = this.parse({ ...value, schemaVersion })
+    const previous = this.items.get(item.id)
+    if (previous && ['workoutPlans', 'workoutSessions', 'focusSkills'].includes(this.collectionName)
+      && previous.createdAt !== item.createdAt) throw new Error('Creation time must be preserved')
+    this.validateWrite?.(item, previous)
+    return { item, schemaVersion }
+  }
+
+  async save(value: T, action?: () => Promise<void>, onServerRejection?: (error: unknown) => void): Promise<void> {
+    const { item, schemaVersion } = this.prepareSave(value)
     const expected = JSON.stringify(item)
     if (this.collectionName === 'workoutSessions' && hasPerformanceObserver() && !this.items.has(item.id) && 'source' in item && item.source === 'manual') {
       reportPerformanceEvent({ type: 'save', id: item.id, at: performance.now() })
@@ -127,7 +150,7 @@ export class FirestoreWorkoutRepository<T extends { id: string; updatedAt: strin
     const current = this.items.get(id)
     if (!current) return false
     // Validate the complete resulting document, but update only the changed fields.
-    const item = this.parse({ ...current, note, updatedAt: new Date().toISOString(), schemaVersion: workoutDocumentVersion(current) })
+    const item = this.prepareSave({ ...current, note, updatedAt: new Date().toISOString() }).item
     await this.write(() => updateDoc(doc(this.path, id), { note, updatedAt: item.updatedAt }),
       (items) => JSON.stringify(items.get(id)) === JSON.stringify(item))
     return true
@@ -136,8 +159,7 @@ export class FirestoreWorkoutRepository<T extends { id: string; updatedAt: strin
   validateUpdate(id: string, fields: Partial<T>): T {
     const current = this.items.get(id)
     if (!current) throw new Error('Document is no longer available')
-    const value = { ...current, ...fields }
-    return this.parse({ ...value, schemaVersion: workoutDocumentVersion(value) })
+    return this.prepareSave({ ...current, ...fields }).item
   }
 
   async updateFields(id: string, fields: Partial<T>, action: () => Promise<void>): Promise<boolean> {

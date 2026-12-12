@@ -1,3 +1,6 @@
+import { formatMinutesPl } from '@/domain/time/durationLabels'
+import { secondsToRoundedMinutes } from '@/domain/time/formatDuration'
+
 const workoutSessionDateFormatter = new Intl.DateTimeFormat('pl-PL', {
   day: 'numeric',
   month: 'short',
@@ -35,6 +38,5 @@ export function formatActiveDurationSecondsPl(totalSeconds: number): string {
     return `${Math.round(totalSeconds)} s`
   }
 
-  const minutes = Math.ceil(totalSeconds / 60)
-  return `${minutes} min`
+  return formatMinutesPl(secondsToRoundedMinutes(totalSeconds))
 }

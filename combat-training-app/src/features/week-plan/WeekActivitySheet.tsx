@@ -2,7 +2,8 @@ import { useEffect, useId, useRef } from 'react'
 import type { WeekActivity, Weekday } from '@/domain/week-plan/weekPlan.types'
 import type { WorkoutPlan } from '@/domain/workout/workout.types'
 import { WeekActivityForm } from './WeekActivityForm'
-import { scheduleLabels as labels, weekdays } from './scheduleLabels'
+import { weekdays } from '@/domain/week-plan/weekdayLabels'
+import { scheduleLabels as labels } from './scheduleLabels'
 import { shiftCalendarDate } from '@/domain/week-plan/weekCalendar'
 
 export function WeekActivitySheet({ initial, day, weekStart, recurring, plans, onSave, onClose }: {

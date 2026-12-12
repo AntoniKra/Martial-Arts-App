@@ -129,11 +129,17 @@ test('saves migration offline, warns on logout, confirms after reconnect and iso
   await expect(pending).toHaveCount(0)
   await openProfile(page); await page.getByRole('button', { name: 'Wyloguj', exact: true }).click()
   await expectLoginScreen(page)
+  const weekPath = `/progress/week/${weekStart}`
+  // Sign in with the week as the return destination to keep the new account's listeners alive.
+  await page.goto(weekPath)
   await signIn(page, await createVerifiedAccount(page.request))
-  await expect(page.getByRole('link', { name: 'Profil', exact: true })).toBeVisible()
-  await page.goto(`/progress/week/${weekStart}`)
-  await expect(page.getByRole('progressbar')).toHaveCount(0)
-  await expect(page.getByText('0 z 0 treningów', { exact: true })).toBeVisible()
+  await expect(page).toHaveURL(weekPath)
+  const schedule = page.getByRole('list', { name: 'Dni planu tygodnia', exact: true })
+  await expect(schedule.getByRole('listitem')).toHaveCount(7)
+  const week = page.getByRole('main')
+  await expect(week.getByText('0 z 0 treningów', { exact: true })).toBeVisible()
+  await expect(week.getByRole('progressbar')).toHaveCount(0)
+  await expect(schedule.getByRole('button', { name: /^Opcje:/ })).toHaveCount(0)
   await expect(flexible(page).getByRole('button', { name: /^Opcje:/ })).toHaveCount(0)
 })
 

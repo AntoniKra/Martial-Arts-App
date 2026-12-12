@@ -3,9 +3,13 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { routes } from '@/app/routes'
 import { useWorkoutData } from '@/application/workoutDataContext'
 import { selectWeekPlan } from '@/application/week-plan/selectWeekPlan'
+import { countOutOfLabel } from '@/components/domain/countLabels'
+import { formatMinutesPl } from '@/domain/time/durationLabels'
+import { secondsToRoundedMinutes } from '@/domain/time/formatDuration'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { calculateScheduledWeek } from '@/domain/week-plan/scheduledWeek'
 import { shiftCalendarDate } from '@/domain/week-plan/weekCalendar'
+import { weekdays } from '@/domain/week-plan/weekdayLabels'
 import { calculateWeeklySummary } from '@/domain/weekly-summary/weeklySummary'
 import { workoutCountNoun } from '@/domain/workout/workoutCountLabels'
 import { profileDataUnavailable } from '@/features/profile/profileDataUnavailable'
@@ -83,6 +87,8 @@ export function HistoryJournal({ week, history, matching, contentFiltered, sortO
       const selectedPlan = selectWeekPlan(weekPlans, group.start)
       const plan = !incomplete && selectedPlan.status === 'ready' && selectedPlan.plan
         ? calculateScheduledWeek(selectedPlan.plan, sessions.items, today) : null
+      const totalTime = formatMinutesPl(secondsToRoundedMinutes(summary.durationSeconds))
+      const goalCount = plan ? countOutOfLabel(plan.goalCount, plan.targetCount) : null
       const isCurrentWeek = group.start === currentWeek
       const headingId = `${headingPrefix}-${group.start}`
       return <section key={group.start} aria-labelledby={headingId} className="history-week">
@@ -94,8 +100,8 @@ export function HistoryJournal({ week, history, matching, contentFiltered, sortO
           {contentFiltered && <p className="text-xs text-muted">{labels.fullWeek}</p>}
           {incomplete ? <p className="text-xs text-muted">{labels.incomplete}</p> : <dl className="history-week-stats">
             <div><dt>{workoutCountNoun(summary.workoutCount)}</dt><dd>{summary.workoutCount}</dd></div>
-            <div><dt>{labels.totalTime}</dt><dd>{Math.ceil(summary.durationSeconds / 60)} min</dd></div>
-            {plan?.percentage != null && <div><dt>{labels.plan(plan.percentage)}</dt><dd>{plan.goalCount} z {plan.targetCount}</dd></div>}
+            <div><dt>{labels.totalTime}</dt><dd>{totalTime}</dd></div>
+            {plan?.percentage != null && <div><dt>{labels.plan(plan.percentage)}</dt><dd>{goalCount}</dd></div>}
           </dl>}
         </header>
         {group.sessions.length ? group.sessions.map(card) : <p className="p-3 text-sm text-muted">{labels.noMatching}</p>}
@@ -126,7 +132,7 @@ export function HistoryJournal({ week, history, matching, contentFiltered, sortO
           <h3 className="font-display font-extrabold capitalize">{monthFormat.format(monthDate)}</h3>
           <button type="button" aria-label={labels.nextMonth} onClick={() => moveMonth(1)}>›</button>
         </div>
-        <div className="history-calendar-grid history-calendar-weekdays">{labels.weekdays.map((label) => <span key={label}>{label}</span>)}</div>
+        <div className="history-calendar-grid history-calendar-weekdays">{weekdays.map(({ day, short }) => <span key={day}>{short}</span>)}</div>
         <div className="history-calendar-grid">
           {Array.from({ length: offset }, (_, index) => <span aria-hidden="true" key={`empty-${index}`} />)}
           {Array.from({ length: days }, (_, index) => {
