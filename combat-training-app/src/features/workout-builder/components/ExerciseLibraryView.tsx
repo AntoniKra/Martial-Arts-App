@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { SearchIcon } from '@/components/ui/SearchIcon'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Switch } from '@/components/ui/Switch'
+import { useInvalidFieldFocus } from '@/components/ui/useInvalidFieldFocus'
 import { getDisciplineLabelPl } from '@/domain/discipline/disciplineLabels'
 import type { DisciplineKey } from '@/domain/discipline/discipline.types'
 import { EXERCISE_TYPES, type PersonalExercise } from '@/domain/exercise/exercise'
@@ -13,6 +14,7 @@ import type { Combination } from '@/domain/combination/combination.types'
 import { getWorkoutBlockLabelPl } from '@/domain/workout/workoutBlockLabels'
 import type { WorkoutBlockType } from '@/domain/workout/workout.types'
 import { exerciseLabels as labels } from '@/features/exercises/exerciseLabels'
+import { validateExerciseName } from '@/features/exercises/validateExerciseDefinition'
 import { EXERCISE_LIBRARY_FIXTURES } from '@/features/workout-builder/data/exerciseLibraryFixtures'
 import {
   clearLibraryFilters, copyBuiltinAsFavorite, countActiveLibraryFilters, hasActiveLibraryFilters, listLibraryCategories,
@@ -40,12 +42,12 @@ function FavoriteStar({ name, favorite, disabled, onToggle }: { name: string; fa
 export function ExerciseLibraryView({ blockType, disciplineKey, libraryUiState, onLibraryUiStateChange, onBack, onConfigure }: ExerciseLibraryViewProps) {
   const { exercises, exerciseRepository, retryExercises } = useWorkoutData()
   const id = useId()
-  const customName = useRef<HTMLInputElement>(null)
+  const { form: customForm, requestInvalidFieldFocus } = useInvalidFieldFocus<HTMLFormElement>()
   const drawer = useRef<HTMLDialogElement>(null)
   const drawerTrigger = useRef<HTMLButtonElement>(null)
   const [toggles, setToggles] = useState({ discipline: true, blockType: true, mine: false })
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<'namePl' | 'favorite' | null>(null)
   const [busy, setBusy] = useState(false)
   const inFlight = useRef(false)
   const ready = exercises.status === 'ready' && exercises.invalidDocumentIds.length === 0
@@ -73,16 +75,19 @@ export function ExerciseLibraryView({ blockType, disciplineKey, libraryUiState, 
   }
   function configureCustom(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const name = libraryUiState.customName.trim()
-    if (!name || name.length > 100) { setError(labels.invalidName); customName.current?.focus(); return }
+    if (validateExerciseName(libraryUiState.customName).namePl) {
+      setError('namePl')
+      requestInvalidFieldFocus()
+      return
+    }
     setError(null)
-    onConfigure({ type: 'custom', exerciseNameSnapshot: name, saveToLibrary,
+    onConfigure({ type: 'custom', exerciseNameSnapshot: libraryUiState.customName.trim(), saveToLibrary,
       exerciseType: libraryUiState.exerciseType ?? 'drill', personalId: crypto.randomUUID() })
   }
   async function runFavoriteChange(change: () => Promise<unknown>) {
     if (inFlight.current) return
     inFlight.current = true; setBusy(true); setError(null)
-    try { await change() } catch { setError(labels.error) } finally { inFlight.current = false; setBusy(false) }
+    try { await change() } catch { setError((current) => current === 'namePl' ? current : 'favorite') } finally { inFlight.current = false; setBusy(false) }
   }
   function toggleBuiltinFavorite(combination: Combination) {
     void runFavoriteChange(async () => {
@@ -196,11 +201,12 @@ export function ExerciseLibraryView({ blockType, disciplineKey, libraryUiState, 
     </dialog>
   </>
 
-  const custom = <form id={`${id}-custom`} onSubmit={configureCustom} className="exercise-library-form">
+  const nameError = error === 'namePl' && libraryUiState.tab === 'custom'
+  const custom = <form ref={customForm} id={`${id}-custom`} onSubmit={configureCustom} className="exercise-library-form">
     <div className="exercise-library-field">
       <label htmlFor={`${id}-name`} className="exercise-library-label">{labels.name}</label>
-      <input ref={customName} id={`${id}-name`} value={libraryUiState.customName} maxLength={100} placeholder={labels.namePlaceholder} className="exercise-library-text-input"
-        aria-invalid={error === labels.invalidName || undefined}
+      <input id={`${id}-name`} value={libraryUiState.customName} maxLength={100} placeholder={labels.namePlaceholder} className="exercise-library-text-input"
+        aria-invalid={nameError || undefined} aria-describedby={nameError ? `${id}-name-error` : undefined}
         onChange={(event) => { setError(null); onLibraryUiStateChange({ ...libraryUiState, customName: event.target.value }) }} />
     </div>
     {saveToLibrary && <fieldset className="exercise-library-field">
@@ -229,7 +235,8 @@ export function ExerciseLibraryView({ blockType, disciplineKey, libraryUiState, 
           <p>{exercises.status === 'error' ? labels.loadError : labels.invalid}</p><Button onClick={retryExercises}>{labels.retry}</Button>
         </div>}
         {libraryUiState.tab === 'library' ? library : custom}
-        {error && <p role="alert" className="text-sm text-crimson-ink">{error}</p>}
+        {nameError && <p id={`${id}-name-error`} role="alert" className="text-sm text-crimson-ink">{labels.invalidName}</p>}
+        {error === 'favorite' && <p id={`${id}-favorite-error`} role="alert" className="text-sm text-crimson-ink">{labels.error}</p>}
       </div>
     </div>
     {libraryUiState.tab === 'custom' && <div className="exercise-config-submit-bar">

@@ -43,6 +43,7 @@ export function Component() {
       {error && <p role="alert" className="text-sm text-crimson-ink">{error}</p>}
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={disabled} className={getButtonClassName({ disabled })}>{busy ? labels.saving : labels.grant}</button>
+        <span role="status" className="sr-only">{busy ? labels.saving : ''}</span>
         <Link to={routes.profile} className={getButtonClassName({ variant: 'secondary' })}>{labels.later}</Link>
       </div>
     </form>

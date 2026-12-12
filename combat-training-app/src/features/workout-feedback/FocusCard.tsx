@@ -13,10 +13,11 @@ import { ChoiceTile } from '@/components/ui/ChoiceTile'
 import { FeedbackIcon } from './FeedbackIcon'
 import { AssessmentScale } from './AssessmentScale'
 
-export function FocusCard<T extends FocusRating | ManualFocusRatingDraft>({ session, rating, skills, first, onChange, error, children, correctionLabel, previousAssessment }: {
+export function FocusCard<T extends FocusRating | ManualFocusRatingDraft>({ session, rating, skills, first, onChange, error, children, correctionLabel, previousAssessment, assessmentErrorId }: {
   session: PlanWorkoutSession | Pick<PlanWorkoutSession, 'id' | 'workoutDate'>; rating: T; skills: readonly FocusSkill[]; first: boolean
   onChange: (rating: T) => void; error?: string; children?: ReactNode; correctionLabel?: string
   previousAssessment?: ReturnType<typeof findPreviousAssessment>
+  assessmentErrorId?: string
 }) {
   const id = useId()
   const [expanded, setExpanded] = useState(rating.correction !== null)
@@ -131,7 +132,7 @@ export function FocusCard<T extends FocusRating | ManualFocusRatingDraft>({ sess
         <div><p className="text-[13.5px] font-bold text-ink">{labels.skippedHeading}</p><p className="mt-0.5 text-xs leading-relaxed text-muted">{labels.skippedHint}</p></div>
       </div> : <div className="feedback-card-section">
         <AssessmentScale question={labels.focusQuestion} descriptions={labels.focusScale} value={assessment} previousValue={previousAssessment?.assessment}
-          onChange={changeAssessment} scaleRef={scale} onConfirmSelection={summary && !error ? finishAssessment : undefined} unable />
+          onChange={changeAssessment} scaleRef={scale} onConfirmSelection={summary && !error ? finishAssessment : undefined} errorId={assessmentErrorId} unable />
       </div>}
     </div>
     {eligible && <div className="feedback-card-section">

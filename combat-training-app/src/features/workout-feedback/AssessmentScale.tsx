@@ -5,7 +5,7 @@ import './workoutFeedback.css'
 
 type AssessmentValue = FocusRating['assessment']
 
-export function AssessmentScale({ question, descriptions, value, onChange, unable = false, previousValue, hideLegend = false, scaleRef, onConfirmSelection }: {
+export function AssessmentScale({ question, descriptions, value, onChange, unable = false, previousValue, hideLegend = false, scaleRef, onConfirmSelection, errorId }: {
   question: string
   descriptions: readonly string[]
   value: AssessmentValue
@@ -15,10 +15,12 @@ export function AssessmentScale({ question, descriptions, value, onChange, unabl
   hideLegend?: boolean
   scaleRef?: Ref<HTMLFieldSetElement>
   onConfirmSelection?: () => void
+  errorId?: string
 }) {
   const name = useId()
   const firstOption = useRef<HTMLInputElement>(null)
-  return <fieldset ref={scaleRef} className="min-w-0">
+  const errorProps = { 'aria-invalid': errorId ? true : undefined, 'aria-describedby': errorId }
+  return <fieldset ref={scaleRef} {...errorProps} className="min-w-0">
     <legend className={hideLegend ? 'sr-only' : 'mb-2 font-display text-[13.5px] font-extrabold text-ink'}>{question}</legend>
     <div className="feedback-rating-grid">
       {descriptions.map((description, index) => {
@@ -26,6 +28,7 @@ export function AssessmentScale({ question, descriptions, value, onChange, unabl
         const wasPrevious = previousValue === level
         return <label key={level} className="feedback-rating-slot">
           <input ref={level === 1 ? firstOption : undefined}
+            {...errorProps}
             className="choice-radio" type="radio" name={name} value={level} checked={value === level}
             onChange={() => onChange(level)} onClick={value === level ? onConfirmSelection : undefined}
             aria-label={`${level} ${description}${wasPrevious ? ` · ${labels.lastRating}` : ''}`} />
@@ -45,6 +48,7 @@ export function AssessmentScale({ question, descriptions, value, onChange, unabl
     {(unable || value !== null) && <div className="feedback-scale-actions">
       {unable && <label className="feedback-unable">
         <input className="choice-radio" type="radio" name={name}
+          {...errorProps}
           value="unableToRate" checked={value === 'unableToRate'} onChange={() => onChange('unableToRate')}
           onClick={value === 'unableToRate' ? onConfirmSelection : undefined} />
         <span>{labels.unable}</span>
