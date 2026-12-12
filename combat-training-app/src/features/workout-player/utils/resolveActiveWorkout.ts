@@ -42,7 +42,7 @@ function advanceTo(saved: ActiveWorkout, nowMs: number): ActiveWorkout {
       outcome: 'completed', reason: 'elapsed',
     })
   }
-  return { ...saved, ...resolved, recorder }
+  return { ...saved, playback: resolved.playback, deadlineMs: resolved.deadlineMs, recorder }
 }
 
 export function resolveActiveWorkout(saved: ActiveWorkout | null, nowMs: number): ActiveWorkoutRecovery {

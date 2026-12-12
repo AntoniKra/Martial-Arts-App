@@ -22,6 +22,7 @@ function setVisibility(state: DocumentVisibilityState): void {
 }
 
 beforeEach(() => {
+  vi.useFakeTimers()
   visibility = Object.assign(new EventTarget(), { visibilityState: 'visible' as DocumentVisibilityState })
   lock = new ScreenLock()
   request = vi.fn<(type: 'screen') => Promise<WakeLockSentinel>>().mockResolvedValue(lock)
@@ -29,7 +30,10 @@ beforeEach(() => {
   vi.stubGlobal('navigator', { wakeLock: { request } })
 })
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 describe('browser screen wake lock', () => {
   it('holds one screen lock until player completion or exit, including idle and pause', async () => {
@@ -72,13 +76,76 @@ describe('browser screen wake lock', () => {
     service.dispose()
   })
 
-  it('reacquires a lock revoked by the browser on the next visibility change', async () => {
+  it('reacquires a lock revoked by the browser while the player stays visible', async () => {
+    const service = createBrowserScreenWakeLock()
+    const secondLock = new ScreenLock()
+    request.mockResolvedValueOnce(lock).mockResolvedValue(secondLock)
+    service.activate()
+    await Promise.resolve()
+
+    await lock.release()
+    await vi.advanceTimersByTimeAsync(999)
+    expect(request).toHaveBeenCalledOnce()
+    await vi.advanceTimersByTimeAsync(1)
+
+    expect(request).toHaveBeenCalledTimes(2)
+    service.dispose()
+    expect(secondLock.release).toHaveBeenCalledOnce()
+  })
+
+  it('retries a rejected reacquisition while the player stays visible', async () => {
+    const service = createBrowserScreenWakeLock()
+    const secondLock = new ScreenLock()
+    request.mockResolvedValueOnce(lock).mockRejectedValueOnce(new DOMException('Denied', 'NotAllowedError'))
+      .mockResolvedValue(secondLock)
+    service.activate()
+    await Promise.resolve()
+
+    await lock.release()
+    await vi.advanceTimersByTimeAsync(2_000)
+
+    expect(request).toHaveBeenCalledTimes(3)
+    service.dispose()
+    expect(secondLock.release).toHaveBeenCalledOnce()
+  })
+
+  it('caps retries across repeated revocations and starts a fresh budget after hiding', async () => {
+    const service = createBrowserScreenWakeLock()
+    const locks = [lock, new ScreenLock(), new ScreenLock(), new ScreenLock()]
+    for (const acquired of locks) request.mockResolvedValueOnce(acquired)
+    service.activate()
+    await Promise.resolve()
+
+    for (const acquired of locks) {
+      await acquired.release()
+      await vi.advanceTimersByTimeAsync(1_000)
+    }
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(request).toHaveBeenCalledTimes(4)
+
+    const visibleLock = new ScreenLock()
+    request.mockResolvedValueOnce(visibleLock).mockResolvedValueOnce(new ScreenLock())
+    setVisibility('hidden')
+    setVisibility('visible')
+    await Promise.resolve()
+    await visibleLock.release()
+    await vi.advanceTimersByTimeAsync(1_000)
+
+    expect(request).toHaveBeenCalledTimes(6)
+    service.dispose()
+  })
+
+  it.each(['hide', 'dispose'] as const)('cancels a scheduled retry on %s', async (action) => {
     const service = createBrowserScreenWakeLock()
     service.activate()
     await Promise.resolve()
+
     await lock.release()
-    setVisibility('visible')
-    expect(request).toHaveBeenCalledTimes(2)
+    if (action === 'hide') setVisibility('hidden')
+    else service.dispose()
+    await vi.advanceTimersByTimeAsync(10_000)
+
+    expect(request).toHaveBeenCalledOnce()
     service.dispose()
   })
 
