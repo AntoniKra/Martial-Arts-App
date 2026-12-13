@@ -20,7 +20,7 @@ import { useAccountService } from '@/features/account/useAccountService'
 import { accountLabels } from '@/features/account/accountLabels'
 import { calculateSevenDayWeight } from '@/domain/profile/bodyWeight'
 import { weightKgLabel } from '@/features/profile/profileLabels'
-import { useTheme } from '@/features/theme/useTheme'
+import { useAccountSettings } from '@/application/settings/useAccountSettings'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { ProfileDisclosure } from '@/features/profile/ProfileDisclosure'
 import { ProfileSettingsSection } from '@/features/profile/ProfileSettingsSection'
@@ -32,7 +32,7 @@ import { signInMethodsLabel } from '@/features/profile/signInMethodsLabel'
 export function Component() {
   const { profile, bodyWeights, retryProfile } = useWorkoutData()
   const { state } = useAuth(), account = useAccountService()
-  const { preference, setTheme } = useTheme()
+  const { settings: accountSettings, hasPendingWrites, updateSettings } = useAccountSettings()
   const [weightOpen, setWeightOpen] = useState(false), [wellbeingOpen, setWellbeingOpen] = useState(false)
   const today = useProfileToday(), unavailable = profileDataUnavailable(profile)
   const current = profile.items[0]
@@ -73,10 +73,11 @@ export function Component() {
       </div>
     </ProfileSettingsSection>
     <ProfileSettingsSection title={settings.appearance}>
-      <SegmentedControl textCase="normal" label={settings.theme} value={preference} onChange={setTheme} options={[
+      <SegmentedControl textCase="normal" label={settings.theme} value={accountSettings.themeMode} onChange={(themeMode) => updateSettings({ themeMode })} options={[
         { value: 'system', label: settings.system }, { value: 'light', label: settings.light }, { value: 'dark', label: settings.dark },
       ]} />
     </ProfileSettingsSection>
+    {hasPendingWrites && <p role="status" className="text-sm text-muted">{workoutDataLabels.pending}</p>}
     <AccountDataSection health={weightEnabled || wellbeingEnabled} />
     <ProfileAccountSection service={account.service} error={account.error} />
     <section aria-label={accountLabels.delete} className="space-y-4 border-t border-bd pt-6">

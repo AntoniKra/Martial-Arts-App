@@ -29,6 +29,95 @@ function outsiderDb(actor: (typeof outsiders)[number]) {
   return context.firestore()
 }
 
+describe('account settings', () => {
+  const collectionPath = `users/${ownerId}/settings`
+  const path = `${collectionPath}/app`
+  const create = (): Document => ({
+    schemaVersion: 1, themeMode: 'system', preparationSeconds: 10,
+    endWarnings: { roundSeconds: 30, restSeconds: 5 }, defaultDisciplineKey: null,
+    createdAt: instant, updatedAt: instant,
+  })
+  const editTime = '2026-11-08T10:00:00.001Z'
+
+  it('lets the verified owner manage settings without a profile or consent', async () => {
+    const db = ownerDatabase(), ref = db.doc(path)
+    await assertSucceeds(ref.set(create()))
+    await assertSucceeds(db.collection(collectionPath).get())
+    await assertSucceeds(ref.update({ themeMode: 'dark', preparationSeconds: 5,
+      'endWarnings.roundSeconds': null, defaultDisciplineKey: 'muay_thai', updatedAt: editTime }))
+    const snapshot = await assertSucceeds(ref.get())
+    expect(snapshot.data()).toMatchObject({ endWarnings: { roundSeconds: null, restSeconds: 5 }, defaultDisciplineKey: 'muay_thai' })
+    await assertSucceeds(ref.update({ 'endWarnings.restSeconds': null, defaultDisciplineKey: null, updatedAt: editTime }))
+    await assertFails(db.doc(`${collectionPath}/other`).set(create()))
+    await assertSucceeds(ref.delete())
+  })
+
+  it.each(['other', 'signedOut', 'unverified', 'missingVerification'])('denies access to %s', async (actor) => {
+    const context = actor === 'signedOut' ? environment.unauthenticatedContext()
+      : environment.authenticatedContext(actor === 'other' ? otherId : ownerId,
+        actor === 'missingVerification' ? {} : { email_verified: actor !== 'unverified' })
+    const db = context.firestore(), ref = db.doc(path)
+    await assertFails(ref.set(create()))
+    await ownerDatabase().doc(path).set(create())
+    await assertFails(ref.get())
+    await assertFails(db.collection(collectionPath).get())
+    await assertFails(ref.update({ themeMode: 'dark', updatedAt: editTime }))
+    await assertFails(ref.delete())
+  })
+
+  it.each([
+    { schemaVersion: 2 }, { themeMode: 'contrast' }, { themeMode: 1 }, { extra: true },
+    { preparationSeconds: '10' }, { preparationSeconds: 7 }, { preparationSeconds: 10.5 }, { preparationSeconds: null },
+    { endWarnings: null }, { endWarnings: { roundSeconds: 5 } }, { endWarnings: { roundSeconds: '5', restSeconds: 5 } },
+    { endWarnings: { roundSeconds: 5, restSeconds: 'off' } }, { endWarnings: { roundSeconds: 45, restSeconds: null } },
+    { endWarnings: { roundSeconds: null, restSeconds: 15 } }, { endWarnings: { roundSeconds: 5, restSeconds: 5, another: null } },
+    { defaultDisciplineKey: 'wrestling' }, { defaultDisciplineKey: false },
+    { createdAt: 'invalid' }, { updatedAt: 'invalid' },
+  ])('rejects invalid fields on create and update (%j)', async (patch) => {
+    const ref = ownerDatabase().doc(path)
+    await assertFails(ref.set({ ...create(), ...patch }))
+    await assertSucceeds(ref.set(create()))
+    await assertFails(ref.update({ updatedAt: editTime, ...patch }))
+  })
+
+  it('rejects missing required fields, unequal initialization times and changes to creation time', async () => {
+    const ref = ownerDatabase().doc(path)
+    for (const key of Object.keys(create())) {
+      const value = create()
+      delete value[key]
+      await assertFails(ref.set(value))
+    }
+    await assertFails(ref.set({ ...create(), updatedAt: editTime }))
+    await assertSucceeds(ref.set(create()))
+    await assertFails(ref.update({ createdAt: laterInstant, updatedAt: editTime }))
+  })
+
+  it('keeps the first server creation and still applies an explicit edit from an offline competitor', async () => {
+    const first = ownerDatabase().doc(path)
+    const offline = ownerDatabase()
+    const second = offline.doc(path)
+    await offline.disableNetwork()
+    // Both clients use exactly the same creation time. The write shape still distinguishes initialization.
+    const rejectedCreate = assertFails(second.set({ ...create(), themeMode: 'light', preparationSeconds: 30 }))
+    const queuedEdit = assertSucceeds(second.update({ 'endWarnings.restSeconds': null, updatedAt: editTime }))
+    await assertSucceeds(first.set({ ...create(), themeMode: 'dark' }))
+    await offline.enableNetwork()
+    await Promise.all([rejectedCreate, queuedEdit])
+    expect((await first.get({ source: 'server' })).data()).toEqual({
+      ...create(), themeMode: 'dark', endWarnings: { roundSeconds: 30, restSeconds: null }, updatedAt: editTime,
+    })
+  })
+
+  it('allows exporting and deleting an invalid settings document', async () => {
+    await environment.withSecurityRulesDisabled(async (admin) => {
+      await admin.firestore().doc(path).set({ schemaVersion: 99 })
+    })
+    const db = ownerDatabase()
+    expect((await assertSucceeds(db.collection(collectionPath).get())).size).toBe(1)
+    await assertSucceeds(db.doc(path).delete())
+  })
+})
+
 describe('personal exercise library', () => {
   const path = `users/${ownerId}/exercises/${documentId}`
   const create = (): Document => ({ ...personalExercise({ id: documentId }), schemaVersion: 1 })

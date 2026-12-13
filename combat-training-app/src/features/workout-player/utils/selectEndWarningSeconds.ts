@@ -2,8 +2,8 @@ import type { WorkoutPlaybackStep } from '@/domain/workout-playback/workoutPlayb
 import type { WorkoutEndWarnings } from '@/domain/workout-playback/workoutEndWarning'
 
 export function selectEndWarningSeconds(step: WorkoutPlaybackStep, settings: WorkoutEndWarnings): number | null {
-  const value = step.kind === 'exercise' ? settings.round : settings.rest
+  const value = step.kind === 'exercise' ? settings.roundSeconds : settings.restSeconds
   // Keep the existing minimum exercise length; rests use their independent threshold.
-  if (value === 'off' || (step.kind === 'exercise' && step.durationSeconds <= 30)) return null
-  return Number(value)
+  if (step.kind === 'exercise' && step.durationSeconds <= 30) return null
+  return value
 }

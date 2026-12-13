@@ -1,6 +1,6 @@
 # Model danych w Firestore
 
-Stan przed zamrożeniem funkcji: 22 listopada 2026. Decyzje: `adr/0008-firestore-document-model.md` (ten model), `adr/0007-firestore-reads-with-onsnapshot.md` (pobieranie danych), `adr/0005-journal-entry-definitions.md` (wpis w dzienniku), `adr/0012-body-weight-health-consent.md` (zgoda na masę ciała), `adr/0015-wellbeing-consent-and-personal-baseline.md` (Samopoczucie). Funkcje i oceny opisuje `feedback-system.md`.
+Stan przed zamrożeniem funkcji: 22 listopada 2026. Decyzje: `adr/0024-account-settings.md` (ustawienia konta), `adr/0008-firestore-document-model.md` (ten model), `adr/0007-firestore-reads-with-onsnapshot.md` (pobieranie danych), `adr/0005-journal-entry-definitions.md` (wpis w dzienniku), `adr/0012-body-weight-health-consent.md` (zgoda na masę ciała), `adr/0015-wellbeing-consent-and-personal-baseline.md` (Samopoczucie). Funkcje i oceny opisuje `feedback-system.md`.
 
 Plany i wpisy dziennika są utrwalane w Firestore. Stare dane pokazowe z lokalnego magazynu planów i sesji nie są importowane (decyzja D2).
 
@@ -21,6 +21,7 @@ Plany i wpisy dziennika są utrwalane w Firestore. Stare dane pokazowe z lokalne
 | Ścieżka | Zawartość i ID dokumentu | `schemaVersion` |
 | --- | --- | --- |
 | `users/{uid}` | dokument profilu (zgody i etykieta kategorii), ID użytkownika | 1 |
+| `users/{uid}/settings/app` | ustawienia aplikacji, stałe ID `app` | 1 |
 | `users/{uid}/workoutPlans/{planId}` | plan treningowy, UUID | 1 |
 | `users/{uid}/workoutSessions/{sessionId}` | wpis dziennika, UUID lub zapasowe ID opisane niżej | 1 dla szybkiego stopera, 1 lub 2 dla planu i ręcznego wpisu |
 | `users/{uid}/focusSkills/{focusSkillId}` | element do poprawy z kryterium, UUID | 1 bez pola `exerciseId`, 2 z tym polem |
@@ -32,7 +33,7 @@ Plany i wpisy dziennika są utrwalane w Firestore. Stare dane pokazowe z lokalne
 | `users/{uid}/controlTests/{testId}` | zarezerwowana nazwa dla definicji testu R4 | zarezerwowana kolekcja |
 | `users/{uid}/controlTestResults/{resultId}` | zarezerwowana nazwa dla wyniku testu R4 | zarezerwowana kolekcja |
 
-`USER_COLLECTIONS` w `src/infrastructure/firebase/userCollections.ts` obejmuje wszystkie nazwy podkolekcji z wykazu. `IMPLEMENTED_USER_COLLECTIONS` obejmuje osiem wdrożonych podkolekcji i wyznacza zakres eksportu oraz usuwania konta. Dokument profilu jest obsługiwany osobno. Dwie zarezerwowane nazwy R4 nie mają repozytoriów ani dostępu w regułach ([ADR 0021](adr/0021-control-tests-deferred.md)).
+`USER_COLLECTIONS` w `src/infrastructure/firebase/userCollections.ts` obejmuje wszystkie nazwy podkolekcji z wykazu. `IMPLEMENTED_USER_COLLECTIONS` obejmuje dziewięć wdrożonych podkolekcji i wyznacza zakres eksportu oraz usuwania konta. Dokument profilu jest obsługiwany osobno. Dwie zarezerwowane nazwy R4 nie mają repozytoriów ani dostępu w regułach ([ADR 0021](adr/0021-control-tests-deferred.md)).
 
 ### Moje ćwiczenia (issue #156, ADR 0017)
 
@@ -62,7 +63,20 @@ Wdrożony profil oraz dwie niezależne zgody: na pomiary masy ciała z kategori�
 - Reguły chronią `createdAt` oraz istniejącą mapę zgody. Nową zgodę ustawia się z `null` lub przy tworzeniu profilu. Zwykły zapis profilu zachowuje oba liczniki wycofania i sprawdza przed wysłaniem, że istniejące zgody pozostają zachowane. Usunięcie zgody odbywa się przez dedykowane wycofanie.
 - **Wycofanie zgody na pomiary wymaga sieci.** Najpierw transakcja zapisuje `bodyWeightWithdrawal: { generation, pending: true }`. Pierwsza generacja to 1, następna to poprzedni numer + 1, a ponowienie używa aktywnej generacji. Dopiero po potwierdzeniu transakcji `getDocsFromServer` pobiera wszystkie pomiary. Każda paczka zawiera do 498 usunięć i aktualizację profilu z aktywną generacją, dzięki czemu reguły odrzucają spóźnione paczki po ponownym udzieleniu zgody. Ostatnia paczka zeruje `healthDataConsent` i `weightClassLabel`, ustawia `pending: false` i zachowuje numer generacji. Po przerwaniu blokada pozostaje do dokończenia.
 - Samopoczucie najpierw ustawia w transakcji `wellbeingWithdrawal: { generation, pending: true }` i czeka na potwierdzenie serwera; rozpoczęcie wymaga dokładnie poprzedniej generacji + 1 (pierwsza to 1), a ponowienie podejmuje tę samą aktywną generację. Potem odczytuje całą kolekcję `readiness` i usuwa najwyżej 498 wpisów w partii, dodając do każdej partii aktualizację profilu z aktualną aktywną generacją. Ostatnia partia zeruje `wellbeingConsent` i ustawia `pending: false`, zachowując numer również po kolejnym włączeniu. Licznika nie można usunąć ani cofnąć. Reguły blokują zapisy wpisów podczas wycofywania i odrzucają spóźnione partie z dowolnej wcześniejszej operacji, również po zakończeniu nowszego wycofania i ponownym włączeniu zgody. Odczyt i każda partia sprawdzają sieć; utrata połączenia zwraca błąd, zwalnia dialog i pozwala ponowić. Wspólna blokada pozostaje do dokończenia. Zgody są niezależne; pomiary masy ciała nie są zmieniane.
-- Motyw (D4) zostaje na urządzeniu, nie w tym dokumencie.
+## `settings/app` (ADR 0024)
+
+Dokument istnieje niezależnie od profilu i zgód. Reguły zezwalają zweryfikowanemu właścicielowi na tworzenie i zmianę pod stałym ID `app` oraz na odczyt kolekcji i usunięcie dokumentów na potrzeby operacji na koncie.
+
+| Pole | Typ i wartości |
+| --- | --- |
+| `themeMode` | `system`, `light` lub `dark` |
+| `preparationSeconds` | 5, 10, 15 lub 30 |
+| `endWarnings` | Mapa. `roundSeconds`: 5, 10, 15, 30 lub `null`. `restSeconds`: 5, 10 lub `null`. `null` wyłącza sygnał. |
+| `defaultDisciplineKey` | `boxing`, `kickboxing`, `muay_thai`, `k1`, `mma_striking` lub `null` |
+| `createdAt`, `updatedAt` | Chwila ISO UTC. Przy utworzeniu równe, przy edycji `createdAt` jest stałe, a `updatedAt` musi się od niego różnić. |
+| `schemaVersion` | 1 |
+
+Aplikacja odczytuje poprzednie ustawienia urządzenia przy migracji. Wartości zapasowe to motyw systemowy, przygotowanie i oba sygnały po 10 s oraz brak domyślnej dyscypliny. Nasłuch konta ma pierwszeństwo, a trwała kolejka Firestore obsługuje edycje offline. Zmiana jednego sygnału nie nadpisuje drugiego.
 
 ## `workoutPlans`
 
@@ -268,9 +282,10 @@ Nazwy są zarezerwowane dla kierunku rozwoju R4. Bieżący model nie ma dla nich
 
 | Co | Gdzie | Dlaczego |
 | --- | --- | --- |
-| Motyw (D4) | `localStorage` urządzenia | Wybór dotyczy urządzenia |
-| Przygotowanie przed treningiem i sygnały końca rundy i przerwy | `localStorage` urządzenia, bez `uid` | Ustawienia urządzenia, które zostają po usunięciu konta |
-| Ostatnie ustawienia szybkiego stopera | `localStorage`, klucz `combat-training.quickTimer.{uid}` | Format, liczba rund oraz czasy pracy i przerwy na następny raz. Szkic nadal zawiera poprzedni rodzaj. Dyscyplina pochodzi z historii treningów. Ustawienia zostają po wylogowaniu i są usuwane razem z kontem. |
+| Pamięć podręczna motywu | `localStorage`, klucz `combat-training.theme` | Wartość dla ekranu logowania i renderu przed odczytem konta. Odczyt lub zmiana ustawień konta aktualizuje tę kopię. |
+| Dawne ustawienia urządzenia | `localStorage`, klucze przygotowania i sygnałów | Źródło pierwszej migracji i wartości zapasowe przy błędzie odczytu. Bieżące ustawienia zapisuje Firestore. |
+| Animacja powitalna | `localStorage`, klucz `combat-training.welcomeIntro` | Znacznik urządzenia według ADR 0022. |
+| Ostatnie ustawienia szybkiego stopera | `localStorage`, klucz `combat-training.quickTimer.{uid}` | Format, liczba rund oraz czasy pracy i przerwy na następny raz. Szkic nadal zawiera poprzedni rodzaj. Dyscyplina pochodzi z ustawień konta, a przy braku domyślnej z historii treningów. Ustawienia zostają po wylogowaniu i są usuwane razem z kontem. |
 | Zamknięte przypomnienia RPE | `localStorage`, klucz `combat-training.rpeDismissals.{uid}` | ID wpisów, przy których zamknięto przypomnienie o RPE na Start; zostają po wylogowaniu, usuwane razem z kontem |
 | Trwający trening do wznowienia (Q8) | `localStorage`, klucz `combat-training.activeWorkout.<uid>`, wersja 1 | Migawka odtwarzania i rejestratora jest zapisywana przy zmianach stanu w widocznej karcie, przy przejściu do ukrytej karty i przy `pagehide`. Po udanym zapisie wpisu jest usuwana. |
 | Zakończony trening oczekujący na potwierdzenie (#222) | `localStorage`, osobny klucz `combat-training.completedWorkout.<sessionId>.<uid>` dla każdej sesji | Kopia wpisu jest walidowana tym samym schematem co dokument Firestore. Pozostaje do czasu potwierdzenia zapisu lub wylogowania. Po odrzuceniu można ponowić zapis pod tym samym ID. Wylogowanie usuwa także nieczytelne kopie według nazwy klucza danego konta. |
@@ -303,7 +318,7 @@ Stare klucze `localStorage` z planami i sesjami aplikacja usuwa raz, po przejśc
 | `readiness` | całą kolekcję tylko przy osobnej aktywnej zgodzie; poprzednie dni są potrzebne do normy historycznego RPE i każdego punktu wykresu (ADR 0015) |
 | `users/{uid}` | dokument zawsze po zalogowaniu |
 
-Profil i pomiary mają wspólnego providera danych z pozostałymi kolekcjami. `hasPendingWrites` obu źródeł wchodzi do ostrzeżenia przy wylogowaniu. Gdy migawki nie pokazują zaległych zapisów, aplikacja sprawdza całą kolejkę Firestore przez `waitForPendingWrites` z limitem 1 s: zakończenie pozwala wylogować bez okna, a limit czasu lub błąd powoduje ostrzeżenie. Jeśli baza nie była jeszcze otwarta w tym uruchomieniu, aplikacja otwiera ją, żeby sprawdzić kolejkę. Obejmuje to także usunięcia i zapisy z poprzedniego uruchomienia. Wycofanie zgody zamyka nasłuch pomiarów, a wylogowanie zamyka wszystkie nasłuchy przed czyszczeniem cache. Wylogowanie czyści również pamięć IndexedDB z poprzednich uruchomień, gdy baza nie była jeszcze otwarta w tym uruchomieniu. Tworzy instancję z tą samą konfiguracją (w tym emulatora), kończy ją i usuwa pamięć. Błąd lub przekroczenie limitu 3 s pozwala dokończyć wylogowanie i wyświetla informację na ekranie logowania. Znacznik w `localStorage` pozwala ponowić czyszczenie przy następnym uruchomieniu aplikacji.
+Profil, pomiary i ustawienia mają wspólnego providera danych z pozostałymi kolekcjami. `hasPendingWrites` tych źródeł wchodzi do ostrzeżenia przy wylogowaniu. Gdy migawki nie pokazują zaległych zapisów, aplikacja sprawdza całą kolejkę Firestore przez `waitForPendingWrites` z limitem 1 s: zakończenie pozwala wylogować bez okna, a limit czasu lub błąd powoduje ostrzeżenie. Jeśli baza nie była jeszcze otwarta w tym uruchomieniu, aplikacja otwiera ją, żeby sprawdzić kolejkę. Obejmuje to także usunięcia i zapisy z poprzedniego uruchomienia. Wycofanie zgody zamyka nasłuch pomiarów, a wylogowanie zamyka wszystkie nasłuchy przed czyszczeniem cache. Wylogowanie czyści również pamięć IndexedDB z poprzednich uruchomień, gdy baza nie była jeszcze otwarta w tym uruchomieniu. Tworzy instancję z tą samą konfiguracją (w tym emulatora), kończy ją i usuwa pamięć. Błąd lub przekroczenie limitu 3 s pozwala dokończyć wylogowanie i wyświetla informację na ekranie logowania. Znacznik w `localStorage` pozwala ponowić czyszczenie przy następnym uruchomieniu aplikacji.
 
 - Bez zapytań z dwoma polami sortowania, więc bez indeksów złożonych.
 - **Koszt na planie Spark:** 50 000 odczytów dziennie. Po ponad 30 minutach bez połączenia Firestore liczy ponowne nasłuchiwanie jak nowe zapytanie, czyli odczyt wszystkich dokumentów kolekcji. Przy kilkudziesięciu wpisach na uczestnika badania to bezpieczne. Gdy użytkownik przekroczy 500 wpisów, historia dostanie stronicowanie.
@@ -319,9 +334,9 @@ Przy odczycie do naprawy planu tygodnia i do sprawdzenia odwołań przed usunię
 - **Usunięcie konta:** bez Cloud Functions i karencji (ADR 0013).
   1. Ponowne logowanie hasłem lub Google. Powrót z Google uznaje się za potwierdzony wyłącznie przy zgodnym `uid` znacznika i wyniku `reauthenticate` odebranym raz przez AuthProvider. Usunięcie zawsze wymaga osobnego przycisku.
   2. Odświeżenie tokenu i kontrola `authTime` (do 4 minut); błąd lub stare potwierdzenie nie usuwa żadnych danych.
-  3. Odczyt z serwera i usunięcie kolejno `readiness`, `bodyWeights`, `workoutSessions`, `focusSkills`, `weekPlans`, `workoutPlans`, `exercises` i `recurringWeeks`, partiami najwyżej 500, także dokumentów niezgodnych ze schematem.
+  3. Odczyt z serwera i usunięcie kolejno `readiness`, `bodyWeights`, `workoutSessions`, `focusSkills`, `weekPlans`, `workoutPlans`, `exercises`, `recurringWeeks` i `settings`, partiami najwyżej 500, także dokumentów niezgodnych ze schematem.
   4. Usunięcie `users/{uid}`, potem konta Authentication.
-  5. Zamknięcie nasłuchów i wyczyszczenie Firestore; usunięcie wszystkich kluczy `localStorage` pasujących do `combat-training.*.{uid}` oraz znacznika przekierowania. Klucze innego konta i ustawienia bez `uid` (motyw, przygotowanie, sygnał 10 s) zostają. Sprzątanie jest niezależne od odmontowania ekranu.
+  5. Zamknięcie nasłuchów i wyczyszczenie Firestore; usunięcie wszystkich kluczy `localStorage` pasujących do `combat-training.*.{uid}` oraz znacznika przekierowania. Klucze innego konta, pamięć motywu ekranu logowania i dawne klucze urządzenia bez `uid` zostają. Sprzątanie jest niezależne od odmontowania ekranu.
   6. Jednorazowy komunikat na logowaniu. Trasa usuwania nigdy nie jest celem powrotu po logowaniu.
 
   Przerwany proces można powtórzyć. Na planie Spark bez Cloud Functions zaległy zapis offline z innego urządzenia może odtworzyć dokument po usunięciu konta, dopóki jego token pozostaje ważny (do godziny). Blokada `bodyWeightWithdrawal` działa w trakcie wycofywania zgody i jest przechowywana w usuwanym profilu. UI prosi o połączenie i wylogowanie innych urządzeń. Ręczną kontrolę właściciela opisuje `deployment.md`.

@@ -3,6 +3,8 @@ import { useId, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { routes } from '@/app/routes'
 import { useAuth } from '@/features/auth/authContext'
+import { useDefaultDiscipline } from '@/application/settings/useDefaultDiscipline'
+import { useAccountSettings } from '@/application/settings/useAccountSettings'
 import { useWorkoutData } from '@/application/workoutDataContext'
 import { createQuickTimerPlan, adjustQuickTimerSeconds, quickTimerDuration, resolveQuickTimerDefaults, validateQuickTimerConfig, type QuickTimerDraft, type QuickTimerErrors } from '@/domain/quick-timer/quickTimer'
 import { ROUND_FORMAT_PRESETS } from '@/domain/workout/roundFormatPresets'
@@ -34,6 +36,9 @@ function Counter({ label, value, display, onChange, minimum, maximum, error }: {
 function QuickTimerSettings({ uid }: { uid: string }) {
   const navigate = useNavigate()
   const { sessions } = useWorkoutData()
+  const { defaultDisciplineKey } = useDefaultDiscipline()
+  const { status } = useAccountSettings()
+  const loading = sessions.status === 'loading' || status === 'loading'
   const [storage] = useState(() => createQuickTimerStorage(uid))
   const [draft, setDraft] = useState(storage.read)
   const [errors, setErrors] = useState<QuickTimerErrors>({})
@@ -47,9 +52,9 @@ function QuickTimerSettings({ uid }: { uid: string }) {
   }
   function submit(event: FormEvent) {
     event.preventDefault()
-    if (sessions.status === 'loading') return
+    if (loading) return
     const { category, disciplineKey } = resolveQuickTimerDefaults(sessions.items)
-    const result = validateQuickTimerConfig({ ...draft, category, disciplineKey })
+    const result = validateQuickTimerConfig({ ...draft, category, disciplineKey: defaultDisciplineKey ?? disciplineKey })
     if (!result.ok) {
       setErrors(result.errors)
       requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]:not(:disabled)')?.focus())
@@ -90,7 +95,7 @@ function QuickTimerSettings({ uid }: { uid: string }) {
       <div className="flex items-center justify-between border-y border-bd py-3.5 text-sm text-muted">{labels.total}<output aria-label={labels.total} className="font-display text-2xl font-extrabold tabular-nums text-ink">{totalDuration}</output></div>
       <Link to={`${routes.profile}#profile-training`} className="inline-flex min-h-touch items-center self-start text-[13px] text-muted underline underline-offset-[3px]">{profileSettingsLabels.trainingLink}</Link>
       <p className="text-xs leading-normal text-muted">{labels.iphone}</p>
-      <Button type="submit" disabled={sessions.status === 'loading'} size="sm" className="quick-timer-submit">{labels.start}</Button>
+      <Button type="submit" disabled={loading} size="sm" className="quick-timer-submit">{labels.start}</Button>
     </form>
   </div>
 }

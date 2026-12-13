@@ -14,6 +14,7 @@ export interface WorkoutBuilderState {
 }
 
 export type WorkoutBuilderAction =
+  | { type: 'seedDiscipline'; disciplineKey: DisciplineKey }
   | { type: 'setDiscipline'; disciplineKey: DisciplineKey }
   | { type: 'setCustomName'; customName: string | null }
   | { type: 'setMainGoal'; mainGoal: string | null }

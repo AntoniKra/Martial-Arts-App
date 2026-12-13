@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { RouteScreenHeader } from '@/components/ScreenHeader'
 import { routes } from '@/app/routes'
+import { useDefaultDiscipline } from '@/application/settings/useDefaultDiscipline'
 import { useWorkoutData } from '@/application/workoutDataContext'
 import { buildManualWorkoutSession } from '@/domain/workout-session/manualWorkoutEntry'
 import { prepareWorkoutFeedback } from '@/domain/workout-session/workoutFeedback'
@@ -13,6 +14,7 @@ import { calculateWorkoutDate } from '@/domain/workout-session/workoutSessionDef
 
 export function Component() {
   const { sessionId } = useParams()
+  const { defaultDisciplineKey } = useDefaultDiscipline()
   const location = useLocation()
   const [newId] = useState(() => crypto.randomUUID())
   const { sessions, focusSkills, sessionRepository, retry, retryFocusSkills } = useWorkoutData()
@@ -29,7 +31,7 @@ export function Component() {
     <RouteScreenHeader title={original ? labels.unavailable : labels.missing} fallback={returnTo} />
   </div>
   const manual = original?.source === 'manual' ? original : undefined
-  return <ManualWorkoutForm key={sessionId ?? 'new'} original={manual} prefill={prefill} sessions={sessions.items} skills={focusSkills.items}
+  return <ManualWorkoutForm key={sessionId ?? 'new'} original={manual} prefill={prefill} defaultDisciplineKey={defaultDisciplineKey} sessions={sessions.items} skills={focusSkills.items}
     skillsStatus={focusSkills.invalidDocumentIds.length ? 'error' : focusSkills.status} onRetrySkills={retryFocusSkills} returnTo={returnTo}
     onSave={async (values, available) => {
       const now = new Date().toISOString()

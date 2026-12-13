@@ -105,7 +105,7 @@ describe('workout end warning', () => {
     const timeline = createWorkoutPlaybackTimeline(workoutPlan([block('b1', [
       roundsExercise('rounds', 2, 60, 20), workoutBreak('break', 5),
     ])]))
-    const settings = { round: 'off' as const, rest: String(seconds) as '5' | '10' }
+    const settings = { roundSeconds: null, restSeconds: seconds as 5 | 10 }
     const [work, rest, , shortBreak] = timeline.steps
     expect(selectEndWarningSeconds(work, settings)).toBeNull()
     expect(selectEndWarningSeconds(rest, settings)).toBe(seconds)
@@ -116,7 +116,7 @@ describe('workout end warning', () => {
   })
 
   it('preserves the minimum exercise length and defaults to silent rests', () => {
-    const settings = { round: '10' as const, rest: 'off' as const }
+    const settings = { roundSeconds: 10 as const, restSeconds: null }
     const timeline = createWorkoutPlaybackTimeline(workoutPlan([block('b1', [roundsExercise('work', 2, 30, 40)])]))
     for (const step of timeline.steps) expect(selectEndWarningSeconds(step, settings)).toBeNull()
   })

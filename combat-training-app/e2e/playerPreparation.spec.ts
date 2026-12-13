@@ -10,7 +10,8 @@ for (const theme of ['dark', 'light'] as const) {
     const setting = page.getByRole('radiogroup', { name: 'Przygotowanie przed startem', exact: true })
     await expect(setting.getByRole('radio', { name: '10 s', exact: true })).toBeChecked()
     await setting.getByRole('radio', { name: '5 s', exact: true }).click()
-    await page.reload()
+    await app.expectAccountSettings({ preparationSeconds: 5 })
+    await app.reload()
     await expect(setting.getByRole('radio', { name: '5 s', exact: true })).toBeChecked()
     await page.evaluate(() => document.fonts.ready)
     // Sign-out is briefly disabled (40% opacity) after reload; its fade back would start after the wait below.
@@ -153,11 +154,10 @@ test('leaves preparation without saving or creating an exit confirmation', async
   expect(await app.readSessions()).toHaveLength(0)
 })
 
-test('uses ten seconds in both the setting and player after a failed preference write', async ({ app, page }) => {
+test('uses the account preparation time even when device preparation writes fail', async ({ app, page }) => {
   await app.createPlan('Niedostepna pamiec ustawien')
   await openProfile(page)
   const setting = page.getByRole('radiogroup', { name: 'Przygotowanie przed startem', exact: true })
-  await setting.getByRole('radio', { name: '30 s', exact: true }).click()
   await page.evaluate(() => {
     const setItem = Storage.prototype.setItem
     Storage.prototype.setItem = function (key, value) {
@@ -166,7 +166,7 @@ test('uses ten seconds in both the setting and player after a failed preference 
     }
   })
   await setting.getByRole('radio', { name: '5 s', exact: true }).click()
-  await expect(setting.getByRole('radio', { name: '10 s', exact: true })).toBeChecked()
+  await expect(setting.getByRole('radio', { name: '5 s', exact: true })).toBeChecked()
   await page.getByRole('navigation', { name: 'Główna nawigacja', exact: true }).getByRole('link', { name: 'Plan', exact: true }).click()
   await page.getByRole('radio', { name: 'Moje plany', exact: true }).check()
   await page.getByRole('link', { name: 'Zobacz plan', exact: true }).click()
@@ -174,7 +174,7 @@ test('uses ten seconds in both the setting and player after a failed preference 
   await app.freezeClock()
   await page.getByRole('button', { name: 'Rozpocznij trening', exact: true }).click()
   await expect(page.getByText('PRZYGOTUJ SIĘ', { exact: true })).toBeVisible()
-  await expect(page.getByText('Pozostały czas: 10 sekund', { exact: true })).toBeAttached()
-  await page.clock.runFor(10_000)
+  await expect(page.getByText('Pozostały czas: 5 sekund', { exact: true })).toBeAttached()
+  await page.clock.runFor(5_000)
   await expect(page.getByText('PRACA', { exact: true })).toBeVisible()
 })

@@ -14,6 +14,10 @@ import { exerciseDocumentSchema } from './exerciseDocumentSchema'
 import { exerciseIsReferenced, type PersonalExercise } from '@/domain/exercise/exercise'
 import { createFirestoreRecurringWeekRepository } from './firestoreRecurringWeekRepository'
 
+import { createFirestoreAccountSettingsRepository } from './firestoreAccountSettingsRepository'
+import type { AccountSettings } from '@/domain/settings/accountSettings'
+import { readLegacyAccountSettings } from '@/infrastructure/storage/readLegacyAccountSettings'
+
 let database: Firestore | undefined
 const subscriptions = new Set<() => void>()
 
@@ -81,7 +85,7 @@ export function getAccountDatabase(): Firestore {
   return database
 }
 
-export function createFirestoreRepositories(uid: string): WorkoutRepositories {
+export function createFirestoreRepositories(uid: string, initialSettings: AccountSettings = readLegacyAccountSettings()): WorkoutRepositories {
   const database = getAccountDatabase()
   const plans = new FirestoreWorkoutRepository(database, uid, 'workoutPlans', (value) => {
     const { schemaVersion: _version, ...plan } = workoutPlanDocumentSchema.parse(value)
@@ -102,6 +106,7 @@ export function createFirestoreRepositories(uid: string): WorkoutRepositories {
   })
   const weekPlans = new FirestoreWeekPlanRepository(db, uid)
   const recurringWeeks = createFirestoreRecurringWeekRepository(db, uid)
+  const settings = createFirestoreAccountSettingsRepository(db, uid, initialSettings)
   async function updateExerciseMetadata(id: string, fields: Partial<Pick<PersonalExercise, 'lastUsedAt' | 'favorite' | 'archivedAt'>> & { updatedAt: string }) {
     if (!await exercises.updateFields(id, fields, () => updateDoc(doc(collection(db, 'users', uid, 'exercises'), id), fields))) {
       throw new Error('Exercise no longer available')
@@ -137,6 +142,7 @@ export function createFirestoreRepositories(uid: string): WorkoutRepositories {
     if (!(await Promise.all(localWrites)).every(Boolean)) throw new Error('Focus skill change was not applied')
   }
   return {
+    settings: { ...settings, subscribe: trackedSubscribe(settings) },
     recurringWeeks: { subscribe: trackedSubscribe(recurringWeeks), save: recurringWeeks.save.bind(recurringWeeks) },
     exercises: {
       subscribe: trackedSubscribe(exercises),

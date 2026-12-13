@@ -30,9 +30,8 @@ import type { WorkoutPlaybackStep, WorkoutPlaybackTimeline } from '@/domain/work
 import type { WorkoutPlayerLoadState } from '@/features/workout-player/types/workoutPlayback.types'
 import { tryCreateWorkoutPlaybackTimeline } from '@/domain/workout-playback/createWorkoutPlaybackTimeline'
 import { getWorkoutStepKindShortLabelPl, getWorkoutTimerPhase } from '@/features/workout-player/utils/workoutStepTimerPresentation'
-import { readStoredWorkoutPreparation } from '@/infrastructure/storage/workoutPreparationStorage'
+import { useAccountSettings } from '@/application/settings/useAccountSettings'
 import { quickTimerLabels } from '@/features/quick-timer/quickTimerLabels'
-import { readStoredWorkoutEndWarnings } from '@/infrastructure/storage/workoutEndWarningStorage'
 import { countRemainingExerciseRounds } from '@/features/workout-player/utils/countRemainingExerciseRounds'
 import { selectWorkoutFocusCue } from '@/features/workout-player/utils/selectWorkoutFocusCue'
 import './workoutPlayer.css'
@@ -266,8 +265,9 @@ function WorkoutPlayerRuntime({
   workoutDetailsPath,
   saveWorkoutSession,
 }: WorkoutPlayerRuntimeProps) {
-  const [preparation] = useState(readStoredWorkoutPreparation)
-  const [endWarnings] = useState(readStoredWorkoutEndWarnings)
+  const { settings } = useAccountSettings()
+  const [sessionSettings, setSessionSettings] = useState(() => initialWorkout ? settings : null)
+  const { preparationSeconds: preparation, endWarnings } = sessionSettings ?? settings
   const { onPlaybackEvent, completedSession, runGeneration, hasRecorderError, hasNoWork, endedEarly, getRecording } = useWorkoutSessionRecorder(plan, timeline, initialWorkout?.recorder, focusSkills, source)
   const { unlockGong, onGongPlaybackEvent, playEndWarning } = useWorkoutGong(timeline)
   const [soundMuted, setSoundMuted] = useState(!!initialWorkout)
@@ -345,7 +345,7 @@ function WorkoutPlayerRuntime({
     return null
   }
 
-  const stepDurationSeconds = isPreparing ? Number(preparation) : currentStep.durationSeconds
+  const stepDurationSeconds = isPreparing ? preparation : currentStep.durationSeconds
   const { phase, label } = getWorkoutTimerPhase(playback.status, currentStep.kind, playback.remainingSeconds)
   const isRoundRest = currentStep.kind === 'roundRest'
   const roundStep = isRoundRest ? timeline.steps[playback.currentStepIndex - 1] : currentStep
@@ -433,6 +433,7 @@ function WorkoutPlayerRuntime({
           canGoNext={canGoNext}
           onStart={() => {
             enableSound()
+            setSessionSettings(settings)
             start()
           }}
           onStartNow={() => { enableSound(); startNow() }}
@@ -529,8 +530,9 @@ export function WorkoutPlayerView({
   onRetry,
   saveWorkoutSession,
 }: WorkoutPlayerViewProps) {
+  const { status: settingsStatus } = useAccountSettings()
   function renderContent() {
-    if (loadState.status === 'loading') {
+    if (loadState.status === 'loading' || (loadState.status === 'success' && settingsStatus === 'loading')) {
       return <WorkoutPlayerLoadingState workoutsListPath={workoutsListPath} />
     }
 

@@ -176,7 +176,7 @@ export function useWorkoutPlayback(
   const [steps, setSteps] = useState(() => applyStepDurations(timeline.steps, options?.initialWorkout?.stepDurations))
   const stepsRef = useRef(steps)
   const originalStepsRef = useRef(timeline.steps)
-  const preparationSeconds = Number(options?.preparation ?? WORKOUT_PREPARATION_DEFAULT)
+  const preparationSeconds = options?.preparation ?? WORKOUT_PREPARATION_DEFAULT
   const onPlaybackEventRef = useRef(options?.onPlaybackEvent)
 
   useEffect(() => { onPlaybackEventRef.current = options?.onPlaybackEvent }, [options?.onPlaybackEvent])
@@ -193,13 +193,13 @@ export function useWorkoutPlayback(
   const generationRef = useRef(0)
   const previousRemainingMsRef = useRef<number | null>(initialRemainingMs)
   const onEndWarning = options?.onEndWarning
-  const { round: roundWarning, rest: restWarning } = options?.endWarnings ?? DEFAULT_WORKOUT_END_WARNINGS
+  const { roundSeconds, restSeconds } = options?.endWarnings ?? DEFAULT_WORKOUT_END_WARNINGS
   const checkEndWarning = useCallback((remainingMs: number, step: WorkoutPlaybackStep, running: boolean) => {
-    const warningSeconds = selectEndWarningSeconds(step, { round: roundWarning, rest: restWarning })
+    const warningSeconds = selectEndWarningSeconds(step, { roundSeconds, restSeconds })
     if (shouldPlayEndWarning({ previousRemainingMs: previousRemainingMsRef.current, remainingMs,
       stepDurationMs: step.durationSeconds * 1000, running, warningSeconds })) onEndWarning?.()
     previousRemainingMsRef.current = running ? remainingMs : null
-  }, [onEndWarning, roundWarning, restWarning])
+  }, [onEndWarning, roundSeconds, restSeconds])
   const getPlaybackSnapshot = useCallback(() => ({
     playback: playbackRef.current,
     deadlineMs: deadlineRef.current,

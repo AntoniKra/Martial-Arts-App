@@ -1,4 +1,5 @@
 import * as z from 'zod/mini'
+import { THEME_PREFERENCES } from '@/domain/settings/accountSettings'
 import type { ThemeMode, ThemePreference } from '@/features/theme/theme.types'
 
 export const THEME_STORAGE_KEY = 'combat-training.theme'
@@ -9,7 +10,7 @@ export const THEME_COLOR_BY_MODE: Record<ThemeMode, string> = {
   light: '#F1F1EF',
 }
 
-const preferenceSchema = z.enum(['light', 'dark', 'system'])
+const preferenceSchema = z.enum(THEME_PREFERENCES)
 
 export function parseThemeMode(value: unknown): ThemePreference | null {
   const result = preferenceSchema.safeParse(value)
