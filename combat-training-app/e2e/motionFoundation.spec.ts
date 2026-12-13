@@ -10,7 +10,10 @@ async function accessible(page: Page) {
   expect((await new AxeBuilder({ page }).analyze()).violations.filter(({ impact }) => impact && ['moderate', 'serious', 'critical'].includes(impact))).toEqual([])
 }
 
-test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date(instant)) })
+test.beforeEach(async ({ page }) => {
+  // Keep the calendar date stable while allowing Firestore's primary lease to age across reloads.
+  await page.clock.install({ time: new Date(instant) })
+})
 
 for (const reducedMotion of ['reduce', 'no-preference'] as const) {
   test(`switches complete palettes without transient text contrast loss with ${reducedMotion}`, async ({ app, page }) => {
@@ -28,6 +31,8 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     test(`switches chart range without entry motion, announces it and respects ${reducedMotion} in ${theme}`, async ({ app, page }) => {
       await page.emulateMedia({ reducedMotion })
       await app.open('/progress'); await app.setTheme(theme)
+      // This heading requires confirmed session and focus snapshots. Seed after the reload's Listen is ready.
+      await expect(page.getByRole('heading', { name: 'Elementy do poprawy', exact: true })).toBeVisible({ timeout: 12_000 })
       for (let index = 0; index < 6; index++) await app.seedSession(manualWorkoutSession({ id: `old-${index}`, workoutDate: '2026-08-31' }))
       await app.seedSession(manualWorkoutSession({ id: 'current', workoutDate: current }))
       const chart = page.getByRole('region', { name: 'Ostatnie tygodnie', exact: true })
@@ -70,8 +75,10 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
       await page.emulateMedia({ reducedMotion })
       await app.open(`/progress/week/${current}`); await app.setTheme(theme)
       const plan = generateScheduledWeek(current, { id: 'default', items: [{ id: 'club', day: 2, kind: 'club', disciplineKey: 'boxing', startTime: '18:00', endTime: '19:00', parts: ['technique'], clubName: null }], createdAt: instant, updatedAt: instant }, new Date(instant))
-      await app.seedWeekPlan(plan)
       const row = page.getByRole('listitem', { name: 'Środa 2026-11-18', exact: true })
+      // The week rows only render once the initial plan snapshot is usable.
+      await expect(row).toBeVisible({ timeout: 12_000 })
+      await app.seedWeekPlan(plan)
       const badge = row.locator('.status-badge')
       await expect(badge).toHaveText('Plan')
       await app.open(`/progress/week/${current}`)

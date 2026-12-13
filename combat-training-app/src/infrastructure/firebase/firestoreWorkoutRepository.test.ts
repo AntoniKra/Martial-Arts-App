@@ -9,12 +9,13 @@ import { manualWorkoutSession } from '@/test/manualWorkoutBuilder'
 
 const sdk = vi.hoisted(() => ({
   change: null as null | ((value: { docs: unknown[]; metadata: { hasPendingWrites: boolean; fromCache: boolean } }) => void), stop: vi.fn(),
+  cache: vi.fn<() => Promise<unknown>>(),
   set: vi.fn<() => Promise<void>>(), remove: vi.fn<() => Promise<void>>(), update: vi.fn<(path: string, fields: Record<string, unknown>) => Promise<void>>(),
 }))
 vi.mock('firebase/firestore', () => ({
   collection: (_db: unknown, ...path: string[]) => path.join('/'), doc: (path: string, id: string) => `${path}/${id}`,
   onSnapshot: (_path: unknown, _options: unknown, change: typeof sdk.change) => { sdk.change = change; return sdk.stop },
-  setDoc: sdk.set, deleteDoc: sdk.remove, updateDoc: sdk.update,
+  getDocsFromCache: sdk.cache, setDoc: sdk.set, deleteDoc: sdk.remove, updateDoc: sdk.update,
 }))
 const plan = workoutPlan([block('block', [continuousExercise('exercise', 60)])])
 const document = (value = { ...plan, schemaVersion: 1 }, pending = false, documentId = plan.id) => ({
@@ -28,7 +29,7 @@ const parse = (value: unknown) => {
   const { schemaVersion: _version, ...item } = workoutPlanDocumentSchema.parse(value)
   return item
 }
-beforeEach(() => { sdk.set.mockImplementation(() => new Promise(() => {})); sdk.remove.mockImplementation(() => new Promise(() => {})) })
+beforeEach(() => { sdk.cache.mockResolvedValue({ empty: true }); sdk.set.mockImplementation(() => new Promise(() => {})); sdk.remove.mockImplementation(() => new Promise(() => {})) })
 afterEach(() => vi.clearAllMocks())
 
 describe('Firestore collection repository', () => {
@@ -52,6 +53,34 @@ describe('Firestore collection repository', () => {
     expect(sdk.update).toHaveBeenCalledWith('users/athlete/workoutSessions/manual', expect.objectContaining({ note: 'My note' }))
     expect(repository.validateUpdate(current.id, { rpe: 5 })).toMatchObject({ parts: ['technique', 'pads'], rpe: 5 })
   })
+  it('publishes the known plan from IndexedDB with no live snapshot', async () => {
+    sdk.cache.mockResolvedValueOnce({ empty: false, docs: [document()], metadata: { fromCache: true, hasPendingWrites: false } })
+    const repository = new FirestoreWorkoutRepository({} as Firestore, 'athlete', 'workoutPlans', parse)
+    const onChange = vi.fn()
+    repository.subscribe(onChange, vi.fn())
+    await Promise.resolve()
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ items: [plan], fromCache: true }))
+    emit([])
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ items: [], fromCache: false }))
+  })
+
+  it('ignores a cache result after newer live data arrived or the listener closed', async () => {
+    const cached = { empty: false, docs: [document()], metadata: { fromCache: true, hasPendingWrites: false } }
+    sdk.cache.mockResolvedValue(cached)
+    const repository = new FirestoreWorkoutRepository({} as Firestore, 'athlete', 'workoutPlans', parse)
+    const onChange = vi.fn()
+    repository.subscribe(onChange, vi.fn())
+    emit([])
+    await Promise.resolve()
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ items: [], fromCache: false }))
+
+    const next = new FirestoreWorkoutRepository({} as Firestore, 'athlete', 'workoutPlans', parse)
+    const onNextChange = vi.fn()
+    next.subscribe(onNextChange, vi.fn())()
+    await Promise.resolve()
+    expect(onNextChange).not.toHaveBeenCalled()
+  })
+
   it('distinguishes the cached collection from server-confirmed metadata-only snapshots', () => {
     const repository = new FirestoreWorkoutRepository({} as Firestore, 'athlete', 'focusSkills', parse)
     const onChange = vi.fn()

@@ -11,6 +11,7 @@ const sdk = vi.hoisted(() => ({
 vi.mock('firebase/app', () => ({ getApp: () => 'app' }))
 vi.mock('./firebaseConfig', () => ({ readFirebaseConfig: () => ({ projectId: 'demo-combat-training', firestoreEmulatorHost: '127.0.0.1:8080' }) }))
 vi.mock('firebase/firestore', () => ({
+  getDocsFromCache: vi.fn(async () => ({ empty: true })),
   initializeFirestore: () => ({}), connectFirestoreEmulator: vi.fn(), persistentLocalCache: () => ({}),
   persistentMultipleTabManager: vi.fn(), terminate: vi.fn(), clearIndexedDbPersistence: vi.fn(),
   collection: (_db: unknown, ...path: string[]) => path.join('/'), doc: (path: string, id: string) => `${path}/${id}`,

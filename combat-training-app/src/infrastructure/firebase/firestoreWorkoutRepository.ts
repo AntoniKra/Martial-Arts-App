@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc, type Firestore } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDocsFromCache, onSnapshot, setDoc, updateDoc, type Firestore, type QuerySnapshot } from 'firebase/firestore'
 import type { RepositorySnapshot, SubscribableRepository } from '@/application/repositorySubscription'
 import { hasPerformanceObserver, reportPerformanceEvent } from '@/application/performance/performanceEvents'
 import { workoutDocumentVersion } from './workoutDocumentVersion'
@@ -42,7 +42,10 @@ export class FirestoreWorkoutRepository<T extends { id: string; createdAt: strin
     if (this.reportError) throw new Error('Repository already subscribed')
     this.reportError = onError
     this.writeFailed = false
-    const stop = onSnapshot(this.path, { includeMetadataChanges: true }, (snapshot) => {
+    let acceptInitialCache = this.collectionName === 'workoutPlans'
+    // The Start screen can render a known plan before the shared Listen stream answers.
+    const cachedPlans = acceptInitialCache ? getDocsFromCache(this.path) : undefined
+    const receive = (snapshot: QuerySnapshot) => {
       const items = new Map<string, T>()
       const pendingIds = new Set<string>()
       const invalidDocumentIds: string[] = []
@@ -66,12 +69,23 @@ export class FirestoreWorkoutRepository<T extends { id: string; createdAt: strin
       for (const write of this.writes) {
         if (write.matches(items)) { this.writes.delete(write); write.resolve() }
       }
+    }
+
+    const stop = onSnapshot(this.path, { includeMetadataChanges: true }, (snapshot) => {
+      acceptInitialCache = false
+      receive(snapshot)
     }, (error) => {
+      acceptInitialCache = false
       this.readable = false
       this.rejectWrites(error)
       onError(error)
     })
+    void cachedPlans?.then((snapshot) => {
+      if (acceptInitialCache && !snapshot.empty) receive(snapshot)
+    }, () => { /* The live listener can still supply the plans. */ })
+
     return () => {
+      acceptInitialCache = false
       if (this.collectionName === 'workoutSessions') reportPerformanceEvent({ type: 'unsubscribe' })
       stop()
       this.reportError = null

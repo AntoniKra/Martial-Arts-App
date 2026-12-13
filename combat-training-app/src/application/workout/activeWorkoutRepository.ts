@@ -1,3 +1,4 @@
+import type { WorkoutTimerSettings } from '@/domain/settings/accountSettings'
 import type { WorkoutPlan } from '@/domain/workout/workout.types'
 import type { ExerciseRating, FocusRating } from '@/domain/workout-session/workoutSession.types'
 import type { WorkoutSessionAttempt } from '@/domain/workout-session/workoutSessionDefinitions'
@@ -24,6 +25,7 @@ export interface ActiveWorkout {
   deadlineMs: number | null
   pausedRemainingMs: number | null
   stepDurations?: Record<string, number>
+  timerSettings?: WorkoutTimerSettings
   recorder: WorkoutSessionRecording
   lastSeenAt: number
 }

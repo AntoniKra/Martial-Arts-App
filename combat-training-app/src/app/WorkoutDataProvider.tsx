@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type PropsWithChildren } from 'react'
-import { Outlet } from 'react-router-dom'
 import { createDeferredWorkoutRepositories, type WorkoutRepositories } from '@/application/deferredWorkoutRepositories'
 import { WorkoutDataContext } from '@/application/workoutDataContext'
 import { useRepositoryCollection } from '@/application/useRepositoryCollection'
@@ -35,22 +34,6 @@ const inactiveWellbeing: SubscribableRepository<WellbeingEntry> = { subscribe: (
 function SubscribedData({ repositories, recovery, retry, legacySettings, children }: PropsWithChildren<{
   repositories: WorkoutRepositories; recovery: CompletedWorkoutRecovery; retry: () => void; legacySettings: AccountSettings
 }>) {
-  const settingsState = useRepositoryCollection(repositories.settings)
-  const [deviceSettings, setDeviceSettings] = useState(legacySettings)
-  const { preference, setTheme } = useTheme()
-  const settingsFailed = settingsState.status === 'error' || settingsState.invalidDocumentIds.length > 0
-  const settings = settingsFailed ? deviceSettings : settingsState.items[0] ?? deviceSettings
-  const updateSettings = (patch: AccountSettingsPatch) => {
-    function applyToDeviceSession() {
-      setDeviceSettings((current) => ({ ...current, ...patch, endWarnings: { ...current.endWarnings, ...patch.endWarnings } }))
-    }
-    if (settingsFailed) applyToDeviceSession()
-    else void repositories.settings.save(patch).catch(applyToDeviceSession)
-  }
-  useLayoutEffect(() => {
-    if (preference !== settings.themeMode) setTheme(settings.themeMode)
-  }, [preference, setTheme, settings.themeMode])
-
   const [recurringAttempt, setRecurringAttempt] = useState(0)
   const recurringWeeks = useRepositoryCollection(repositories.recurringWeeks, recurringAttempt)
   const [sessionAttempt, setSessionAttempt] = useState(0)
@@ -93,6 +76,25 @@ function SubscribedData({ repositories, recovery, retry, legacySettings, childre
       || recurringWeeks.invalidDocumentIds.length || weekPlans.invalidDocumentIds.length) return
     void repositories.weekPlans.reconcile(recurring, new Date()).catch(() => { /* Repository reports only a failed recovery. */ })
   }, [repositories, recurring, recurringWeeks.status, recurringWeeks.hasPendingWrites, recurringWeeks.invalidDocumentIds, weekPlans])
+  const settingsState = useRepositoryCollection(repositories.settings)
+  const [deviceSettings, setDeviceSettings] = useState(legacySettings)
+  const { preference, setTheme } = useTheme()
+  const settingsFailed = settingsState.status === 'error' || settingsState.invalidDocumentIds.length > 0
+  const accountSettings = settingsFailed ? undefined : settingsState.items[0]
+  const settings = accountSettings ?? { ...deviceSettings, themeMode: preference }
+  const accountTheme = accountSettings?.themeMode
+  useLayoutEffect(() => {
+    if (accountTheme !== undefined) setTheme(accountTheme)
+  }, [accountTheme, setTheme])
+
+  const updateSettings = (patch: AccountSettingsPatch) => {
+    function applyToDeviceSession() {
+      if (patch.themeMode !== undefined) setTheme(patch.themeMode)
+      setDeviceSettings((current) => ({ ...current, ...patch, endWarnings: { ...current.endWarnings, ...patch.endWarnings } }))
+    }
+    if (settingsFailed) applyToDeviceSession()
+    else void repositories.settings.save(patch).catch(applyToDeviceSession)
+  }
   return <WorkoutDataContext.Provider value={{
     accountSettings: { settings, status: settingsFailed ? 'error' : settingsState.status, hasPendingWrites: settingsState.hasPendingWrites, updateSettings },
     recurringWeeks, recurringWeekRepository: repositories.recurringWeeks, retryRecurringWeeks: () => setRecurringAttempt((value) => value + 1), exercises, exerciseRepository: repositories.exercises, retryExercises: () => setExerciseAttempt((value) => value + 1), profile, bodyWeights, profileRepository: repositories.profile, bodyWeightRepository: repositories.bodyWeights,
@@ -133,13 +135,12 @@ function AccountData({ uid, children }: PropsWithChildren<{ uid: string }>) {
     retry={() => setAttempt((value) => value + 1)}>{children}</LoadingAccountData></WorkoutGongProvider>
 }
 
-export function Component() {
+export function WorkoutDataProvider({ children }: PropsWithChildren) {
   const { state } = useAuth()
   const currentUid = state.status === 'ready' && state.session?.emailVerified ? state.session.uid : null
   const [uid, setUid] = useState(currentUid)
   // AuthGate can keep an admitted player mounted after session loss. Retain that account only
   // until the gate unmounts us; a different verified account always replaces its repositories.
   if (currentUid && currentUid !== uid) setUid(currentUid)
-  const outlet = <Outlet />
-  return uid ? <AccountData key={uid} uid={uid}>{outlet}</AccountData> : outlet
+  return uid ? <AccountData key={uid} uid={uid}>{children}</AccountData> : children
 }

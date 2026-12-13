@@ -57,7 +57,7 @@ interface UseWorkoutPlaybackResult {
   goToNextStep: (expected: ExpectedStepNavigation) => void
   finishCurrentExercise: (expected: ExpectedStepNavigation) => void
   endEarly: () => void
-  restart: () => void
+  restart: (nextPreparation?: WorkoutPreparation) => void
   adjustTime: (deltaSeconds: -15 | 15, expected: ExpectedStepNavigation) => void
   getPlaybackSnapshot: () => Pick<ActiveWorkout, 'playback' | 'deadlineMs' | 'pausedRemainingMs' | 'stepDurations'>
 }
@@ -675,7 +675,7 @@ export function useWorkoutPlayback(
     advancePlayback({ expectedStepIndex: current.currentStepIndex, expectedStepRevision: current.stepRevision }, 'endEarly')
   }, [advancePlayback])
 
-  const restart = useCallback(() => {
+  const restart = useCallback((nextPreparation = preparationSeconds) => {
     stepsRef.current = originalStepsRef.current
     emitEvent({ type: 'restarted' })
 
@@ -709,12 +709,12 @@ export function useWorkoutPlayback(
         {
           status: 'preparing',
           currentStepIndex: 0,
-          remainingSeconds: preparationSeconds,
+          remainingSeconds: nextPreparation,
           stepRevision: current.stepRevision,
         },
         true,
       ),
-      Date.now() + preparationSeconds * 1000,
+      Date.now() + nextPreparation * 1000,
     )
   }, [clearTimer, commitPlayback, emitEvent, invalidateRuntime, preparationSeconds])
 

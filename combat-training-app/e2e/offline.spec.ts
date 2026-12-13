@@ -1,4 +1,6 @@
 import { test, expect } from './fixtures'
+import { createVerifiedAccount, signIn } from './authEmulator'
+import { seedPlan } from './firestoreEmulator'
 import { block, roundsExercise, workoutPlan } from '../src/test/workoutBuilders'
 
 test.use({ serviceWorkers: 'allow', screenshot: 'off' })
@@ -41,4 +43,36 @@ test('opens the unvisited builder and player offline from the precache', async (
   } finally {
     await context.setOffline(false)
   }
+})
+
+test('renders Start after login and from the service worker with a cached plan', async ({ page, context }) => {
+  const account = await createVerifiedAccount(page.request)
+  const plan = workoutPlan([block('bag', [roundsExercise('jab', 2, 120, 30)], 'bag')])
+  await seedPlan(page.request, account.uid, plan)
+  await page.addInitScript(() => {
+    let paintedApp = false
+    const inspect = () => {
+      const root = document.getElementById('root')
+      if (root?.firstElementChild) paintedApp = true
+      else if (paintedApp) document.documentElement.dataset.emptyAppFrame = 'true'
+      requestAnimationFrame(inspect)
+    }
+    requestAnimationFrame(inspect)
+  })
+
+  await page.goto('/login')
+  await signIn(page, account)
+  await expect(page.getByRole('heading', { name: 'Start', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: plan.nameSnapshot, exact: true })).toBeVisible()
+  expect(await page.locator('html').getAttribute('data-empty-app-frame')).toBeNull()
+  await page.evaluate(async () => { await navigator.serviceWorker.ready })
+
+  await context.setOffline(true)
+  try {
+    const response = await page.goto('/')
+    expect(response?.fromServiceWorker()).toBe(true)
+    await expect(page.getByRole('heading', { name: 'Start', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: plan.nameSnapshot, exact: true })).toBeVisible()
+    expect(await page.locator('html').getAttribute('data-empty-app-frame')).toBeNull()
+  } finally { await context.setOffline(false) }
 })

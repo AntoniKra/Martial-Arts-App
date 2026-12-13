@@ -61,6 +61,15 @@ describe('active workout local storage', () => {
     localStorage.setItem(key, JSON.stringify(saved))
     expect(createActiveWorkoutRepository('owner').read()).toBeNull()
   })
+  it('preserves the timer options frozen for a recovered workout', () => {
+    const saved: ActiveWorkout = { ...snapshot(), timerSettings: {
+      preparationSeconds: 15, endWarnings: { roundSeconds: null, restSeconds: 5 },
+    } }
+    const repository = createActiveWorkoutRepository('owner')
+    repository.save(saved)
+    expect(repository.read()).toEqual(saved)
+  })
+
   it('round-trips a plan snapshot independently for each account', () => {
     const owner = createActiveWorkoutRepository('owner')
     owner.save(snapshot())

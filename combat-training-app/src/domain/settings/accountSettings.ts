@@ -12,6 +12,8 @@ export interface AccountSettings {
   defaultDisciplineKey: DisciplineKey | null
 }
 
+export type WorkoutTimerSettings = Pick<AccountSettings, 'preparationSeconds' | 'endWarnings'>
+
 export type AccountSettingsPatch = Partial<Omit<AccountSettings, 'endWarnings'>> & {
   endWarnings?: Partial<WorkoutEndWarnings>
 }

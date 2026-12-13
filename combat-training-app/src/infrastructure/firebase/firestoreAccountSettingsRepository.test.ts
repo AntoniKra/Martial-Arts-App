@@ -9,11 +9,11 @@ interface SourceSnapshot {
   data(): unknown
 }
 const sdk = vi.hoisted(() => ({
-  onSnapshot: vi.fn(), stop: vi.fn(), create: vi.fn(), update: vi.fn(),
+  onSnapshot: vi.fn(), stop: vi.fn(), create: vi.fn(), update: vi.fn(), transaction: vi.fn(), read: vi.fn(), initialize: vi.fn(), cache: vi.fn(),
 }))
 vi.mock('firebase/firestore', () => ({
   doc: (_db: Firestore, ...path: string[]) => path.join('/'),
-  onSnapshot: sdk.onSnapshot, setDoc: sdk.create, updateDoc: sdk.update,
+  getDocFromCache: sdk.cache, onSnapshot: sdk.onSnapshot, setDoc: sdk.create, updateDoc: sdk.update, runTransaction: sdk.transaction,
 }))
 
 const instant = '2026-11-08T09:00:00.000Z'
@@ -30,6 +30,9 @@ beforeEach(() => {
   sdk.onSnapshot.mockReturnValue(sdk.stop)
   sdk.create.mockResolvedValue(undefined)
   sdk.update.mockResolvedValue(undefined)
+  sdk.read.mockResolvedValue({ exists: () => false })
+  sdk.cache.mockResolvedValue({ exists: () => false })
+  sdk.transaction.mockImplementation((_db, run) => run({ get: sdk.read, set: sdk.initialize }))
 })
 afterEach(() => vi.useRealTimers())
 
@@ -51,14 +54,26 @@ function observe() {
 }
 
 describe('account settings repository', () => {
-  it('initializes just once after a confirmed absence', () => {
+  it('initializes once after confirmed absence without queuing a write', async () => {
     const { emit } = observe()
     expect(sdk.onSnapshot).toHaveBeenCalledWith(path, { includeMetadataChanges: true }, expect.any(Function), expect.any(Function))
     emit(undefined, true)
+    expect(sdk.transaction).not.toHaveBeenCalled()
+    emit(undefined)
+    emit(undefined)
+    await expect(sdk.transaction.mock.results[0]?.value).resolves.toBeUndefined()
+    expect(sdk.transaction).toHaveBeenCalledOnce()
+    expect(sdk.initialize).toHaveBeenCalledExactlyOnceWith(path, initialDocument)
     expect(sdk.create).not.toHaveBeenCalled()
-    emit(undefined)
-    emit(undefined)
-    expect(sdk.create).toHaveBeenCalledExactlyOnceWith(path, initialDocument)
+  })
+
+  it('supplies a cached setting without waiting for the live listener', async () => {
+    const saved = { ...initialDocument, themeMode: 'dark', defaultDisciplineKey: 'k1' }
+    sdk.cache.mockResolvedValueOnce({ exists: () => true, data: () => saved, metadata: { fromCache: true, hasPendingWrites: false } })
+    const { onChange } = observe()
+    await Promise.resolve()
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ items: [saved], fromCache: true }))
+    expect(sdk.transaction).not.toHaveBeenCalled()
   })
 
   it('uses account data from cache and never reinitializes after account deletion', () => {
@@ -83,15 +98,28 @@ describe('account settings repository', () => {
     expect(sdk.update).not.toHaveBeenCalled()
   })
 
-  it('adopts the winning account snapshot without surfacing the rejected initialization', async () => {
-    sdk.create.mockRejectedValueOnce({ code: 'permission-denied' })
+  it('does not replace settings created by a concurrent background migration', async () => {
+    sdk.read.mockResolvedValueOnce({ exists: () => true })
     const { emit, onChange, onError } = observe()
     emit(undefined)
+    await expect(sdk.transaction.mock.results[0]?.value).resolves.toBeUndefined()
+    expect(sdk.initialize).not.toHaveBeenCalled()
     const winner = { ...initialDocument, themeMode: 'dark', preparationSeconds: 30 }
     emit(winner)
     await Promise.resolve()
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ items: [winner], hasPendingWrites: false }))
     expect(onError).not.toHaveBeenCalled()
+  })
+
+  it('keeps an explicit edit in the queue while the automatic migration awaits the server', async () => {
+    sdk.transaction.mockReturnValueOnce(new Promise<void>(() => {}))
+    const { emit, repository } = observe()
+    emit(undefined)
+    await repository.save({ preparationSeconds: 30 })
+    expect(sdk.create).toHaveBeenCalledExactlyOnceWith(path, initialDocument)
+    expect(sdk.update).toHaveBeenCalledExactlyOnceWith(path, {
+      preparationSeconds: 30, updatedAt: '2026-11-08T09:00:00.001Z',
+    })
   })
 
   it('queues the first edit even when the deferred listener has not opened', async () => {

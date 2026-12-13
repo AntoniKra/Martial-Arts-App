@@ -26,7 +26,10 @@ export function AuthGate() {
 
   if (decision.type === 'allow') return <Outlet />
   if (decision.type === 'redirect') {
-    return <Navigate to={decision.to} state={{ returnTo: decision.returnTo }} replace />
+    return <>
+      <Navigate to={decision.to} state={{ returnTo: decision.returnTo }} replace />
+      <AuthLoadingScreen />
+    </>
   }
   if (decision.type === 'loading') return <AuthLoadingScreen />
   return (

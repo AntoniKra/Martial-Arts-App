@@ -1,4 +1,6 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Outlet } from 'react-router-dom'
+
+import { WorkoutDataProvider } from '@/app/WorkoutDataProvider'
 
 import { AppRoot } from '@/app/AppRoot'
 import { AppLayout } from '@/components/layout/AppLayout'
@@ -30,7 +32,7 @@ export const router = createBrowserRouter([
           { path: '/verify-email', lazy: () => import('@/features/auth/VerifyEmailPage') },
           { element: <ActiveWorkoutGate createRepository={createActiveWorkoutRepository} createCompletedStorage={createCompletedWorkoutStorage} />, children: [
           {
-            lazy: () => import('@/app/WorkoutDataProvider'),
+            element: <WorkoutDataProvider><Outlet /></WorkoutDataProvider>,
             children: [
           {
             element: <AppLayout />,
