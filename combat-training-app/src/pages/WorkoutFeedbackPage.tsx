@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useNavigation, useParams, useSearchParams } from 'react-router-dom'
 import { useWorkoutData } from '@/application/workoutDataContext'
 import { routes } from '@/app/routes'
 import { prepareWorkoutFeedback } from '@/domain/workout-session/workoutFeedback'
@@ -40,10 +40,20 @@ function WorkoutFeedbackPage({ sessionId }: { sessionId: string }) {
   const { state } = useAuth()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const { key: locationKey } = useLocation()
+  const { state: navigationState } = useNavigation()
+  const [savedFrom, setSavedFrom] = useState<string | null>(null)
   const [waitExpired, setWaitExpired] = useState(false)
   const online = useSyncExternalStore(subscribeToConnection, isOnline, isOnline)
   const session = sessions.items.find((value) => value.id === sessionId)
   const waitingForServer = !session && sessions.status !== 'error' && sessions.fromCache
+
+  useEffect(() => {
+    // Completing a save must not replace a navigation the athlete already started.
+    if (savedFrom === locationKey && navigationState === 'idle') {
+      void navigate(routes.progressHistory, { state: { savedSessionId: sessionId } })
+    }
+  }, [locationKey, navigate, navigationState, savedFrom, sessionId])
 
   useEffect(() => {
     if (!waitingForServer || waitExpired) return
@@ -65,7 +75,6 @@ function WorkoutFeedbackPage({ sessionId }: { sessionId: string }) {
   if (session.source === 'plan' && focusSkills.status === 'error') return <div className="space-y-4 p-4"><h1 className="font-display text-lg text-ink">{labels.loadError}</h1><Button onClick={retry}>{actionLabels.retry}</Button></div>
   const uid = state.status === 'ready' ? state.session?.uid : undefined
   if (!uid) return null
-  const returnToHistory = () => navigate(routes.progressHistory, { state: { savedSessionId: session.id } })
   return <><WorkoutDataWarning /><WorkoutRpeSummary key={session.id} session={session} uid={uid} initialOpen={searchParams.get('rpe') === '1'}
     onSave={async (value, recordedAt) => {
       if (!await sessionRepository.saveRpe(session.id, value, recordedAt)) throw new Error('Session no longer available')
@@ -75,11 +84,11 @@ function WorkoutFeedbackPage({ sessionId }: { sessionId: string }) {
       onSave={async (draft) => {
         const feedback = prepareQuickTimerFeedback(session, draft, new Date().toISOString())
         if (!await sessionRepository.saveQuickTimerFeedback(session.id, feedback)) throw new Error('Session no longer available')
-        await returnToHistory()
+        setSavedFrom(locationKey)
       }} /> : <WorkoutFeedbackForm key={session.id} session={session} sessions={sessions.items} skills={focusSkills.items} rpeCard={rpeCard}
     pending={sessions.pendingIds.has(session.id)} onSave={async (draft) => {
       const feedback = prepareWorkoutFeedback(session, draft, focusSkills.items, new Date().toISOString())
       if (!await sessionRepository.saveFeedback(session.id, feedback)) throw new Error('Session no longer available')
-      await returnToHistory()
+      setSavedFrom(locationKey)
     }} />}</WorkoutRpeSummary></>
 }

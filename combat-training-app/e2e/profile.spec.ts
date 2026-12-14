@@ -68,9 +68,12 @@ test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date(ins
 
 for (const theme of ['dark', 'light'] as const) {
   test(`profile consent, measurements, category, statistics and withdrawal in ${theme}`, async ({ app, page }, info) => {
-    await app.open()
+    // Keep the first authenticated document and its Firestore listeners for this round trip.
+    await app.open('/profile')
     await app.setTheme(theme)
     const nav = page.getByRole('navigation', { name: 'Główna nawigacja' }).filter({ visible: true })
+    await nav.getByRole('link', { name: 'Start', exact: true }).click()
+    await expect(page).toHaveURL('/')
     if (info.project.name === 'phone') await expect(nav.getByRole('link')).toHaveText(['Start', 'Plan', 'Postęp', 'Profil'])
     else await expect(nav.getByRole('link')).toHaveCount(4)
     await expect(nav.getByRole('button', { name: 'Trening', exact: true })).toBeVisible()

@@ -24,9 +24,11 @@ async function capture(page: Page, info: TestInfo, name: string) {
 }
 
 test.beforeEach(async ({ app, page }) => {
-  await app.open('/workouts')
+  // Keep the authenticated tab's Firestore listeners when opening the seeded plan.
+  await app.openWorkoutPlans()
   await app.seedPlan(plan)
-  await app.open(`/workouts/${plan.id}`)
+  await page.getByRole('link', { name: 'Zobacz plan', exact: true }).click()
+  await expect(page).toHaveURL(`/workouts/${plan.id}`)
   await app.openPlayer()
   await app.freezeClock()
   await app.startWorkout()
@@ -146,6 +148,23 @@ test('keeps a next-day history summary open until RPE is requested and omits the
   await expect(page.getByRole('heading', { name: 'Jak ciężki był cały trening?', exact: true })).toBeVisible()
 })
 
+test('stays on Start when the user leaves while workout feedback is saving', async ({ app, page }) => {
+  const note = 'Zapis podczas przejścia na Start.'
+  await page.getByRole('textbox', { name: 'Notatka do treningu · opcjonalnie', exact: true }).fill(note)
+  const save = await page.getByRole('button', { name: 'Zapisz oceny', exact: true }).elementHandle()
+  await page.getByRole('link', { name: 'Start', exact: true }).evaluate((link, button) => {
+    if (!(link instanceof HTMLAnchorElement) || !(button instanceof HTMLButtonElement)) throw new Error('Missing feedback actions')
+    // Both actions start before the local database can finish saving.
+    button.click()
+    link.click()
+  }, save)
+
+  await expect.poll(async () => (await app.readSessions())[0]?.note).toBe(note)
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('region', { name: 'Do uzupełnienia', exact: true })
+    .getByRole('link', { name: /^Oceń trening \(RPE\) Technika po treningu · / })).toBeVisible()
+})
+
 test('reminds at home, opens RPE directly, and persists a device dismissal without changing Firestore', async ({ app, page }) => {
   const summaryPath = new URL(page.url()).pathname
   for (const theme of ['dark', 'light'] as const) {
@@ -155,6 +174,7 @@ test('reminds at home, opens RPE directly, and persists a device dismissal witho
     await capture(page, test.info(), `countdown-${theme}`)
   }
   await page.getByRole('button', { name: 'Zapisz oceny', exact: true }).click()
+  await expect(page).toHaveURL('/progress?tab=history')
   await page.getByRole('link', { name: 'Start', exact: true }).click()
   const todo = page.getByRole('region', { name: 'Do uzupełnienia', exact: true })
   const reminder = todo.getByRole('link', { name: /^Oceń trening \(RPE\) Technika po treningu · / })
