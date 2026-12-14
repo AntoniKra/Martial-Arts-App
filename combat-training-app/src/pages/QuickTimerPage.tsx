@@ -49,6 +49,8 @@ function QuickTimerSettings({ uid }: { uid: string }) {
   }
   function submit(event: FormEvent) {
     event.preventDefault()
+    // The latest session decides the default category and discipline, so wait for its first snapshot (usually the local cache).
+    if (sessions.status === 'loading') return
     const { category, disciplineKey } = resolveQuickTimerDefaults(sessions.items)
     const result = validateQuickTimerConfig({ ...draft, category, disciplineKey: defaultDisciplineKey ?? disciplineKey })
     if (!result.ok) {
@@ -91,7 +93,7 @@ function QuickTimerSettings({ uid }: { uid: string }) {
       <div className="flex items-center justify-between border-y border-bd py-3.5 text-sm text-muted">{labels.total}<output aria-label={labels.total} className="font-display text-2xl font-extrabold tabular-nums text-ink">{totalDuration}</output></div>
       <Link to={`${routes.profile}#profile-training`} className="inline-flex min-h-touch items-center self-start text-[13px] text-muted underline underline-offset-[3px]">{profileSettingsLabels.trainingLink}</Link>
       <p className="text-xs leading-normal text-muted">{labels.iphone}</p>
-      <Button type="submit" size="sm" className="quick-timer-submit">{labels.start}</Button>
+      <Button type="submit" disabled={sessions.status === 'loading'} size="sm" className="quick-timer-submit">{labels.start}</Button>
     </form>
   </div>
 }
