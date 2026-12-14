@@ -35,6 +35,9 @@ export class WorkoutApp {
       this.uid = account.uid
       await this.page.goto(path)
       await signIn(this.page, account)
+      if (new URL(path, this.page.url()).pathname === '/profile') {
+        await expect(this.page).toHaveURL(path)
+      }
       // Enabled only after the first snapshots. That is also when Firestore has
       // registered the pagehide handler that releases the primary lease.
       await openProfile(this.page)
@@ -250,9 +253,13 @@ export class WorkoutApp {
 }
 
 export async function openProfile(page: Page) {
+  const link = page.getByRole('navigation', { name: 'Główna nawigacja', exact: true }).filter({ visible: true })
+    .getByRole('link', { name: 'Profil', exact: true })
+  await expect(link).toBeVisible()
   if (new URL(page.url()).pathname !== '/profile') {
-    await page.getByRole('navigation', { name: 'Główna nawigacja', exact: true }).filter({ visible: true })
-      .getByRole('link', { name: 'Profil', exact: true }).click()
+    await link.click()
+    // The profile heading also matches an in-flight return to its Settings tab.
+    await expect(page).toHaveURL('/profile')
   }
   await expect(page.getByRole('heading', { name: 'Profil', exact: true })).toBeVisible()
   await selectProfileTab(page, 'Ustawienia')
