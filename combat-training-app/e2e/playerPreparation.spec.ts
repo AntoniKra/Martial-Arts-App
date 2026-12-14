@@ -1,17 +1,19 @@
 import AxeBuilder from '@axe-core/playwright'
 
-import { test, expect, openProfile } from './fixtures'
+import { test, expect, expandTrainingSettings, openProfile } from './fixtures'
 
 for (const theme of ['dark', 'light'] as const) {
   test(`remembers five seconds, counts down and excludes preparation from the saved workout in ${theme} theme`, async ({ app, page }, testInfo) => {
     await app.createPlan('Przygotowanie do treningu')
     await app.setTheme(theme)
     await openProfile(page)
+    await expandTrainingSettings(page)
     const setting = page.getByRole('radiogroup', { name: 'Przygotowanie przed startem', exact: true })
     await expect(setting.getByRole('radio', { name: '10 s', exact: true })).toBeChecked()
     await setting.getByRole('radio', { name: '5 s', exact: true }).click()
     await app.expectAccountSettings({ preparationSeconds: 5 })
     await app.reload()
+    await expandTrainingSettings(page)
     await expect(setting.getByRole('radio', { name: '5 s', exact: true })).toBeChecked()
     await page.evaluate(() => document.fonts.ready)
     // Sign-out is briefly disabled (40% opacity) after reload; its fade back would start after the wait below.
@@ -157,6 +159,7 @@ test('leaves preparation without saving or creating an exit confirmation', async
 test('uses the account preparation time even when device preparation writes fail', async ({ app, page }) => {
   await app.createPlan('Niedostepna pamiec ustawien')
   await openProfile(page)
+  await expandTrainingSettings(page)
   const setting = page.getByRole('radiogroup', { name: 'Przygotowanie przed startem', exact: true })
   await page.evaluate(() => {
     const setItem = Storage.prototype.setItem

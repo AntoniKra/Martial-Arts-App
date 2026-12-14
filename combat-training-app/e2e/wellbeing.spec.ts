@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { readFile } from 'node:fs/promises'
 import type { Locator, Page } from '@playwright/test'
-import { test, expect, openProfile, expandProfileSection } from './fixtures'
+import { test, expect, openProfile, selectProfileTab } from './fixtures'
 import { shiftCalendarDate } from '../src/domain/week-plan/weekCalendar'
 import { WELLBEING_FIELDS, type WellbeingEntry, type WellbeingField } from '../src/domain/wellbeing/wellbeing'
 import { wellbeingQuestions } from '../src/features/wellbeing/wellbeingLabels'
@@ -22,21 +22,21 @@ const answerGroup = (form: Locator, field: WellbeingField) => form.getByRole('ra
 const answerName = (field: WellbeingField, score: number) => `${score} · ${wellbeingQuestions[field].options[score - 1]}`
 const answerTile = (group: Locator, score: number) => group.locator('label').nth(score - 1)
 const progress = (page: Page) => page.getByRole('region', { name: 'Samopoczucie', exact: true })
+const wellbeingConsent = (page: Page) => page.locator('#profile-wellbeing-consent')
 const nav = (page: Page, name: string) => page.getByRole('navigation', { name: 'Główna nawigacja' }).filter({ visible: true }).getByRole('link', { name, exact: true })
 function entry(offset: number, patch: Partial<WellbeingEntry> = {}): WellbeingEntry {
   return { date: shiftCalendarDate(today, offset), questionsVersion: 1, sleep: 3, energy: 3, soreness: 3, stress: 3,
     note: null, createdAt: instant, updatedAt: instant, ...patch }
 }
 async function grant(page: Page) {
-  await expandProfileSection(page, 'Samopoczucie')
+  await selectProfileTab(page, 'Ustawienia')
   await page.getByRole('link', { name: 'Włącz Samopoczucie', exact: true }).click()
   const adult = page.getByRole('switch', { name: 'Mam ukończone 18 lat.', exact: true })
   const agreed = page.getByRole('switch', { name: 'Wyrażam wyraźną zgodę na przetwarzanie moich danych o samopoczuciu w opisanym celu.', exact: true })
   const enable = page.getByRole('button', { name: 'Włącz Samopoczucie', exact: true })
   await expect(adult).not.toBeChecked(); await expect(agreed).not.toBeChecked(); await expect(enable).toBeDisabled()
   await adult.check(); await expect(enable).toBeDisabled(); await agreed.check(); await enable.click()
-  await expandProfileSection(page, 'Samopoczucie')
-  await expect(page.getByRole('switch', { name: 'Samopoczucie włączone', exact: true })).toBeChecked()
+  await expect(wellbeingConsent(page)).toContainText('Włączone')
   await expect(page.getByText('Czeka na wysłanie', { exact: true })).toHaveCount(0)
 }
 async function answer(page: Page, value = 3) {
@@ -131,14 +131,14 @@ test('@issue204 separate consent, collapsed home card, offline daily entry, prog
   await expect(progress(page)).toContainText('To nie jest ocena medyczna.')
   await accessible(page)
   await nav(page, 'Profil').click()
-  await expandProfileSection(page, 'Samopoczucie')
-  await page.getByRole('button', { name: 'Popraw dzisiejszy wpis', exact: true }).click()
+  await page.getByRole('link', { name: 'Popraw wpis na Starcie', exact: true }).click()
   await answer(page, 4); await save(wizard(page)).click()
   await expect.poll(() => app.readWellbeing()).toMatchObject([{ sleep: 4 }])
   const originalCreated = (await app.readWellbeing())[0] as WellbeingEntry
   expect(originalCreated.createdAt).toBe(instant)
   const csvDownload = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Pobierz swoje dane', exact: true }).click()
+  await openProfile(page)
+  await page.getByRole('button', { name: 'Twoje dane', exact: true }).click()
   await page.getByRole('button', { name: 'Pobierz samopoczucie (CSV)', exact: true }).click()
   const csv = await csvDownload
   expect(csv.suggestedFilename()).toBe('combat-training-samopoczucie-2026-11-14.csv')
@@ -148,19 +148,18 @@ test('@issue204 separate consent, collapsed home card, offline daily entry, prog
   const json = JSON.parse(await readFile((await (await jsonDownload).path())!, 'utf8'))
   expect(json.collections.readiness).toHaveLength(1)
   // Enabling body weight after wellbeing must preserve both independent consents.
-  await expandProfileSection(page, 'Masa ciała')
   await page.getByRole('link', { name: 'Włącz zapisywanie masy ciała', exact: true }).click()
   await page.getByRole('switch', { name: 'Mam ukończone 18 lat.', exact: true }).check()
   await page.getByRole('switch', { name: 'Zgadzam się na zapisywanie mojej masy ciała i kategorii wagowej na moim koncie.', exact: true }).check()
   await page.getByRole('button', { name: 'Włącz', exact: true }).click()
-  await expandProfileSection(page, 'Masa ciała')
-  await expandProfileSection(page, 'Samopoczucie')
-  await expect(page.getByRole('button', { name: '+ Dodaj pomiar', exact: true })).toBeVisible()
+  await selectProfileTab(page, 'Przegląd')
+  await expect(page.getByRole('button', { name: 'Dodaj pomiar masy ciała', exact: true })).toBeVisible()
+  await selectProfileTab(page, 'Ustawienia')
   await expect(page.getByText('Czeka na wysłanie', { exact: true })).toHaveCount(0)
   const weightConsent = (await app.readProfile())?.healthDataConsent
   await app.seedBodyWeight({ date: today, weightKg: 76, createdAt: instant, updatedAt: instant })
   await context.setOffline(true)
-  await page.getByRole('switch', { name: 'Samopoczucie włączone', exact: true }).click()
+  await wellbeingConsent(page).getByRole('button', { name: 'Wycofaj zgodę', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Wyłączyć Samopoczucie?', exact: true })
   await dialog.getByRole('button', { name: 'Usuń wpisy i wyłącz', exact: true }).click()
   await expect(dialog.getByRole('alert')).toContainText('wymaga internetu')
@@ -181,7 +180,7 @@ test('withdraws legacy wellbeing consent and leaves weight consent intact', asyn
     weightClassLabel: null, createdAt: instant, updatedAt: instant })
   await app.seedWellbeing(entry(0))
 
-  await expandProfileSection(page, 'Samopoczucie')
+  await selectProfileTab(page, 'Ustawienia')
   await page.getByRole('button', { name: 'Wycofaj starszą zgodę', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Wyłączyć Samopoczucie?', exact: true })
   await expect(dialog).toBeVisible()
@@ -310,8 +309,8 @@ for (const method of ['touch', 'keyboard'] as const) {
       await expect.poll(() => app.readWellbeing()).toMatchObject([{ ...values, date: today, note: 'Po spacerze', questionsVersion: 1 }])
       expect(await app.readProfile()).toEqual(profile)
 
-      await nav(page, 'Profil').click(); await expandProfileSection(page, 'Samopoczucie')
-      await page.getByRole('button', { name: 'Popraw dzisiejszy wpis', exact: true }).click()
+      await nav(page, 'Profil').click()
+      await page.getByRole('link', { name: 'Popraw wpis na Starcie', exact: true }).click()
       await checkProgress(4)
       for (const field of WELLBEING_FIELDS) {
         await expect(answerGroup(form, field).getByRole('radio', { name: answerName(field, values[field]), exact: true })).toBeChecked()

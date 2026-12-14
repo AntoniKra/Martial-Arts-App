@@ -29,9 +29,9 @@ export class WorkoutApp {
   private uid = ''
   constructor(readonly page: Page, private readonly serviceWorkers: 'allow' | 'block') {}
 
-  async open(path = '/') {
+  async open(path = '/', email?: string) {
     if (!this.authenticated) {
-      const account = await createVerifiedAccount(this.page.request)
+      const account = await createVerifiedAccount(this.page.request, email)
       this.uid = account.uid
       await this.page.goto(path)
       await signIn(this.page, account)
@@ -39,7 +39,10 @@ export class WorkoutApp {
       // registered the pagehide handler that releases the primary lease.
       await openProfile(this.page)
       this.authenticated = true
-      if (path === '/profile' && this.serviceWorkers === 'block') return
+      if (path === '/profile' && this.serviceWorkers === 'block') {
+        await selectProfileTab(this.page, 'Przegląd')
+        return
+      }
     }
     // ready means the precache is installed, not that clients.claim() has taken
     // control of this document. It can skip a document still loading during
@@ -252,10 +255,25 @@ export async function openProfile(page: Page) {
       .getByRole('link', { name: 'Profil', exact: true }).click()
   }
   await expect(page.getByRole('heading', { name: 'Profil', exact: true })).toBeVisible()
+  await selectProfileTab(page, 'Ustawienia')
   await expect(page.getByRole('button', { name: 'Wyloguj', exact: true })).toBeEnabled()
 }
 
+export async function selectProfileTab(page: Page, name: 'Przegląd' | 'Ustawienia') {
+  const tab = page.getByRole('radiogroup', { name: 'Profil', exact: true }).getByRole('radio', { name, exact: true })
+  if (await tab.getAttribute('aria-checked') === 'false') await tab.click()
+  await expect(tab).toBeChecked()
+}
+
+export async function expandTrainingSettings(page: Page) {
+  await selectProfileTab(page, 'Ustawienia')
+  const row = page.getByRole('button', { name: /^Sygnały i przygotowanie/ })
+  if (await row.getAttribute('aria-expanded') === 'false') await row.click()
+  await expect(row).toHaveAttribute('aria-expanded', 'true')
+}
+
 export async function expandProfileSection(page: Page, title: string) {
+  await selectProfileTab(page, 'Przegląd')
   const button = page.getByRole('region', { name: title, exact: true }).getByRole('button').first()
   if (await button.getAttribute('aria-expanded') === 'false') await button.click()
   await expect(button).toHaveAttribute('aria-expanded', 'true')

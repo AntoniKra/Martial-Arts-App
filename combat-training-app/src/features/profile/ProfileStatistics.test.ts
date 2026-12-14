@@ -34,7 +34,9 @@ describe('profile statistics data states', () => {
       items: [workoutSession({ workoutDate: '2026-11-13', durationSeconds: 3600,
         sparring: [{ blockId: 'one', intensity: null, rounds: 3 }, { blockId: 'two', intensity: null, rounds: null }] })] }
     const html = render()
-    expect(html.match(/>1 h</g)).toHaveLength(3)
+    expect(html).toContain('<strong>1 h</strong>')
+    expect(html).toContain('czas łącznie')
+    expect(html).toContain('w ostatnich 4 tyg.')
     expect(html).toContain('aria-expanded="false"')
     expect(html).not.toContain('60 min')
     expect(html).toContain('co najmniej 3 · 0 twardych')

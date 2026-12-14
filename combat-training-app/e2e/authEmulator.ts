@@ -7,8 +7,7 @@ const identity = `${emulator}/identitytoolkit.googleapis.com/v1`
 export const testPassword = 'E2e-test-only-2026'
 export const uniqueEmail = () => `athlete-${randomUUID()}@example.test`
 
-export async function createVerifiedAccount(request: APIRequestContext) {
-  const email = uniqueEmail()
+export async function createVerifiedAccount(request: APIRequestContext, email = uniqueEmail()) {
   const created = await request.post(`${identity}/accounts:signUp?key=demo-config`, {
     data: { email, password: testPassword, returnSecureToken: true },
   })

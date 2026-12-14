@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { test, expect, openProfile } from './fixtures'
+import { test, expect, expandTrainingSettings, openProfile } from './fixtures'
 import { block, roundsExercise, workoutPlan } from '../src/test/workoutBuilders'
 
 async function audioCounts(page: Page) {
@@ -86,6 +86,7 @@ for (const audio of ['deferred', 'native'] as const) {
           await app.open('/profile')
           // Settings can render before Firestore is ready; wait before handing off its persistent lease.
           await openProfile(page)
+          await expandTrainingSettings(page)
           await page.getByRole('radiogroup', { name: 'Sygnał przed końcem rundy', exact: true })
             .getByRole('radio', { name: 'Wyłączony', exact: true }).click()
           await page.getByRole('radiogroup', { name: 'Sygnał przed końcem przerwy', exact: true })

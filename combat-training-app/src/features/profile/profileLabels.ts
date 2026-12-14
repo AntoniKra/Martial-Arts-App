@@ -4,7 +4,7 @@ import { calculateWorkoutDate } from '@/domain/workout-session/workoutSessionDef
 import { workoutCountNoun } from '@/domain/workout/workoutCountLabels'
 
 export const profileLabels = {
-  title: 'Profil', weight: 'Masa ciała', enable: 'Włącz zapisywanie masy ciała',
+  title: 'Profil', overview: 'Przegląd', athlete: 'Dane zawodnika', weight: 'Masa ciała', enable: 'Włącz zapisywanie masy ciała',
   intro: 'Możesz zapisywać pomiary masy ciała i widzieć średnią z 7 dni. To dane o zdrowiu, dlatego potrzebna jest Twoja zgoda.',
   consentTitle: 'Masa ciała w aplikacji',
   notice: [
@@ -20,10 +20,15 @@ export const profileLabels = {
   agree: 'Zgadzam się na zapisywanie mojej masy ciała i kategorii wagowej na moim koncie.',
   grant: 'Włącz', later: 'Nie teraz', back: 'Wróć do Profilu',
   add: '+ Dodaj pomiar', date: 'Data pomiaru', kilograms: 'Masa ciała (kg)', saveWeight: 'Zapisz pomiar',
+  quickAdd: 'Pomiar', quickAddName: 'Dodaj pomiar masy ciała', firstWeight: 'Dodaj pierwszy pomiar',
+  noMeasurements: 'Brak pomiarów', lastWeightFallback: 'Ostatni pomiar · brak z 7 dni',
+  weightConsentHint: 'Włącz zgodę w Ustawieniach', weightTwelveWeeks: '12 tygodni',
+  weightMiniChart: 'Trend masy ciała z 12 tygodni', sevenDayAverageCaption: (count: string) => `Średnia z 7 dni (${count})`,
   instruction: 'Waż się rano, po toalecie, przed jedzeniem i piciem, w podobnym ubraniu.',
   invalidWeight: 'Podaj masę ciała od 30,0 do 250,0 kg.',
   invalidMeasurementDate: 'Podaj prawidłową datę, najpóźniej dzisiaj.',
   category: 'Kategoria', setCategory: 'Ustaw kategorię wagową (opcjonalnie)', editCategory: 'Zmień',
+  categoryBadge: (category: string) => `Kat. ${category}`,
   categoryInput: 'Kategoria wagowa (opcjonalnie)', categoryHint: 'Od 1 do 20 znaków, np. „−77 kg”. Puste pole usuwa kategorię.',
   invalidCategory: 'Kategoria może mieć najwyżej 20 znaków.', saveCategory: 'Zapisz kategorię',
   noRecent: 'Brak pomiarów z ostatnich 7 dni.', noWeights: 'Nie masz jeszcze pomiarów masy ciała.',
@@ -36,7 +41,6 @@ export const profileLabels = {
   deleteTitle: 'Usunąć pomiar?', deleteConfirm: 'Usuń pomiar', withdrawTitle: 'Wycofać zgodę?',
   latestWeight: (weight: string) => `Ostatni pomiar: ${weight}`,
   sevenDayAverage: (weight: string) => `Średnia z 7 dni: ${weight}`,
-  sevenDayAverageSummary: (weight: string) => `${weight} · średnia z 7 dni`,
   existingWeight: (weight: string) => `Masz już pomiar z tego dnia (${weight}). Zapis go zastąpi.`,
   measurementAction: (action: string, date: string) => `${action} pomiar ${date}`,
   deleteDescription: (date: string, weight: string) => `${date} · ${weight}. Tego nie da się cofnąć.`,
@@ -52,6 +56,7 @@ export const profileLabels = {
   statistics: 'Statystyki', lifetime: 'Od początku', recent: 'Ostatnie 4 tygodnie', workouts: 'Treningi',
   workoutCount: (count: number) => `${count} ${workoutCountNoun(count)}`,
   duration: 'Czas treningu', total: 'Suma',
+  totalDurationTile: 'czas łącznie', recentWorkoutsTile: 'w ostatnich 4 tyg.',
   emptyStatistics: 'Statystyki pojawią się po pierwszym treningu.',
   noRecentWorkouts: 'Brak treningów z ostatnich 4 tygodni.',
   partCounts: 'Zajęcia spoza aplikacji według części', categoryMinutes: 'Minuty według rodzaju',

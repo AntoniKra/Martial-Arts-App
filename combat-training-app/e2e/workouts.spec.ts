@@ -134,7 +134,7 @@ test('uses plan options with the keyboard and keeps the plan when deletion is ca
   await page.keyboard.press('ArrowDown')
   await expect(settings).toBeFocused()
   await page.keyboard.press('Space')
-  await expect(page).toHaveURL(/\/profile#profile-training$/)
+  await expect(page).toHaveURL(/\/profile\?tab=ustawienia#profile-training$/)
   await expect(page.locator('#profile-training')).toBeVisible()
 })
 

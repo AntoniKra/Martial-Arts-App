@@ -6,6 +6,7 @@ export interface AccountData {
 export interface AccountService {
   collections: readonly string[]
   providers: readonly string[]
+  googleDisplayName?: string | null
   readData(): Promise<AccountData>
   reauthenticatePassword(password: string): Promise<void>
   changePassword(currentPassword: string, newPassword: string): Promise<void>

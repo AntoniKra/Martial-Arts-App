@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import type { Page, TestInfo } from '@playwright/test'
-import { test, expect, openProfile, expandProfileSection } from './fixtures'
+import { test, expect, openProfile, expandProfileSection, selectProfileTab } from './fixtures'
 import { workoutSession } from '../src/test/workoutSessionBuilders'
 import type { ManualWorkoutSession, QuickTimerWorkoutSession } from '../src/domain/workout-session/workoutSession.types'
 
@@ -11,6 +11,7 @@ const weightRegion = (page: Page) => page.getByRole('region', { name: 'Masa cia�
 const statistics = (page: Page) => page.getByRole('region', { name: 'Statystyki', exact: true })
 const history = (page: Page) => page.getByRole('region', { name: 'Lista pomiarów', exact: true })
 const withdrawal = (page: Page) => page.getByRole('dialog', { name: 'Wycofać zgodę?', exact: true })
+const addMeasurement = (page: Page) => page.getByRole('button', { name: 'Dodaj pomiar masy ciała', exact: true })
 const first = workoutSession({ id: 'profile-plan', status: 'partial', workoutDate: '2026-10-17', category: 'bag', durationSeconds: 1800.25,
   sparring: [{ blockId: 'one', intensity: 'hard', rounds: 3 }] })
 const manual: ManualWorkoutSession = { id: 'profile-manual', source: 'manual', status: 'completed', disciplineKey: 'boxing',
@@ -43,19 +44,19 @@ async function capture(page: Page, info: TestInfo, name: string, theme: string) 
 }
 
 async function grant(page: Page) {
-  await expandProfileSection(page, 'Masa ciała')
+  await selectProfileTab(page, 'Ustawienia')
   await page.getByRole('link', { name: 'Włącz zapisywanie masy ciała', exact: true }).click()
   await page.getByRole('switch', { name: 'Mam ukończone 18 lat.', exact: true }).check()
   await page.getByRole('switch', { name: 'Zgadzam się na zapisywanie mojej masy ciała i kategorii wagowej na moim koncie.', exact: true }).check()
   await page.getByRole('button', { name: 'Włącz', exact: true }).click()
-  await expect(page).toHaveURL('/profile')
+  await expect(page).toHaveURL('/profile?tab=ustawienia#profile-weight-consent')
   await expandProfileSection(page, 'Masa ciała')
-  await expect(page.getByRole('button', { name: '+ Dodaj pomiar', exact: true })).toBeVisible()
+  await expect(addMeasurement(page)).toBeVisible()
 }
 
 async function addWeight(page: Page, date: string, input: string) {
-  await expandProfileSection(page, 'Masa ciała')
-  await page.getByRole('button', { name: '+ Dodaj pomiar', exact: true }).click()
+  await selectProfileTab(page, 'Przegląd')
+  await addMeasurement(page).click()
   await page.getByLabel('Data pomiaru', { exact: true }).fill(date)
   await page.getByRole('textbox', { name: 'Masa ciała (kg)', exact: true }).fill(input)
   await page.getByRole('button', { name: 'Zapisz pomiar', exact: true }).click()
@@ -83,7 +84,7 @@ for (const theme of ['dark', 'light'] as const) {
     await expandProfileSection(page, 'Masa ciała')
     await expect(statistics(page)).toContainText('Statystyki pojawią się po pierwszym treningu.')
     await expect(page.getByRole('textbox', { name: 'Masa ciała (kg)', exact: true })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: '+ Dodaj pomiar', exact: true })).toHaveCount(0)
+    await expect(addMeasurement(page)).toHaveCount(0)
     await accessible(page); await capture(page, info, 'profile-no-consent', theme)
 
     for (const entry of [first, manual, quick, old]) await app.seedSession(entry)
@@ -96,6 +97,7 @@ for (const theme of ['dark', 'light'] as const) {
     await statistics(page).evaluate((element) => element.scrollIntoView({ block: 'start' }))
     await accessible(page); await capture(page, info, 'statistics', theme)
 
+    await weightRegion(page).getByRole('link', { name: 'Przejdź do zgód w Ustawieniach', exact: true }).click()
     await page.getByRole('link', { name: 'Włącz zapisywanie masy ciała', exact: true }).click()
     const adult = page.getByRole('switch', { name: 'Mam ukończone 18 lat.', exact: true })
     const agree = page.getByRole('switch', { name: 'Zgadzam się na zapisywanie mojej masy ciała i kategorii wagowej na moim koncie.', exact: true })
@@ -105,7 +107,7 @@ for (const theme of ['dark', 'light'] as const) {
     await adult.check(); await expect(enable).toBeDisabled()
     await adult.uncheck(); await agree.check(); await expect(enable).toBeDisabled()
     await adult.check(); await expect(enable).toBeEnabled(); await enable.click()
-    await expect(page).toHaveURL('/profile')
+    await expect(page).toHaveURL('/profile?tab=ustawienia#profile-weight-consent')
     await expect.poll(async () => (await app.readProfile())?.healthDataConsent).toMatchObject({ adultConfirmed: true, noticeVersion: '2026-11', grantedAt: instant })
 
     await addWeight(page, '2026-11-11', '76,3')
@@ -113,7 +115,7 @@ for (const theme of ['dark', 'light'] as const) {
     await addWeight(page, '2026-11-13', '76,4')
     await expect(weightRegion(page)).toContainText('Średnia z 7 dni: 76,4 kg')
     await expect(weightRegion(page)).toContainText('3 pomiary · 7–13.11')
-    await page.getByRole('button', { name: '+ Dodaj pomiar', exact: true }).click()
+    await addMeasurement(page).click()
     await page.getByRole('textbox', { name: 'Masa ciała (kg)', exact: true }).fill('76,6')
     await expect(page.getByText('Masz już pomiar z tego dnia (76,4 kg). Zapis go zastąpi.', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Zapisz pomiar', exact: true }).click()
@@ -129,10 +131,12 @@ for (const theme of ['dark', 'light'] as const) {
     await page.getByRole('textbox', { name: 'Kategoria wagowa (opcjonalnie)', exact: true }).fill('−77 kg')
     await page.getByRole('button', { name: 'Zapisz kategorię', exact: true }).click()
     await expect(page.getByText('Kategoria: −77 kg', { exact: true })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Dane zawodnika' })).toContainText('Kat. −77 kg')
     await expect.poll(async () => (await app.readProfile())?.weightClassLabel).toBe('−77 kg')
     await expect(page.getByText('Czeka na wysłanie', { exact: true })).toHaveCount(0)
     await page.getByRole('heading', { name: 'Profil', exact: true }).evaluate((element) => element.scrollIntoView({ block: 'start' }))
     await accessible(page); await capture(page, info, 'profile-consented', theme)
+    await selectProfileTab(page, 'Ustawienia')
     await page.getByRole('button', { name: 'Wycofaj zgodę', exact: true }).click()
     await expect(withdrawal(page)).toContainText('Usuniemy wszystkie pomiary (3) i kategorię. Tego nie da się cofnąć.')
     await expect(withdrawal(page).getByRole('button', { name: 'Anuluj', exact: true })).toBeFocused()
@@ -158,6 +162,7 @@ test('keeps offline withdrawal intact and warns about pending weights and profil
   await expect(page.getByText('Czeka na wysłanie', { exact: true })).toHaveCount(0)
   const original = await app.readProfile(), weights = await app.readBodyWeights()
   await context.setOffline(true)
+  await selectProfileTab(page, 'Ustawienia')
   await page.getByRole('button', { name: 'Wycofaj zgodę', exact: true }).click()
   await withdrawal(page).getByRole('button', { name: 'Usuń i wycofaj zgodę', exact: true }).click()
   await expect(withdrawal(page).getByRole('alert')).toHaveText('Wycofanie wymaga połączenia z internetem, żeby usunąć wszystkie pomiary.')
@@ -173,6 +178,7 @@ test('keeps offline withdrawal intact and warns about pending weights and profil
   await context.setOffline(false)
   await expect.poll(async () => (await app.readBodyWeights()).length).toBe(2)
   await expect(page.getByText('Czeka na wysłanie', { exact: true })).toHaveCount(0)
+  await expandProfileSection(page, 'Masa ciała')
   await page.getByRole('button', { name: 'Ustaw kategorię wagową (opcjonalnie)', exact: true }).click()
   await page.getByRole('textbox', { name: 'Kategoria wagowa (opcjonalnie)', exact: true }).fill('−77 kg')
   await context.setOffline(true)

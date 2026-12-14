@@ -31,17 +31,18 @@ describe('profile journal statistics', () => {
     const summary = calculateProfileStatistics([base, manual, quick, { ...manual, id: 'unknown-two' }], today)
     expect(summary).toMatchObject({ firstDate: '2026-12-06', workoutCount: 4,
       durationSeconds: 3750.8, sparring: { rounds: 6, hardRounds: 6, roundsUnknownCount: 2 },
-      start: '2026-12-07', end: today, recentDurationSeconds: 3690.4,
+      start: '2026-12-07', end: today, recentDurationSeconds: 3690.4, recentWorkoutCount: 3,
       categories: [{ category: 'sparring', durationSeconds: 3600 }, { category: 'bag', durationSeconds: 90.4 }] })
   })
   it('excludes adjacent days from the 28-day interval and sorts categories by total duration', () => {
     const result = calculateProfileStatistics([base, quick, manual,
       { ...base, id: 'future', workoutDate: '2027-01-04', category: 'technique', durationSeconds: 9000 }], today)
+    expect(result).toMatchObject({ workoutCount: 4, durationSeconds: 10950.8, recentWorkoutCount: 2 })
     expect(result.categories).toEqual([{ category: 'sparring', durationSeconds: 1800 }, { category: 'bag', durationSeconds: 90.4 }])
   })
   it('does not replace unknown rounds with zero and distinguishes no sparring from unknown sparring', () => {
     expect(calculateProfileStatistics([manual], today).sparring).toMatchObject({ rounds: 0, roundsUnknownCount: 1 })
     expect(calculateProfileStatistics([{ ...base, sparring: [] }], today).sparring).toMatchObject({ rounds: 0, roundsUnknownCount: 0 })
-    expect(calculateProfileStatistics([], today)).toMatchObject({ firstDate: null, workoutCount: 0, categories: [] })
+    expect(calculateProfileStatistics([], today)).toMatchObject({ firstDate: null, workoutCount: 0, durationSeconds: 0, recentWorkoutCount: 0, categories: [] })
   })
 })

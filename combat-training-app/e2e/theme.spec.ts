@@ -2,7 +2,7 @@ import { test, expect } from './fixtures'
 
 const groupName = 'Motyw'
 test('remembers explicit choices and follows live system changes only in system mode', async ({ app, page }) => {
-  await app.open('/profile')
+  await app.open('/profile?tab=ustawienia')
   const group = page.getByRole('radiogroup', { name: groupName, exact: true })
   await expect(group.getByRole('radio', { name: 'Systemowy', exact: true })).toBeChecked()
   await page.emulateMedia({ colorScheme: 'light' })

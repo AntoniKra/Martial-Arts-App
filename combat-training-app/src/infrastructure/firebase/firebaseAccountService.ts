@@ -22,9 +22,11 @@ export function createFirebaseAccountService(uid: string): AccountService {
   const requireOnline = () => { if (!navigator.onLine) throw new Error('Offline account operation') }
   const google = new GoogleAuthProvider()
   google.setCustomParameters({ prompt: 'select_account' })
+  const providers = currentUser().providerData
   return {
     collections: IMPLEMENTED_USER_COLLECTIONS,
-    providers: currentUser().providerData.map((provider) => provider.providerId),
+    providers: providers.map((provider) => provider.providerId),
+    googleDisplayName: providers.find((provider) => provider.providerId === 'google.com')?.displayName,
     async readData() {
       requireOnline()
       currentUser()
