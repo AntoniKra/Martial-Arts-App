@@ -1,5 +1,5 @@
 import { block, roundsExercise, workoutPlan } from '../src/test/workoutBuilders'
-import { expandProfileSection, test, expect } from './fixtures'
+import { test, expect } from './fixtures'
 
 for (const theme of ['dark', 'light'] as const) {
   test(`verifies audited cards, touch targets and no-work headings in ${theme} theme`, async ({ app, page }, testInfo) => {
@@ -125,8 +125,7 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(page.getByText('Trening niezapisany', { exact: true })).toBeVisible()
     await screenshot('no-work')
 
-    await app.open('/profile')
-    await expandProfileSection(page, 'Samopoczucie')
+    await app.open('/profile?tab=ustawienia')
     await page.getByRole('link', { name: 'Włącz Samopoczucie', exact: true }).click()
     await page.getByRole('switch', { name: 'Mam ukończone 18 lat.' }).check()
     await page.getByRole('switch', { name: /^Wyrażam wyraźną zgodę/ }).check()

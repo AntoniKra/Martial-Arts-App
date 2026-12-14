@@ -9,9 +9,10 @@ export function calculateProfileStatistics(sessions: readonly WorkoutSession[], 
   const start = shiftCalendarDate(today, -27)
   const byCategory = new Map<WorkoutSessionCategory | 'other', number>()
   const byPart = new Map<ManualWorkoutPart, number>()
-  let recentDurationSeconds = 0
+  let recentDurationSeconds = 0, recentWorkoutCount = 0
   for (const session of sessions) {
     if (session.workoutDate >= start && session.workoutDate <= today) {
+      recentWorkoutCount += 1
       recentDurationSeconds += session.durationSeconds
       if (session.source === 'manual') {
         const parts = manualSessionParts(session)
@@ -32,7 +33,7 @@ export function calculateProfileStatistics(sessions: readonly WorkoutSession[], 
     durationSeconds: sessions.reduce((sum, entry) => sum + entry.durationSeconds, 0),
     sparring: summarizeSparring(sessions),
     start, end: today, categories,
-    recentDurationSeconds,
+    recentDurationSeconds, recentWorkoutCount,
     partCounts: MANUAL_WORKOUT_PARTS.filter((part) => byPart.has(part)).map((part) => ({ part, count: byPart.get(part)! })),
   }
 }

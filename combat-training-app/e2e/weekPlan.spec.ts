@@ -116,13 +116,19 @@ test('saves migration offline, warns on logout, confirms after reconnect and iso
   await summary.getByRole('link', { name: 'Plan tygodnia →', exact: true }).click()
   await add(page); await context.setOffline(true); await save(page)
   await expect(pending).toBeVisible()
+  const weekUrl = page.url()
   await openProfile(page); await page.getByRole('button', { name: 'Wyloguj', exact: true }).click()
   await expect(warning).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(warning).toBeHidden()
   // The emulator can store the migration before the browser receives the acknowledgement.
   // Return to the week plan, where the client's pending status is rendered.
-  await page.goBack()
+  while (new URL(page.url()).pathname === '/profile') {
+    const profileUrl = page.url()
+    await page.goBack()
+    await expect(page).not.toHaveURL(profileUrl)
+  }
+  await expect(page).toHaveURL(weekUrl)
   await expect(pending).toBeVisible()
   await context.setOffline(false)
   await expect.poll(async () => (await app.readWeekPlans())[0]?.schedule?.length).toBe(2)

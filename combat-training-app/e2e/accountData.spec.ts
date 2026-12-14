@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { mkdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Download, Page, TestInfo } from '@playwright/test'
-import { test, expect, expandProfileSection } from './fixtures'
+import { test, expect, expandProfileSection, selectProfileTab } from './fixtures'
 import { accountsWithEmail, createVerifiedAccount, signIn } from './authEmulator'
 import { seedRawAccountDocument, readRawAccountCollection, readProfile, seedSession } from './firestoreEmulator'
 import { workoutSession } from '../src/test/workoutSessionBuilders'
@@ -19,9 +19,9 @@ const profile = { schemaVersion: 1, healthDataConsent: { grantedAt: instant, not
 
 async function openAccount(page: Page) {
   const account = await createVerifiedAccount(page.request)
-  await page.goto('/profile')
+  await page.goto('/profile?tab=ustawienia')
   await signIn(page, account)
-  await page.getByRole('button', { name: 'Pobierz swoje dane', exact: true }).click()
+  await page.getByRole('button', { name: 'Twoje dane', exact: true }).click()
   await expect(jsonButton(page)).toBeEnabled()
   await expect.poll(() => readRawAccountCollection(page.request, account.uid, 'settings')).toHaveLength(1)
   return account
@@ -139,15 +139,17 @@ test('blocks account deletion and export with an unsent profile write', async ({
   await expandProfileSection(page, 'Masa ciała')
   await expect(page.getByRole('button', { name: 'Ustaw kategorię wagową (opcjonalnie)', exact: true })).toBeVisible()
   // Load the lazy route before disconnecting, then make a local profile write.
+  await selectProfileTab(page, 'Ustawienia')
   await page.getByRole('link', { name: 'Usuń konto', exact: true }).click()
   await page.getByRole('link', { name: 'Anuluj', exact: true }).click()
-  await page.getByRole('button', { name: 'Pobierz swoje dane', exact: true }).click()
   await expandProfileSection(page, 'Masa ciała')
   await page.getByRole('button', { name: 'Ustaw kategorię wagową (opcjonalnie)', exact: true }).click()
   await page.getByRole('textbox', { name: 'Kategoria wagowa (opcjonalnie)', exact: true }).fill('77 kg')
   await context.setOffline(true)
   await page.getByRole('button', { name: 'Zapisz kategorię', exact: true }).click()
   await expect(page.getByText('Kategoria: 77 kg', { exact: true })).toBeVisible()
+  await selectProfileTab(page, 'Ustawienia')
+  await page.getByRole('button', { name: 'Twoje dane', exact: true }).click()
   await expect(jsonButton(page)).toBeDisabled(); await expect(csvButton(page)).toBeDisabled()
   await page.getByRole('link', { name: 'Usuń konto', exact: true }).click()
   await page.getByLabel('Hasło', { exact: true }).fill(account.password)

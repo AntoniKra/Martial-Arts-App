@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { test, expect } from './fixtures'
+import { test, expect, expandTrainingSettings } from './fixtures'
 import { createVerifiedAccount, signIn } from './authEmulator'
 import { readRawAccountCollection, seedRawAccountDocument } from './firestoreEmulator'
 
@@ -10,7 +10,7 @@ const instant = '2026-11-08T09:00:00.000Z'
 
 test('migrates the first device and replaces the other device preferences with live account settings', async ({ browser, page }) => {
   const account = await createVerifiedAccount(page.request)
-  await page.goto('/profile')
+  await page.goto('/profile?tab=ustawienia')
   await page.evaluate(() => {
     localStorage.setItem('combat-training.theme', 'light')
     localStorage.setItem('combat-training.preparationSeconds', '15')
@@ -28,7 +28,7 @@ test('migrates the first device and replaces the other device preferences with l
   })
   try {
     const device = await second.newPage()
-    await device.goto('/profile')
+    await device.goto('/profile?tab=ustawienia')
     await device.evaluate(() => {
       localStorage.setItem('combat-training.theme', 'dark')
       localStorage.setItem('combat-training.preparationSeconds', '30')
@@ -46,6 +46,7 @@ test('migrates the first device and replaces the other device preferences with l
       await expect(device.locator('html')).toHaveAttribute('data-theme', 'dark')
       await expect(theme(device).getByRole('radio', { name: 'Ciemny', exact: true })).toBeChecked()
     } finally { listen.resolve() }
+    await expandTrainingSettings(device)
     await expect(preparation(device).getByRole('radio', { name: '15 s', exact: true })).toBeChecked()
     await expect(roundSignal(device).getByRole('radio', { name: 'Wyłączony', exact: true })).toBeChecked()
     await expect(theme(device).getByRole('radio', { name: 'Jasny', exact: true })).toBeChecked()
@@ -53,6 +54,7 @@ test('migrates the first device and replaces the other device preferences with l
     await expect.poll(() => device.evaluate(() => localStorage.getItem('combat-training.theme'))).toBe('light')
 
     await preparation(device).getByRole('radio', { name: '5 s', exact: true }).click()
+    await expandTrainingSettings(page)
     await expect(preparation(page).getByRole('radio', { name: '5 s', exact: true })).toBeChecked()
     await expect.poll(readSettings).toMatchObject([{
       themeMode: 'light', preparationSeconds: 5, endWarnings: { roundSeconds: null, restSeconds: 5 },
@@ -63,6 +65,7 @@ test('migrates the first device and replaces the other device preferences with l
 test('applies offline settings immediately, then uploads them after reconnecting', async ({ app, page, context }) => {
   await app.open('/profile')
   await app.expectAccountSettings({ preparationSeconds: 10 })
+  await expandTrainingSettings(page)
   await context.setOffline(true)
   await preparation(page).getByRole('radio', { name: '30 s', exact: true }).click()
   await expect(preparation(page).getByRole('radio', { name: '30 s', exact: true })).toBeChecked()
@@ -107,7 +110,7 @@ test('adopts a late quick timer discipline and freezes it when the session start
 test('falls back to the device preferences when the account record cannot be read', async ({ page }) => {
   const account = await createVerifiedAccount(page.request)
   await seedRawAccountDocument(page.request, account.uid, 'settings/app', { schemaVersion: 99 })
-  await page.goto('/profile')
+  await page.goto('/profile?tab=ustawienia')
   await page.evaluate(() => {
     localStorage.setItem('combat-training.theme', 'light')
     localStorage.setItem('combat-training.preparationSeconds', '30')
@@ -115,6 +118,7 @@ test('falls back to the device preferences when the account record cannot be rea
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await signIn(page, account)
+  await expandTrainingSettings(page)
   await expect(preparation(page).getByRole('radio', { name: '30 s', exact: true })).toBeChecked()
   await expect(theme(page).getByRole('radio', { name: 'Jasny', exact: true })).toBeChecked()
   await expect(page.getByRole('alert')).toHaveCount(0)

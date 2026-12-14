@@ -5,7 +5,7 @@ import type { QuickTimerWorkoutSession } from '../src/domain/workout-session/wor
 import { manualFocusRating, manualWorkoutSession } from '../src/test/manualWorkoutBuilder'
 import { block, continuousExercise, workoutPlan } from '../src/test/workoutBuilders'
 import { sessionStep, workoutSession } from '../src/test/workoutSessionBuilders'
-import { test, expect, openProfile, expandProfileSection } from './fixtures'
+import { test, expect, openProfile, expandProfileSection, selectProfileTab } from './fixtures'
 
 const BLOCKING_IMPACTS: readonly string[] = ['critical', 'serious', 'moderate']
 const instant = '2026-11-12T12:00:00.000Z'
@@ -191,24 +191,26 @@ for (const theme of ['dark', 'light'] as const) {
     await expandProfileSection(page, 'Statystyki')
     await expandProfileSection(page, 'Masa ciała')
     await expect(page.getByRole('region', { name: 'Statystyki', exact: true }).getByRole('definition').first()).toHaveText('1')
-    await expect(page.getByRole('link', { name: 'Włącz zapisywanie masy ciała', exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Przejdź do zgód w Ustawieniach', exact: true })).toBeVisible()
     await audit(page, info, 'profile-without-consent', theme)
+    await selectProfileTab(page, 'Ustawienia')
     await page.getByRole('link', { name: 'Włącz zapisywanie masy ciała', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Włącz', exact: true })).toBeDisabled()
     await audit(page, info, 'profile-consent', theme)
     await page.getByRole('switch', { name: 'Mam ukończone 18 lat.', exact: true }).check()
     await page.getByRole('switch', { name: 'Zgadzam się na zapisywanie mojej masy ciała i kategorii wagowej na moim koncie.', exact: true }).check()
     await page.getByRole('button', { name: 'Włącz', exact: true }).click()
-    await expect(page).toHaveURL('/profile')
+    await expect(page).toHaveURL('/profile?tab=ustawienia#profile-weight-consent')
     await expandProfileSection(page, 'Masa ciała')
     for (const [date, weightKg] of [['2026-11-10', 76.2], ['2026-11-11', 76.4], ['2026-11-12', 76.3]] as const) {
       await app.seedBodyWeight({ date, weightKg, createdAt: instant, updatedAt: instant })
     }
     await expect(page.getByRole('region', { name: 'Lista pomiarów', exact: true }).getByRole('listitem')).toHaveCount(3)
-    await expect(page.getByRole('region', { name: 'Masa ciała', exact: true }).getByRole('img')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Masa ciała', exact: true }).getByRole('img', { name: /^Średnie tygodniowe masy ciała/ })).toBeVisible()
     await page.getByText('Pokaż dane', { exact: true }).click()
     await expect(page.getByRole('table')).toBeVisible()
     await audit(page, info, 'profile-with-consent', theme)
+    await selectProfileTab(page, 'Ustawienia')
     await page.getByRole('link', { name: 'Usuń konto', exact: true }).click()
     await expect(page.getByLabel('Hasło', { exact: true })).toBeVisible()
     await audit(page, info, 'delete-account', theme)

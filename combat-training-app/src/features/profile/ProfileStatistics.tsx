@@ -10,6 +10,7 @@ import { profileDataUnavailable } from './profileDataUnavailable'
 import { profileLabels as labels, profileDateLabel, profileRangeLabel, formatProfileDurationSecondsPl } from './profileLabels'
 import { manualPartLabel } from '@/features/manual-workout/manualWorkoutLabels'
 import { formatSparringRounds, sparringSummaryLabels } from '@/features/workouts/sparringSummaryLabels'
+import { workoutCountNoun } from '@/domain/workout/workoutCountLabels'
 
 export function ProfileStatistics({ today, recentOnly = false }: { today: string; recentOnly?: boolean }) {
   const { sessions, retrySessions } = useWorkoutData()
@@ -18,7 +19,12 @@ export function ProfileStatistics({ today, recentOnly = false }: { today: string
   const [open, setOpen] = useState(false)
   const headline = !summary ? weeklySummaryLabels[unavailable!] : summary.firstDate === null ? labels.emptyStatistics
     : `${labels.workoutCount(summary.workoutCount)} · ${formatProfileDurationSecondsPl(summary.durationSeconds)}`
-  return <ProfileDisclosure title={labels.statistics} summary={headline} open={open} onToggle={() => setOpen(!open)}>
+  const tiles = summary && !recentOnly ? <span className="profile-stat-tiles tabular-nums">
+    <span><strong>{summary.workoutCount}</strong><span>{workoutCountNoun(summary.workoutCount)}</span></span>
+    <span><strong>{formatProfileDurationSecondsPl(summary.durationSeconds)}</strong><span>{labels.totalDurationTile}</span></span>
+    <span><strong>{summary.recentWorkoutCount}</strong><span>{labels.recentWorkoutsTile}</span></span>
+  </span> : headline
+  return <ProfileDisclosure title={labels.statistics} icon={recentOnly ? undefined : 'statistics'} summary={tiles} open={open} onToggle={() => setOpen(!open)}>
     {unavailable ? <ProfileDataState state={unavailable} retry={retrySessions} message={weeklySummaryLabels[unavailable]} />
       : summary && (summary.firstDate === null ? <p className="text-sm text-muted">{labels.emptyStatistics}</p> : <>
       {!recentOnly && <div className="space-y-3">

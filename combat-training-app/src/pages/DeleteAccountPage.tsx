@@ -1,7 +1,7 @@
 import { RouteScreenHeader } from '@/components/ScreenHeader'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { routes } from '@/app/routes'
+import { profileSettingsRoute } from '@/features/profile/profileRoutes'
 import { deleteAccount, AccountDeletionError, reauthenticationOptions } from '@/application/account/deleteAccount'
 import { useWorkoutData } from '@/application/workoutDataContext'
 import { hasValidHealthConsent } from '@/domain/profile/bodyWeight'
@@ -63,7 +63,7 @@ export function Component() {
   }
   const blocked = busy || availability.blocked || !account.service
   return <div className="space-y-5 px-4 py-6 md:px-0">
-    <RouteScreenHeader title={labels.delete} fallback={routes.profile} />
+    <RouteScreenHeader title={labels.delete} fallback={profileSettingsRoute} />
     <p className="text-sm leading-relaxed">{labels.deleteIntro(session?.email ?? '')}</p>
     <p className="text-sm leading-relaxed text-muted">{labels.otherDevices}</p>
     <p className="text-sm text-muted">{labels.keepData}</p>
@@ -83,6 +83,6 @@ export function Component() {
     {busy && <p role="status">{confirmed ? labels.deleting : authLabels.loading}</p>}
     {(error || auth.redirectError || account.error) && <p role="alert" className="text-sm text-crimson-ink">{error ?? auth.redirectError ?? labels.unavailable}</p>}
     {busy ? <span className="block text-sm text-muted">{labels.cancel}</span>
-      : <Link to={routes.profile} className={getButtonClassName({ variant: 'secondary' })}>{labels.cancel}</Link>}
+      : <Link to={profileSettingsRoute} className={getButtonClassName({ variant: 'secondary' })}>{labels.cancel}</Link>}
   </div>
 }

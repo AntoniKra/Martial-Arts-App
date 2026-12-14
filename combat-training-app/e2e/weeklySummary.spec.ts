@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import type { Page, TestInfo } from '@playwright/test'
-import { test, expect, openProfile, expandProfileSection } from './fixtures'
+import { test, expect, openProfile } from './fixtures'
 import { expectLoginScreen, createVerifiedAccount, signIn } from './authEmulator'
 import { selectRpe } from './rpeSlider'
 import { block, continuousExercise, workoutPlan } from '../src/test/workoutBuilders'
@@ -112,13 +112,12 @@ test('shows the same load comparison in Progress and the week, with wellbeing ga
   await expect(norm.getByText(/↓ Gorzej|w Twojej normie/)).toHaveCount(0)
   await screenshot('bez-zgody')
 
-  await app.open('/profile')
-  await expandProfileSection(page, wellbeingLabels.title)
+  await app.open('/profile?tab=ustawienia')
   await page.getByRole('link', { name: wellbeingLabels.enable, exact: true }).click()
   await page.getByRole('switch', { name: wellbeingLabels.adult, exact: true }).check()
   await page.getByRole('switch', { name: wellbeingLabels.agree, exact: true }).check()
   await page.getByRole('button', { name: wellbeingLabels.enable, exact: true }).click()
-  await expect(page).toHaveURL('/profile')
+  await expect(page).toHaveURL('/profile?tab=ustawienia#profile-wellbeing-consent')
   await expect.poll(async () => (await app.readProfile())?.wellbeingConsent?.adultConfirmed).toBe(true)
 
   await openWeek()

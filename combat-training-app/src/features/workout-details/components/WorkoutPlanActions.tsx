@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 
-import { routes } from '@/app/routes'
+import { profileTrainingSettingsRoute } from '@/features/profile/profileRoutes'
 import { Button } from '@/components/ui/Button'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
 import { workoutPlanLabels as labels } from '@/features/workouts/workoutPlanLabels'
@@ -134,7 +134,7 @@ export function WorkoutPlanActions({ planName, editPath, onDelete }: WorkoutPlan
             <Link role="menuitem" tabIndex={-1} to={editPath} onClick={closeMenu}>
               <ActionIcon kind="edit" />{labels.edit}
             </Link>
-            <Link role="menuitem" tabIndex={-1} to={`${routes.profile}#profile-training`} onClick={closeMenu}>
+            <Link role="menuitem" tabIndex={-1} to={profileTrainingSettingsRoute} onClick={closeMenu}>
               <ActionIcon kind="settings" />{labels.trainingSettings}
             </Link>
             <div role="separator" className="mx-1.5 my-1 border-t border-bd" />

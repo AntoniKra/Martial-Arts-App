@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { test, expect } from './fixtures'
+import { test, expect, expandTrainingSettings } from './fixtures'
 import { block, continuousExercise, roundsExercise, workoutBreak, workoutPlan } from '../src/test/workoutBuilders'
 
 const exit = 'Zakończyć trening?'
@@ -100,6 +100,7 @@ async function useOfflineAudio(page: Page, seconds: number) {
 test('previews three loud unclipped knocks followed by the round end gong through real Web Audio nodes', async ({ app, page }) => {
   await useOfflineAudio(page, 4)
   await app.open('/profile')
+  await expandTrainingSettings(page)
   await app.freezeClock()
   await page.getByRole('button', { name: 'Odsłuchaj', exact: true }).click()
   await page.clock.runFor(1200)

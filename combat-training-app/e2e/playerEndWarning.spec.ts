@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import type { WorkoutEndWarnings } from '../src/domain/workout-playback/workoutEndWarning'
 
-import { test, expect, openProfile, type WorkoutApp } from './fixtures'
+import { test, expect, expandTrainingSettings, openProfile, type WorkoutApp } from './fixtures'
 import { block, continuousExercise, roundsExercise, workoutBreak, workoutPlan } from '../src/test/workoutBuilders'
 
 const settingLabel = 'Sygnał przed końcem rundy'
@@ -58,6 +58,7 @@ async function setWarningTimes(
   warnings: WorkoutEndWarnings,
 ) {
   const label = (seconds: number | null) => seconds === null ? 'Wyłączony' : `${seconds} s`
+  await expandTrainingSettings(app.page)
   await app.page.getByRole('radiogroup', { name: settingLabel, exact: true })
     .getByRole('radio', { name: label(warnings.roundSeconds), exact: true }).click()
   await app.page.getByRole('radiogroup', { name: 'Sygnał przed końcem przerwy', exact: true })
@@ -101,6 +102,7 @@ for (const theme of ['dark', 'light'] as const) {
     await app.open(`/workouts/${plan.id}`)
     await app.setTheme(theme)
     await openProfile(page)
+    await expandTrainingSettings(page)
     const group = page.getByRole('radiogroup', { name: settingLabel, exact: true })
     const setting = group.getByRole('radio', { name: '10 s', exact: true })
     await expect(setting).toBeChecked()
@@ -113,6 +115,7 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(setting).not.toBeChecked()
     await app.expectAccountSettings({ endWarnings: { roundSeconds: null } })
     await app.reload()
+    await expandTrainingSettings(page)
     await expect(setting).not.toBeChecked()
     await setting.click()
     await page.evaluate(() => document.fonts.ready)
@@ -134,6 +137,7 @@ test('warns once at ten seconds in rounds, rests, breaks and final continuous wo
   await app.seedPlan(plan)
   await app.open(`/workouts/${plan.id}`)
   await openProfile(page)
+  await expandTrainingSettings(page)
   await page.getByRole('radiogroup', { name: 'Sygnał przed końcem przerwy', exact: true }).getByRole('radio', { name: '10 s', exact: true }).click()
   await page.getByRole('radiogroup', { name: 'Przygotowanie przed startem', exact: true })
     .getByRole('radio', { name: '30 s', exact: true }).click()
@@ -165,9 +169,11 @@ test('keeps a disabled preference for the current workout even if the account se
   await app.seedPlan(plan)
   await app.open(`/workouts/${plan.id}`)
   await openProfile(page)
+  await expandTrainingSettings(page)
   await page.getByRole('radiogroup', { name: settingLabel, exact: true }).getByRole('radio', { name: 'Wyłączony', exact: true }).click()
   await app.expectAccountSettings({ endWarnings: { roundSeconds: null } })
   await app.reload()
+  await expandTrainingSettings(page)
   await expect(page.getByRole('radiogroup', { name: settingLabel, exact: true }).getByRole('radio', { name: 'Wyłączony', exact: true })).toBeChecked()
   await app.open(`/workouts/${plan.id}`)
   await app.openPlayer()

@@ -79,7 +79,7 @@ Gradienty mają te same odcienie co w ciemnym motywie. `success-ink` i `ember-in
 
 Motyw wybierasz w Profilu → Ustawienia → Wygląd: Systemowy / Jasny / Ciemny. Domyślny jest Systemowy, reagujący na bieżące zmiany `prefers-color-scheme`. Dotychczasowe jawne wybory jasnego lub ciemnego motywu pozostają zapisane na urządzeniu. Nagłówek aplikacji i boczna nawigacja nie zawierają przełącznika motywu ani wylogowania; wylogowanie znajduje się w Profilu → Konto.
 
-Profil używa spokojnych kart `surface` z ramką i etykietami sekcji wersalikami 11 px. Masa ciała, Samopoczucie i Statystyki są domyślnie zwinięte: przycisk z `aria-expanded` pokazuje najważniejsze podsumowanie, a po rozwinięciu szczegóły. Wykres masy ciała pojawia się od dwóch pomiarów.
+Profil ma zakładki Przegląd i Ustawienia oraz karty `surface` z ramką, subtelnym górnym akcentem i etykietami sekcji wersalikami 11 px. Masa ciała i Statystyki są domyślnie zwinięte. Karta Samopoczucia kieruje do formularza na Starcie lub do zgód w Ustawieniach. Miniwykres masy ciała pokazuje punkt już przy jednym pomiarze z ostatnich 12 tygodni. Pełny wykres w rozwinięciu pojawia się od dwóch pomiarów z tego okresu.
 
 ## Geometria
 

@@ -145,7 +145,7 @@ test('allows resending verification only after sixty seconds', async ({ page }) 
 test('session loss in another tab does not interrupt an admitted workout', async ({ app, page, context }) => {
   await app.createPlan('Plan utraty sesji')
   const otherPage = await context.newPage()
-  await otherPage.goto('/profile')
+  await otherPage.goto('/profile?tab=ustawienia')
   // Load both subscriptions before freezing the clock of Firestore's primary tab.
   await expect(otherPage.getByRole('button', { name: 'Wyloguj', exact: true })).toBeEnabled()
   await app.openPlayer()

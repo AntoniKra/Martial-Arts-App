@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { routes } from '@/app/routes'
 import { useAuth } from '@/features/auth/authContext'
 import { useDefaultDiscipline } from '@/application/settings/useDefaultDiscipline'
+import { profileTrainingSettingsRoute } from '@/features/profile/profileRoutes'
 import { useWorkoutData } from '@/application/workoutDataContext'
 import { createQuickTimerPlan, adjustQuickTimerSeconds, quickTimerDuration, resolveQuickTimerDefaults, validateQuickTimerConfig, type QuickTimerDraft, type QuickTimerErrors } from '@/domain/quick-timer/quickTimer'
 import { ROUND_FORMAT_PRESETS } from '@/domain/workout/roundFormatPresets'
@@ -91,7 +92,7 @@ function QuickTimerSettings({ uid }: { uid: string }) {
         <Counter label={labels.rest} value={draft.restBetweenRoundsSeconds} display={formatSecondsAsClock(draft.restBetweenRoundsSeconds)} minimum={0} maximum={300} error={errors.restBetweenRoundsSeconds} onChange={(direction) => adjust({ restBetweenRoundsSeconds: adjustQuickTimerSeconds(draft.restBetweenRoundsSeconds, direction, 0, 300) })} />
       </div>
       <div className="flex items-center justify-between border-y border-bd py-3.5 text-sm text-muted">{labels.total}<output aria-label={labels.total} className="font-display text-2xl font-extrabold tabular-nums text-ink">{totalDuration}</output></div>
-      <Link to={`${routes.profile}#profile-training`} className="inline-flex min-h-touch items-center self-start text-[13px] text-muted underline underline-offset-[3px]">{profileSettingsLabels.trainingLink}</Link>
+      <Link to={profileTrainingSettingsRoute} className="inline-flex min-h-touch items-center self-start text-[13px] text-muted underline underline-offset-[3px]">{profileSettingsLabels.trainingLink}</Link>
       <p className="text-xs leading-normal text-muted">{labels.iphone}</p>
       <Button type="submit" disabled={sessions.status === 'loading'} size="sm" className="quick-timer-submit">{labels.start}</Button>
     </form>
