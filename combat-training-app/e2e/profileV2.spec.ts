@@ -28,7 +28,7 @@ test('opens Settings from the quick timer and saves the values shown in the chip
   await expect(disciplines).toBeHidden()
   await expect(disciplineRow).toContainText('Bez domyślnej')
   await expect(signals).toHaveAttribute('aria-expanded', 'false')
-  await expect(signals).toContainText(/Przygotowanie · 10 s.*Koniec rundy · 10 s.*Koniec przerwy · 10 s/)
+  await expect(signals).toContainText(/Przygotowanie 10 s.*Koniec rundy 10 s.*Koniec przerwy 10 s/)
 
   await disciplineRow.click()
   await expect(disciplines.getByRole('radio')).toHaveText(['Boks', 'Kickboxing', 'Muay Thai', 'K-1', 'MMA stójka', 'Bez domyślnej'])
@@ -39,7 +39,7 @@ test('opens Settings from the quick timer and saves the values shown in the chip
   await signals.click()
   await page.getByRole('radiogroup', { name: 'Sygnał przed końcem rundy', exact: true })
     .getByRole('radio', { name: '5 s', exact: true }).click()
-  await expect(signals).toContainText('Koniec rundy · 5 s')
+  await expect(signals).toContainText('Koniec rundy 5 s')
   await app.expectAccountSettings({ endWarnings: { roundSeconds: 5 } })
   await page.getByRole('button', { name: 'Odsłuchaj', exact: true }).click()
   await expect(page.getByText('Odsłuch zakończony.', { exact: true })).toBeVisible()

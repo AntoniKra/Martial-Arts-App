@@ -55,9 +55,9 @@ export function TrainingSettings() {
       <p className="text-sm leading-relaxed text-muted">{labels.defaultDisciplineHint}</p>
     </TrainingRow>
     <TrainingRow stacked title={labels.trainingSignals} summary={<span className="profile-signal-chips tabular-nums">
-      <span>{labels.preparationChip}<strong> · {timeLabel(preparationSeconds)}</strong></span>
-      <span>{labels.roundChip}<strong> · {timeLabel(endWarnings.roundSeconds)}</strong></span>
-      <span>{labels.restChip}<strong> · {timeLabel(endWarnings.restSeconds)}</strong></span>
+      <span>{labels.preparationChip} <strong>{timeLabel(preparationSeconds)}</strong></span>
+      <span>{labels.roundChip} <strong>{timeLabel(endWarnings.roundSeconds)}</strong></span>
+      <span>{labels.restChip} <strong>{timeLabel(endWarnings.restSeconds)}</strong></span>
     </span>}>
       <SegmentedControl textCase="normal" label={workoutPlayerLabels.preparationSetting} options={WORKOUT_PREPARATION_OPTIONS}
         value={preparationSeconds} onChange={(value) => updateSettings({ preparationSeconds: value })} />
