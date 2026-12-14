@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type PropsWithChildren } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type PropsWithChildren } from 'react'
 import { createDeferredWorkoutRepositories, type WorkoutRepositories } from '@/application/deferredWorkoutRepositories'
 import { WorkoutDataContext } from '@/application/workoutDataContext'
 import { useRepositoryCollection } from '@/application/useRepositoryCollection'
@@ -16,6 +16,10 @@ import { CompletedWorkoutRecovery } from '@/application/workout-session/complete
 import type { RecordedWorkoutSession, WorkoutSessionRepository } from '@/application/workout-session/workoutSessionRepository'
 import { createCompletedWorkoutStorage } from '@/infrastructure/storage/completedWorkoutStorage'
 
+import type { AccountSettings, AccountSettingsPatch } from '@/domain/settings/accountSettings'
+import { readLegacyAccountSettings } from '@/infrastructure/storage/readLegacyAccountSettings'
+import { useTheme } from '@/features/theme/useTheme'
+
 const inactiveWeights: SubscribableRepository<BodyWeight> = {
   subscribe: (onChange) => {
     onChange({ items: [], pendingIds: new Set(), hasPendingWrites: false, fromCache: false, invalidDocumentIds: [] })
@@ -27,8 +31,8 @@ const inactiveWellbeing: SubscribableRepository<WellbeingEntry> = { subscribe: (
   return () => {}
 } }
 
-function SubscribedData({ repositories, recovery, retry, children }: PropsWithChildren<{
-  repositories: WorkoutRepositories; recovery: CompletedWorkoutRecovery; retry: () => void
+function SubscribedData({ repositories, recovery, retry, legacySettings, children }: PropsWithChildren<{
+  repositories: WorkoutRepositories; recovery: CompletedWorkoutRecovery; retry: () => void; legacySettings: AccountSettings
 }>) {
   const [recurringAttempt, setRecurringAttempt] = useState(0)
   const recurringWeeks = useRepositoryCollection(repositories.recurringWeeks, recurringAttempt)
@@ -72,7 +76,28 @@ function SubscribedData({ repositories, recovery, retry, children }: PropsWithCh
       || recurringWeeks.invalidDocumentIds.length || weekPlans.invalidDocumentIds.length) return
     void repositories.weekPlans.reconcile(recurring, new Date()).catch(() => { /* Repository reports only a failed recovery. */ })
   }, [repositories, recurring, recurringWeeks.status, recurringWeeks.hasPendingWrites, recurringWeeks.invalidDocumentIds, weekPlans])
-  return <WorkoutDataContext.Provider value={{ recurringWeeks, recurringWeekRepository: repositories.recurringWeeks, retryRecurringWeeks: () => setRecurringAttempt((value) => value + 1), exercises, exerciseRepository: repositories.exercises, retryExercises: () => setExerciseAttempt((value) => value + 1), profile, bodyWeights, profileRepository: repositories.profile, bodyWeightRepository: repositories.bodyWeights,
+  const settingsState = useRepositoryCollection(repositories.settings)
+  const [deviceSettings, setDeviceSettings] = useState(legacySettings)
+  const { preference, setTheme } = useTheme()
+  const settingsFailed = settingsState.status === 'error' || settingsState.invalidDocumentIds.length > 0
+  const accountSettings = settingsFailed ? undefined : settingsState.items[0]
+  const settings = accountSettings ?? { ...deviceSettings, themeMode: preference }
+  const accountTheme = accountSettings?.themeMode
+  useLayoutEffect(() => {
+    if (accountTheme !== undefined) setTheme(accountTheme)
+  }, [accountTheme, setTheme])
+
+  const updateSettings = (patch: AccountSettingsPatch) => {
+    function applyToDeviceSession() {
+      if (patch.themeMode !== undefined) setTheme(patch.themeMode)
+      setDeviceSettings((current) => ({ ...current, ...patch, endWarnings: { ...current.endWarnings, ...patch.endWarnings } }))
+    }
+    if (settingsFailed) applyToDeviceSession()
+    else void repositories.settings.save(patch).catch(applyToDeviceSession)
+  }
+  return <WorkoutDataContext.Provider value={{
+    accountSettings: { settings, status: settingsFailed ? 'error' : settingsState.status, hasPendingWrites: settingsState.hasPendingWrites, updateSettings },
+    recurringWeeks, recurringWeekRepository: repositories.recurringWeeks, retryRecurringWeeks: () => setRecurringAttempt((value) => value + 1), exercises, exerciseRepository: repositories.exercises, retryExercises: () => setExerciseAttempt((value) => value + 1), profile, bodyWeights, profileRepository: repositories.profile, bodyWeightRepository: repositories.bodyWeights,
     wellbeing, wellbeingRepository: repositories.wellbeing, retryWellbeing: () => setWellbeingAttempt((value) => value + 1),
     retryProfile: () => setProfileAttempt((value) => value + 1), retryBodyWeights: () => setWeightAttempt((value) => value + 1),
     plans, sessions, focusSkills, weekPlans, currentWeek, retryWeekPlans, retrySessions: () => setSessionAttempt((value) => value + 1), retryFocusSkills: () => setFocusAttempt((value) => value + 1), weekPlanRepository: repositories.weekPlans, planRepository: repositories.plans, sessionRepository, completedWorkoutRetries, saveRecordedSession, focusSkillRepository: repositories.focusSkills, retry }}>
@@ -83,6 +108,7 @@ function SubscribedData({ repositories, recovery, retry, children }: PropsWithCh
 function LoadingAccountData({ uid, recovery, retry, children }: PropsWithChildren<{
   uid: string; recovery: CompletedWorkoutRecovery; retry: () => void
 }>) {
+  const [legacySettings] = useState(readLegacyAccountSettings)
   const [boot] = useState(() => {
     let connect!: (repositories: WorkoutRepositories) => void
     let fail!: (error: unknown) => void
@@ -95,11 +121,11 @@ function LoadingAccountData({ uid, recovery, retry, children }: PropsWithChildre
     void import('@/infrastructure/firebase/createFirestoreRepositories').then(({ createFirestoreRepositories }) => {
       if (cancelled) return
       removeLegacyWorkouts()
-      boot.connect(createFirestoreRepositories(uid))
+      boot.connect(createFirestoreRepositories(uid, legacySettings))
     }).catch((error: unknown) => { if (!cancelled) boot.fail(error) })
     return () => { cancelled = true }
-  }, [uid, boot])
-  return <SubscribedData repositories={boot.repositories} recovery={recovery} retry={retry}>{children}</SubscribedData>
+  }, [uid, boot, legacySettings])
+  return <SubscribedData repositories={boot.repositories} recovery={recovery} retry={retry} legacySettings={legacySettings}>{children}</SubscribedData>
 }
 
 function AccountData({ uid, children }: PropsWithChildren<{ uid: string }>) {

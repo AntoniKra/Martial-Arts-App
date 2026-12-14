@@ -4,6 +4,7 @@ import { DisciplinePicker } from '@/components/ui/DisciplinePicker'
 import { RouteScreenHeader } from '@/components/ScreenHeader'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import type { DisciplineKey } from '@/domain/discipline/discipline.types'
 import type { FocusSkill } from '@/domain/focus-skill/focusSkill.types'
 import { MANUAL_WORKOUT_PARTS, type ManualWorkoutSession, type WorkoutSession } from '@/domain/workout-session/workoutSession.types'
 import { manualDraftParts } from '@/domain/workout-session/manualWorkoutParts'
@@ -76,8 +77,9 @@ function DuplicateDialog({ duplicate, onCancel, onConfirm }: {
   </dialog>
 }
 
-export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, onRetrySkills, onSave, returnTo, prefill }: {
+export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, onRetrySkills, onSave, returnTo, prefill, defaultDisciplineKey }: {
   prefill?: ClubWorkoutPrefill
+  defaultDisciplineKey?: DisciplineKey | null
   original?: ManualWorkoutSession; sessions: readonly WorkoutSession[]; skills: readonly FocusSkill[]
   skillsStatus: 'loading' | 'ready' | 'error'; onRetrySkills: () => void
   onSave: (values: ManualWorkoutValues, skillsAvailable: boolean) => Promise<void>; returnTo: string
@@ -87,13 +89,19 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
   const today = calculateWorkoutDate(new Date().toISOString(), timezone)
   const yesterday = shiftCalendarDate(today, -1)
   const oldestDate = shiftCalendarDate(today, -7)
-  const [initial] = useState(() => {
+  const [initial, setInitial] = useState(() => {
     const latest = [...sessions].sort((a, b) => b.workoutDate.localeCompare(a.workoutDate)
       || (b.source === 'manual' ? b.createdAt : b.startedAt).localeCompare(a.source === 'manual' ? a.createdAt : a.startedAt))[0]
-    const draft = createManualWorkoutDraft(today, latest?.disciplineKey ?? '', original)
+    const draft = createManualWorkoutDraft(today, defaultDisciplineKey ?? latest?.disciplineKey ?? '', original)
     return !original && prefill ? changeManualParts({ ...draft, workoutDate: prefill.workoutDate, disciplineKey: prefill.disciplineKey, durationMinutes: prefill.durationMinutes }, prefill.parts) : draft
   })
   const [draft, setDraft] = useState(initial)
+  const [awaitingDefault, setAwaitingDefault] = useState(!original && !prefill && !defaultDisciplineKey)
+  if (awaitingDefault && defaultDisciplineKey) {
+    setAwaitingDefault(false)
+    setInitial({ ...initial, disciplineKey: defaultDisciplineKey })
+    setDraft({ ...draft, disciplineKey: defaultDisciplineKey })
+  }
   const [customDate, setCustomDate] = useState(false)
   const [errors, setErrors] = useState<ManualWorkoutErrors>({})
   const [saving, setSaving] = useState(false)
@@ -121,6 +129,7 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
   const totalSparringRounds = countManualSparringRounds(draft.sparringRounds)
   const hasUnknownSparringRounds = Object.values(draft.sparringRounds).includes(null)
   function set<K extends keyof ManualWorkoutDraft>(key: K, value: ManualWorkoutDraft[K]) {
+    if (key === 'disciplineKey') setAwaitingDefault(false)
     setDraft((current) => ({ ...current, [key]: value }))
     setErrors((current) => ({ ...current, [key]: undefined }))
     setCopied((current) => ({ ...current, [key]: false }))
@@ -164,6 +173,7 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
             <div className="flex items-center gap-3"><div className="min-w-0 flex-1"><p className="font-display text-xs font-extrabold tracking-wide text-ember-ink uppercase">{labels.previous}</p>
               <p className="mt-1">{DISCIPLINE_LABELS_PL[previous.disciplineKey]} · {previous.durationSeconds / 60} {labels.minuteUnit} · {previous.parts ? manualPartsLabel(previous.parts).toLocaleLowerCase('pl') : categoryLabel(previous.category)}</p></div>
             <Button variant="secondary" onClick={() => {
+              setAwaitingDefault(false)
               setDraft((current) => applyPreviousManualWorkout(current, previous))
               setCopied({ disciplineKey: true, durationMinutes: true, parts: manualDraftParts(previous).length > 0 }); setErrors({})
               const hasSparring = manualDraftParts(previous).includes('sparring')

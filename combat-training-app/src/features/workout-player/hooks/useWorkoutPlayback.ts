@@ -57,7 +57,7 @@ interface UseWorkoutPlaybackResult {
   goToNextStep: (expected: ExpectedStepNavigation) => void
   finishCurrentExercise: (expected: ExpectedStepNavigation) => void
   endEarly: () => void
-  restart: () => void
+  restart: (nextPreparation?: WorkoutPreparation) => void
   adjustTime: (deltaSeconds: -15 | 15, expected: ExpectedStepNavigation) => void
   getPlaybackSnapshot: () => Pick<ActiveWorkout, 'playback' | 'deadlineMs' | 'pausedRemainingMs' | 'stepDurations'>
 }
@@ -176,7 +176,7 @@ export function useWorkoutPlayback(
   const [steps, setSteps] = useState(() => applyStepDurations(timeline.steps, options?.initialWorkout?.stepDurations))
   const stepsRef = useRef(steps)
   const originalStepsRef = useRef(timeline.steps)
-  const preparationSeconds = Number(options?.preparation ?? WORKOUT_PREPARATION_DEFAULT)
+  const preparationSeconds = options?.preparation ?? WORKOUT_PREPARATION_DEFAULT
   const onPlaybackEventRef = useRef(options?.onPlaybackEvent)
 
   useEffect(() => { onPlaybackEventRef.current = options?.onPlaybackEvent }, [options?.onPlaybackEvent])
@@ -193,13 +193,13 @@ export function useWorkoutPlayback(
   const generationRef = useRef(0)
   const previousRemainingMsRef = useRef<number | null>(initialRemainingMs)
   const onEndWarning = options?.onEndWarning
-  const { round: roundWarning, rest: restWarning } = options?.endWarnings ?? DEFAULT_WORKOUT_END_WARNINGS
+  const { roundSeconds, restSeconds } = options?.endWarnings ?? DEFAULT_WORKOUT_END_WARNINGS
   const checkEndWarning = useCallback((remainingMs: number, step: WorkoutPlaybackStep, running: boolean) => {
-    const warningSeconds = selectEndWarningSeconds(step, { round: roundWarning, rest: restWarning })
+    const warningSeconds = selectEndWarningSeconds(step, { roundSeconds, restSeconds })
     if (shouldPlayEndWarning({ previousRemainingMs: previousRemainingMsRef.current, remainingMs,
       stepDurationMs: step.durationSeconds * 1000, running, warningSeconds })) onEndWarning?.()
     previousRemainingMsRef.current = running ? remainingMs : null
-  }, [onEndWarning, roundWarning, restWarning])
+  }, [onEndWarning, roundSeconds, restSeconds])
   const getPlaybackSnapshot = useCallback(() => ({
     playback: playbackRef.current,
     deadlineMs: deadlineRef.current,
@@ -675,7 +675,7 @@ export function useWorkoutPlayback(
     advancePlayback({ expectedStepIndex: current.currentStepIndex, expectedStepRevision: current.stepRevision }, 'endEarly')
   }, [advancePlayback])
 
-  const restart = useCallback(() => {
+  const restart = useCallback((nextPreparation = preparationSeconds) => {
     stepsRef.current = originalStepsRef.current
     emitEvent({ type: 'restarted' })
 
@@ -709,12 +709,12 @@ export function useWorkoutPlayback(
         {
           status: 'preparing',
           currentStepIndex: 0,
-          remainingSeconds: preparationSeconds,
+          remainingSeconds: nextPreparation,
           stepRevision: current.stepRevision,
         },
         true,
       ),
-      Date.now() + preparationSeconds * 1000,
+      Date.now() + nextPreparation * 1000,
     )
   }, [clearTimer, commitPlayback, emitEvent, invalidateRuntime, preparationSeconds])
 

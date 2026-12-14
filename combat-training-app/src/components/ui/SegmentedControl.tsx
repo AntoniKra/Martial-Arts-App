@@ -1,6 +1,8 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 
-export interface SegmentedControlOption<T extends string> {
+type SegmentValue = string | number | null
+
+export interface SegmentedControlOption<T extends SegmentValue> {
   label: string
   value: T
   disabled?: boolean
@@ -11,7 +13,7 @@ type AccessibleNameProps =
   | { label: string; ariaLabel?: never }
   | { label?: never; ariaLabel: string }
 
-export type SegmentedControlProps<T extends string> = AccessibleNameProps & {
+export type SegmentedControlProps<T extends SegmentValue> = AccessibleNameProps & {
   options: readonly SegmentedControlOption<T>[]
   value: T
   onChange: (value: T) => void
@@ -21,8 +23,8 @@ export type SegmentedControlProps<T extends string> = AccessibleNameProps & {
   textCase?: 'upper' | 'normal'
 }
 
-function assertUniqueOptionValues<T extends string>(options: readonly SegmentedControlOption<T>[]): void {
-  const seen = new Set<string>()
+function assertUniqueOptionValues<T extends SegmentValue>(options: readonly SegmentedControlOption<T>[]): void {
+  const seen = new Set<T>()
 
   for (const option of options) {
     if (seen.has(option.value)) {
@@ -32,7 +34,7 @@ function assertUniqueOptionValues<T extends string>(options: readonly SegmentedC
   }
 }
 
-export function SegmentedControl<T extends string>({
+export function SegmentedControl<T extends SegmentValue>({
   options,
   value,
   onChange,
@@ -137,7 +139,7 @@ export function SegmentedControl<T extends string>({
 
           return (
             <button
-              key={option.value}
+              key={`${typeof option.value}:${option.value}`}
               ref={(element) => {
                 buttonRefs.current[index] = element
               }}

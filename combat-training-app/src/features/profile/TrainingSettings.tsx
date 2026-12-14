@@ -1,8 +1,6 @@
-import { useState } from 'react'
+import { useAccountSettings } from '@/application/settings/useAccountSettings'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { REST_WARNING_VALUES, ROUND_WARNING_VALUES } from '@/domain/workout-playback/workoutEndWarning'
-import { persistWorkoutEndWarnings, readStoredWorkoutEndWarnings } from '@/infrastructure/storage/workoutEndWarningStorage'
-import { persistWorkoutPreparation, readStoredWorkoutPreparation } from '@/infrastructure/storage/workoutPreparationStorage'
 import { WORKOUT_PREPARATION_OPTIONS } from '@/features/workout-player/workoutPreparation'
 import { workoutPlayerLabels } from '@/features/workout-player/workoutPlayerLabels'
 import { ProfileSettingsSection } from './ProfileSettingsSection'
@@ -11,16 +9,15 @@ import { getButtonClassName } from '@/components/ui/buttonStyles'
 import { useWorkoutSignalPreview } from './useWorkoutSignalPreview'
 
 export function TrainingSettings() {
-  const [preparation, setPreparation] = useState(readStoredWorkoutPreparation)
-  const [warnings, setWarnings] = useState(readStoredWorkoutEndWarnings)
+  const { settings: { preparationSeconds, endWarnings }, updateSettings } = useAccountSettings()
   const preview = useWorkoutSignalPreview()
   return <ProfileSettingsSection title={labels.training} id="profile-training">
-    <SegmentedControl textCase="normal" label={workoutPlayerLabels.preparationSetting} options={WORKOUT_PREPARATION_OPTIONS} value={preparation}
-      onChange={(value) => setPreparation(persistWorkoutPreparation(value))} />
-    <SegmentedControl textCase="normal" label={labels.roundWarning} options={ROUND_WARNING_VALUES.map((value) => ({ value, label: value === 'off' ? labels.off : `${value} s` }))}
-      value={warnings.round} onChange={(round) => setWarnings(persistWorkoutEndWarnings({ ...warnings, round }))} />
-    <SegmentedControl textCase="normal" label={labels.restWarning} options={REST_WARNING_VALUES.map((value) => ({ value, label: value === 'off' ? labels.off : `${value} s` }))}
-      value={warnings.rest} onChange={(rest) => setWarnings(persistWorkoutEndWarnings({ ...warnings, rest }))} />
+    <SegmentedControl textCase="normal" label={workoutPlayerLabels.preparationSetting} options={WORKOUT_PREPARATION_OPTIONS} value={preparationSeconds}
+      onChange={(value) => updateSettings({ preparationSeconds: value })} />
+    <SegmentedControl textCase="normal" label={labels.roundWarning} options={ROUND_WARNING_VALUES.map((value) => ({ value, label: value === null ? labels.off : `${value} s` }))}
+      value={endWarnings.roundSeconds} onChange={(roundSeconds) => updateSettings({ endWarnings: { roundSeconds } })} />
+    <SegmentedControl textCase="normal" label={labels.restWarning} options={REST_WARNING_VALUES.map((value) => ({ value, label: value === null ? labels.off : `${value} s` }))}
+      value={endWarnings.restSeconds} onChange={(restSeconds) => updateSettings({ endWarnings: { restSeconds } })} />
     <p className="text-sm leading-relaxed text-muted">{labels.trainingHint}</p>
     <button type="button" onClick={preview} className={getButtonClassName({ variant: 'secondary' })}>{labels.previewSignals}</button>
     <p className="text-sm leading-relaxed text-muted">{labels.previewSignalsHint}</p>

@@ -18,7 +18,10 @@ import type { ExerciseRepository } from './exercise/exerciseRepository'
 import type { RecurringWeek } from '@/domain/week-plan/weekPlan.types'
 import type { RecurringWeekRepository } from './week-plan/recurringWeekRepository'
 
+import type { AccountSettingsState } from './settings/useAccountSettings'
+
 export interface WorkoutData {
+  accountSettings: AccountSettingsState
   recurringWeeks: CollectionState<RecurringWeek>
   recurringWeekRepository: RecurringWeekRepository
   retryRecurringWeeks: () => void

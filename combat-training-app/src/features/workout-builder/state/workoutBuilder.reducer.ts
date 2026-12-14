@@ -1,14 +1,15 @@
+import type { DisciplineKey } from '@/domain/discipline/discipline.types'
 import type { WorkoutBlock, WorkoutBreak, WorkoutExercise } from '@/domain/workout/workout.types'
 import type { WorkoutBuilderAction, WorkoutBuilderState } from '@/features/workout-builder/state/workoutBuilder.types'
 import { areExerciseConfigurationsEqual } from '@/features/workout-builder/utils/exerciseConfigurationCompare'
 import { countFocusExercises } from '@/domain/focus-skill/focusSkillSelectors'
 import { MAX_PLAN_FOCUS_EXERCISES } from '@/domain/focus-skill/focusSkill.types'
 
-export function createInitialWorkoutBuilderState(): WorkoutBuilderState {
+export function createInitialWorkoutBuilderState(disciplineKey: DisciplineKey | null = null): WorkoutBuilderState {
   return {
     draft: {
       id: crypto.randomUUID(),
-      disciplineKey: null,
+      disciplineKey,
       customName: null,
       mainGoal: null,
       blocks: [],
@@ -50,6 +51,11 @@ export function workoutBuilderReducer(
   action: WorkoutBuilderAction,
 ): WorkoutBuilderState {
   switch (action.type) {
+    case 'seedDiscipline':
+      return state.draft.disciplineKey === null && !state.disciplineLocked
+        ? { ...state, draft: { ...state.draft, disciplineKey: action.disciplineKey } }
+        : state
+
     case 'setDiscipline': {
       if (state.disciplineLocked) {
         return state

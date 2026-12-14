@@ -40,8 +40,8 @@ function mountPlayer(roundCount = 1) {
       gong.onPlaybackEvent(event)
     },
     onEndWarning: gong.playEndWarning,
-    endWarnings: { round: '10', rest: '10' },
-    preparation: '10',
+    endWarnings: { roundSeconds: 10, restSeconds: 10 },
+    preparation: 10,
   })
 
   player.result().start()

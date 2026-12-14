@@ -11,6 +11,7 @@ vi.mock('./firebaseConfig', () => ({ readFirebaseConfig: () => ({
   projectId: 'demo-combat-training', firestoreEmulatorHost: '127.0.0.1:8080',
 }) }))
 vi.mock('firebase/firestore', () => ({
+  getDocsFromCache: vi.fn(async () => ({ empty: true })),
   initializeFirestore: sdk.initialize, connectFirestoreEmulator: sdk.connect,
   persistentLocalCache: (options: unknown) => options, persistentMultipleTabManager: () => 'tabs',
   terminate: sdk.terminate, clearIndexedDbPersistence: sdk.clear,

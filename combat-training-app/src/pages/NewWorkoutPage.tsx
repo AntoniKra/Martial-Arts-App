@@ -1,6 +1,7 @@
 import { useReducer } from 'react'
 import { useNavigate } from 'react-router-dom'
 
+import { useDefaultDiscipline } from '@/application/settings/useDefaultDiscipline'
 import { useWorkoutData } from '@/application/workoutDataContext'
 import { routes } from '@/app/routes'
 import type { WorkoutPlan } from '@/domain/workout/workout.types'
@@ -12,12 +13,17 @@ import {
 
 export function Component() {
   const navigate = useNavigate()
+  const { defaultDisciplineKey } = useDefaultDiscipline()
   const [state, dispatch] = useReducer(
     workoutBuilderReducer,
-    undefined,
+    defaultDisciplineKey,
     createInitialWorkoutBuilderState,
   )
   const { planRepository: workoutPlanRepository } = useWorkoutData()
+
+  if (!state.disciplineLocked && state.draft.disciplineKey === null && defaultDisciplineKey) {
+    dispatch({ type: 'seedDiscipline', disciplineKey: defaultDisciplineKey })
+  }
 
   function handlePlanSaved(plan: WorkoutPlan): void {
     navigate(routes.workouts, { replace: true, state: { savedPlanId: plan.id } })

@@ -30,9 +30,8 @@ import type { WorkoutPlaybackStep, WorkoutPlaybackTimeline } from '@/domain/work
 import type { WorkoutPlayerLoadState } from '@/features/workout-player/types/workoutPlayback.types'
 import { tryCreateWorkoutPlaybackTimeline } from '@/domain/workout-playback/createWorkoutPlaybackTimeline'
 import { getWorkoutStepKindShortLabelPl, getWorkoutTimerPhase } from '@/features/workout-player/utils/workoutStepTimerPresentation'
-import { readStoredWorkoutPreparation } from '@/infrastructure/storage/workoutPreparationStorage'
+import { useAccountSettings } from '@/application/settings/useAccountSettings'
 import { quickTimerLabels } from '@/features/quick-timer/quickTimerLabels'
-import { readStoredWorkoutEndWarnings } from '@/infrastructure/storage/workoutEndWarningStorage'
 import { countRemainingExerciseRounds } from '@/features/workout-player/utils/countRemainingExerciseRounds'
 import { selectWorkoutFocusCue } from '@/features/workout-player/utils/selectWorkoutFocusCue'
 import './workoutPlayer.css'
@@ -266,9 +265,17 @@ function WorkoutPlayerRuntime({
   workoutDetailsPath,
   saveWorkoutSession,
 }: WorkoutPlayerRuntimeProps) {
-  const [preparation] = useState(readStoredWorkoutPreparation)
-  const [endWarnings] = useState(readStoredWorkoutEndWarnings)
-  const { onPlaybackEvent, completedSession, runGeneration, hasRecorderError, hasNoWork, endedEarly, getRecording } = useWorkoutSessionRecorder(plan, timeline, initialWorkout?.recorder, focusSkills, source)
+  const { settings: { preparationSeconds, endWarnings: accountWarnings, defaultDisciplineKey } } = useAccountSettings()
+  const availableSettings = useMemo(() => ({ preparationSeconds, endWarnings: accountWarnings }), [preparationSeconds, accountWarnings])
+  const availableDiscipline = source === 'quickTimer' ? defaultDisciplineKey ?? plan.disciplineKey : plan.disciplineKey
+  const [sessionOptions, setSessionOptions] = useState(() => initialWorkout
+    ? { timerSettings: initialWorkout.timerSettings ?? availableSettings, disciplineKey: plan.disciplineKey }
+    : null)
+  const timerSettings = sessionOptions?.timerSettings ?? availableSettings
+  const disciplineKey = sessionOptions?.disciplineKey ?? availableDiscipline
+  const sessionPlan = useMemo(() => plan.disciplineKey === disciplineKey ? plan : { ...plan, disciplineKey }, [plan, disciplineKey])
+  const { preparationSeconds: preparation, endWarnings } = timerSettings
+  const { onPlaybackEvent, completedSession, runGeneration, hasRecorderError, hasNoWork, endedEarly, getRecording } = useWorkoutSessionRecorder(sessionPlan, timeline, initialWorkout?.recorder, focusSkills, source)
   const { unlockGong, onGongPlaybackEvent, playEndWarning } = useWorkoutGong(timeline)
   const [soundMuted, setSoundMuted] = useState(!!initialWorkout)
   const enableSound = useCallback(() => { unlockGong(); setSoundMuted(false) }, [unlockGong])
@@ -301,8 +308,8 @@ function WorkoutPlayerRuntime({
   } = useWorkoutPlayback(timeline, { onPlaybackEvent: handlePlaybackEvent, onEndWarning: playEndWarning,
     endWarnings, preparation, initialWorkout })
 
-  const discard = useActiveWorkoutPersistence(plan, playback, getPlaybackSnapshot, getRecording, activeWorkoutRepository,
-    saveState.status === 'saved' || hasNoWork, source)
+  const discard = useActiveWorkoutPersistence(sessionPlan, playback, getPlaybackSnapshot, getRecording, activeWorkoutRepository,
+    saveState.status === 'saved' || hasNoWork, source, timerSettings)
   useEffect(() => {
     if (saveState.status === 'saved' || hasNoWork) activeWorkoutRepository?.clear()
   }, [saveState.status, hasNoWork, activeWorkoutRepository])
@@ -333,7 +340,11 @@ function WorkoutPlayerRuntime({
           hasRecorderError={hasRecorderError}
           hasNoWork={hasNoWork}
           endedEarly={endedEarly}
-          onRestart={() => { enableSound(); restart() }}
+          onRestart={() => {
+            enableSound()
+            setSessionOptions({ timerSettings: availableSettings, disciplineKey: availableDiscipline })
+            restart(availableSettings.preparationSeconds)
+          }}
           onRetrySave={retrySave}
           isRestartDisabled={hasRecorderError || (!hasNoWork && saveState.status !== 'saved')}
         />
@@ -345,7 +356,7 @@ function WorkoutPlayerRuntime({
     return null
   }
 
-  const stepDurationSeconds = isPreparing ? Number(preparation) : currentStep.durationSeconds
+  const stepDurationSeconds = isPreparing ? preparation : currentStep.durationSeconds
   const { phase, label } = getWorkoutTimerPhase(playback.status, currentStep.kind, playback.remainingSeconds)
   const isRoundRest = currentStep.kind === 'roundRest'
   const roundStep = isRoundRest ? timeline.steps[playback.currentStepIndex - 1] : currentStep
@@ -355,7 +366,7 @@ function WorkoutPlayerRuntime({
   const focusCue = selectWorkoutFocusCue(playback.status, currentStep, nextStep, plan.blocks, focusCueSkills)
   const quickTimerBlock = source === 'quickTimer' ? plan.blocks[0] : undefined
   const headerProgress = quickTimerBlock
-    ? `${getWorkoutBlockLabelPl(quickTimerBlock.blockType)} · ${DISCIPLINE_LABELS_PL[plan.disciplineKey]}`
+    ? `${getWorkoutBlockLabelPl(quickTimerBlock.blockType)} · ${DISCIPLINE_LABELS_PL[disciplineKey]}`
     : workoutPlayerLabels.step(playback.currentStepIndex + 1, totalSteps)
 
   return (
@@ -433,6 +444,7 @@ function WorkoutPlayerRuntime({
           canGoNext={canGoNext}
           onStart={() => {
             enableSound()
+            setSessionOptions({ timerSettings: availableSettings, disciplineKey: availableDiscipline })
             start()
           }}
           onStartNow={() => { enableSound(); startNow() }}

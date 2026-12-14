@@ -3,6 +3,8 @@ import type { ActiveWorkout, ActiveWorkoutRepository } from '@/application/worko
 import type { WorkoutPlan } from '@/domain/workout/workout.types'
 import { workoutPlanDocumentSchema } from '@/infrastructure/firebase/workoutDocumentSchemas'
 import { tryCreateWorkoutPlaybackTimeline } from '@/domain/workout-playback/createWorkoutPlaybackTimeline'
+import { WORKOUT_PREPARATION_VALUES } from '@/domain/workout-playback/workoutPreparation'
+import { REST_WARNING_VALUES, ROUND_WARNING_VALUES } from '@/domain/workout-playback/workoutEndWarning'
 import { QUICK_TIMER_CATEGORIES } from '@/domain/quick-timer/quickTimer'
 
 export const ACTIVE_WORKOUT_STORAGE_PREFIX = 'combat-training.activeWorkout.'
@@ -22,6 +24,12 @@ const activeWorkoutSchema = z.strictObject({
   playback: z.strictObject({ status: z.enum(['preparing', 'running', 'paused', 'completed']),
     currentStepIndex: integer, remainingSeconds: integer, stepRevision: integer }),
   deadlineMs: z.nullable(timestamp), pausedRemainingMs: z.nullable(integer), lastSeenAt: timestamp,
+  timerSettings: z.optional(z.strictObject({
+    preparationSeconds: z.literal(WORKOUT_PREPARATION_VALUES),
+    endWarnings: z.strictObject({
+      roundSeconds: z.literal(ROUND_WARNING_VALUES), restSeconds: z.literal(REST_WARNING_VALUES),
+    }),
+  })),
   stepDurations: z.optional(z.record(text, integer.check(z.minimum(1)))),
   recorder: z.strictObject({
     timezone: text.check(z.refine((value) => {

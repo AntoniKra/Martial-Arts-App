@@ -8,7 +8,10 @@ import type { WellbeingRepository } from './profile/wellbeingRepository'
 import type { ExerciseRepository } from './exercise/exerciseRepository'
 import type { RecurringWeekRepository } from './week-plan/recurringWeekRepository'
 
+import type { AccountSettingsRepository } from './settings/accountSettingsRepository'
+
 export interface WorkoutRepositories {
+  settings: AccountSettingsRepository
   recurringWeeks: RecurringWeekRepository
   exercises: ExerciseRepository
   plans: WorkoutPlanRepository; sessions: WorkoutSessionRepository; focusSkills: FocusSkillRepository; weekPlans: WeekPlanRepository
@@ -34,6 +37,10 @@ export function createDeferredWorkoutRepositories(ready: Promise<WorkoutReposito
   const weekPlans = ready.then((repositories) => repositories.weekPlans)
   const profile = ready.then((repositories) => repositories.profile)
   return {
+    settings: {
+      subscribe: (onChange, onError) => deferredSubscription(ready.then((repositories) => repositories.settings))(onChange, onError),
+      save: async (patch) => (await ready).settings.save(patch),
+    },
     recurringWeeks: {
       subscribe: (onChange, onError) => deferredSubscription(ready.then((repositories) => repositories.recurringWeeks))(onChange, onError),
       save: async (week) => (await ready).recurringWeeks.save(week),

@@ -6,7 +6,6 @@ import { mapWorkoutSessionToHomeRecentSession } from '@/features/home/mappers/wo
 import { selectLatestWorkoutPlan } from '@/features/home/utils/selectLatestWorkoutPlan'
 import { selectRecentWorkoutSessions } from '@/features/home/utils/selectRecentWorkoutSessions'
 import { WorkoutDataWarning } from '@/features/workouts/components/WorkoutDataWarning'
-import { HomeTodoCard } from '@/features/home/components/HomeTodoCard'
 import { useAuth } from '@/features/auth/authContext'
 import { WeekPlanDataMessage } from '@/features/week-plan/WeekPlanSummary'
 import { lazy, Suspense } from 'react'
@@ -21,6 +20,7 @@ import { calculateWeekPlanProgress } from '@/domain/week-plan/weekPlanProgress'
 import { scheduleLabels } from '@/features/week-plan/scheduleLabels'
 import { selectWeekPlan } from '@/application/week-plan/selectWeekPlan'
 
+const HomeTodoCard = lazy(() => import('@/features/home/components/HomeTodoCard').then((module) => ({ default: module.HomeTodoCard })))
 const WellbeingHomeCard = lazy(() => import('@/features/wellbeing/WellbeingHomeCard').then((module) => ({ default: module.WellbeingHomeCard })))
 
 export function HomePage() {
@@ -51,8 +51,8 @@ export function HomePage() {
           <button type="button" className={homeSecondaryButton} onClick={retryRecurringWeeks}>{homeLabels.retry}</button>
         </div> : !sessionsReady && <div role="status" className="text-sm text-muted"><p>{sessions.status === 'loading' ? homeLabels.loadingSessions : workoutDataLabels.historyLoadError}</p><button type="button" className={homeSecondaryButton} onClick={retrySessions}>{homeLabels.retry}</button></div>}
       </>}
-      todo={<HomeTodoCard key={uid} uid={uid} sessions={sessions.status === 'ready' ? sessions.items : undefined}
-        overdue={schedule?.overdue ?? []} plan={plan} otherWeeks={weekPlans.items} today={today} />}
+      todo={<Suspense fallback={null}><HomeTodoCard key={uid} uid={uid} sessions={sessions.status === 'ready' ? sessions.items : undefined}
+        overdue={schedule?.overdue ?? []} plan={plan} otherWeeks={weekPlans.items} today={today} /></Suspense>}
       wellbeing={uid && profile.status === 'ready' && hasWellbeingConsent(profile.items[0]) ? <Suspense fallback={null}><WellbeingHomeCard key={uid} uid={uid} /></Suspense> : null}
       weekPlan={schedule && <><HomeWeekCard today={today} weekStart={plan.weekStart} schedule={schedule} progress={progress} /><HomePendingWeek />
         {generationError && <div role="alert" className="text-sm text-crimson-ink"><p>{scheduleLabels.failed}</p><button type="button" className={homeSecondaryButton} onClick={retryGeneration}>{homeLabels.retry}</button></div>}</>}

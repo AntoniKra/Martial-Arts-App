@@ -9,6 +9,8 @@ import { seedWeekPlan, seedInvalidWeekPlan, readWeekPlans, removeWorkoutDocument
 import { readProfile, readBodyWeights, seedBodyWeight } from './firestoreEmulator'
 import type { AthleteProfile, BodyWeight } from '../src/domain/profile/profile.types'
 import type { WellbeingEntry } from '../src/domain/wellbeing/wellbeing'
+import type { AccountSettings, AccountSettingsPatch } from '../src/domain/settings/accountSettings'
+import { accountSettingsDocumentSchema } from '../src/infrastructure/firebase/accountSettingsDocumentSchema'
 import type { PersonalExercise } from '../src/domain/exercise/exercise'
 import { seedRawAccountDocument, readRawAccountCollection } from './firestoreEmulator'
 import { combineRecurringWeekRecords, recurringWeekRecordSchema } from '../src/infrastructure/firebase/recurringWeekDocumentSchema'
@@ -22,7 +24,7 @@ export async function setExerciseValue(page: Page, label: string, text: string) 
   await expect(input).toHaveCount(0)
 }
 
-class WorkoutApp {
+export class WorkoutApp {
   private authenticated = false
   private uid = ''
   constructor(readonly page: Page, private readonly serviceWorkers: 'allow' | 'block') {}
@@ -37,6 +39,7 @@ class WorkoutApp {
       // registered the pagehide handler that releases the primary lease.
       await openProfile(this.page)
       this.authenticated = true
+      if (path === '/profile' && this.serviceWorkers === 'block') return
     }
     // ready means the precache is installed, not that clients.claim() has taken
     // control of this document. It can skip a document still loading during
@@ -48,6 +51,18 @@ class WorkoutApp {
     const response = await this.page.goto(path)
     if (this.serviceWorkers === 'allow') expect(response?.fromServiceWorker()).toBe(true)
     await expect(this.page.getByRole('main')).toBeVisible()
+  }
+
+  async openWorkoutPlans() {
+    if (!this.authenticated || new URL(this.page.url()).pathname !== '/profile') await this.open('/profile')
+    await this.page.getByRole('navigation', { name: 'Główna nawigacja', exact: true }).filter({ visible: true })
+      .getByRole('link', { name: 'Plan', exact: true }).click()
+    await this.page.getByRole('radio', { name: 'Moje plany', exact: true }).check()
+  }
+
+  async reload() {
+    await this.releaseFirestoreLease()
+    await this.page.reload()
   }
 
   private async releaseFirestoreLease() {
@@ -92,6 +107,21 @@ class WorkoutApp {
   async seedInvalidWeekPlan(weekStart: string) { await seedInvalidWeekPlan(this.page.request, this.uid, weekStart) }
   async readWeekPlans() { return readWeekPlans(this.page.request, this.uid) }
   async readRecurringWeek() { return combineRecurringWeekRecords((await readRawAccountCollection(this.page.request, this.uid, 'recurringWeeks')).map((value) => recurringWeekRecordSchema.parse(value))) }
+  async readAccountSettings() {
+    const [document] = await readRawAccountCollection(this.page.request, this.uid, 'settings')
+    return document ? accountSettingsDocumentSchema.parse(document) : undefined
+  }
+  async expectAccountSettings(patch: AccountSettingsPatch) {
+    // A server assertion can span the documented five-second primary lease after a navigation.
+    await expect.poll(() => this.readAccountSettings(), { timeout: 12_000 }).toMatchObject(patch)
+  }
+
+  async seedAccountSettings(patch: Partial<AccountSettings>) {
+    const previous = await this.readAccountSettings()
+    if (!previous) throw new Error('Missing settings document')
+    await seedRawAccountDocument(this.page.request, this.uid, 'settings/app', { ...previous, ...patch, updatedAt: new Date().toISOString() })
+  }
+
   async readProfile() { return readProfile(this.page.request, this.uid) }
   async seedProfile(profile: AthleteProfile) {
     await seedRawAccountDocument(this.page.request, this.uid, '', { ...profile, schemaVersion: 1 })

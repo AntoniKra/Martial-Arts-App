@@ -33,6 +33,23 @@ service cloud.firestore {
       return value in ['boxing', 'kickboxing', 'muay_thai', 'k1', 'mma_striking'];
     }
 
+    function isAccountSettings(data) {
+      return hasExactKeys(data, [
+          'themeMode', 'preparationSeconds', 'endWarnings', 'defaultDisciplineKey',
+          'createdAt', 'updatedAt', 'schemaVersion'
+        ])
+        && data.schemaVersion is int && data.schemaVersion == 1
+        && data.themeMode in ['light', 'dark', 'system']
+        && data.preparationSeconds is int && data.preparationSeconds in [5, 10, 15, 30]
+        && data.endWarnings is map && hasExactKeys(data.endWarnings, ['roundSeconds', 'restSeconds'])
+        && (data.endWarnings.roundSeconds == null
+          || (data.endWarnings.roundSeconds is int && data.endWarnings.roundSeconds in [5, 10, 15, 30]))
+        && (data.endWarnings.restSeconds == null
+          || (data.endWarnings.restSeconds is int && data.endWarnings.restSeconds in [5, 10]))
+        && (data.defaultDisciplineKey == null || isDiscipline(data.defaultDisciplineKey))
+        && isInstant(data.createdAt) && isInstant(data.updatedAt);
+    }
+
     function isCategory(value) {
       return value in ['technique', 'pads', 'bag', 'sparring', 'conditioning', 'strengthAndConditioning', 'mixed'];
     }
@@ -528,6 +545,15 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt
         && ('position' in request.resource.data || request.resource.data.revision == resource.data.get('revision', 0) + 1)
         && (!('editedAfterWeekEnd' in resource.data) || resource.data.editedAfterWeekEnd != true || request.resource.data.editedAfterWeekEnd == true);
+    }
+
+    match /users/{uid}/settings/{documentId} {
+      allow read, delete: if isVerifiedOwner(uid);
+      allow create: if isVerifiedOwner(uid) && documentId == 'app' && isAccountSettings(request.resource.data)
+        && request.resource.data.createdAt == request.resource.data.updatedAt;
+      allow update: if isVerifiedOwner(uid) && documentId == 'app' && isAccountSettings(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt != resource.data.createdAt;
     }
 
     match /users/{uid}/recurringWeeks/{documentId} {

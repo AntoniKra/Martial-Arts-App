@@ -1,12 +1,12 @@
 import path from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
+import type { WorkoutEndWarnings } from '../src/domain/workout-playback/workoutEndWarning'
 
-import { test, expect, openProfile } from './fixtures'
+import { test, expect, openProfile, type WorkoutApp } from './fixtures'
 import { block, continuousExercise, roundsExercise, workoutBreak, workoutPlan } from '../src/test/workoutBuilders'
 
 const settingLabel = 'Sygnał przed końcem rundy'
-const storageKey = 'combat-training.endWarnings'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -53,9 +53,16 @@ async function expectWarnings(page: Page, count: number) {
   expect(await warningCount(page)).toBe(count)
 }
 
-async function setWarningTimes(page: Page, round: string, rest: string) {
-  await page.getByRole('radiogroup', { name: settingLabel, exact: true }).getByRole('radio', { name: round, exact: true }).click()
-  await page.getByRole('radiogroup', { name: 'Sygnał przed końcem przerwy', exact: true }).getByRole('radio', { name: rest, exact: true }).click()
+async function setWarningTimes(
+  app: Pick<WorkoutApp, 'page' | 'expectAccountSettings'>,
+  warnings: WorkoutEndWarnings,
+) {
+  const label = (seconds: number | null) => seconds === null ? 'Wyłączony' : `${seconds} s`
+  await app.page.getByRole('radiogroup', { name: settingLabel, exact: true })
+    .getByRole('radio', { name: label(warnings.roundSeconds), exact: true }).click()
+  await app.page.getByRole('radiogroup', { name: 'Sygnał przed końcem przerwy', exact: true })
+    .getByRole('radio', { name: label(warnings.restSeconds), exact: true }).click()
+  await app.expectAccountSettings({ endWarnings: warnings })
 }
 
 async function openQuickTimer(page: Page, restSeconds = 60) {
@@ -86,8 +93,8 @@ async function returnFromSuspension(page: Page, elapsedMs: number) {
 }
 
 for (const theme of ['dark', 'light'] as const) {
-  test(`shows an accessible remembered device setting in ${theme}`, async ({ app, page }, testInfo) => {
-    await app.open('/workouts')
+  test(`shows an accessible remembered account setting in ${theme}`, async ({ app, page }, testInfo) => {
+    await app.openWorkoutPlans()
     const plan = { ...workoutPlan([block('b1', [roundsExercise('round', 2, 40, 40)])]),
       nameSnapshot: 'Rundy na worku' }
     await app.seedPlan(plan)
@@ -104,7 +111,8 @@ for (const theme of ['dark', 'light'] as const) {
     await setting.focus()
     await setting.press('Home')
     await expect(setting).not.toBeChecked()
-    await page.reload()
+    await app.expectAccountSettings({ endWarnings: { roundSeconds: null } })
+    await app.reload()
     await expect(setting).not.toBeChecked()
     await setting.click()
     await page.evaluate(() => document.fonts.ready)
@@ -120,7 +128,7 @@ for (const theme of ['dark', 'light'] as const) {
 }
 
 test('warns once at ten seconds in rounds, rests, breaks and final continuous work, never in preparation', async ({ app, page }) => {
-  await app.open('/workouts')
+  await app.openWorkoutPlans()
   const plan = workoutPlan([block('b1', [roundsExercise('round', 2, 40, 40),
     workoutBreak('break', 40), continuousExercise('continuous', 40)])])
   await app.seedPlan(plan)
@@ -129,10 +137,12 @@ test('warns once at ten seconds in rounds, rests, breaks and final continuous wo
   await page.getByRole('radiogroup', { name: 'Sygnał przed końcem przerwy', exact: true }).getByRole('radio', { name: '10 s', exact: true }).click()
   await page.getByRole('radiogroup', { name: 'Przygotowanie przed startem', exact: true })
     .getByRole('radio', { name: '30 s', exact: true }).click()
+  await app.expectAccountSettings({ preparationSeconds: 30 })
   await app.open(`/workouts/${plan.id}`)
   await app.openPlayer()
   await app.freezeClock()
   await page.getByRole('button', { name: 'Rozpocznij trening', exact: true }).click()
+  await expect(page.getByText('Pozostały czas: 30 sekund', { exact: true })).toBeAttached()
   await page.clock.runFor(20_000)
   await expectWarnings(page, 0)
   await page.clock.runFor(10_000)
@@ -149,20 +159,21 @@ test('warns once at ten seconds in rounds, rests, breaks and final continuous wo
   await expectWarnings(page, 5)
 })
 
-test('keeps a disabled preference for the current workout even if storage changes after start', async ({ app, page }) => {
-  await app.open('/workouts')
+test('keeps a disabled preference for the current workout even if the account setting changes after start', async ({ app, page }) => {
+  await app.openWorkoutPlans()
   const plan = workoutPlan([block('b1', [continuousExercise('work', 40)])])
   await app.seedPlan(plan)
   await app.open(`/workouts/${plan.id}`)
   await openProfile(page)
   await page.getByRole('radiogroup', { name: settingLabel, exact: true }).getByRole('radio', { name: 'Wyłączony', exact: true }).click()
-  await page.reload()
+  await app.expectAccountSettings({ endWarnings: { roundSeconds: null } })
+  await app.reload()
   await expect(page.getByRole('radiogroup', { name: settingLabel, exact: true }).getByRole('radio', { name: 'Wyłączony', exact: true })).toBeChecked()
   await app.open(`/workouts/${plan.id}`)
   await app.openPlayer()
   await app.freezeClock()
   await app.startWorkout()
-  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ round: '10', rest: '10' })), storageKey)
+  await app.seedAccountSettings({ endWarnings: { roundSeconds: 10, restSeconds: 10 } })
   await page.clock.runFor(30_000)
   await expectWarnings(page, 0)
   await page.clock.runFor(10_000)
@@ -171,7 +182,7 @@ test('keeps a disabled preference for the current workout even if storage change
 })
 
 test('pauses at twelve seconds and warns at ten after resume without replaying below ten', async ({ app, page }) => {
-  await app.open('/workouts')
+  await app.openWorkoutPlans()
   const plan = workoutPlan([block('b1', [continuousExercise('work', 40)])])
   await app.seedPlan(plan)
   await app.open(`/workouts/${plan.id}`)
@@ -196,7 +207,7 @@ test('pauses at twelve seconds and warns at ten after resume without replaying b
 })
 
 test('rearms after adding time and previous, and applies the lateness limit to subtraction', async ({ app, page }) => {
-  await app.open('/workouts')
+  await app.openWorkoutPlans()
   const plan = workoutPlan([block('b1', [continuousExercise('work', 60)])])
   await app.seedPlan(plan)
   await app.open(`/workouts/${plan.id}`)
@@ -224,7 +235,7 @@ test('rearms after adding time and previous, and applies the lateness limit to s
 })
 
 test('skips a late threshold and does not replay it when reloaded below ten seconds', async ({ app, page }) => {
-  await app.open('/workouts')
+  await app.openWorkoutPlans()
   const plan = workoutPlan([block('b1', [continuousExercise('work', 40)])])
   await app.seedPlan(plan)
   await app.open(`/workouts/${plan.id}`)
@@ -236,7 +247,7 @@ test('skips a late threshold and does not replay it when reloaded below ten seco
   await page.clock.setFixedTime(new Date(time + 33_001))
   await expect(page.getByText('Pozostały czas: 7 sekund', { exact: true })).toBeAttached()
   await expectWarnings(page, 0)
-  await page.reload()
+  await app.reload()
   await page.getByRole('button', { name: 'Dźwięk wyłączony — stuknij, aby włączyć', exact: true }).click()
   await page.clock.setFixedTime(new Date(time + 34_000))
   await expect(page.getByText('Pozostały czas: 6 sekund', { exact: true })).toBeAttached()
@@ -246,8 +257,7 @@ test('skips a late threshold and does not replay it when reloaded below ten seco
 test('uses independent profile warning times in the quick timer and avoids duplicates after a background return', async ({ app, page }) => {
   await app.open('/profile')
   await openProfile(page)
-  await page.getByRole('radiogroup', { name: 'Sygnał przed końcem rundy', exact: true }).getByRole('radio', { name: '15 s', exact: true }).click()
-  await page.getByRole('radiogroup', { name: 'Sygnał przed końcem przerwy', exact: true }).getByRole('radio', { name: '5 s', exact: true }).click()
+  await setWarningTimes(app, { roundSeconds: 15, restSeconds: 5 })
   await app.open('/quick-timer')
   await openQuickTimer(page)
   await app.freezeClock()
@@ -279,9 +289,9 @@ for (const source of ['plan', 'quickTimer'] as const) {
     test(`reconciles the real playback hook into the next rest at ${remainingMs} ms in ${source}`, async ({ app, page }) => {
       await app.open('/profile')
       await openProfile(page)
-      await setWarningTimes(page, 'Wyłączony', '10 s')
+      await setWarningTimes(app, { roundSeconds: null, restSeconds: 10 })
       if (source === 'plan') {
-        await app.open('/workouts')
+        await app.openWorkoutPlans()
         const plan = workoutPlan([block('b1', [roundsExercise('work', 2, 40, 20)])])
         await app.seedPlan(plan)
         await app.open(`/workouts/${plan.id}`)
@@ -314,9 +324,9 @@ for (const source of ['plan', 'quickTimer'] as const) {
     await app.open('/profile')
     // Settings can render before Firestore is ready; wait before handing off its persistent lease.
     await openProfile(page)
-    await setWarningTimes(page, '10 s', 'Wyłączony')
+    await setWarningTimes(app, { roundSeconds: 10, restSeconds: null })
     if (source === 'plan') {
-      await app.open('/workouts')
+      await app.openWorkoutPlans()
       const plan = workoutPlan([block('b1', [roundsExercise('work', 2, 40, 20)])])
       await app.seedPlan(plan)
       await app.open(`/workouts/${plan.id}`)
@@ -340,12 +350,12 @@ for (const source of ['plan', 'quickTimer'] as const) {
   })
 }
 
-for (const seconds of [5, 10]) {
+for (const seconds of [5, 10] as const) {
   test(`keeps equal ${seconds}-second round rests and standalone breaks silent in the real hook`, async ({ app, page }) => {
     await app.open('/profile')
     await openProfile(page)
-    await setWarningTimes(page, 'Wyłączony', `${seconds} s`)
-    await app.open('/workouts')
+    await setWarningTimes(app, { roundSeconds: null, restSeconds: seconds })
+    await app.openWorkoutPlans()
     const plan = workoutPlan([block('b1', [roundsExercise('work', 2, 40, seconds), workoutBreak('break', seconds), continuousExercise('last', 40)])])
     await app.seedPlan(plan)
     await app.open(`/workouts/${plan.id}`)
@@ -369,7 +379,7 @@ for (const seconds of [5, 10]) {
 test('keeps a rest equal to the threshold silent after crossing into it in the quick timer hook', async ({ app, page }) => {
   await app.open('/profile')
   await openProfile(page)
-  await setWarningTimes(page, 'Wyłączony', '10 s')
+  await setWarningTimes(app, { roundSeconds: null, restSeconds: 10 })
   await app.open('/quick-timer')
   await openQuickTimer(page, 10)
   await app.freezeClock()
@@ -386,8 +396,8 @@ test('keeps a rest equal to the threshold silent after crossing into it in the q
 test('warns only for the current phase when suspension spans multiple stages', async ({ app, page }) => {
   await app.open('/profile')
   await openProfile(page)
-  await setWarningTimes(page, 'Wyłączony', '10 s')
-  await app.open('/workouts')
+  await setWarningTimes(app, { roundSeconds: null, restSeconds: 10 })
+  await app.openWorkoutPlans()
   const plan = workoutPlan([block('b1', [roundsExercise('work', 3, 40, 20)])])
   await app.seedPlan(plan)
   await app.open(`/workouts/${plan.id}`)

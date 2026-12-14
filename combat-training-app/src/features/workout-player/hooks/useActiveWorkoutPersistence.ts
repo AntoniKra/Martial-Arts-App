@@ -11,14 +11,15 @@ export function useActiveWorkoutPersistence(
   repository?: ActiveWorkoutRepository,
   locallySaved = false,
   source: 'plan' | 'quickTimer' = 'plan',
+  timerSettings?: ActiveWorkout['timerSettings'],
 ) {
   const discardedRef = useRef(false)
   const persist = useCallback(() => {
     const runtime = getPlaybackSnapshot()
     if (!repository || discardedRef.current || runtime.playback.status === 'idle') return
     if (runtime.playback.status === 'completed' && locallySaved) return
-    repository.save({ schemaVersion: 1, source, plan, ...runtime, recorder: getRecording(), lastSeenAt: Date.now() })
-  }, [plan, getPlaybackSnapshot, getRecording, repository, locallySaved, source])
+    repository.save({ schemaVersion: 1, source, plan, ...runtime, timerSettings, recorder: getRecording(), lastSeenAt: Date.now() })
+  }, [plan, getPlaybackSnapshot, getRecording, repository, locallySaved, source, timerSettings])
 
   useEffect(() => {
     if (document.visibilityState === 'visible') persist()

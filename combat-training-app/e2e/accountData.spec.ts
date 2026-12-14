@@ -11,7 +11,7 @@ import { personalExercise } from '../src/test/exerciseBuilders'
 
 test.use({ screenshot: 'off' })
 const instant = '2026-11-13T09:00:00.000Z'
-const names = ['workoutPlans', 'workoutSessions', 'focusSkills', 'weekPlans', 'bodyWeights', 'readiness', 'exercises', 'recurringWeeks']
+const names = ['workoutPlans', 'workoutSessions', 'focusSkills', 'weekPlans', 'bodyWeights', 'readiness', 'exercises', 'recurringWeeks', 'settings']
 const jsonButton = (page: Page) => page.getByRole('button', { name: 'Pobierz wszystkie dane (JSON)', exact: true })
 const csvButton = (page: Page) => page.getByRole('button', { name: 'Pobierz dziennik (CSV)', exact: true })
 const profile = { schemaVersion: 1, healthDataConsent: { grantedAt: instant, noticeVersion: '2026-11', adultConfirmed: true },
@@ -23,6 +23,7 @@ async function openAccount(page: Page) {
   await signIn(page, account)
   await page.getByRole('button', { name: 'Pobierz swoje dane', exact: true }).click()
   await expect(jsonButton(page)).toBeEnabled()
+  await expect.poll(() => readRawAccountCollection(page.request, account.uid, 'settings')).toHaveLength(1)
   return account
 }
 async function downloaded(page: Page, button: ReturnType<typeof jsonButton>) {
@@ -49,7 +50,7 @@ test('exports every raw document including invalid records and the profile as JS
   const account = await openAccount(page)
   await seedRawAccountDocument(page.request, account.uid, '', profile)
   const documents = Object.fromEntries(names.map((name) => [name, { schemaVersion: 99, invalid: name, unknown: ['raw', 4] }]))
-  for (const name of names) await seedRawAccountDocument(page.request, account.uid, `${name}/raw`, documents[name])
+  for (const name of names) await seedRawAccountDocument(page.request, account.uid, `${name}/${name === 'settings' ? 'app' : 'raw'}`, documents[name])
   await expect(page.getByText('Eksport może zawierać dane o zdrowiu (masa ciała, samopoczucie). Przechowuj go bezpiecznie.')).toBeVisible()
   const download = await downloaded(page, jsonButton(page))
   expect(download.suggestedFilename()).toMatch(/^combat-training-dane-\d{4}-\d{2}-\d{2}\.json$/)
@@ -101,7 +102,7 @@ test('exports personal exercise definitions including archived copies as a separ
 test('rejects a wrong password without deletion, then deletes all data, Auth and account storage and returns the next user home', async ({ page }) => {
   const account = await openAccount(page)
   await seedRawAccountDocument(page.request, account.uid, '', profile)
-  for (const name of names) await seedRawAccountDocument(page.request, account.uid, `${name}/raw`, { schemaVersion: 99, invalid: name })
+  for (const name of names) await seedRawAccountDocument(page.request, account.uid, `${name}/${name === 'settings' ? 'app' : 'raw'}`, { schemaVersion: 99, invalid: name })
   await page.evaluate((uid) => {
     for (const name of ['activeWorkout', 'rpeDismissals', 'quickTimer']) localStorage.setItem(`combat-training.${name}.${uid}`, '{}')
     localStorage.setItem('combat-training.quickTimer.other', '{}')
