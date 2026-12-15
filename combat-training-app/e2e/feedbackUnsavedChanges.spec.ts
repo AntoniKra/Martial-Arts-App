@@ -99,15 +99,22 @@ for (const session of [current, quick]) {
     await app.seedSession(session)
     await app.open(`/workout-sessions/${session.id}/feedback`)
     await note(page).fill('Niezapisana notatka.')
-    // Fail timestamp creation inside onSave once, before any repository write.
-    await page.evaluate(() => {
+    const saveButton = page.getByRole('button', { name: 'Zapisz oceny', exact: true })
+    await expect(saveButton).toBeEnabled()
+    await saveButton.evaluate((button) => {
+      if (!(button instanceof HTMLButtonElement)) throw new Error('Missing save button')
+      // Keep the failure inside this click so a background Firestore task cannot consume it.
       const original = Date.prototype.toISOString
       Date.prototype.toISOString = function () {
         Date.prototype.toISOString = original
         throw new Error('Simulated feedback save failure')
       }
+      try {
+        button.click()
+      } finally {
+        Date.prototype.toISOString = original
+      }
     })
-    await page.getByRole('button', { name: 'Zapisz oceny', exact: true }).click()
     await expect(page.getByRole('alert')).toHaveText('Nie udało się zapisać ocen. Spróbuj ponownie.')
     await history(page).click()
     await expect(dialog(page)).toBeVisible()
