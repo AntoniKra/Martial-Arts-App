@@ -53,7 +53,8 @@ export class WorkoutApp {
     if (this.serviceWorkers === 'allow') {
       await this.page.evaluate(async () => { await navigator.serviceWorker.ready })
     }
-    await this.releaseFirestoreLease()
+    // A synthetic pagehide before goto lets pending Firestore work reclaim the
+    // lease while the old document is still alive. Navigation handles pagehide.
     const response = await this.page.goto(path)
     if (this.serviceWorkers === 'allow') expect(response?.fromServiceWorker()).toBe(true)
     await expect(this.page.getByRole('main')).toBeVisible()
@@ -67,18 +68,7 @@ export class WorkoutApp {
   }
 
   async reload() {
-    await this.releaseFirestoreLease()
     await this.page.reload()
-  }
-
-  private async releaseFirestoreLease() {
-    // Firestore keeps the primary lease for 5s unless pagehide marks this client
-    // as zombied. A reload that wins that race keeps the next tab on a stale
-    // cache, or on the plan-loading state, until the lease expires. That window
-    // is the same 5s as the assertion timeout.
-    await this.page.evaluate(() => {
-      window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false }))
-    })
   }
 
   async seedPlan(plan: WorkoutPlan, { waitUntilRendered = true }: { waitUntilRendered?: boolean } = {}) {
