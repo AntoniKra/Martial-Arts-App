@@ -118,6 +118,11 @@ for (const theme of ['dark', 'light'] as const) {
     await expandTrainingSettings(page)
     await expect(setting).not.toBeChecked()
     await setting.click()
+    await expect(setting).toBeChecked()
+    // Axe checks the radio buttons after their color transitions settle.
+    await expect.poll(() => group.evaluate((node) => node.getAnimations({ subtree: true })
+      .some((animation) => animation instanceof CSSTransition
+        && (animation.pending || animation.playState === 'running')))).toBe(false)
     await page.evaluate(() => document.fonts.ready)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width)
     expect((await new AxeBuilder({ page }).analyze()).violations.filter(({ impact }) =>

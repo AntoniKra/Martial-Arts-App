@@ -208,7 +208,6 @@ test('clears the active snapshot on sign-out', async ({ app, page }) => {
   await app.seedPlan(plan)
   await app.open(`/workouts/${plan.id}`)
   await app.openPlayer()
-  await page.clock.setFixedTime(new Date(time))
   await app.startWorkout()
   const saved = await page.evaluate(() => Object.entries(localStorage).find(([key]) => key.startsWith('combat-training.activeWorkout.'))!)
   await page.getByRole('button', { name: 'Zakończ trening', exact: true }).click()
