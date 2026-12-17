@@ -3,14 +3,17 @@ import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { WorkoutGongContext } from '@/application/audio/workoutGongContext'
+import { ScreenWakeLockContext } from '@/application/wake-lock/screenWakeLockContext'
 import type { ActiveWorkout } from '@/application/workout/activeWorkoutRepository'
 import { WorkoutDataContext, type WorkoutData } from '@/application/workoutDataContext'
+import type { WorkoutPlan } from '@/domain/workout/workout.types'
 import { createWorkoutPlaybackTimeline } from '@/domain/workout-playback/createWorkoutPlaybackTimeline'
 import { AuthContext, type AuthContextValue } from '@/features/auth/authContext'
 import { ACTIVE_WORKOUT_STORAGE_PREFIX, createActiveWorkoutRepository } from '@/infrastructure/storage/activeWorkoutStorage'
 import { Component as QuickTimerPlayerPage } from '@/pages/QuickTimerPlayerPage'
 import { Component as WorkoutPlayerPage } from '@/pages/WorkoutPlayerPage'
-import { activeQuickTimer } from '@/test/quickTimerBuilders'
+import { activeQuickTimer, quickTimerPlan } from '@/test/quickTimerBuilders'
 import { block, roundsExercise, workoutPlan } from '@/test/workoutBuilders'
 import { ActiveWorkoutGate } from './ActiveWorkoutGate'
 import { workoutPlayerLabels as labels } from './workoutPlayerLabels'
@@ -80,11 +83,21 @@ function storeSnapshot(workout: ActiveWorkout) {
   return raw
 }
 
+const otherPlan: WorkoutPlan = { ...workoutPlan([block('pads', [roundsExercise('cross', 2, 60, 30)], 'pads')]),
+  id: 'plan-2', nameSnapshot: 'Tarcze — inny plan' }
+
 async function openApp(initialPath = '/') {
   const auth = { state: { status: 'ready', session: { uid, emailVerified: true } } } as unknown as AuthContextValue
   const data = {
-    plans: { status: 'loading' }, retry: vi.fn(), focusSkills: { status: 'loading', items: [] }, saveRecordedSession: vi.fn(),
+    plans: { status: 'ready', items: [otherPlan] }, retry: vi.fn(),
+    focusSkills: { status: 'ready', items: [], fromCache: false }, saveRecordedSession: vi.fn(),
+    accountSettings: {
+      settings: { themeMode: 'system', preparationSeconds: 10, endWarnings: { roundSeconds: 10, restSeconds: 10 }, defaultDisciplineKey: null },
+      status: 'ready', hasPendingWrites: false, updateSettings: vi.fn(),
+    },
   } as unknown as WorkoutData
+  const gong = { unlock: vi.fn(), play: vi.fn(), dispose: vi.fn() }
+  const createWakeLock = () => ({ activate: vi.fn(), dispose: vi.fn() })
   const page = (title: string) => createElement('h1', null, title)
   const router = createMemoryRouter([{
     element: createElement(ActiveWorkoutGate, {
@@ -97,15 +110,23 @@ async function openApp(initialPath = '/') {
       { path: '/workouts/:workoutId/active', Component: WorkoutPlayerPage },
       { path: '/quick-timer', element: page('Quick timer settings') },
       { path: '/quick-timer/active', Component: QuickTimerPlayerPage },
+      { path: '/workout-sessions/:sessionId/feedback', element: page('Summary') },
     ],
   }], { initialEntries: [initialPath] })
   await act(async () => root.render(createElement(AuthContext.Provider, { value: auth },
-    createElement(WorkoutDataContext.Provider, { value: data }, createElement(RouterProvider, { router })))))
+    createElement(WorkoutDataContext.Provider, { value: data },
+      createElement(WorkoutGongContext.Provider, { value: gong },
+        createElement(ScreenWakeLockContext.Provider, { value: createWakeLock }, createElement(RouterProvider, { router })))))))
   return router
 }
 
-async function navigate(router: Awaited<ReturnType<typeof openApp>>, path: string) {
-  await act(async () => { await router.navigate(path) })
+function storedPlanId() {
+  const raw = localStorage.getItem(storageKey)
+  return raw === null ? null : (JSON.parse(raw) as ActiveWorkout).plan.id
+}
+
+async function navigate(router: Awaited<ReturnType<typeof openApp>>, path: string, state?: unknown) {
+  await act(async () => { await router.navigate(path, { state }) })
 }
 
 function interruptedDialog() {
@@ -116,10 +137,19 @@ function heading() {
   return container.querySelector('h1')?.textContent
 }
 
+function findButton(name: string) {
+  return [...container.querySelectorAll('button')]
+    .find((button) => (button.getAttribute('aria-label') ?? button.textContent) === name) ?? null
+}
+
+async function clickButton(name: string) {
+  const button = findButton(name)
+  if (!button) throw new Error(`Missing button ${name}`)
+  await act(async () => button.click())
+}
+
 async function decideLater() {
-  const later = [...container.querySelectorAll('button')].find((button) => button.textContent === labels.decideLater)
-  if (!later) throw new Error('Missing the deferral button')
-  await act(async () => later.click())
+  await clickButton(labels.decideLater)
 }
 
 async function pressEscape() {
@@ -197,5 +227,69 @@ describe('deferring an interrupted workout', () => {
     await navigate(router, '/quick-timer/active')
     expect(interruptedDialog()).not.toBeNull()
     expect(localStorage.getItem(storageKey)).toBe(raw)
+  })
+})
+
+describe('guarding a deferred interrupted workout', () => {
+  const storedName = interruptedPlanWorkout().plan.nameSnapshot
+
+  function dialogShowsStoredWorkout() {
+    const dialog = interruptedDialog()
+    expect(dialog?.textContent).toContain(storedName)
+    expect(dialog?.querySelector('time')?.getAttribute('datetime')).toBe(new Date(lastSeenAt).toISOString())
+  }
+
+  it('asks about the stored workout before another plan can start, and defers again untouched', async () => {
+    const raw = storeSnapshot(interruptedPlanWorkout())
+    const router = await openApp('/')
+    await decideLater()
+
+    await navigate(router, '/workouts/plan-2/active')
+    dialogShowsStoredWorkout()
+    expect(container.textContent).not.toContain(otherPlan.nameSnapshot)
+    expect(findButton(labels.start)).toBeNull()
+
+    await decideLater()
+    expect(router.state.location.pathname).toBe('/')
+    expect(localStorage.getItem(storageKey)).toBe(raw)
+  })
+
+  it('asks about the stored plan workout before a new quick timer can start', async () => {
+    const raw = storeSnapshot(interruptedPlanWorkout())
+    const router = await openApp('/')
+    await decideLater()
+
+    await navigate(router, '/quick-timer/active', { quickTimerPlan: { schemaVersion: 1, ...quickTimerPlan() } })
+    expect(router.state.location.pathname).toBe('/quick-timer/active')
+    dialogShowsStoredWorkout()
+    expect(findButton(labels.start)).toBeNull()
+    expect(localStorage.getItem(storageKey)).toBe(raw)
+  })
+
+  it('saves the stored workout, not the opened plan, from another plan player', async () => {
+    storeSnapshot(interruptedPlanWorkout())
+    const router = await openApp('/')
+    await decideLater()
+    await navigate(router, '/workouts/plan-2/active')
+
+    await clickButton(labels.saveInterrupted)
+    expect(router.state.location.pathname).toBe('/workout-sessions/session/feedback')
+    expect(localStorage.getItem(storageKey)).toBeNull()
+  })
+
+  it('lets the other plan start after the stored workout is discarded', async () => {
+    storeSnapshot(interruptedPlanWorkout())
+    const router = await openApp('/')
+    await decideLater()
+    await navigate(router, '/workouts/plan-2/active')
+
+    await clickButton(labels.discard)
+    expect(router.state.location.pathname).toBe('/')
+    expect(localStorage.getItem(storageKey)).toBeNull()
+
+    await navigate(router, '/workouts/plan-2/active')
+    expect(interruptedDialog()).toBeNull()
+    await clickButton(labels.start)
+    expect(storedPlanId()).toBe('plan-2')
   })
 })
