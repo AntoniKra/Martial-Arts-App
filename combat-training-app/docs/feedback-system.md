@@ -140,7 +140,7 @@ Norma dla każdego pytania to mediana i P25–P75 z 28 dni **przed** ocenianym d
 
 W Postępie karta „Samopoczucie” pokazuje cztery wiersze z kategoriami ostatniego wpisu i wykresami ostatnich 28 dni. Szare pasmo pokazuje P25–P75 sprzed każdego dnia; punkty to odpowiedzi 1–5, pominięte dni są puste. Każdy wykres ma tabelę danych, a status opis słowny, bez czerwieni i zieleni. Przed normą widać ostatnie odpowiedzi i „Jeszcze N wpisów do Twojej normy” oraz warunek 21 dni. Stopka: „To nie jest ocena medyczna. Jeśli coś Cię niepokoi albo dolegliwości się utrzymują, skonsultuj się z lekarzem.”
 
-W formularzu ręcznego wpisu przy RPE i w szczegółach Historii pokazujemy „Dziś rano: …” według `workoutDate`: tylko pytania gorsze niż norma albo „typowo dla Ciebie”, gdy żadne nie jest gorsze. Bez normy lub wpisu z tamtego dnia linia jest ukryta. Dane pozostają oddzielone od RPE i nie zmieniają obciążenia. Bez wyniku 0–100, procentów i zaleceń treningowych.
+W formularzu ręcznego wpisu przy RPE (podpis „Samopoczucie rano” i wartość) i w szczegółach Historii (wiersz „Samopoczucie rano” w tabelce, decyzja 34 z 16.12.2026) pokazujemy samopoczucie rano według `workoutDate`: tylko pytania gorsze niż norma albo „typowo dla Ciebie”, gdy żadne nie jest gorsze. Bez normy lub wpisu z tamtego dnia linia jest ukryta. Dane pozostają oddzielone od RPE i nie zmieniają obciążenia. Bez wyniku 0–100, procentów i zaleceń treningowych.
 
 ## Podsumowanie tygodnia (Q5, R3)
 

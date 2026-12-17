@@ -346,20 +346,21 @@ test('shows personal norms and wellbeing in history and manual entry only', asyn
   await page.getByRole('article').filter({ has: page.locator(`a[href="/workout-sessions/${current.id}/feedback"]`) }).getByRole('button', { name: /Szczegóły wpisu/ }).first().click()
   await page.locator(`a[href="/workout-sessions/${current.id}/feedback"]`).click()
   await expect(page.getByText('Zapisano RPE 8', { exact: true })).toBeVisible()
-  await expect(page.getByText(/^Dziś rano:/)).toHaveCount(0)
+  await expect(page.getByText('Samopoczucie rano', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Poprzednie wykonanie planu', exact: true })).toHaveCount(0)
   const { workoutPlanId: _id, workoutPlanNameSnapshot: _name, focusRatings: _focus, exerciseRatings: _ratings, ...timed } = current
   const quick: QuickTimerWorkoutSession = { ...timed, id: 'wellbeing-quick', source: 'quickTimer', completion: { completed: 1, planned: 1, unit: 'round' } }
   await app.seedSession(quick); await app.open(`/workout-sessions/${quick.id}/feedback`)
   await expect(page.getByText('Zapisano RPE 8', { exact: true })).toBeVisible()
-  await expect(page.getByText(/^Dziś rano:/)).toHaveCount(0)
+  await expect(page.getByText('Samopoczucie rano', { exact: true })).toHaveCount(0)
   const manual: ManualWorkoutSession = { id: 'wellbeing-manual', source: 'manual', status: 'completed', disciplineKey: 'boxing', category: 'bag', workoutDate: today, timezone: 'Europe/Warsaw', durationSeconds: 600,
     workSeconds: null, sparringSeconds: null, completion: null, note: null, rpe: 8, rpeRecordedAt: instant, sparring: [], focusRatings: [], createdAt: instant, updatedAt: instant }
   await app.seedSession(manual); await app.open(`/workout-sessions/${manual.id}/edit`)
   const effort = page.getByRole('group', { name: 'Wysiłek (RPE)', exact: true })
   await expect(effort.getByRole('slider')).toHaveAttribute('aria-valuenow', '8')
-  await expect(effort.getByText('Dziś rano: sen gorzej niż zwykle', { exact: true })).toBeVisible()
+  await expect(effort.getByText('Samopoczucie rano', { exact: true })).toBeVisible()
+  await expect(effort.getByText('sen gorzej niż zwykle', { exact: true })).toBeVisible()
   const history = await app.openHistory()
-  await expect(history.getByText('Dziś rano: sen gorzej niż zwykle', { exact: true })).toHaveCount(3)
-  await expect(history.getByText('Dziś rano: typowo dla Ciebie', { exact: true })).toBeVisible()
+  await expect(history.getByText('Sen gorzej niż zwykle', { exact: true })).toHaveCount(3)
+  await expect(history.getByText('Typowo dla Ciebie', { exact: true })).toBeVisible()
 })

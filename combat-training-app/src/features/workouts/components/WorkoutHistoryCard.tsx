@@ -250,8 +250,8 @@ export function WorkoutHistoryCard({ session, saveAccepted, onUpdateNote, onDele
               </>}
           </HistoryMetric>}
           {sparring && <HistoryMetric label={WORKOUT_BLOCK_LABELS_PL.sparring}>{sparring}</HistoryMetric>}
+          {session.workoutDate && <LazyWellbeingWorkoutLine date={session.workoutDate} variant="metric" />}
         </dl>
-        {session.workoutDate && <LazyWellbeingWorkoutLine date={session.workoutDate} />}
         {hasSavedNote && !isEditingNote && <div className="history-note">
           <p className="flex items-center gap-1 text-[10.5px] font-bold tracking-wide text-ember-ink uppercase">
             <HistoryIcon name="note" size={12} />{workoutHistoryLabels.athleteNote}
