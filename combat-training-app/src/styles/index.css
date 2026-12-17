@@ -287,6 +287,10 @@
 @media (max-width: 389px) {
   .home-view .home-tile-icon { display: none; }
   .home-view .home-secondary-action { justify-content: center; text-align: center; }
+}
+/* Phones always show the short card date, so the longest one („PONIEDZIAŁEK, 26 PAŹDZIERNIKA”)
+   never wraps under the badge (owner decision 37, 16.12.2026). */
+@media (max-width: 479px) {
   .home-card-date-short { display: inline; }
   .home-card-date-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }

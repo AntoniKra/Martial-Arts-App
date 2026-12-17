@@ -109,6 +109,6 @@ test('shows the legacy goal in the Progress summary and opens the weekly plan', 
   const counts = page.getByRole('region', { name: 'Ten tydzień w liczbach', exact: true })
   await expect(counts.getByRole('definition')).toHaveText(['0 z 3', '0', /0\s*w tym 0 twardych/])
   await expect(counts.getByRole('term')).toHaveText(['Plan tygodnia', 'minut', 'Rundy sparingu'])
-  await card.getByRole('link', { name: 'Plan tygodnia ›', exact: true }).click()
+  await card.getByRole('link', { name: 'Plan tygodnia', exact: true }).click()
   await expect(page).toHaveURL('/progress/week/2026-11-09')
 })

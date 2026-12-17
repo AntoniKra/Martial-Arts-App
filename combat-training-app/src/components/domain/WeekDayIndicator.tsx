@@ -9,6 +9,8 @@ export function WeekDayIndicator({ name, short, state, today = false, variant = 
     <span key={state} role="img" aria-label={weekDayLabels.status(name.toLocaleLowerCase('pl-PL'), weekDayLabels.states[state], today)} className={`week-day-dot is-${state} ${changed && variant !== 'home' ? 'motion-status-change' : ''}`}>
       {state === 'done' && <span aria-hidden="true">✓</span>}
       {state === 'missed' && <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M7 12h10" /></svg>}
+      {/* „?” tells an unavailable plan apart from a free day without relying on colour (accessibility audit D2, 16.12.2026). */}
+      {state === 'unavailable' && <span aria-hidden="true" className="font-display text-[13px] font-extrabold text-muted">?</span>}
     </span>
     <span aria-hidden="true" className={`h-0.5 w-4 ${today ? 'bg-crimson-ink' : ''}`} />
   </div>
