@@ -68,7 +68,7 @@ for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }
     await page.setViewportSize(viewport)
     await app.open(`/progress/week/${weekStart}`)
     const shortcut = page.getByRole('button', { name: /^Stały tydzień/ })
-    const icon = shortcut.locator('svg')
+    const icon = shortcut.locator('svg').first() // the row also ends with a chevron icon (decision 16D)
     await expect(icon).toHaveCSS('flex-shrink', '0')
     await expect(icon).toHaveCSS('width', '20px')
     await expect(icon).toHaveCSS('height', '20px')
