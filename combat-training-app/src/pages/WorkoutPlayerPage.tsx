@@ -8,6 +8,7 @@ import { countFocusExercises } from '@/domain/focus-skill/focusSkillSelectors'
 import { WorkoutPlayerView } from '@/features/workout-player/components/WorkoutPlayerView'
 import { useActiveWorkout } from '@/features/workout-player/activeWorkoutContext'
 import { InterruptedWorkoutDialog } from '@/features/workout-player/components/InterruptedWorkoutDialog'
+import { useLeaveInterruptedWorkout } from '@/features/workout-player/hooks/useLeaveInterruptedWorkout'
 import { selectWorkoutFocusSkills, WORKOUT_FOCUS_SKILLS_WAIT_MS } from '@/features/workout-player/utils/selectWorkoutFocusSkills'
 
 export function Component() {
@@ -41,6 +42,7 @@ export function Component() {
     : snapshot.id === workoutId && snapshot.plan ? { status: 'success' as const, plan: snapshot.plan } : latest
   const { saveRecordedSession: saveWorkoutSession } = useWorkoutData()
   const onSessionSaved = useCallback((id: string) => { void navigate(routes.workoutFeedback(id), { replace: true }) }, [navigate])
+  const leaveInterrupted = useLeaveInterruptedWorkout()
   if (restored?.kind === 'interrupted') return <InterruptedWorkoutDialog
     planName={restored.workout.plan.nameSnapshot} lastSeenAt={restored.workout.lastSeenAt}
     onSave={async () => {
@@ -49,6 +51,7 @@ export function Component() {
       await navigate(routes.workoutFeedback(restored.session.id), { replace: true })
     }}
     onDiscard={() => { repository.clear(); void navigate(routes.home, { replace: true }) }}
+    onLater={leaveInterrupted}
   />
   return <WorkoutPlayerView loadState={loadState} workoutsListPath={routes.workouts}
     focusSkills={snapshot.skills ?? []} focusSkillsUnavailable={snapshot.focusSkillsUnavailable} onSessionSaved={onSessionSaved}

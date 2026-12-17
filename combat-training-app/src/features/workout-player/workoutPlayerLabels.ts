@@ -6,6 +6,8 @@ export const workoutPlayerLabels = {
   interruptedTitle: 'Niedokończony trening',
   lastActivity: 'Ostatnia aktywność',
   saveInterrupted: 'Zapisz to, co zrobione',
+  decideLater: 'Zdecyduję później',
+  decideLaterHint: 'Trening zostanie zachowany. Wrócisz do tej decyzji przy następnym otwarciu.',
   saving: 'Zapisywanie treningu…',
   unsentSession: (name: string) => `Trening „${name}” nie został wysłany. Kopia sesji jest zapisana na tym urządzeniu.`,
   retrySave: 'Spróbuj ponownie',
