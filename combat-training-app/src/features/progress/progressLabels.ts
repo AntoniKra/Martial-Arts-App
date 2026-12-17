@@ -60,8 +60,17 @@ export function formatProgressDate(date: string, year = true): string {
   return year ? `${d}.${m}.${y}` : `${d}.${m}`
 }
 
+const listDateFormat = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const listDateWithYearFormat = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+
+/** Dates in lists: „7 gru”, with the year only outside the current one (owner decision 36, 16.12.2026). Charts keep „7.12”. */
+export function formatProgressListDate(date: string, currentYear: number): string {
+  const value = new Date(`${date}T12:00:00Z`)
+  return (value.getUTCFullYear() === currentYear ? listDateFormat : listDateWithYearFormat).format(value)
+}
+
 export const progressActionLabels = {
-  archive: 'Schowaj element do poprawy', delete: 'Usuń element do poprawy', restore: 'Przywróć',
+  archive: 'Schowaj element do poprawy', delete: 'Usuń element do poprawy', restore: 'Przywróć', moreOptions: 'Więcej opcji elementu',
   archiveShort: 'Schowaj', archiveAndDetach: 'Schowaj i zdejmij CEL', deleteShort: 'Usuń', cancel: actionLabels.cancel,
   deleteQuestion: 'Usunąć element do poprawy? Nie ma jeszcze ocen.',
   inPlans: 'Ten element do poprawy jest w planach:',

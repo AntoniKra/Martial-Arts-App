@@ -8,6 +8,13 @@ import type { FocusRating } from '../src/domain/workout-session/workoutSession.t
 import { block, continuousExercise, workoutPlan } from '../src/test/workoutBuilders'
 import { sessionStep, workoutSession } from '../src/test/workoutSessionBuilders'
 
+// Owner decision 30C (16.12.2026): „Schowaj”/„Usuń” live in the header ⋯ menu of the focus skill page.
+const skillMenuLabel = 'Więcej opcji elementu'
+async function skillMenuItem(page: Page, name: string) {
+  await page.getByRole('button', { name: skillMenuLabel, exact: true }).click()
+  return page.getByRole('menuitem', { name, exact: true })
+}
+
 const instant = '2026-11-01T10:00:00.000Z'
 const skill: FocusSkill = { id: 'guard', name: 'Powrót do gardy', criterion: 'Ręka wraca do brody.',
   archivedAt: null, createdAt: instant, updatedAt: instant,
@@ -77,7 +84,7 @@ test('shows current-criterion summaries per place, all assessments and active pr
   await expect(page.getByText('Starsze oceny według poprzedniego celu nie są liczone (1)', { exact: true })).toBeVisible()
   const history = page.getByRole('region', { name: 'Wszystkie oceny', exact: true })
   await expect(history.getByRole('link')).toHaveCount(8)
-  await expect(history.getByRole('link').first()).toContainText('05.11.2026')
+  await expect(history.getByRole('link').first()).toContainText('5 lis')
   await expect(history.getByRole('link').last()).toContainText('według poprzedniego celu')
   await expect(page.getByRole('region', { name: 'Oceny według daty treningu', exact: true }).locator('svg').first().getByText('Zmiana celu')).toHaveCount(1)
   for (const theme of ['dark', 'light'] as const) {
@@ -106,15 +113,15 @@ test('archives offline with two plans, keeps history, and restores without resto
   await app.seedSession(workoutSession({ id: 'rated', focusRatings: [rating(3)], stepResults: [sessionStep()] }))
   await app.open('/progress')
   await page.getByRole('link', { name: /Powrót do gardy/ }).click()
-  await page.getByRole('button', { name: 'Schowaj element do poprawy', exact: true }).click()
+  await (await skillMenuItem(page, 'Schowaj element do poprawy')).click()
   const dialog = page.getByRole('dialog', { name: 'Schowaj element do poprawy', exact: true })
   await expect(dialog.getByRole('listitem')).toHaveText(['Worek', 'Tarcze'])
   await expect(dialog.getByRole('button', { name: 'Anuluj', exact: true })).toBeFocused()
   await accessible(page)
   await capture(page, info, 'archive-dialog')
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('button', { name: 'Schowaj element do poprawy', exact: true })).toBeFocused()
-  await page.getByRole('button', { name: 'Schowaj element do poprawy', exact: true }).click()
+  await expect(page.getByRole('button', { name: skillMenuLabel, exact: true })).toBeFocused()
+  await (await skillMenuItem(page, 'Schowaj element do poprawy')).click()
   await context.setOffline(true)
   await dialog.getByRole('button', { name: 'Schowaj i zdejmij CEL', exact: true }).click()
   await expect(page).toHaveURL(/\/progress$/)
@@ -142,7 +149,7 @@ test('archives offline with two plans, keeps history, and restores without resto
   await page.getByText('Schowane (1)', { exact: true }).click()
   await page.getByRole('link', { name: /Powrót do gardy/ }).click()
   await page.getByRole('button', { name: 'Przywróć', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Schowaj element do poprawy', exact: true })).toBeVisible()
+  await expect(await skillMenuItem(page, 'Schowaj element do poprawy')).toBeVisible()
   await expect.poll(async () => (await app.readFocusSkills())[0]?.archivedAt).toBeNull()
   expect((await app.readPlans()).flatMap((entry) => entry.blocks.flatMap((value) => value.items))
     .filter((item) => item.type === 'exercise' && item.focusSkillId !== null)).toHaveLength(0)
@@ -157,7 +164,7 @@ test('deletes only a skill without session entries and preserves its plan exerci
   await app.seedFocusSkill(skill)
   await app.seedPlan(plan)
   await app.open('/progress/focus-skills/guard')
-  await page.getByRole('button', { name: 'Usuń element do poprawy', exact: true }).click()
+  await (await skillMenuItem(page, 'Usuń element do poprawy')).click()
   const dialog = page.getByRole('dialog', { name: 'Usuń element do poprawy', exact: true })
   await expect(dialog.getByText('Usunąć element do poprawy? Nie ma jeszcze ocen.', { exact: true })).toBeVisible()
   await expect(dialog.getByRole('listitem')).toHaveText(['Worek'])
@@ -169,8 +176,8 @@ test('deletes only a skill without session entries and preserves its plan exerci
   await app.seedFocusSkill(skill)
   await app.seedSession(workoutSession({ focusRatings: [rating(null)], stepResults: [sessionStep()] }))
   await app.open('/progress/focus-skills/guard')
-  await expect(page.getByRole('button', { name: 'Schowaj element do poprawy', exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Usuń element do poprawy', exact: true })).toHaveCount(0)
+  await expect(await skillMenuItem(page, 'Schowaj element do poprawy')).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: 'Usuń element do poprawy', exact: true })).toHaveCount(0)
 })
 
 test('shows and saves an existing archived reference but never offers it as a new selection', async ({ app, page }, info) => {
