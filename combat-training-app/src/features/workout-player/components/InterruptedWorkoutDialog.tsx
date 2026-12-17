@@ -3,17 +3,20 @@ import { mapWorkoutSessionSaveError } from '@/app/mapWorkoutSessionSaveError'
 import { getButtonClassName } from '@/components/ui/buttonStyles'
 import { workoutPlayerLabels as labels } from '../workoutPlayerLabels'
 
-export function InterruptedWorkoutDialog({ planName, lastSeenAt, onSave, onDiscard }: {
+export function InterruptedWorkoutDialog({ planName, lastSeenAt, onSave, onDiscard, onLater }: {
   planName: string
   lastSeenAt: number
   onSave: () => Promise<void>
   onDiscard: () => void
+  /** Leaves the dialog without saving or discarding, so the next open asks again. */
+  onLater: () => void
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const saveButtonRef = useRef<HTMLButtonElement>(null)
   const pendingRef = useRef(false)
   const titleId = useId()
   const descriptionId = useId()
+  const laterHintId = useId()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => { dialogRef.current?.showModal(); saveButtonRef.current?.focus() }, [])
@@ -32,7 +35,11 @@ export function InterruptedWorkoutDialog({ planName, lastSeenAt, onSave, onDisca
 
   return <main className="min-h-dvh bg-bg">
     <dialog ref={dialogRef} aria-labelledby={titleId} aria-describedby={descriptionId}
-      onCancel={(event) => event.preventDefault()}
+      onCancel={(event) => {
+        // Escape defers like the button; a save in progress keeps the dialog until it settles.
+        event.preventDefault()
+        if (!pendingRef.current) onLater()
+      }}
       onKeyDown={(event) => {
         if (event.key !== 'Tab') return
         const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
@@ -57,7 +64,10 @@ export function InterruptedWorkoutDialog({ planName, lastSeenAt, onSave, onDisca
           className={getButtonClassName({ variant: 'primary', size: 'lg', disabled: saving })}>{labels.saveInterrupted}</button>
         <button type="button" disabled={saving} onClick={onDiscard}
           className={getButtonClassName({ variant: 'danger', size: 'lg', disabled: saving })}>{labels.discard}</button>
+        <button type="button" disabled={saving} onClick={onLater} aria-describedby={laterHintId}
+          className={getButtonClassName({ variant: 'secondary', size: 'lg', disabled: saving })}>{labels.decideLater}</button>
       </div>
+      <p id={laterHintId} className="mt-3 text-sm leading-relaxed text-muted">{labels.decideLaterHint}</p>
     </dialog>
   </main>
 }
