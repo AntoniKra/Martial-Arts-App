@@ -2,10 +2,11 @@
   display: none;
 }
 
-/* The discipline chips wrap instead of scrolling: the thin scrollbar looked like a layout error (review 9.12.2026). */
+/* Discipline chips fill the width as an equal 3 × 2 grid (owner decision 7, 16.12.2026).
+   They do not scroll: the thin scrollbar looked like a layout error (review 9.12.2026). */
 .my-exercise-filter-strip {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   min-width: 0;
   gap: 6px;
   margin-inline: -4px;
@@ -13,13 +14,15 @@
 }
 
 .my-exercise-filter-strip .choice-option {
-  flex: none;
+  min-width: 0;
 }
 
 .my-exercise-filter-strip .choice-face {
+  width: 100%;
   min-height: var(--app-touch-min);
+  justify-content: center;
   gap: 6px;
-  padding: 0 11px;
+  padding: 0 6px;
   border-radius: 2px;
   font-size: 12px;
   font-weight: 600;
@@ -27,7 +30,7 @@
 }
 
 .my-exercise-filter-strip input:checked + .choice-face {
-  padding-inline: 10px;
+  padding-inline: 5px;
   box-shadow: none;
 }
 
