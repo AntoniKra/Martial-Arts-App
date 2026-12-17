@@ -10,6 +10,7 @@ import { selectHomeWeekCards } from '../homeWeekCards'
 import { homeLabels as labels, homeWeekLabel } from '../homeLabels'
 import { homeInlineLink } from './HomeScheduleCards'
 import { HomeActionIcon } from './HomeActionIcon'
+import { ChevronRightIcon } from '@/components/icons/ChevronRightIcon'
 
 export function HomeWeekStats({ completed, total, percentage }: { completed: number; total: number; percentage: number }) {
   return <div className="home-week-stats">
@@ -27,7 +28,7 @@ export function HomeWeekCard({ weekStart, schedule, progress, today }: {
     <div className="home-week-tracker">
       <div className="flex flex-wrap items-center justify-between gap-x-2">
         <h2 className="font-display text-base font-extrabold text-ink">{labels.week}<span className="sr-only"> · {homeWeekLabel(weekStart)}</span></h2>
-        <Link to={routes.weekPlan(weekStart)} className={`${homeInlineLink} font-semibold`}>{labels.weekPlan} →</Link>
+        <Link to={routes.weekPlan(weekStart)} className={`${homeInlineLink} gap-0.5 font-semibold`}>{labels.weekPlan}<ChevronRightIcon className="size-4 shrink-0" /></Link>
       </div>
       <ol aria-label={labels.days} className="grid list-none grid-cols-7 gap-1 text-center">
         {schedule.days.map((day, index) => <li key={day.date}>

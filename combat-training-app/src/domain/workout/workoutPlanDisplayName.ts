@@ -1,7 +1,7 @@
 import { getDisciplineLabelPl } from '@/domain/discipline/disciplineLabels'
 import type { WorkoutPlanDraft } from '@/domain/workout/workout.types'
 
-const DISPLAY_NAME_FALLBACK_WITHOUT_DISCIPLINE = 'Nowy plan treningowy'
+const DISPLAY_NAME_FALLBACK_WITHOUT_DISCIPLINE = 'Nowy plan'
 const DISPLAY_NAME_DATE_FALLBACK_SUFFIX = 'plan treningu'
 
 function formatPolishDateFromCreatedAt(createdAt: string): string | null {

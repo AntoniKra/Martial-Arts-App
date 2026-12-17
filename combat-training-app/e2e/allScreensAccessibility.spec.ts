@@ -88,7 +88,7 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(page.getByRole('definition').first()).toHaveText('2 z 2') // plan credit, same as Start
     await audit(page, info, 'progress', theme)
 
-    await page.getByRole('link', { name: 'Plan tygodnia ›', exact: true }).click()
+    await page.getByRole('link', { name: 'Plan tygodnia', exact: true }).click()
     await page.getByRole('button', { name: /^Podsumowanie tygodnia/ }).click()
     await expect(page.getByRole('region', { name: 'Podsumowanie treningów', exact: true })).toContainText('Treningi: 3')
     const chart = page.getByRole('region', { name: 'Ostatnie 12 tygodni', exact: true })

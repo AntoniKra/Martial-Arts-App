@@ -253,7 +253,7 @@ export function ManualWorkoutForm({ original, sessions, skills, skillsStatus, on
           <fieldset className={groupClass} {...invalidProps('rpe')} tabIndex={errors.rpe ? -1 : undefined}>
             <legend className={legendClass}>{labels.rpe}</legend><div className="flex items-start justify-between gap-2"><p className="text-sm text-muted">{labels.rpeHint}</p><span className="shrink-0 text-xs text-muted">{labels.rpeRange}</span></div>
             <ManualRpeScale value={draft.rpe} onChange={(value) => set('rpe', value)} disabled={saving} />
-            <LazyWellbeingWorkoutLine date={draft.workoutDate} />
+            <LazyWellbeingWorkoutLine date={draft.workoutDate} variant="form" />
             {daysAgo >= 3 && <div role="note" className="manual-control-card manual-recall flex items-start gap-2.5">
               <FeedbackIcon kind="clock" className="mt-0.5 shrink-0 text-ember-ink" />
               <div><p className="font-display text-sm font-extrabold text-ember-ink">{labels.recallTitle(daysAgo)}</p><p className="mt-1 text-xs leading-relaxed text-muted">{labels.recall(daysAgo)}</p></div>

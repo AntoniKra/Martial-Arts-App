@@ -24,6 +24,7 @@ import { WeekPlanDataMessage } from './WeekPlanSummary'
 import { ScheduleStatusBadge } from './ScheduleStatusBadge'
 import { calculateWeekPlanProgress, selectWeekGoalProgress } from '@/domain/week-plan/weekPlanProgress'
 import { useMotionChanges } from '@/components/useMotionChange'
+import { ChevronRightIcon } from '@/components/icons/ChevronRightIcon'
 
 export function ScheduledWeekView({ weekStart, onRecurring }: { weekStart: string; onRecurring: () => void }) {
   const { weekPlans, recurringWeeks, weekPlanRepository, retryRecurringWeeks, plans, sessions, currentWeek, retrySessions } = useWorkoutData()
@@ -122,7 +123,7 @@ export function ScheduledWeekView({ weekStart, onRecurring }: { weekStart: strin
     {selected.status !== 'ready' && <WeekPlanDataMessage status={selected.status} />}
     <button type="button" className="motion-press workout-shortcut bg-surface" onClick={onRecurring}>
       <span className="workout-shortcut-icon"><svg aria-hidden="true" width="20" height="20" className="shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" /></svg></span>
-      <span className="min-w-0 flex-1"><span className="block font-display text-[13.5px] font-bold">{labels.recurring}</span><span className="mt-px block text-[11px] text-muted">{recurringSummary(recurring)}</span></span><span aria-hidden="true" className="text-muted">›</span>
+      <span className="min-w-0 flex-1"><span className="block font-display text-[13.5px] font-bold">{labels.recurring}</span><span className="mt-px block text-[11px] text-muted">{recurringSummary(recurring)}</span></span><ChevronRightIcon className="size-4 shrink-0 text-muted" />
     </button>
     <nav aria-label={weekPlanLabels.title} className="flex items-center gap-2">
       {weekStart > weekPlans.rangeStart ? <Link aria-label={weekPlanLabels.previous} to={routes.weekPlan(shiftCalendarDate(weekStart, -7))} className="flex size-11 items-center justify-center rounded-[2px] border border-bd bg-surface text-lg">‹</Link> : <span />}

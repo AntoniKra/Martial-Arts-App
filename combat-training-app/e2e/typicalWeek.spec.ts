@@ -61,7 +61,7 @@ test('compares three previous weeks across sources, preserves missing load and f
   const setGoal = homeWeek.locator('.home-week-tracker').getByRole('link', { name: 'Bez celu · Ustal cel tygodnia', exact: true })
   await expect(setGoal).toHaveCSS('min-height', '44px')
   await expect(homeWeek.getByRole('progressbar')).toHaveCount(0)
-  await expect(homeWeek.getByRole('link', { name: 'Plan tygodnia →', exact: true })).toBeVisible()
+  await expect(homeWeek.getByRole('link', { name: 'Plan tygodnia', exact: true })).toBeVisible()
   await setGoal.click()
   await expect(page).toHaveURL(`/progress/week/${weekStart}`)
   await page.getByRole('button', { name: /^Podsumowanie tygodnia/ }).click()

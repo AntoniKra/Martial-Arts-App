@@ -7,9 +7,9 @@ import { selectFocusSkillAssessments, summarizeFocusSkill } from '@/domain/focus
 import { getWorkoutBlockLabelPl } from '@/domain/workout/workoutBlockLabels'
 import { CorrectionNote } from '@/features/workout-feedback/CorrectionNote'
 import { FocusSkillChart, PlaceMarker } from '@/features/progress/FocusSkillChart'
-import { FocusSkillActions } from '@/features/progress/FocusSkillActions'
+import { FocusSkillActions, FocusSkillMenu } from '@/features/progress/FocusSkillActions'
 import { ProgressDataState, ProgressDataWarning } from '@/features/progress/ProgressDataState'
-import { formatProgressDate, progressLabels as labels } from '@/features/progress/progressLabels'
+import { formatProgressListDate, progressLabels as labels } from '@/features/progress/progressLabels'
 import { EXERCISE_LIBRARY_FIXTURES } from '@/features/workout-builder/data/exerciseLibraryFixtures'
 
 export function Component() {
@@ -19,8 +19,10 @@ export function Component() {
   const skill = focusSkills.items.find((value) => value.id === focusSkillId)
   const assessments = skill ? selectFocusSkillAssessments(skill, sessions.items) : []
   const summary = summarizeFocusSkill(assessments)
+  const currentYear = new Date().getFullYear()
   return <div className="space-y-6 px-4 py-6 md:px-0">
-    <RouteScreenHeader title={skill?.name ?? (!ready ? labels.title : labels.notFound)} fallback={routes.progress} />
+    <RouteScreenHeader title={skill?.name ?? (!ready ? labels.title : labels.notFound)} fallback={routes.progress}
+      action={ready && skill && skill.archivedAt === null ? <FocusSkillMenu key={skill.id} skill={skill} /> : undefined} />
     {!ready ? <ProgressDataState /> : !skill ? null : <>
       <header className="space-y-2">
         <p className="break-words text-sm leading-relaxed text-muted">{skill.criterion}</p>
@@ -33,7 +35,7 @@ export function Component() {
       {skill.openCorrection && <CorrectionNote correction={skill.openCorrection} />}
       <FocusSkillChart assessments={assessments} />
       <section aria-labelledby="summary-heading" className="space-y-4">
-        <h2 id="summary-heading" className="font-display text-xl font-semibold">{labels.summary}</h2>
+        <h2 id="summary-heading" className="font-display text-base font-extrabold">{labels.summary}</h2>
         {summary.places.length === 0 && <p className="text-sm text-muted">{labels.noRatings}</p>}
         {summary.places.map((place) => <div key={place.blockType} className="space-y-2 border border-bd bg-surface p-4 text-sm">
           <h3 className="font-display font-semibold"><PlaceMarker place={place.blockType} /></h3>
@@ -46,10 +48,10 @@ export function Component() {
         {summary.previousCriterionCount > 0 && <p className="text-sm text-muted">{labels.previousCount(summary.previousCriterionCount)}</p>}
       </section>
       <section aria-labelledby="ratings-heading" className="space-y-3">
-        <h2 id="ratings-heading" className="font-display text-xl font-semibold">{labels.allRatings}</h2>
+        <h2 id="ratings-heading" className="font-display text-base font-extrabold">{labels.allRatings}</h2>
         <ul className="space-y-2">{[...assessments].reverse().map((rating, index) => <li key={`${rating.sessionId}-${rating.workoutItemId}-${index}`}>
           <Link to={rating.workoutItemId === null ? routes.editManualWorkout(rating.sessionId) : routes.workoutFeedback(rating.sessionId)} className="motion-press block min-h-touch space-y-1 border border-bd bg-surface p-3 text-sm hover:bg-elevated">
-            <p>{formatProgressDate(rating.workoutDate)} · {getWorkoutBlockLabelPl(rating.blockType)} · <strong>{rating.assessment === 'unableToRate' ? labels.unable : rating.assessment}</strong></p>
+            <p>{formatProgressListDate(rating.workoutDate, currentYear)} · {getWorkoutBlockLabelPl(rating.blockType)} · <strong>{rating.assessment === 'unableToRate' ? labels.unable : rating.assessment}</strong></p>
             <p className="break-words text-muted">{rating.planName}</p>
             {!rating.currentCriterion && <p className="text-xs text-muted">{labels.previous}</p>}
           </Link>

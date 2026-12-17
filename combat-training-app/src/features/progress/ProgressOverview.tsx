@@ -30,6 +30,7 @@ import { weekdays } from '@/domain/week-plan/weekdayLabels'
 import { progressLabels as labels } from './progressLabels'
 import { weekSummaryTile } from './progressPresentation'
 import { ProgressMoreIcon, type ProgressMoreIconKind } from './ProgressMoreIcon'
+import { ChevronRightIcon } from '@/components/icons/ChevronRightIcon'
 
 function MoreTile({ kind, title, value, hint, children }: {
   kind: ProgressMoreIconKind; title: string; value: string; hint: ReactNode; children: ReactNode
@@ -95,7 +96,7 @@ export function ProgressOverview() {
     <section aria-label={labels.week}>
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="font-display text-base font-extrabold">{labels.week}</h2>
-        <Link to={routes.weekPlan(currentWeek)} className="inline-flex min-h-touch items-center text-[13px] text-muted hover:text-ink">{labels.weekPlan} ›</Link>
+        <Link to={routes.weekPlan(currentWeek)} className="inline-flex min-h-touch items-center gap-0.5 text-[13px] text-muted hover:text-ink">{labels.weekPlan}<ChevronRightIcon className="size-4 shrink-0" /></Link>
       </div>
       {selected.status !== 'ready' && <p role="status" className="text-sm text-muted">{labels.weekPlanUnavailable}</p>}
       <div className="progress-week-ribbon">{weekdays.map(({ short, name }, index) => {

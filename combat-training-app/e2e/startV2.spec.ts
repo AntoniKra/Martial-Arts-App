@@ -105,7 +105,7 @@ test('review regression: legacy exact-plan credits agree on Start, Progress and 
     createdAt: new Date(instant).toISOString(), updatedAt: new Date(instant).toISOString(), editedAfterWeekEnd: false })
   await app.seedSession(manualWorkoutSession({ workoutDate: '2026-11-17', category: 'bag', parts: ['bag'] }))
   await expect(weekCard(page)).toContainText('Ukończone: 0 z 1 jednostki')
-  await weekCard(page).getByRole('link', { name: 'Plan tygodnia →', exact: true }).click()
+  await weekCard(page).getByRole('link', { name: 'Plan tygodnia', exact: true }).click()
   await expect(page.getByText('0 z 1 treningu', { exact: true })).toBeVisible()
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0')
   await expect(page.locator('.status-badge').filter({ hasText: /^Plan$/ })).toBeVisible()
@@ -204,10 +204,14 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(quick.locator('.home-card-date-short')).toBeVisible()
     await expect(quick.locator('.home-tile-icon').first()).toBeHidden()
     await expectSingleLineLabels(quick.locator('.home-card-date-short'))
+    // Owner decision 37 (16.12.2026): every phone gets the short date; wider screens keep the full one.
     await page.setViewportSize({ width: 390, height: 844 })
+    await expect(quick.locator('.home-card-date-short')).toBeVisible()
+    await expect(quick.locator('.home-card-date-full')).toHaveCSS('position', 'absolute')
+    await expect(quick.locator('.home-tile-icon').first()).toBeVisible()
+    await page.setViewportSize({ width: 768, height: 1024 })
     await expect(quick.locator('.home-card-date-full')).toHaveCSS('position', 'static')
     await expect(quick.locator('.home-card-date-short')).toBeHidden()
-    await expect(quick.locator('.home-tile-icon').first()).toBeVisible()
   })
 }
 
@@ -281,7 +285,7 @@ test('moves only this week with undo and consciously skips today from home', asy
   await expect(page.locator('.home-next-workout')).toContainText('Następny: Muay Thai')
   // The move must reach the emulator before the week is re-seeded, or the late write overwrites the seed.
   await expect.poll(async () => (await app.readWeekPlans()).find((plan) => plan.weekStart === weekStart)?.schedule?.[0]).toMatchObject({ day: 3 })
-  await weekCard(page).getByRole('link', { name: 'Plan tygodnia →', exact: true }).click()
+  await weekCard(page).getByRole('link', { name: 'Plan tygodnia', exact: true }).click()
   await expect(page.getByRole('listitem', { name: 'Czwartek 2026-11-19', exact: true })).toContainText('Muay Thai')
   await page.getByRole('navigation', { name: 'Główna nawigacja', exact: true }).getByRole('link', { name: 'Start', exact: true }).click()
   // Returning mounts the same weekly actions; undo is local to that mounted view.
@@ -297,7 +301,7 @@ test('moves only this week with undo and consciously skips today from home', asy
   await expect(todayCard(page)).toHaveCount(0)
   await expect(page.getByRole('img', { name: 'wtorek: nie byłem, dziś', exact: true })).toBeVisible()
   await expect.poll(async () => (await app.readWeekPlans()).find((plan) => plan.weekStart === weekStart)?.schedule?.[0]).toMatchObject({ day: 1, omitted: true })
-  await weekCard(page).getByRole('link', { name: 'Plan tygodnia →', exact: true }).click()
+  await weekCard(page).getByRole('link', { name: 'Plan tygodnia', exact: true }).click()
   await expect(page.getByRole('listitem', { name: 'Wtorek 2026-11-17', exact: true })).toContainText('– Nie byłem')
   expect(await app.readRecurringWeek()).toBeUndefined()
 })
